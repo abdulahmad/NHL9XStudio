@@ -62,3 +62,49 @@ assert.deepStrictEqual(pal[0x10], [0x10, 0x10, 0x10]);
 const gp = R.genPalette(Array.from({ length: 64 }, () => [9, 9, 9]), n.gen);
 assert.deepStrictEqual(gp[42], [255, 0, 0]); assert.deepStrictEqual(gp[10], [9, 9, 9]);
 console.log('roster-jerseys: ok');
+
+// PC <-> Genesis (uniforms.py's rules), seasons, one entry per jersey across sets
+assert.strictEqual(R.q([200, 30, 45]), 0x20A); assert.strictEqual(R.q([253, 202, 19]), 0x0CE); assert.strictEqual(R.q([52, 52, 184]), 0xA22);
+{
+  const pc = R.cloneColours(set.jerseys[0]).pc, gen = set.jerseys[0].gen.slice();
+  R.paintPart(pc, 'body', [200, 30, 45]); R.paintPart(pc, 'sA', [255, 255, 255]); R.paintPart(pc, 'sB', [0, 0, 0]); R.paintPart(pc, 'pants', [0, 0, 0]);
+  const g = R.pcToGen(pc, gen);
+  assert.deepStrictEqual([g[3], g[4], g[5]], [0, 0, 0x222]);
+  assert.deepStrictEqual([g[8], g[9], g[10]], [0xCCC, 0xEEE, 0x222]);
+  assert.deepStrictEqual([g[11], g[12], g[13]], [0x208, 0x20A, 0x006], 'uniforms.py body3 of 200,30,45');
+  for (const n of [0, 1, 2, 6, 7, 14, 15]) assert.strictEqual(g[n], gen[n], 'kept ' + n);
+  const back = R.genToPc(g, pc);
+  assert.deepStrictEqual(R.partColour(back, 'body'), R.shade(R.genRgb(0x20A), 1), 'in the PC shades (a dark colour lightened)');
+  assert.deepStrictEqual(R.partColour(back, 'sC'), [255, 255, 255]);
+  for (const v of R.CREST.flat()) assert.deepStrictEqual(back[v - R.FIRST], pc[v - R.FIRST], 'crest kept');
+}
+assert.strictEqual(R.seasonsLabel(['2025-26']), '2025-26');
+assert.strictEqual(R.seasonsLabel(['2026-27', '2025-26', '2025-26']), '2025-26 to 2026-27');
+assert.strictEqual(R.seasonsLabel(['2024-25', '2026-27']), '2024-25, 2026-27');
+assert.strictEqual(R.setName('26-27 Opening Night (2026-27)', '2026-27'), '2026-27 Opening Night');
+assert.strictEqual(R.setName('2025-26 Trade Deadline', '2025-26'), '2025-26 Trade Deadline');
+assert.strictEqual(R.setName('Current', '2026-27'), '2026-27 Current');
+{
+  const other = R.openSet(Object.assign({}, files, { 'rosters.ini': '# 2025-26 Other\nname = Other\n' }));
+  other.jerseys[2].jersey = 'alt2'; other.jerseys[4].pc[0][0] ^= 1; // AAA alt1 worn as alt2 there; BBB away different
+  const es = R.groupJerseys([set, other]);
+  assert.strictEqual(es.length, 7, 'six jerseys, BBB away twice (its colours differ)');
+  const home = es.find((e) => e.team === 'AAA' && e.label.startsWith('Home'));
+  assert.strictEqual(home.label, 'Home (2025-26 to 2026-27)'); assert.strictEqual(home.members.length, 2);
+  const retro = es.find((e) => e.name === 'Retro');
+  assert.strictEqual(retro.label, 'Retro · Alt 1 (2026-27), Alt 2 (2025-26)');
+  assert.strictEqual(es.filter((e) => e.team === 'BBB' && /^Away/.test(e.label)).map((e) => e.label).sort().join('|'), 'Away (2025-26)|Away (2026-27)');
+  // one jersey set per season: another set of the same season shares each jersey slot, even with other colours
+  const deadline = R.openSet(Object.assign({}, files, { 'rosters.ini': '# 2026-27 Deadline\nname = Deadline\n' }));
+  deadline.jerseys[0].pc[0][0] ^= 1;
+  const es2 = R.groupJerseys([set, deadline]);
+  assert.strictEqual(es2.length, set.jerseys.length, 'each 2026-27 jersey once');
+  assert.ok(es2.every((e) => e.members.length === 2 && e.label.endsWith('(2026-27)')));
+  // the built-in seasons: the cartridge's and 1993-94's share a jersey worn alike; the Sega CD's (alone) keeps its own
+  const mk = (season, alone) => Object.assign(R.openSet(files), { season, alone });
+  const es3 = R.groupJerseys([mk('1992-93-cart'), mk('1992-93-segacd', true), mk('1993-94')]);
+  assert.strictEqual(es3.length, 2 * set.jerseys.length);
+  assert.strictEqual(es3.find((e) => e.team === 'AAA' && e.label.startsWith('Home') && e.members.length === 2).label, 'Home (1992-93 Cartridge to 1993-94)');
+  assert.strictEqual(es3.find((e) => e.team === 'AAA' && e.label.startsWith('Home') && e.members.length === 1).label, 'Home (1992-93 Sega CD)');
+}
+console.log('roster-jerseys: PC <-> Genesis, seasons, entries ok');

@@ -50,6 +50,42 @@
       <p class="keys">↑ ↓ team · ← → home / away</p>
     </section>
     <section class="jed-col jed-edit" aria-label="Palette">
+      <div class="jedg-bar" role="toolbar" aria-label="Palette to edit">
+        <span class="rset-lbl">Edit</span>
+        <div class="pin-options" role="group" aria-label="Palette to edit">
+          <button type="button" data-jedit="pc" aria-pressed="true" title="The PC team palette (HOMEPALS / AWAYPALS)">PC</button>
+          <button type="button" data-jedit="gen" aria-pressed="false" title="This team's NHL 94 Genesis jersey (16 colours from your NHL 94 ROM)">Genesis</button>
+        </div>
+        <button type="button" id="jedg-pc2gen" class="ghost-btn" title="Make this team's Genesis jersey from its PC one: body to 11-13, sleeve stripe A to 8-9, stripe B to 10, pants to 3-5">PC → Genesis</button>
+        <button type="button" id="jedg-gen2pc" class="ghost-btn" title="Make this team's PC jersey colours from its Genesis jersey, in the PC's shades (body, yoke, sleeves, socks, helmet; stripes; pants). The crests are kept.">Genesis → PC</button>
+      </div>
+      <div id="jedg-pane" class="jedg-pane" hidden>
+        <h2>Genesis jersey <span class="muted" id="jedg-note">NHL 94 ROM team palette, 16 colours</span></h2>
+        <div class="fight-row">
+          <button type="button" id="jedg-open-rom" class="ghost-btn" title="Your NHL Hockey 94 Genesis ROM (retail, any file name). A 1 MB ROM in the opened game folder is found by itself.">Open NHL 94 ROM…</button>
+          <input type="file" id="jedg-rom-file" hidden>
+        </div>
+        <div class="jed-color">
+          <div class="jed-big" id="jedg-big"></div>
+          <div class="jed-rgb">
+            <p><b id="jedg-name">Colour</b> <span class="mono muted" id="jedg-word"></span></p>
+            <label>R <input type="range" min="0" max="7" id="jedg-r"><input type="number" min="0" max="7" id="jedg-rn"></label>
+            <label>G <input type="range" min="0" max="7" id="jedg-g"><input type="number" min="0" max="7" id="jedg-gn"></label>
+            <label>B <input type="range" min="0" max="7" id="jedg-b"><input type="number" min="0" max="7" id="jedg-bn"></label>
+            <label title="#RRGGBB, snapped to the nearest Genesis colour">Hex <input type="text" id="jedg-hex" class="mono" size="8" maxlength="7" spellcheck="false"></label>
+            <label>Picker <input type="color" id="jedg-picker"></label>
+          </div>
+        </div>
+        <div id="jedg-swatches" class="rset-gen"></div>
+        <div class="jed-io">
+          <button type="button" id="jedg-reset" class="ghost-btn" title="This team and side back to the ROM's colours">Revert Genesis</button>
+          <button type="button" id="jedg-export" class="ghost-btn" title="Every edited Genesis jersey as text: TEAM side and its 16 colours (0BGR), the cartridge's palette words">Export GENPALS.TXT</button>
+          <button type="button" id="jedg-export-pal" class="ghost-btn" title="This jersey's 16 colours as a 32-byte Genesis palette (.pal), as the Studio's palette menu reads">Export .pal</button>
+          <button type="button" id="jedg-import" class="ghost-btn" title="A GENPALS.TXT made here">Import GENPALS.TXT</button>
+          <input type="file" id="jedg-import-file" hidden accept=".txt">
+        </div>
+      </div>
+      <div id="jed-pcpane" class="jedg-pcpane">
       <h2>Team palette <span class="muted">64 colours · game palette 128–191 · 6-bit VGA (0–63)</span></h2>
       <div id="jed-swatches" class="jed-swatches" role="listbox" aria-label="Colours"></div>
       <div class="jed-color" id="jed-color">
@@ -78,6 +114,7 @@
       <label class="check" title="On: clicking the big sprite, a crest pixel or a spot below gives that spot the selected colour. Off: clicking selects the colour the spot uses (eyedropper)."><input type="checkbox" id="jed-paint" checked> Click paints spots with the selected colour</label>
       <label class="check"><input type="checkbox" id="jed-hover-outline" checked> Outline on sprite when hovering a spot</label>
       <div id="jed-zones" class="jed-zones"></div>
+      </div>
     </section>
     <section class="jed-col jed-preview" aria-label="Preview">
       <h2>Preview <span class="muted" id="jed-preview-note"></span></h2>
@@ -88,8 +125,14 @@
         <input type="range" id="jed-frame-slider" min="0" value="0" aria-label="Frame">
         <label>Scale <input type="range" id="jed-scale" min="1" max="30" step="1" value="13"> <output id="jed-scale-val" class="mono">13×</output></label>
         <label class="check"><input type="checkbox" id="jed-skip-empty" checked> Hide empty</label>
+        <div class="pin-options" role="group" aria-label="Sprites to show">
+          <button type="button" data-jview="pc" aria-pressed="true">PC</button>
+          <button type="button" data-jview="gen" aria-pressed="false" title="This team's NHL 94 Genesis jersey on the cartridge's sprites">Genesis</button>
+          <button type="button" data-jview="both" aria-pressed="false" title="PC and Genesis side by side">Both</button>
+        </div>
+        <label id="jedg-frame-row" hidden><input type="checkbox" id="jedg-follow" checked> Follow PC frame · Genesis frame <input type="number" id="jedg-frame" min="1" value="1"></label>
       </div>
-      <div class="jed-stage" id="jed-stage"><div id="jed-left" class="jed-nbs"></div><span class="jed-mainwrap" id="jed-mainwrap"><canvas id="jed-canvas" width="1" height="1" title="Click a jersey pixel to give its spot the selected colour"></canvas><canvas id="jed-overlay" width="1" height="1" aria-hidden="true"></canvas></span><div id="jed-right" class="jed-nbs"></div><p id="jed-empty" class="jed-empty">No sprites loaded. Click <b>Open game folder…</b> and pick your NHL 94 PC or NHL 95 PC install: the editor reads <span class="mono">HOMEPALS.BIN</span>, <span class="mono">AWAYPALS.BIN</span> and the player sheets <span class="mono">000_049.PPV</span> … <span class="mono">11001149.PPV</span>. The palette editor works without them.</p></div>
+      <div class="jed-stage" id="jed-stage"><div id="jed-left" class="jed-nbs"></div><span class="jed-mainwrap" id="jed-mainwrap"><canvas id="jed-canvas" width="1" height="1" title="Click a jersey pixel to give its spot the selected colour"></canvas><canvas id="jed-overlay" width="1" height="1" aria-hidden="true"></canvas></span><div id="jed-right" class="jed-nbs"></div><figure id="jedg-figure" class="jedg-figure" hidden><span class="rset-wrap main"><canvas id="jedg-canvas" class="pix"></canvas><canvas id="jedg-overlay" class="ov"></canvas></span><figcaption id="jedg-cap"></figcaption></figure><p id="jed-empty" class="jed-empty">No sprites loaded. Click <b>Open game folder…</b> and pick your NHL 94 PC or NHL 95 PC install: the editor reads <span class="mono">HOMEPALS.BIN</span>, <span class="mono">AWAYPALS.BIN</span> and the player sheets <span class="mono">000_049.PPV</span> … <span class="mono">11001149.PPV</span>. The palette editor works without them.</p></div>
       <div id="jed-split" class="jed-split" role="separator" aria-orientation="horizontal" aria-label="Resize the frame grid" title="Drag to resize the frame grid"></div>
       <div id="jed-strip" class="jed-strip" aria-label="All frames"></div>
     </section>
@@ -199,67 +242,93 @@
     </section>
   </main>
   <main class="rset-main" id="rset-main" hidden>
-    <section class="jed-col" aria-label="Roster set">
-      <h2>Roster set <span class="muted" id="rset-season"></span></h2>
-      <div class="fight-row">
-        <button type="button" id="rset-open" class="ghost-btn" title="A roster set folder from NHL94Genesis-C-Port mods/rosters-modern/sets (teams.csv, colours.csv, pcjerseys.csv, rosters.ini), or the sets folder itself to load them all">Open roster set folder…</button>
-        <input type="file" id="rset-folder" hidden multiple webkitdirectory>
+    <div class="rset-toolbar" role="toolbar" aria-label="Roster set jerseys">
+      <button type="button" id="rset-open" class="ghost-btn" title="A roster set folder from NHL94Genesis-C-Port mods/rosters-modern/sets (teams.csv, colours.csv, pcjerseys.csv, rosters.ini), or the sets folder itself to load them all">Open roster sets…</button>
+      <input type="file" id="rset-folder" hidden multiple webkitdirectory>
+      <button type="button" id="rset-open-rom94" class="ghost-btn" title="Your NHL Hockey 94 Genesis ROM (retail, any file name) for the Genesis sprites. A 1 MB ROM in the opened game folder is found by itself.">Open NHL 94 ROM…</button>
+      <input type="file" id="rset-rom94-file" hidden>
+      <span class="rset-sep" aria-hidden="true"></span>
+      <span class="rset-lbl">Edit</span>
+      <div class="pin-options" role="group" aria-label="Palette to edit">
+        <button type="button" data-redit="pc" aria-pressed="true" title="Edit the NHL 95 PC palette (pcjerseys.csv): parts, shades and the crest">PC</button>
+        <button type="button" data-redit="gen" aria-pressed="false" title="Edit the Genesis palette (colours.csv): the skaters' 16 colours">Genesis</button>
       </div>
-      <label class="ice-field" id="rset-set-row" hidden>Set <select id="rset-set"></select></label>
-      <label class="check" title="A jersey that is the same in another opened set (same team, same colours before your edits) gets the same edits, and its own line in the export with that set's season and jersey name"><input type="checkbox" id="rset-twins" checked> Same jersey in the other sets too</label>
-      <input type="search" id="rset-filter" class="rset-filter" placeholder="Filter (team, jersey, name)" aria-label="Filter jerseys">
+      <span class="rset-lbl">View</span>
+      <div class="pin-options" role="group" aria-label="Sprites to show">
+        <button type="button" data-rview="pc" aria-pressed="false">PC</button>
+        <button type="button" data-rview="gen" aria-pressed="false">Genesis</button>
+        <button type="button" data-rview="both" aria-pressed="true" title="PC and Genesis side by side">Both</button>
+      </div>
+      <span class="rset-sep" aria-hidden="true"></span>
+      <button type="button" id="rset-pc2gen" class="ghost-btn" title="Make this jersey's Genesis colours from its PC colours: body to 11-13, sleeve stripe A to 8-9, stripe B to 10, pants to 3-5 (as the rosters scripts make a palette row)">PC → Genesis</button>
+      <button type="button" id="rset-gen2pc" class="ghost-btn" title="Make this jersey's PC parts from its Genesis colours, in the PC's shades: body, yoke, sleeves, socks and helmet the jersey colour, outer stripes stripe 1, middle stripes stripe 2, pants the pants. The crest is kept.">Genesis → PC</button>
+      <span class="rset-sep" aria-hidden="true"></span>
+      <button type="button" id="rset-undo" class="ghost-btn" title="Undo (Ctrl+Z)" disabled>Undo</button>
+      <button type="button" id="rset-redo" class="ghost-btn" title="Redo (Ctrl+Shift+Z or Ctrl+Y)" disabled>Redo</button>
+      <button type="button" id="rset-revert" class="ghost-btn" title="Drop every edit to this jersey">Revert jersey</button>
+      <span class="rset-sep" aria-hidden="true"></span>
+      <button type="button" id="rset-import" class="ghost-btn" title="Load an earlier export to keep working on it">Import fixes…</button>
+      <input type="file" id="rset-import-file" hidden accept=".txt">
+      <button type="button" id="rset-export" class="ghost-btn" title="Every edited jersey as jerseyfixes.txt lines (only what you changed), a line for each season and jersey name it is used under">Export fixes (.txt)</button>
+    </div>
+    <section class="jed-col" aria-label="Jerseys">
+      <h2>Jerseys <span class="muted" id="rset-season"></span></h2>
+      <input type="search" id="rset-filter" class="rset-filter" placeholder="Filter (team, slot, name, season)" aria-label="Filter jerseys">
       <div id="rset-list" class="jed-team-list" role="listbox" aria-label="Jerseys" tabindex="0"></div>
-      <div class="fight-row">
-        <button type="button" id="rset-open-rom94" class="ghost-btn" title="Your NHL Hockey 94 Genesis ROM (retail, any file name) for the cartridge preview. A 1 MB ROM in the opened game folder is found by itself.">Open NHL 94 ROM…</button>
-        <span class="muted" id="rset-rom94-note"></span>
-        <input type="file" id="rset-rom94-file" hidden>
-      </div>
+      <p class="keys">↑ ↓ jersey · Tab PC / Genesis · PgUp PgDn frame</p>
       <p class="muted" id="rset-pc-note"></p>
+      <p class="muted">NHL 94 ROM: <span id="rset-rom94-note">not open</span></p>
+      <details class="rset-outbox"><summary>Export <span class="muted" id="rset-count"></span></summary>
+        <textarea id="rset-out" class="rset-out mono" readonly spellcheck="false" aria-label="Exported lines"></textarea>
+      </details>
     </section>
-    <section class="jed-col rset-edit" aria-label="Colours">
-      <div class="rset-brushbar">
-        <span class="fight-brush">Brush <i id="rset-brush-sw"></i></span>
-        <input type="color" id="rset-picker" title="Brush colour">
-        <input type="text" id="rset-hex" class="mono" size="8" maxlength="7" spellcheck="false" aria-label="Brush colour, RRGGBB">
-        <div class="pin-options" role="group" aria-label="Tool">
-          <button type="button" data-rtool="paint" aria-pressed="true" title="Paint (B): clicking a colour, crest cell or preview pixel gives it the brush">Paint</button>
-          <button type="button" data-rtool="pick" aria-pressed="false" title="Dropper (I, or hold Alt): clicking takes its colour as the brush">Dropper</button>
+    <section class="jed-col rset-edit" aria-label="Palette">
+      <h2 id="rset-pal-title">PC palette</h2>
+      <div class="jed-color">
+        <div class="jed-big" id="rset-big"></div>
+        <div class="jed-rgb">
+          <p><b id="rset-color-name">Colour</b> <span class="mono muted" id="rset-color-hex"></span></p>
+          <label>R <input type="range" min="0" max="255" id="rset-r"><input type="number" min="0" max="255" id="rset-rn"></label>
+          <label>G <input type="range" min="0" max="255" id="rset-g"><input type="number" min="0" max="255" id="rset-gn"></label>
+          <label>B <input type="range" min="0" max="255" id="rset-b"><input type="number" min="0" max="255" id="rset-bn"></label>
+          <label title="#RRGGBB (Genesis: snapped to the nearest Genesis colour)">Hex <input type="text" id="rset-hex" class="mono" size="8" maxlength="7" spellcheck="false"></label>
+          <label>Picker <input type="color" id="rset-picker"></label>
         </div>
       </div>
-      <div id="rset-used" class="rset-used" aria-label="This jersey's colours"></div>
-      <h2>Crest <span class="muted">NHL 95 PC chest crest, 5 × 4 (drawn slanted on the sprites)</span></h2>
-      <div class="rset-crestrow">
-        <div id="rset-crest" class="rset-crest" role="grid" aria-label="Crest"></div>
-        <div class="rset-crestbtns">
-          <button type="button" id="rset-crest-body" class="ghost-btn" title="Paint the selected crest cell with the body colour (written as - : stays the body)">Cell = body</button>
-          <button type="button" id="rset-crest-fill" class="ghost-btn" title="Every crest cell the body colour">Clear crest</button>
-          <button type="button" id="rset-crest-mirror" class="ghost-btn" title="Mirror the crest left to right">Mirror ↔</button>
+      <label class="check" title="On: clicking the sprite, a crest cell or a part gives it the selected colour. Off (or Alt / right-click): clicking selects it."><input type="checkbox" id="rset-paint" checked> Click paints with the selected colour</label>
+      <label class="check"><input type="checkbox" id="rset-hover-outline" checked> Outline on sprite when hovering a colour</label>
+      <div id="rset-pcpane">
+        <h2>Crest <span class="muted">chest crest, 5 × 4, drawn slanted on the sprites</span></h2>
+        <div class="rset-crestrow">
+          <div id="rset-crest" class="rset-crest" role="grid" aria-label="Crest"></div>
+          <div class="rset-crestbtns">
+            <button type="button" id="rset-crest-body" class="ghost-btn" title="The selected crest cell becomes the body colour (written as - : it stays the body)">Cell = body</button>
+            <button type="button" id="rset-crest-fill" class="ghost-btn" title="Every crest cell the body colour">Clear crest</button>
+            <button type="button" id="rset-crest-mirror" class="ghost-btn" title="Mirror the crest left to right">Mirror ↔</button>
+          </div>
         </div>
+        <h2>Parts <span class="muted">name: the whole part, in the PC's shades · swatch: one shade, exactly</span></h2>
+        <div id="rset-parts" class="rset-parts"></div>
       </div>
-      <h2>PC parts <span class="muted">Paint: the part in the brush colour, in the PC's own shades · click one shade to paint only it</span></h2>
-      <div id="rset-parts" class="rset-parts"></div>
-      <h2>Cartridge colours <span class="muted">the skaters' palette row (colours.csv), snapped to Genesis colours</span></h2>
-      <div id="rset-gen" class="rset-gen"></div>
-      <div class="jed-io">
-        <button type="button" id="rset-undo" class="ghost-btn" title="Ctrl+Z" disabled>Undo</button>
-        <button type="button" id="rset-redo" class="ghost-btn" title="Ctrl+Shift+Z or Ctrl+Y" disabled>Redo</button>
-        <button type="button" id="rset-revert" class="ghost-btn" title="Drop every edit to this jersey">Revert jersey</button>
-        <button type="button" id="rset-export" class="ghost-btn" title="Every edited jersey as jerseyfixes.txt lines (only what you changed), for the rosters thread to apply">Export fixes (.txt)</button>
-        <button type="button" id="rset-import" class="ghost-btn" title="Load an earlier export to keep working on it">Import fixes…</button>
-        <input type="file" id="rset-import-file" hidden accept=".txt">
+      <div id="rset-genpane" hidden>
+        <h2>Skater palette row <span class="muted">colours.csv, 16 Genesis colours</span></h2>
+        <div id="rset-gen" class="rset-gen"></div>
       </div>
     </section>
-    <section class="jed-col rset-view" aria-label="Preview">
-      <div class="jed-frame-bar fight-tools">
-        <label>Scale <input type="range" id="rset-scale" min="1" max="8" value="4"></label>
-        <label title="NHL 95 PC frames, counted from 0 as the game does">PC frames <input type="text" id="rset-pc-frames" class="mono" size="12" value="369 55 191"></label>
-        <label title="NHL 94 Genesis sprite frames">Genesis frames <input type="text" id="rset-gen-frames" class="mono" size="12" value="1 56 192"></label>
-        <label class="check"><input type="checkbox" id="rset-before"> Show before</label>
+    <section class="jed-col rset-preview" aria-label="Preview">
+      <h2>Preview <span class="muted" id="rset-preview-note"></span></h2>
+      <div class="jed-frame-bar">
+        <button type="button" id="rset-prev" class="ghost-btn" aria-label="Previous frame">◀</button>
+        <label>Frame <input type="text" id="rset-frame" size="16" spellcheck="false" title="94G:12, PC:369 or 93G:353 (94G and 93G from 1, PC from 0), then Enter"></label>
+        <button type="button" id="rset-next" class="ghost-btn" aria-label="Next frame">▶</button>
+        <input type="range" id="rset-frame-slider" min="0" value="0" aria-label="Frame">
+        <label>Scale <input type="range" id="rset-scale" min="1" max="20" step="1" value="8"> <output id="rset-scale-val" class="mono">8×</output></label>
+        <label class="check"><input type="checkbox" id="rset-skip-empty" checked> Hide empty</label>
+        <label class="check" title="Show the jersey as loaded next to it"><input type="checkbox" id="rset-before"> Before</label>
       </div>
-      <div id="rset-stage" class="fight-pair rset-stage"></div>
-      <p id="rset-hover" class="muted mono"></p>
-      <h2>Export <span class="muted" id="rset-count"></span></h2>
-      <textarea id="rset-out" class="rset-out mono" readonly spellcheck="false" aria-label="Exported lines"></textarea>
+      <div class="jed-stage rset-stage" id="rset-stage"></div>
+      <div id="rset-split" class="jed-split" role="separator" aria-orientation="horizontal" aria-label="Resize the frame grid" title="Drag to resize the frame grid"></div>
+      <div id="rset-strip" class="jed-strip" aria-label="All frames"></div>
     </section>
   </main>
   <main class="fight-main" id="fight-main" hidden>
@@ -341,5 +410,6 @@
   <script src="lib/sheet.js"></script>
   <script src="lib/roster-jerseys.js"></script>
   <script src="rjed.js"></script>
+  <script src="jed-gen.js"></script>
 </body>
 </html>
