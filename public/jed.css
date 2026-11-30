@@ -135,3 +135,30 @@
 .fight-brush { display: inline-flex; align-items: center; gap: 4px; font-size: 12px; }
 .fight-brush i { width: 22px; height: 22px; border: 1px solid #000; border-radius: 3px; display: inline-block; }
 .fight-main.pick .fight-pair canvas { cursor: copy; }
+/* Roster set jerseys tab (rjed.js) */
+.rset-main { display: grid; grid-template-columns: 240px minmax(340px, 460px) 1fr; gap: 12px; padding: 12px 16px; flex: 1 1 auto; min-height: 0; }
+.rset-main[hidden] { display: none; }
+.rset-filter { margin-top: 8px; background: var(--raise-2); border: 1px solid var(--line); border-radius: 4px; color: inherit; padding: 3px 6px; }
+.rset-edit { overflow: auto; }
+.rset-brushbar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 6px; }
+.rset-brushbar input[type="text"] { background: var(--raise-2); border: 1px solid var(--line); border-radius: 4px; color: inherit; }
+.rset-used { display: grid; grid-template-columns: repeat(auto-fill, 20px); gap: 2px; margin-bottom: 6px; }
+.rset-crestrow { display: flex; gap: 10px; align-items: flex-start; }
+.rset-crest { display: grid; grid-template-columns: repeat(5, 32px); grid-auto-rows: 32px; gap: 1px; background: #000; padding: 1px; border-radius: 3px; }
+.rset-cell { border: 0; padding: 0; position: relative; cursor: crosshair; }
+.rset-cell[aria-selected="true"] { outline: 2px solid var(--amber); outline-offset: -2px; z-index: 1; }
+.rset-cell.changed::after, .rset-shade.changed::after, .rset-gensw.changed i::after { content: ''; position: absolute; right: 1px; top: 1px; width: 5px; height: 5px; background: var(--amber); border-radius: 50%; border: 1px solid #000; }
+.rset-crestbtns { display: flex; flex-direction: column; gap: 4px; }
+.rset-parts { display: flex; flex-direction: column; gap: 2px; margin-bottom: 8px; }
+.rset-part { display: flex; align-items: center; gap: 3px; }
+.rset-partname { width: 190px; text-align: left; font-size: 12px; padding: 1px 6px; flex: none; }
+.rset-shade { width: 20px; height: 20px; flex: none; }
+.rset-gen { display: grid; grid-template-columns: repeat(auto-fill, minmax(98px, 1fr)); gap: 3px; margin-bottom: 8px; }
+.rset-gensw { display: flex; align-items: center; gap: 4px; padding: 2px 4px; border: 1px solid var(--line); border-radius: 4px; background: var(--raise-2); color: inherit; text-align: left; }
+.rset-gensw i { width: 18px; height: 18px; border: 1px solid #000; border-radius: 2px; flex: none; position: relative; }
+.rset-gensw small { font-size: 10px; line-height: 1.1; }
+.rset-gensw.rset-fixed { opacity: .6; }
+.rset-view { overflow: hidden; }
+.rset-stage { align-items: flex-end; }
+.rset-out { flex: 0 0 120px !important; min-height: 80px; background: var(--raise-2); color: inherit; border: 1px solid var(--line); border-radius: 4px; font-size: 11px; resize: vertical; }
+@media (max-width: 900px) { .rset-main { grid-template-columns: 1fr; } }

@@ -19,6 +19,7 @@
         <button type="button" role="tab" id="tab-jerseys" aria-selected="true">Jerseys</button>
         <button type="button" role="tab" id="tab-ice" aria-selected="false">Centre ice</button>
         <button type="button" role="tab" id="tab-fight" aria-selected="false" title="NHL 95 PC port: NHL 94 team colours on NHLPA 93's fight frames">Fight colours</button>
+        <button type="button" role="tab" id="tab-rset" aria-selected="false" title="The Genesis C port's modern roster sets: hand-edit their jerseys (PC sprites and cartridge) and export the changes as jerseyfixes.txt lines">Roster set jerseys</button>
       </nav>
       <p id="jed-status" class="jed-status">Open an NHL 94 PC or NHL 95 PC folder, or its HOMEPALS.BIN / AWAYPALS.BIN.</p>
     </div>
@@ -197,6 +198,70 @@
       <input type="file" id="ice-mask-file" hidden accept="image/png,image/bmp,image/gif,.png,.bmp,.gif">
     </section>
   </main>
+  <main class="rset-main" id="rset-main" hidden>
+    <section class="jed-col" aria-label="Roster set">
+      <h2>Roster set <span class="muted" id="rset-season"></span></h2>
+      <div class="fight-row">
+        <button type="button" id="rset-open" class="ghost-btn" title="A roster set folder from NHL94Genesis-C-Port mods/rosters-modern/sets (teams.csv, colours.csv, pcjerseys.csv, rosters.ini), or the sets folder itself to load them all">Open roster set folder…</button>
+        <input type="file" id="rset-folder" hidden multiple webkitdirectory>
+      </div>
+      <label class="ice-field" id="rset-set-row" hidden>Set <select id="rset-set"></select></label>
+      <label class="check" title="A jersey that is the same in another opened set (same team, same colours before your edits) gets the same edits, and its own line in the export with that set's season and jersey name"><input type="checkbox" id="rset-twins" checked> Same jersey in the other sets too</label>
+      <input type="search" id="rset-filter" class="rset-filter" placeholder="Filter (team, jersey, name)" aria-label="Filter jerseys">
+      <div id="rset-list" class="jed-team-list" role="listbox" aria-label="Jerseys" tabindex="0"></div>
+      <div class="fight-row">
+        <button type="button" id="rset-open-rom94" class="ghost-btn" title="Your NHL Hockey 94 Genesis ROM (retail, any file name) for the cartridge preview. A 1 MB ROM in the opened game folder is found by itself.">Open NHL 94 ROM…</button>
+        <span class="muted" id="rset-rom94-note"></span>
+        <input type="file" id="rset-rom94-file" hidden>
+      </div>
+      <p class="muted" id="rset-pc-note"></p>
+    </section>
+    <section class="jed-col rset-edit" aria-label="Colours">
+      <div class="rset-brushbar">
+        <span class="fight-brush">Brush <i id="rset-brush-sw"></i></span>
+        <input type="color" id="rset-picker" title="Brush colour">
+        <input type="text" id="rset-hex" class="mono" size="8" maxlength="7" spellcheck="false" aria-label="Brush colour, RRGGBB">
+        <div class="pin-options" role="group" aria-label="Tool">
+          <button type="button" data-rtool="paint" aria-pressed="true" title="Paint (B): clicking a colour, crest cell or preview pixel gives it the brush">Paint</button>
+          <button type="button" data-rtool="pick" aria-pressed="false" title="Dropper (I, or hold Alt): clicking takes its colour as the brush">Dropper</button>
+        </div>
+      </div>
+      <div id="rset-used" class="rset-used" aria-label="This jersey's colours"></div>
+      <h2>Crest <span class="muted">NHL 95 PC chest crest, 5 × 4 (drawn slanted on the sprites)</span></h2>
+      <div class="rset-crestrow">
+        <div id="rset-crest" class="rset-crest" role="grid" aria-label="Crest"></div>
+        <div class="rset-crestbtns">
+          <button type="button" id="rset-crest-body" class="ghost-btn" title="Paint the selected crest cell with the body colour (written as - : stays the body)">Cell = body</button>
+          <button type="button" id="rset-crest-fill" class="ghost-btn" title="Every crest cell the body colour">Clear crest</button>
+          <button type="button" id="rset-crest-mirror" class="ghost-btn" title="Mirror the crest left to right">Mirror ↔</button>
+        </div>
+      </div>
+      <h2>PC parts <span class="muted">Paint: the part in the brush colour, in the PC's own shades · click one shade to paint only it</span></h2>
+      <div id="rset-parts" class="rset-parts"></div>
+      <h2>Cartridge colours <span class="muted">the skaters' palette row (colours.csv), snapped to Genesis colours</span></h2>
+      <div id="rset-gen" class="rset-gen"></div>
+      <div class="jed-io">
+        <button type="button" id="rset-undo" class="ghost-btn" title="Ctrl+Z" disabled>Undo</button>
+        <button type="button" id="rset-redo" class="ghost-btn" title="Ctrl+Shift+Z or Ctrl+Y" disabled>Redo</button>
+        <button type="button" id="rset-revert" class="ghost-btn" title="Drop every edit to this jersey">Revert jersey</button>
+        <button type="button" id="rset-export" class="ghost-btn" title="Every edited jersey as jerseyfixes.txt lines (only what you changed), for the rosters thread to apply">Export fixes (.txt)</button>
+        <button type="button" id="rset-import" class="ghost-btn" title="Load an earlier export to keep working on it">Import fixes…</button>
+        <input type="file" id="rset-import-file" hidden accept=".txt">
+      </div>
+    </section>
+    <section class="jed-col rset-view" aria-label="Preview">
+      <div class="jed-frame-bar fight-tools">
+        <label>Scale <input type="range" id="rset-scale" min="1" max="8" value="4"></label>
+        <label title="NHL 95 PC frames, counted from 0 as the game does">PC frames <input type="text" id="rset-pc-frames" class="mono" size="12" value="369 55 191"></label>
+        <label title="NHL 94 Genesis sprite frames">Genesis frames <input type="text" id="rset-gen-frames" class="mono" size="12" value="1 56 192"></label>
+        <label class="check"><input type="checkbox" id="rset-before"> Show before</label>
+      </div>
+      <div id="rset-stage" class="fight-pair rset-stage"></div>
+      <p id="rset-hover" class="muted mono"></p>
+      <h2>Export <span class="muted" id="rset-count"></span></h2>
+      <textarea id="rset-out" class="rset-out mono" readonly spellcheck="false" aria-label="Exported lines"></textarea>
+    </section>
+  </main>
   <main class="fight-main" id="fight-main" hidden>
     <section class="jed-col" aria-label="NHLPA 93 fight frames">
       <h2>NHLPA 93 fight frames <span class="muted" id="fight-rom-note"></span></h2>
@@ -272,5 +337,9 @@
   <script src="lib/rom93.js"></script>
   <script src="lib/rom94.js"></script>
   <script src="fight.js"></script>
+  <script src="lib/anim.js"></script>
+  <script src="lib/sheet.js"></script>
+  <script src="lib/roster-jerseys.js"></script>
+  <script src="rjed.js"></script>
 </body>
 </html>
