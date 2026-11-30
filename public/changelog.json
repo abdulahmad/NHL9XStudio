@@ -1,6 +1,14 @@
 {
   "releases": [
     {
+      "version": "1.59.0",
+      "date": "2026-11-30",
+      "changes": [
+        "Jersey editor: a new Roster set jerseys tab hand-edits the Genesis C port's modern roster sets. Open a set folder (or the sets folder for all of them), pick a jersey, and paint its NHL 95 PC parts (stripes, yoke, waist, pants, socks, helmet) in the PC's own shades, its 5 x 4 chest crest pixel by pixel, and its cartridge colours, with NHL 95 PC and NHL 94 Genesis previews beside it",
+        "Export fixes writes only what you changed, as jerseyfixes.txt lines the rosters scripts apply; the same jersey in another opened season gets its own line, and Import fixes reloads an export to keep working"
+      ]
+    },
+    {
       "version": "1.58.2",
       "date": "2026-11-27",
       "changes": [
