@@ -68,9 +68,9 @@
   }
   /**
    * The built-in roster sets' jerseys (the game builds 1992-93's cartridge and Sega CD sets and 1993-94's from the cartridge):
-   * each team's two cartridge palettes (lib/rom94.js, the port's rom94.c) and NHL 95 PC's own home and away records, the
-   * record paired with the cartridge palette whose jersey colour (12) is nearest its body's lightness. Each jersey is named by
-   * its cartridge palette (home, away). The Sega CD's set keeps its own jerseys (alone): it never shares an entry with the
+   * each team's two cartridge palettes (lib/rom94.js, the port's rom94.c) and NHL 95 PC's own home and away records, side by
+   * side as the game pairs them (rosters/jerseyfixes-classic.txt: a home line's gen. is the cartridge's home palette, its px.
+   * the team's HOMEPALS record). The Sega CD's set keeps its own jerseys (alone): it never shares an entry with the
    * cartridge's, though it starts from the same colours.
    */
   function classicSets() {
@@ -86,18 +86,12 @@
     R.PCN.slice(0, 26).forEach((code, t) => {
       const team = NhlRom94.letters(code);
       const gen = { home: rom ? NhlRom94.teamWords(rom, code, true) : null, away: rom ? NhlRom94.teamWords(rom, code, false) : null };
-      let pc = { home: recPc('home', t), away: recPc('away', t) }, rec = { home: 'home', away: 'away' };
-      if (gen.home && gen.away && pc.home && pc.away) {
-        const d = (p, g) => Math.abs(R.lum(p[R.BODY - R.FIRST]) - R.lum(R.genRgb(g[12])));
-        if (d(pc.home, gen.away) + d(pc.away, gen.home) < d(pc.home, gen.home) + d(pc.away, gen.away)) {
-          pc = { home: pc.away, away: pc.home }; rec = { home: 'away', away: 'home' };
-        }
-      }
+      const pc = { home: recPc('home', t), away: recPc('away', t) };
       if (!gen.home && !gen.away && !pc.home && !pc.away) return;
       teams.push({ team, art: code });
       for (const side of ['home', 'away']) {
         if (!gen[side] && !pc[side]) continue;
-        jerseys.push({ key: team + ' ' + side, team, jersey: side, name: '', art: code, record: rec[side], pc: pc[side], gen: gen[side] });
+        jerseys.push({ key: team + ' ' + side, team, jersey: side, name: '', art: code, record: side, pc: pc[side], gen: gen[side] });
       }
     });
     return R.CLASSIC.map(([season, label]) => ({
