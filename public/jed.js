@@ -513,6 +513,9 @@
 
   let pending = 0;
   function renderPreview(recolor) {
+    try { renderPreview0(recolor); } finally { Shared.rendered.forEach((fn) => fn(recolor)); }
+  }
+  function renderPreview0(recolor) {
     const canvas = $('jed-canvas');
     if (!S.sprites || !S.frame || !cur()) { canvas.width = 1; canvas.height = 1; return; }
     const pal = teamPalette();
@@ -743,7 +746,7 @@
 
   /** For the Centre ice tab (ice.js): the loaded game, its files by name, the base palettes. */
   const Shared = window.JedShared = {
-    state: S, loaded: [], status, download, guard,
+    state: S, loaded: [], rendered: [], status, download, guard,
     /** The sprite-colour palette (256 [r, g, b]) of a team and side, as the jersey preview draws it. */
     paletteFor(team, side) {
       const f = S.files[side] || S.files.home || S.files.away; if (!f) return null;
@@ -784,5 +787,11 @@
   loadBase();
   Shared.serverReady = detectServer();
   Shared.exportAll = exportAll;
+  /** For the Genesis part of the Jerseys tab (jed-gen.js): the file on screen, undo, and a redraw after an edit. */
+  Shared.current = () => (cur() ? { file: cur().file, team: S.team, side: S.side, code: teamCode() } : null);
+  Shared.remember = remember;
+  Shared.edited = () => edited();
+  Shared.teamPalette = () => teamPalette();
+  Shared.currentColour = () => (cur() ? J.getColors(cur().file, S.team)[S.color].map(J.to8) : null);
   window.addEventListener('resize', () => { if (cur()) renderPreview(false); });
 })();

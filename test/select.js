@@ -70,7 +70,7 @@ const RULES = [
   { re: /^(lib|test)\/pc-crests\.js$/, tests: ['pc-crests', 'browser:jed'], why: 'scoreboard crests (CRESTS4.PPV, PCX)' },
   { re: /^lib\/pc-rink\.js$/, tests: ['pc-rink', 'browser:jed-ice'], why: 'centre ice .TIL / .MAP format' },
   { re: /^test\/pc-rink\.js$/, tests: ['pc-rink'], why: 'centre ice tests' },
-  { re: /^public\/jed\.(js|css|html)$/, tests: ['browser:jed', 'browser:jed-ice', 'browser:jed-server', 'browser:rjed'], why: 'jersey editor page' },
+  { re: /^public\/(jed|jed-gen)\.(js|css|html)$/, tests: ['browser:jed', 'browser:jed-ice', 'browser:jed-server', 'browser:rjed'], why: 'jersey editor page' },
   { re: /^(lib\/roster-jerseys\.js|public\/rjed\.js|test\/fixtures\/roster-set\/)/, tests: ['roster-jerseys', 'browser:rjed'], why: 'roster set jerseys tab' },
   { re: /^public\/ice\.js$/, tests: ['browser:jed-ice'], why: 'centre ice tab' },
   { re: /^lib\/pc95\.js$/, tests: ['core', 'pc94-shape', 'pc-rink'], why: 'PC QFS/QPP catalog' },
@@ -88,7 +88,7 @@ const RULES = [
   // Image / parser libraries and data: the core checks only.
   { re: /^(lib\/snes95\.js|data\/frames95snes\.asm|tools\/build-snes95-frames\.js)$/, tests: ['snes95', 'core'], why: 'NHL 95 SNES unpacker and frames' },
   { re: /^lib\/frame-number\.js$/, tests: ['frame-number', 'browser:frame-numbers', 'browser:jed'], why: 'frame numbering (Genesis 1-based, PC 0-based)' },
-  { re: /^lib\/rom94\.js$/, tests: ['rom94'], why: 'NHL 94 ROM team colours' },
+  { re: /^lib\/rom94\.js$/, tests: ['rom94', 'browser:rjed', 'browser:jed'], why: 'NHL 94 ROM team colours' },
   { re: /^lib\/genesis95-pals\.js$/, tests: ['genesis95-pals'], why: 'NHL 95 Genesis team palettes' },
   { re: /^lib\/snes\.js$/, tests: ['snes94-pals', 'core'], why: 'SNES drawing and 94 jersey colours' },
   { re: /^lib\/[\w-]+\.js$|^data\//, tests: ['core'], why: 'parser / image code or data' },

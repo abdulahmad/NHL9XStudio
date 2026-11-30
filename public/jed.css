@@ -136,29 +136,52 @@
 .fight-brush i { width: 22px; height: 22px; border: 1px solid #000; border-radius: 3px; display: inline-block; }
 .fight-main.pick .fight-pair canvas { cursor: copy; }
 /* Roster set jerseys tab (rjed.js) */
-.rset-main { display: grid; grid-template-columns: 240px minmax(340px, 460px) 1fr; gap: 12px; padding: 12px 16px; flex: 1 1 auto; min-height: 0; }
+.rset-main { display: grid; grid-template-columns: 250px minmax(340px, 440px) 1fr; grid-template-rows: auto 1fr; gap: 10px 12px; padding: 10px 16px 12px; flex: 1 1 auto; min-height: 0; }
 .rset-main[hidden] { display: none; }
-.rset-filter { margin-top: 8px; background: var(--raise-2); border: 1px solid var(--line); border-radius: 4px; color: inherit; padding: 3px 6px; }
+.rset-toolbar { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 6px; align-items: center; background: var(--raise); border: 1px solid var(--line); border-radius: 8px; padding: 6px 10px; font-size: 13px; }
+.rset-sep { width: 1px; align-self: stretch; background: var(--line); margin: 0 4px; }
+.rset-lbl { color: var(--muted); font-size: 12px; }
+.rset-filter { margin-top: 2px; background: var(--raise-2); border: 1px solid var(--line); border-radius: 4px; color: inherit; padding: 3px 6px; }
+#rset-list .item { cursor: pointer; }
+#rset-list .item small { color: var(--muted); }
+#rset-list .item.edited b::before { content: '● '; color: var(--amber); }
+#rset-list .team { margin: 6px 0 2px; font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: .05em; }
 .rset-edit { overflow: auto; }
-.rset-brushbar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 6px; }
-.rset-brushbar input[type="text"] { background: var(--raise-2); border: 1px solid var(--line); border-radius: 4px; color: inherit; }
-.rset-used { display: grid; grid-template-columns: repeat(auto-fill, 20px); gap: 2px; margin-bottom: 6px; }
+.rset-edit > div { flex: none; }
 .rset-crestrow { display: flex; gap: 10px; align-items: flex-start; }
-.rset-crest { display: grid; grid-template-columns: repeat(5, 32px); grid-auto-rows: 32px; gap: 1px; background: #000; padding: 1px; border-radius: 3px; }
+.rset-crest { display: grid; grid-template-columns: repeat(5, 34px); grid-auto-rows: 34px; gap: 1px; background: #000; padding: 1px; border-radius: 3px; }
 .rset-cell { border: 0; padding: 0; position: relative; cursor: crosshair; }
-.rset-cell[aria-selected="true"] { outline: 2px solid var(--amber); outline-offset: -2px; z-index: 1; }
+.rset-cell[aria-selected="true"], .rset-shade[aria-selected="true"], .rset-gensw[aria-selected="true"] i { outline: 2px solid var(--amber); outline-offset: 1px; z-index: 1; }
+.rset-partname[aria-selected="true"] { color: var(--amber); border-color: var(--amber); }
 .rset-cell.changed::after, .rset-shade.changed::after, .rset-gensw.changed i::after { content: ''; position: absolute; right: 1px; top: 1px; width: 5px; height: 5px; background: var(--amber); border-radius: 50%; border: 1px solid #000; }
 .rset-crestbtns { display: flex; flex-direction: column; gap: 4px; }
 .rset-parts { display: flex; flex-direction: column; gap: 2px; margin-bottom: 8px; }
 .rset-part { display: flex; align-items: center; gap: 3px; }
 .rset-partname { width: 190px; text-align: left; font-size: 12px; padding: 1px 6px; flex: none; }
-.rset-shade { width: 20px; height: 20px; flex: none; }
-.rset-gen { display: grid; grid-template-columns: repeat(auto-fill, minmax(98px, 1fr)); gap: 3px; margin-bottom: 8px; }
-.rset-gensw { display: flex; align-items: center; gap: 4px; padding: 2px 4px; border: 1px solid var(--line); border-radius: 4px; background: var(--raise-2); color: inherit; text-align: left; }
-.rset-gensw i { width: 18px; height: 18px; border: 1px solid #000; border-radius: 2px; flex: none; position: relative; }
-.rset-gensw small { font-size: 10px; line-height: 1.1; }
-.rset-gensw.rset-fixed { opacity: .6; }
-.rset-view { overflow: hidden; }
-.rset-stage { align-items: flex-end; }
-.rset-out { flex: 0 0 120px !important; min-height: 80px; background: var(--raise-2); color: inherit; border: 1px solid var(--line); border-radius: 4px; font-size: 11px; resize: vertical; }
+.rset-shade { width: 22px; height: 22px; flex: none; }
+.rset-gen { display: grid; grid-template-columns: 1fr 1fr; gap: 3px; margin-bottom: 8px; }
+.rset-gensw { display: flex; align-items: center; gap: 6px; padding: 3px 6px; border: 1px solid var(--line); border-radius: 4px; background: var(--raise-2); color: inherit; text-align: left; }
+.rset-gensw i { width: 22px; height: 22px; border: 1px solid #000; border-radius: 2px; flex: none; position: relative; }
+.rset-gensw small { font-size: 11px; line-height: 1.15; }
+.rset-gensw small span { color: var(--muted); font-family: var(--mono); }
+.rset-gensw.rset-fixed { opacity: .65; }
+.rset-preview { overflow: hidden; }
+.rset-stage { align-items: flex-end; flex-wrap: wrap; }
+.rset-stage figure { margin: 0; display: flex; flex-direction: column; align-items: center; gap: 4px; color: #333; font-size: 12px; }
+.rset-wrap { position: relative; line-height: 0; }
+.rset-wrap.main { outline: 2px solid var(--accent, #c8102e); outline-offset: 4px; }
+.rset-wrap canvas.ov { position: absolute; left: 0; top: 0; pointer-events: none; }
+.rset-wrap canvas.pix { cursor: crosshair; }
+.rset-outbox { margin-top: 6px; font-size: 13px; }
+.rset-out { width: 100%; box-sizing: border-box; height: 140px; background: var(--raise-2); color: inherit; border: 1px solid var(--line); border-radius: 4px; font-size: 11px; resize: vertical; }
+#rset-frame-slider { flex: 1; min-width: 100px; }
 @media (max-width: 900px) { .rset-main { grid-template-columns: 1fr; } }
+/* Genesis part of the Jerseys tab (jed-gen.js) */
+.jedg-bar { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin-bottom: 4px; font-size: 13px; }
+.jedg-pcpane { display: flex; flex-direction: column; flex: 1 1 auto !important; min-height: 0; }
+.jedg-pcpane > * { flex: none; }
+.jedg-pcpane[hidden], .jedg-pane[hidden] { display: none; }
+.jedg-pane { overflow: auto; flex: 1 1 auto !important; min-height: 0; }
+.jedg-figure { margin: 0; display: flex; flex-direction: column; align-items: center; gap: 4px; color: #333; font-size: 12px; flex: none; }
+.jedg-figure[hidden] { display: none; }
+.jed-stage.view-gen .jed-mainwrap, .jed-stage.view-gen .jed-nbs, .jed-stage.view-both .jed-nbs { display: none; }
