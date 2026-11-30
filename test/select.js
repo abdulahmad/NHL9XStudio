@@ -71,7 +71,7 @@ const RULES = [
   { re: /^lib\/pc-rink\.js$/, tests: ['pc-rink', 'browser:jed-ice'], why: 'centre ice .TIL / .MAP format' },
   { re: /^test\/pc-rink\.js$/, tests: ['pc-rink'], why: 'centre ice tests' },
   { re: /^public\/(jed|jed-gen)\.(js|css|html)$/, tests: ['browser:jed', 'browser:jed-ice', 'browser:jed-server', 'browser:rjed'], why: 'jersey editor page' },
-  { re: /^(lib\/roster-jerseys\.js|public\/rjed\.js|test\/fixtures\/roster-set\/)/, tests: ['roster-jerseys', 'browser:rjed'], why: 'roster set jerseys tab' },
+  { re: /^(lib\/roster-jerseys\.js|public\/rjed\.js|public\/frame-pairs\/|tools\/build-frame-pairs\.js|test\/fixtures\/roster-set\/)/, tests: ['roster-jerseys', 'browser:rjed'], why: 'roster set jerseys tab' },
   { re: /^public\/ice\.js$/, tests: ['browser:jed-ice'], why: 'centre ice tab' },
   { re: /^lib\/pc95\.js$/, tests: ['core', 'pc94-shape', 'pc-rink'], why: 'PC QFS/QPP catalog' },
   { re: /^lib\/pc94-[\w-]+\.js$/, tests: ['core', 'pc94-shape'], why: 'NHL 94 PC pack / planar bank' },

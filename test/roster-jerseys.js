@@ -90,21 +90,21 @@ assert.strictEqual(R.setName('Current', '2026-27'), '2026-27 Current');
   const es = R.groupJerseys([set, other]);
   assert.strictEqual(es.length, 7, 'six jerseys, BBB away twice (its colours differ)');
   const home = es.find((e) => e.team === 'AAA' && e.label.startsWith('Home'));
-  assert.strictEqual(home.label, 'Home · 2025-26 to 2026-27'); assert.strictEqual(home.members.length, 2);
+  assert.strictEqual(home.label, 'Home (2025-26 to 2026-27)'); assert.strictEqual(home.members.length, 2);
   const retro = es.find((e) => e.name === 'Retro');
-  assert.strictEqual(retro.label, 'Retro · Alt 1 2026-27, Alt 2 2025-26');
-  assert.strictEqual(es.filter((e) => e.team === 'BBB' && /^Away/.test(e.label)).map((e) => e.label).sort().join('|'), 'Away · 2025-26|Away · 2026-27');
+  assert.strictEqual(retro.label, 'Retro · Alt 1 (2026-27), Alt 2 (2025-26)');
+  assert.strictEqual(es.filter((e) => e.team === 'BBB' && /^Away/.test(e.label)).map((e) => e.label).sort().join('|'), 'Away (2025-26)|Away (2026-27)');
   // one jersey set per season: another set of the same season shares each jersey slot, even with other colours
   const deadline = R.openSet(Object.assign({}, files, { 'rosters.ini': '# 2026-27 Deadline\nname = Deadline\n' }));
   deadline.jerseys[0].pc[0][0] ^= 1;
   const es2 = R.groupJerseys([set, deadline]);
   assert.strictEqual(es2.length, set.jerseys.length, 'each 2026-27 jersey once');
-  assert.ok(es2.every((e) => e.members.length === 2 && e.label.endsWith('2026-27')));
+  assert.ok(es2.every((e) => e.members.length === 2 && e.label.endsWith('(2026-27)')));
   // the built-in seasons: the cartridge's and 1993-94's share a jersey worn alike; the Sega CD's (alone) keeps its own
   const mk = (season, alone) => Object.assign(R.openSet(files), { season, alone });
   const es3 = R.groupJerseys([mk('1992-93-cart'), mk('1992-93-segacd', true), mk('1993-94')]);
   assert.strictEqual(es3.length, 2 * set.jerseys.length);
-  assert.strictEqual(es3.find((e) => e.team === 'AAA' && e.label.startsWith('Home') && e.members.length === 2).label, 'Home · 1992-93 Cartridge to 1993-94');
-  assert.strictEqual(es3.find((e) => e.team === 'AAA' && e.label.startsWith('Home') && e.members.length === 1).label, 'Home · 1992-93 Sega CD');
+  assert.strictEqual(es3.find((e) => e.team === 'AAA' && e.label.startsWith('Home') && e.members.length === 2).label, 'Home (1992-93 Cartridge to 1993-94)');
+  assert.strictEqual(es3.find((e) => e.team === 'AAA' && e.label.startsWith('Home') && e.members.length === 1).label, 'Home (1992-93 Sega CD)');
 }
 console.log('roster-jerseys: PC <-> Genesis, seasons, entries ok');

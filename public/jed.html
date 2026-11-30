@@ -130,7 +130,7 @@
           <button type="button" data-jview="gen" aria-pressed="false" title="This team's NHL 94 Genesis jersey on the cartridge's sprites">Genesis</button>
           <button type="button" data-jview="both" aria-pressed="false" title="PC and Genesis side by side">Both</button>
         </div>
-        <label id="jedg-frame-row" hidden>Genesis frame <input type="number" id="jedg-frame" min="1" value="1"></label>
+        <label id="jedg-frame-row" hidden><input type="checkbox" id="jedg-follow" checked> Follow PC frame · Genesis frame <input type="number" id="jedg-frame" min="1" value="1"></label>
       </div>
       <div class="jed-stage" id="jed-stage"><div id="jed-left" class="jed-nbs"></div><span class="jed-mainwrap" id="jed-mainwrap"><canvas id="jed-canvas" width="1" height="1" title="Click a jersey pixel to give its spot the selected colour"></canvas><canvas id="jed-overlay" width="1" height="1" aria-hidden="true"></canvas></span><div id="jed-right" class="jed-nbs"></div><figure id="jedg-figure" class="jedg-figure" hidden><span class="rset-wrap main"><canvas id="jedg-canvas" class="pix"></canvas><canvas id="jedg-overlay" class="ov"></canvas></span><figcaption id="jedg-cap"></figcaption></figure><p id="jed-empty" class="jed-empty">No sprites loaded. Click <b>Open game folder…</b> and pick your NHL 94 PC or NHL 95 PC install: the editor reads <span class="mono">HOMEPALS.BIN</span>, <span class="mono">AWAYPALS.BIN</span> and the player sheets <span class="mono">000_049.PPV</span> … <span class="mono">11001149.PPV</span>. The palette editor works without them.</p></div>
       <div id="jed-split" class="jed-split" role="separator" aria-orientation="horizontal" aria-label="Resize the frame grid" title="Drag to resize the frame grid"></div>
@@ -319,7 +319,7 @@
       <h2>Preview <span class="muted" id="rset-preview-note"></span></h2>
       <div class="jed-frame-bar">
         <button type="button" id="rset-prev" class="ghost-btn" aria-label="Previous frame">◀</button>
-        <label><span id="rset-frame-game">PC</span> frame <input type="number" id="rset-frame" min="0" value="0"></label>
+        <label>Frame <input type="text" id="rset-frame" size="16" spellcheck="false" title="94G:12, PC:369 or 93G:353 (94G and 93G from 1, PC from 0), then Enter"></label>
         <button type="button" id="rset-next" class="ghost-btn" aria-label="Next frame">▶</button>
         <input type="range" id="rset-frame-slider" min="0" value="0" aria-label="Frame">
         <label>Scale <input type="range" id="rset-scale" min="1" max="20" step="1" value="8"> <output id="rset-scale-val" class="mono">8×</output></label>

@@ -39,10 +39,10 @@ withBrowser('rjed', async ({ url, newPage }) => {
   assert.ok(await page.isVisible('#rset-main'));
   assert.ok(await page.isHidden('main.jed-main'));
   await page.setInputFiles('#rset-folder', SET);
-  await page.waitForSelector('#rset-list .item');
+  await page.waitForSelector('#rset-list .item[data-id^="2026-27"]'); // (the built-in seasons can be listed first, from a ROM)
   const SETS = '#rset-list .item:not([data-id^="1992-93"]):not([data-id^="1993-94"])'; // (the built-in seasons too when a ROM is found)
   assert.strictEqual(await page.locator(SETS).count(), 6);
-  assert.match(await page.textContent('#rset-list'), /Home · 2026-27/);
+  assert.match(await page.textContent('#rset-list'), /Home \(2026-27\)/);
   assert.strictEqual(await page.locator('#rset-crest .rset-cell').count(), 20);
   assert.match(await page.textContent('#rset-count'), /nothing edited/);
 
@@ -102,7 +102,7 @@ withBrowser('rjed', async ({ url, newPage }) => {
     await window.JedRosterSets.openFolder(list);
   }, [['a', setFiles().map((f) => ({ name: f.name, bytes: [...f.buffer] }))], ['b', setFiles('2025-26').map((f) => ({ name: f.name, bytes: [...f.buffer] }))]]);
   assert.strictEqual(await page.locator(SETS).count(), 6, 'each jersey once');
-  assert.match(await page.textContent('#rset-list'), /Home · 2025-26 to 2026-27/);
+  assert.match(await page.textContent('#rset-list'), /Home \(2025-26 to 2026-27\)/);
   await page.locator('#rset-list .item', { hasText: 'Home' }).nth(1).click(); // BBB home
   await page.locator('.rset-partname', { hasText: 'Helmet' }).click({ button: 'right' });
   await page.fill('#rset-hex', '102030');
@@ -120,5 +120,15 @@ withBrowser('rjed', async ({ url, newPage }) => {
   // view switch and frame bar exist without sprites
   await page.click('[data-rview="gen"]'); assert.match(await page.textContent('#rset-stage'), /NHL 94 ROM/);
   await page.click('[data-rview="both"]');
+
+  // one frame list: 94G frames with their PC frame, then 93G's own, then the PC's own; PC:369 (the anthem, its backport) first shown
+  await page.uncheck('#rset-skip-empty');
+  const labels = await page.evaluate(() => window.JedRosterSets.frames().map((x) => x.label));
+  assert.strictEqual(labels[0], '94G:1 · PC:0');
+  const i93 = labels.indexOf('93G:353'), iPc = labels.indexOf('PC:369');
+  assert.ok(i93 > 0 && iPc > i93 && labels.slice(0, i93).every((l) => l.startsWith('94G:')), 'order: 94G, 93G, PC');
+  assert.strictEqual(await page.inputValue('#rset-frame'), 'PC:369');
+  await page.fill('#rset-frame', '94G:12'); await page.press('#rset-frame', 'Enter');
+  assert.strictEqual(await page.inputValue('#rset-frame'), '94G:12 · PC:11');
   if (process.env.NHL_RJED_SHOT) await page.screenshot({ path: process.env.NHL_RJED_SHOT, fullPage: true });
 });

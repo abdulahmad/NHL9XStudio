@@ -93,14 +93,18 @@
     fig.hidden = G.view === 'pc';
     if (fig.hidden) return;
     const cv = $('jedg-canvas'), cap = $('jedg-cap');
-    let f = null; try { f = G.sheet ? Nhl92Anim.renderFrame(G.sheet, G.frame) : null; } catch (e) { f = null; }
+    // Follow PC frame (on): the Genesis picture of the PC frame shown (the frame-pairs list: its 94G frame, or the backport's)
+    const RS = window.JedRosterSets, follow = $('jedg-follow').checked && RS && X.state.frame ? RS.genForPc(X.state.frame - 1) : null;
+    if (follow && follow.g) G.frame = follow.g;
+    $('jedg-frame').disabled = Boolean(follow);
+    let f = null; try { f = follow && follow.back ? follow.back : G.sheet ? Nhl92Anim.renderFrame(G.sheet, G.frame) : null; } catch (e) { f = null; }
     if (!f || !f.width || !w) { cv.width = 1; cv.height = 1; cap.textContent = !G.rom ? 'Genesis: open your NHL 94 ROM' : !w ? 'Genesis: no ' + (c ? c.code : 'team') + ' in the NHL 94 ROM' : 'Genesis: empty frame'; return; }
     const pal = R.genPalette(G.sheet.combined, w), scale = Number($('jed-scale').value);
     cv.width = f.width; cv.height = f.height; cv.style.width = f.width * scale + 'px'; cv.style.height = f.height * scale + 'px';
     const ctx = cv.getContext('2d'), img = ctx.createImageData(f.width, f.height);
     for (let i = 0; i < f.pixels.length; i++) { const v = f.pixels[i]; if (!v) continue; const col = pal[v]; img.data.set([col[0], col[1], col[2], 255], i * 4); }
     ctx.putImageData(img, 0, 0); cv._f = f;
-    cap.textContent = 'Genesis · ' + c.code + ' ' + c.side + ' · frame ' + G.frame;
+    cap.textContent = 'Genesis · ' + c.code + ' ' + c.side + ' · ' + (follow ? follow.label : '94G:' + G.frame); $('jedg-frame').value = String(G.frame);
     $('jedg-frame').max = String(G.sheet.numFrames);
     drawOverlay();
   }
@@ -114,9 +118,10 @@
 
   function wire() {
     document.querySelectorAll('[data-jedit]').forEach((b) => b.addEventListener('click', X.guard(async () => { G.edit = b.dataset.jedit; render(); if (G.edit === 'gen') { await findRom(); render(); } })));
-    document.querySelectorAll('[data-jview]').forEach((b) => b.addEventListener('click', X.guard(async () => { G.view = b.dataset.jview; render(); if (G.view !== 'pc') { await findRom(); render(); } })));
+    document.querySelectorAll('[data-jview]').forEach((b) => b.addEventListener('click', X.guard(async () => { G.view = b.dataset.jview; render(); if (G.view !== 'pc') { await findRom(); if (window.JedRosterSets) await window.JedRosterSets.loadPairs(); render(); } })));
     $('jedg-open-rom').addEventListener('click', () => { $('jedg-rom-file').value = ''; $('jedg-rom-file').click(); });
     $('jedg-rom-file').addEventListener('change', X.guard(async (e) => { const f = e.target.files[0]; if (!f) return; G.rom = null; G.sheet = null; try { await tryRom(new Uint8Array(await f.arrayBuffer()), f.name); } finally { render(); } }));
+    $('jedg-follow').addEventListener('change', () => renderFrame());
     $('jedg-frame').addEventListener('change', (e) => { const n = Math.floor(Number(e.target.value)); if (G.sheet && n >= 1 && n <= G.sheet.numFrames) { G.frame = n; renderFrame(); } });
     ['r', 'g', 'b'].forEach((k, i) => {
       const set = (v) => { const w = words(); if (!w) return; const x = Math.max(0, Math.min(7, Number(v) || 0)) * 2; setColour((w[G.sel] & ~(0xF << (4 * i))) | (x << (4 * i))); };
