@@ -1,6 +1,13 @@
 {
   "releases": [
     {
+      "version": "1.60.3",
+      "date": "2026-11-30",
+      "changes": [
+        "Roster set jerseys: a 1992-93 jersey the cartridge and the Sega CD share is one entry, Home (1992-93 to 1993-94), exported as cartridge lines the Sega CD takes too. Sega CD differs gives the Sega CD its own copy of a jersey to edit (exported as 1992-93-segacd lines over the cartridge's); Same as cartridge drops it again"
+      ]
+    },
+    {
       "version": "1.60.2",
       "date": "2026-11-30",
       "changes": [
