@@ -348,6 +348,12 @@
     if (!b.f) { const bin = atob(b[4]), px = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) px[i] = bin.charCodeAt(i); b.f = { width: b[0], height: b[1], pixels: px }; }
     return b.f;
   };
+  /** frame f flipped left to right (m set), else f */
+  function mirror(f, m) {
+    if (!m || !f || !f.width) return f;
+    if (!f._mir) { const px = new Uint8Array(f.pixels.length); for (let y = 0; y < f.height; y++) for (let x = 0; x < f.width; x++) px[y * f.width + x] = f.pixels[y * f.width + f.width - 1 - x]; f._mir = Object.assign({}, f, { pixels: px }); }
+    return f._mir;
+  }
   const g93Frame = (n) => { try { return FP.rom93 ? NhlRom93.decode(FP.rom93, n) : null; } catch (e) { return null; } };
   /** every pair: { key, label, gen(), pc() } */
   function allPairs() {
@@ -355,7 +361,7 @@
     const out = [];
     for (const [g, p] of P.g94) out.push({ key: 'g' + g + (p >= 0 ? 'p' + p : ''), label: '94G:' + g + (p >= 0 ? ' PC:' + p : ''), gen: () => genFrameOf(g), pc: () => (p >= 0 ? pcFrameOf(p + 1) : FP.x94.get(g) || null) });
     for (const n of P.g93) out.push({ key: 'h' + n, label: '93G:' + n, gen: () => g93Frame(n), pc: () => FP.x93.get(n) || null });
-    for (const p of P.pc) out.push({ key: 'p' + p, label: 'PC:' + p, gen: () => backFrame(p), pc: () => pcFrameOf(p + 1) });
+    for (const [p, g, mir] of P.pc) out.push({ key: 'p' + p, label: 'PC:' + p, gen: () => (g > 0 ? mirror(genFrameOf(g), mir) : backFrame(p)), pc: () => pcFrameOf(p + 1) });
     return out;
   }
   const has = (f) => Boolean(f && f.width && f.height);
@@ -651,6 +657,7 @@
   function genForPc(p) {
     const P = FP.pairs; if (!P) return null;
     const m = P.g94.find((x) => x[1] === p); if (m) return { label: '94G:' + m[0] + ' PC:' + p, g: m[0] };
+    const o = P.pc.find((x) => x[0] === p); if (o && o[1] > 0) return { label: 'PC:' + p + ' · 94G:' + o[1], g: o[1] };
     const b = backFrame(p); return b ? { label: 'PC:' + p + ' · backport', back: b } : null;
   }
   window.JedRosterSets = { frames, loadPairs, genForPc, state: T, openFolder, tab, exportText, setEdit, setView };

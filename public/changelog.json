@@ -7,7 +7,8 @@
         "Roster set jerseys: with both NHL 94 PC and NHL 95 PC on the server, the tab switches the page to NHL 95 PC, whose sprites and records the roster sets' PC side uses (it stayed on NHL 94 PC and showed no PC jerseys)",
         "Roster set jerseys: the note for a jersey without PC colours no longer spills over the crest buttons",
         "Roster set jerseys: a jersey you looked at before the NHL 95 PC files or the ROM were in gets its PC and Genesis colours when they arrive (it kept showing No PC row)",
-        "Frame strip: the thumbnails draw from the other game when the one being edited has no picture yet, and each caption is one line (94G:12 PC:11)"
+        "Frame strip: the thumbnails draw from the other game when the one being edited has no picture yet, and each caption is one line (94G:12 PC:11)",
+        "Frame list: each Genesis frame once, in order, with the PC frame of its slot; the PC's other redraws of a Genesis frame (a referee, a mirrored look-alike) move to the PC frames at the end"
       ]
     },
     {

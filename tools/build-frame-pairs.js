@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /* Builds public/frame-pairs/ from an EA-NHL-Tools checkout (NHL-exclusive-sprites-PC-colors, Abdul's art and maps):
- *   pairs.json    the jersey editors' combined frame list: each NHL 94 Genesis frame with its NHL 95 PC frame(s)
+ *   pairs.json    the jersey editors' combined frame list: each NHL 94 Genesis frame once with its NHL 95 PC frame
  *                 (docs/coverage/map_pc_frame_to_genesis.csv, "94G native"), NHL 93's frames 94 does not have
  *                 (map_g93_frame.csv, "[93G-only]": the fights), and the PC frames the cartridge never had (the backport's)
  *   backport.json the backport (pc_to_genesis_backport: the PC's poses redrawn in the cartridge's style), decoded as
@@ -40,15 +40,19 @@ for (const r of pcRows) {
     byG.get(g).push({ pc, mirrored: r.g94_mirrored === 'True' });
   } else if (r.genesis_source === 'backport') pcOnly.push(pc);
 }
-const g94 = [];
+// one entry per 94G frame: its PC frame is the one in the same slot (the PC's numbers are the cartridge's less one, less nine
+// after the goalie's ready frames: the nearest), the PC's other redraws of that frame (a referee, a mirrored look-alike) go
+// with the PC's own frames, drawn on the Genesis side by that 94G frame
+const g94 = [], pcAlso = [];
 const lastG = Math.max(...g94Rows.map((r) => Number(r.g94_frame)));
 for (let g = 1; g <= lastG; g++) {
-  const l = (byG.get(g) || []).sort((a, b) => a.mirrored - b.mirrored || a.pc - b.pc);
-  if (!l.length) g94.push([g, -1]);
-  else for (const p of l) g94.push([g, p.pc]);
+  const l = (byG.get(g) || []).sort((a, b) => a.mirrored - b.mirrored || Math.min(Math.abs(a.pc - (g - 1)), Math.abs(a.pc - (g - 10))) - Math.min(Math.abs(b.pc - (g - 1)), Math.abs(b.pc - (g - 10))) || a.pc - b.pc);
+  g94.push([g, l.length ? l[0].pc : -1]);
+  for (const p of l.slice(1)) pcAlso.push([p.pc, g, p.mirrored ? 1 : 0]);
 }
 const g93 = g93Rows.filter((r) => /\[93G-only\]/.test(r.genesis_source)).map((r) => Number(r.g93_frame));
-fs.writeFileSync(path.join(OUT, 'pairs.json'), JSON.stringify({ g94, g93, pc: pcOnly.sort((a, b) => a - b) }) + '\n');
+const pc = pcOnly.map((p) => [p, -1, 0]).concat(pcAlso).sort((a, b) => a[0] - b[0]);
+fs.writeFileSync(path.join(OUT, 'pairs.json'), JSON.stringify({ g94, g93, pc }) + '\n');
 
 // ---- the backport, decoded ----
 const B = path.join(X, 'pc_to_genesis_backport');
