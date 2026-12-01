@@ -345,9 +345,17 @@
   }
   const backFrame = (pc) => {
     const b = FP.back[pc]; if (!b) return null;
-    if (!b.f) { const bin = atob(b[4]), px = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) px[i] = bin.charCodeAt(i); b.f = { width: b[0], height: b[1], pixels: px }; }
+    if (!b.f) { const bin = atob(b[4]), px = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) px[i] = bin.charCodeAt(i); b.f = { width: b[0], height: b[1], pixels: px, offsetX: b[2], offsetY: b[3] }; }
     return b.f;
   };
+  /** the row of frame f's 0,0 point (its origin): a Genesis frame's offsetY, a PC picture's SPIT y offset, NHL 93's -y0 */
+  function originY(f) {
+    if (!f) return 0;
+    if (Number.isFinite(f.offsetY)) return f.offsetY;
+    if (Number.isFinite(f.yOffset)) return f.yOffset;
+    if (Number.isFinite(f.y0)) return -f.y0;
+    return 0;
+  }
   const g93Frame = (n) => { try { return FP.rom93 ? NhlRom93.decode(FP.rom93, n) : null; } catch (e) { return null; } };
   /** every pair: { key, label, gen(), pc() } */
   function allPairs() {
@@ -393,7 +401,7 @@
         : 'Genesis: ' + (x && x.key[0] === 'h' && !FP.rom93 ? 'open your NHLPA 93 ROM (in the game folder, or on the Fight colours tab)' : T.gen ? 'no picture' : 'open your NHL 94 ROM'));
       fig.appendChild(cap); return fig;
     }
-    const wrap = document.createElement('div'); wrap.className = 'rset-wrap' + (live ? ' main' : '');
+    const wrap = document.createElement('div'); wrap.className = 'rset-wrap' + (live ? ' main' : ''); wrap._oy = originY(f) * scale;
     const cv = document.createElement('canvas'); cv.className = 'pix'; paint(cv, f, g === 'pc' ? pcColour(pal) : genColour(pal), scale);
     wrap.appendChild(cv);
     if (live) {
@@ -458,6 +466,9 @@
       if (before) box.appendChild(bigFrame(gg, orig(e), Math.max(1, Math.round(scale * 0.6)), false, 'before'));
       box.appendChild(bigFrame(gg, now(e), scale, true, before ? 'now' : ''));
     }
+    // line the frames up on their 0,0 point: the same row of pixels for all of them
+    const wraps = [...box.querySelectorAll('.rset-wrap')], top = Math.max(0, ...wraps.map((w) => w._oy || 0));
+    for (const w of wraps) w.style.marginTop = (top - (w._oy || 0)) + 'px';
     drawOverlays();
     const strip = $('rset-strip');
     for (const t of strip.children) {
