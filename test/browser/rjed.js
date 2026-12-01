@@ -124,11 +124,11 @@ withBrowser('rjed', async ({ url, newPage }) => {
   // one frame list: 94G frames with their PC frame, then 93G's own, then the PC's own; PC:369 (the anthem, its backport) first shown
   await page.uncheck('#rset-skip-empty');
   const labels = await page.evaluate(() => window.JedRosterSets.frames().map((x) => x.label));
-  assert.strictEqual(labels[0], '94G:1 · PC:0');
+  assert.strictEqual(labels[0], '94G:1 PC:0');
   const i93 = labels.indexOf('93G:353'), iPc = labels.indexOf('PC:369');
   assert.ok(i93 > 0 && iPc > i93 && labels.slice(0, i93).every((l) => l.startsWith('94G:')), 'order: 94G, 93G, PC');
   assert.strictEqual(await page.inputValue('#rset-frame'), 'PC:369');
   await page.fill('#rset-frame', '94G:12'); await page.press('#rset-frame', 'Enter');
-  assert.strictEqual(await page.inputValue('#rset-frame'), '94G:12 · PC:11');
+  assert.strictEqual(await page.inputValue('#rset-frame'), '94G:12 PC:11');
   if (process.env.NHL_RJED_SHOT) await page.screenshot({ path: process.env.NHL_RJED_SHOT, fullPage: true });
 });

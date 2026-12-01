@@ -64,6 +64,12 @@
   function regroup() {
     T.classic = classicSets();
     T.entries = R.groupJerseys(allSets());
+    // (a jersey looked at before the PC records or the ROM came has no PC or Genesis colours yet in its working copy: give it them)
+    for (const e of T.entries) {
+      const c = T.edits.get(e.id), j = first(e); if (!c) continue;
+      if (!c.pc && j.pc) c.pc = j.pc.map((x) => x.slice());
+      if (!c.gen && j.gen) c.gen = j.gen.slice();
+    }
     if (!cur()) T.entry = T.entries.length ? T.entries[0].id : null;
   }
   /**
@@ -347,7 +353,7 @@
   function allPairs() {
     const P = FP.pairs; if (!P) return [];
     const out = [];
-    for (const [g, p] of P.g94) out.push({ key: 'g' + g + (p >= 0 ? 'p' + p : ''), label: '94G:' + g + (p >= 0 ? ' · PC:' + p : ''), gen: () => genFrameOf(g), pc: () => (p >= 0 ? pcFrameOf(p + 1) : FP.x94.get(g) || null) });
+    for (const [g, p] of P.g94) out.push({ key: 'g' + g + (p >= 0 ? 'p' + p : ''), label: '94G:' + g + (p >= 0 ? ' PC:' + p : ''), gen: () => genFrameOf(g), pc: () => (p >= 0 ? pcFrameOf(p + 1) : FP.x94.get(g) || null) });
     for (const n of P.g93) out.push({ key: 'h' + n, label: '93G:' + n, gen: () => g93Frame(n), pc: () => FP.x93.get(n) || null });
     for (const p of P.pc) out.push({ key: 'p' + p, label: 'PC:' + p, gen: () => backFrame(p), pc: () => pcFrameOf(p + 1) });
     return out;
@@ -466,8 +472,12 @@
   /** the strip's thumbnails: the game being edited when it is shown, else the one shown */
   const thumbGame = () => (T.view === 'both' ? T.edit : T.view);
   function paintThumb(t) {
-    const g = t.dataset.game, x = frames().find((y) => y.key === t.dataset.frame), f = x && x[g](), col = thumbColour(g);
-    if (has(f) && col) paint(t.querySelector('canvas'), f, col, 0);
+    // (the game being edited when it can draw this frame, else the other: a thumb is never blank while either has a picture)
+    const x = frames().find((y) => y.key === t.dataset.frame); if (!x) return;
+    for (const g of [t.dataset.game, t.dataset.game === 'pc' ? 'gen' : 'pc']) {
+      const f = x[g](), col = thumbColour(g);
+      if (has(f) && col) { paint(t.querySelector('canvas'), f, col, 0); return; }
+    }
   }
   function buildStrip() {
     const strip = $('rset-strip'), g = thumbGame(), list = frames(); strip.innerHTML = ''; strip.dataset.game = g; strip.dataset.key = framesCache.key;
@@ -477,7 +487,7 @@
       const t = document.createElement('button'); t.type = 'button'; t.className = 'jed-thumb'; t.dataset.frame = x.key; t.dataset.game = g;
       t.title = x.label; t.setAttribute('aria-selected', String(x.key === T.frame));
       const c = document.createElement('canvas'); c.width = 1; c.height = 1;
-      const cap = document.createElement('span'); cap.textContent = x.label;
+      const cap = document.createElement('span'); cap.className = 'rset-thumbcap'; cap.textContent = x.label;
       t.append(c, cap); t.addEventListener('click', () => setFrame(x.key));
       strip.appendChild(t); thumbObserver.observe(t);
     }
@@ -640,7 +650,7 @@
   /** the Genesis picture paired with PC frame p (0-based): { label, g } a 94G frame, { label, back } the backport's, or null */
   function genForPc(p) {
     const P = FP.pairs; if (!P) return null;
-    const m = P.g94.find((x) => x[1] === p); if (m) return { label: '94G:' + m[0] + ' · PC:' + p, g: m[0] };
+    const m = P.g94.find((x) => x[1] === p); if (m) return { label: '94G:' + m[0] + ' PC:' + p, g: m[0] };
     const b = backFrame(p); return b ? { label: 'PC:' + p + ' · backport', back: b } : null;
   }
   window.JedRosterSets = { frames, loadPairs, genForPc, state: T, openFolder, tab, exportText, setEdit, setView };
