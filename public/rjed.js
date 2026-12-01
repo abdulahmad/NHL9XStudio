@@ -64,6 +64,12 @@
   function regroup() {
     T.classic = classicSets();
     T.entries = R.groupJerseys(allSets());
+    // (a jersey looked at before the PC records or the ROM came has no PC or Genesis colours yet in its working copy: give it them)
+    for (const e of T.entries) {
+      const c = T.edits.get(e.id), j = first(e); if (!c) continue;
+      if (!c.pc && j.pc) c.pc = j.pc.map((x) => x.slice());
+      if (!c.gen && j.gen) c.gen = j.gen.slice();
+    }
     if (!cur()) T.entry = T.entries.length ? T.entries[0].id : null;
   }
   /**
@@ -229,7 +235,8 @@
   const same = (a, b) => R.hex6(a) === R.hex6(b);
   function renderCrest() {
     const box = $('rset-crest'); box.innerHTML = ''; const e = cur();
-    if (!e || !now(e).pc) { box.textContent = e ? 'No PC row for this jersey.' : ''; return; }
+    box.classList.toggle('empty', !e || !now(e).pc);
+    if (!e || !now(e).pc) { box.textContent = e ? 'No PC colours for this jersey: open your NHL 95 PC game folder (or pick NHL 95 PC at the top).' : ''; return; }
     const c = now(e).pc, o = orig(e).pc;
     R.CREST.forEach((row, r) => row.forEach((v, k) => {
       const i = r * 5 + k, b = document.createElement('button'); b.type = 'button'; b.className = 'rset-cell';
@@ -338,17 +345,25 @@
   }
   const backFrame = (pc) => {
     const b = FP.back[pc]; if (!b) return null;
-    if (!b.f) { const bin = atob(b[4]), px = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) px[i] = bin.charCodeAt(i); b.f = { width: b[0], height: b[1], pixels: px }; }
+    if (!b.f) { const bin = atob(b[4]), px = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) px[i] = bin.charCodeAt(i); b.f = { width: b[0], height: b[1], pixels: px, offsetX: b[2], offsetY: b[3] }; }
     return b.f;
   };
+  /** the row of frame f's 0,0 point (its origin): a Genesis frame's offsetY, a PC picture's SPIT y offset, NHL 93's -y0 */
+  function originY(f) {
+    if (!f) return 0;
+    if (Number.isFinite(f.offsetY)) return f.offsetY;
+    if (Number.isFinite(f.yOffset)) return f.yOffset;
+    if (Number.isFinite(f.y0)) return -f.y0;
+    return 0;
+  }
   const g93Frame = (n) => { try { return FP.rom93 ? NhlRom93.decode(FP.rom93, n) : null; } catch (e) { return null; } };
   /** every pair: { key, label, gen(), pc() } */
   function allPairs() {
     const P = FP.pairs; if (!P) return [];
     const out = [];
-    for (const [g, p] of P.g94) out.push({ key: 'g' + g + (p >= 0 ? 'p' + p : ''), label: '94G:' + g + (p >= 0 ? ' · PC:' + p : ''), gen: () => genFrameOf(g), pc: () => (p >= 0 ? pcFrameOf(p + 1) : FP.x94.get(g) || null) });
+    for (const [g, p] of P.g94) out.push({ key: 'g' + g + (p >= 0 ? 'p' + p : ''), label: '94G:' + g + (p >= 0 ? ' PC:' + p : ''), gen: () => genFrameOf(g), pc: () => (p >= 0 ? pcFrameOf(p + 1) : FP.x94.get(g) || null) });
     for (const n of P.g93) out.push({ key: 'h' + n, label: '93G:' + n, gen: () => g93Frame(n), pc: () => FP.x93.get(n) || null });
-    for (const p of P.pc) out.push({ key: 'p' + p, label: 'PC:' + p, gen: () => backFrame(p), pc: () => pcFrameOf(p + 1) });
+    for (const [p] of P.pc) out.push({ key: 'p' + p, label: 'PC:' + p, gen: () => backFrame(p), pc: () => pcFrameOf(p + 1) }); // (a PC-only frame: no 94G frame, the backport's when it has one)
     return out;
   }
   const has = (f) => Boolean(f && f.width && f.height);
@@ -386,7 +401,7 @@
         : 'Genesis: ' + (x && x.key[0] === 'h' && !FP.rom93 ? 'open your NHLPA 93 ROM (in the game folder, or on the Fight colours tab)' : T.gen ? 'no picture' : 'open your NHL 94 ROM'));
       fig.appendChild(cap); return fig;
     }
-    const wrap = document.createElement('div'); wrap.className = 'rset-wrap' + (live ? ' main' : '');
+    const wrap = document.createElement('div'); wrap.className = 'rset-wrap' + (live ? ' main' : ''); wrap._oy = originY(f) * scale;
     const cv = document.createElement('canvas'); cv.className = 'pix'; paint(cv, f, g === 'pc' ? pcColour(pal) : genColour(pal), scale);
     wrap.appendChild(cv);
     if (live) {
@@ -451,6 +466,9 @@
       if (before) box.appendChild(bigFrame(gg, orig(e), Math.max(1, Math.round(scale * 0.6)), false, 'before'));
       box.appendChild(bigFrame(gg, now(e), scale, true, before ? 'now' : ''));
     }
+    // line the frames up on their 0,0 point: the same row of pixels for all of them
+    const wraps = [...box.querySelectorAll('.rset-wrap')], top = Math.max(0, ...wraps.map((w) => w._oy || 0));
+    for (const w of wraps) w.style.marginTop = (top - (w._oy || 0)) + 'px';
     drawOverlays();
     const strip = $('rset-strip');
     for (const t of strip.children) {
@@ -465,8 +483,12 @@
   /** the strip's thumbnails: the game being edited when it is shown, else the one shown */
   const thumbGame = () => (T.view === 'both' ? T.edit : T.view);
   function paintThumb(t) {
-    const g = t.dataset.game, x = frames().find((y) => y.key === t.dataset.frame), f = x && x[g](), col = thumbColour(g);
-    if (has(f) && col) paint(t.querySelector('canvas'), f, col, 0);
+    // (the game being edited when it can draw this frame, else the other: a thumb is never blank while either has a picture)
+    const x = frames().find((y) => y.key === t.dataset.frame); if (!x) return;
+    for (const g of [t.dataset.game, t.dataset.game === 'pc' ? 'gen' : 'pc']) {
+      const f = x[g](), col = thumbColour(g);
+      if (has(f) && col) { paint(t.querySelector('canvas'), f, col, 0); return; }
+    }
   }
   function buildStrip() {
     const strip = $('rset-strip'), g = thumbGame(), list = frames(); strip.innerHTML = ''; strip.dataset.game = g; strip.dataset.key = framesCache.key;
@@ -476,7 +498,7 @@
       const t = document.createElement('button'); t.type = 'button'; t.className = 'jed-thumb'; t.dataset.frame = x.key; t.dataset.game = g;
       t.title = x.label; t.setAttribute('aria-selected', String(x.key === T.frame));
       const c = document.createElement('canvas'); c.width = 1; c.height = 1;
-      const cap = document.createElement('span'); cap.textContent = x.label;
+      const cap = document.createElement('span'); cap.className = 'rset-thumbcap'; cap.textContent = x.label;
       t.append(c, cap); t.addEventListener('click', () => setFrame(x.key));
       strip.appendChild(t); thumbObserver.observe(t);
     }
@@ -510,13 +532,20 @@
   function setEdit(m) { T.edit = m; if (m === 'gen' && T.sel.kind !== 'gen') T.sel = { kind: 'gen', n: 12 }; if (m === 'pc' && T.sel.kind === 'gen') T.sel = { kind: 'part', part: 'body' }; renderPalette(); renderPreview(false); }
   function setView(v) { T.view = v; renderPalette(); renderPreview(false); }
 
+  /** until the game files the 95 PC switch asked for are in (X.loaded runs), at most 20 s */
+  function waitLoaded() {
+    return new Promise((res) => { const t = setTimeout(res, 20000); X.loaded.push(() => { clearTimeout(t); res(); }); });
+  }
   function tab(on) {
     $('tab-rset').setAttribute('aria-selected', String(on));
     $('rset-main').hidden = !on;
     if (on) {
       for (const id of ['tab-jerseys', 'tab-ice', 'tab-fight']) $(id).setAttribute('aria-selected', 'false');
       document.querySelector('main.jed-main').hidden = true; $('ice-main').hidden = true; $('fight-main').hidden = true;
-      X.guard(async () => { await findRom94(); await loadPairs(); regroup(); framesCache.key = ''; buildStrip(); renderAll(); })();
+      X.guard(async () => {
+        // (the roster sets' PC side is NHL 95 PC's: with the server's 94 and 95 PC both there, switch to 95 PC)
+        const b95 = $('jed-game-95'); if (st().game !== '95' && b95 && !b95.hidden && !$('jed-game').hidden) { b95.click(); await waitLoaded(); }
+        await findRom94(); await loadPairs(); regroup(); framesCache.key = ''; buildStrip(); renderAll(); })();
       if (!T.sets.length) X.status('Open roster sets (NHL94Genesis-C-Port mods/rosters-modern/sets) to edit their jerseys; the 1992-93 and 1993-94 ones come from your NHL 94 ROM and NHL 95 PC folder');
     }
   }
@@ -632,7 +661,7 @@
   /** the Genesis picture paired with PC frame p (0-based): { label, g } a 94G frame, { label, back } the backport's, or null */
   function genForPc(p) {
     const P = FP.pairs; if (!P) return null;
-    const m = P.g94.find((x) => x[1] === p); if (m) return { label: '94G:' + m[0] + ' · PC:' + p, g: m[0] };
+    const m = P.g94.find((x) => x[1] === p); if (m) return { label: '94G:' + m[0] + ' PC:' + p, g: m[0] };
     const b = backFrame(p); return b ? { label: 'PC:' + p + ' · backport', back: b } : null;
   }
   window.JedRosterSets = { frames, loadPairs, genForPc, state: T, openFolder, tab, exportText, setEdit, setView };

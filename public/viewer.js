@@ -738,7 +738,8 @@ function paintStage() {
   }
   const fit = viewScale(cssW, cssH, 46, 64);
   const picture = frame.picture || state.mode === 'image';
-  const base = picture ? Math.min(8, fit) : Math.min(state.scale, fit);
+  // a sprite is drawn at the Scale asked for (drag to pan when it no longer fits); a picture starts at its fit
+  const base = picture ? Math.min(8, fit) : state.scale;
   const zoom = picture ? Math.pow(2, (Math.min(state.scale, 12) - 8) / 2) : 1;
   // Dragging pans the picture; the offset starts over when another item is picked.
   if (pan.key !== seq.key) { pan.key = seq.key; pan.x = 0; pan.y = 0; }
