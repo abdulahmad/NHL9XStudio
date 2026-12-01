@@ -229,7 +229,8 @@
   const same = (a, b) => R.hex6(a) === R.hex6(b);
   function renderCrest() {
     const box = $('rset-crest'); box.innerHTML = ''; const e = cur();
-    if (!e || !now(e).pc) { box.textContent = e ? 'No PC row for this jersey.' : ''; return; }
+    box.classList.toggle('empty', !e || !now(e).pc);
+    if (!e || !now(e).pc) { box.textContent = e ? 'No PC colours for this jersey: open your NHL 95 PC game folder (or pick NHL 95 PC at the top).' : ''; return; }
     const c = now(e).pc, o = orig(e).pc;
     R.CREST.forEach((row, r) => row.forEach((v, k) => {
       const i = r * 5 + k, b = document.createElement('button'); b.type = 'button'; b.className = 'rset-cell';
@@ -510,13 +511,20 @@
   function setEdit(m) { T.edit = m; if (m === 'gen' && T.sel.kind !== 'gen') T.sel = { kind: 'gen', n: 12 }; if (m === 'pc' && T.sel.kind === 'gen') T.sel = { kind: 'part', part: 'body' }; renderPalette(); renderPreview(false); }
   function setView(v) { T.view = v; renderPalette(); renderPreview(false); }
 
+  /** until the game files the 95 PC switch asked for are in (X.loaded runs), at most 20 s */
+  function waitLoaded() {
+    return new Promise((res) => { const t = setTimeout(res, 20000); X.loaded.push(() => { clearTimeout(t); res(); }); });
+  }
   function tab(on) {
     $('tab-rset').setAttribute('aria-selected', String(on));
     $('rset-main').hidden = !on;
     if (on) {
       for (const id of ['tab-jerseys', 'tab-ice', 'tab-fight']) $(id).setAttribute('aria-selected', 'false');
       document.querySelector('main.jed-main').hidden = true; $('ice-main').hidden = true; $('fight-main').hidden = true;
-      X.guard(async () => { await findRom94(); await loadPairs(); regroup(); framesCache.key = ''; buildStrip(); renderAll(); })();
+      X.guard(async () => {
+        // (the roster sets' PC side is NHL 95 PC's: with the server's 94 and 95 PC both there, switch to 95 PC)
+        const b95 = $('jed-game-95'); if (st().game !== '95' && b95 && !b95.hidden && !$('jed-game').hidden) { b95.click(); await waitLoaded(); }
+        await findRom94(); await loadPairs(); regroup(); framesCache.key = ''; buildStrip(); renderAll(); })();
       if (!T.sets.length) X.status('Open roster sets (NHL94Genesis-C-Port mods/rosters-modern/sets) to edit their jerseys; the 1992-93 and 1993-94 ones come from your NHL 94 ROM and NHL 95 PC folder');
     }
   }

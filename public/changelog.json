@@ -1,6 +1,14 @@
 {
   "releases": [
     {
+      "version": "1.60.1",
+      "date": "2026-11-30",
+      "changes": [
+        "Roster set jerseys: with both NHL 94 PC and NHL 95 PC on the server, the tab switches the page to NHL 95 PC, whose sprites and records the roster sets' PC side uses (it stayed on NHL 94 PC and showed no PC jerseys)",
+        "Roster set jerseys: the note for a jersey without PC colours no longer spills over the crest buttons"
+      ]
+    },
+    {
       "version": "1.60.0",
       "date": "2026-11-30",
       "changes": [

@@ -154,6 +154,7 @@
 .rset-cell[aria-selected="true"], .rset-shade[aria-selected="true"], .rset-gensw[aria-selected="true"] i { outline: 2px solid var(--amber); outline-offset: 1px; z-index: 1; }
 .rset-partname[aria-selected="true"] { color: var(--amber); border-color: var(--amber); }
 .rset-cell.changed::after, .rset-shade.changed::after, .rset-gensw.changed i::after { content: ''; position: absolute; right: 1px; top: 1px; width: 5px; height: 5px; background: var(--amber); border-radius: 50%; border: 1px solid #000; }
+.rset-crest.empty { display: block; background: none; padding: 0; max-width: 200px; color: var(--muted, #9aa); font-size: 13px; }
 .rset-crestbtns { display: flex; flex-direction: column; gap: 4px; }
 .rset-parts { display: flex; flex-direction: column; gap: 2px; margin-bottom: 8px; }
 .rset-part { display: flex; align-items: center; gap: 3px; }
