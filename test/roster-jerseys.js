@@ -106,5 +106,9 @@ assert.strictEqual(R.setName('Current', '2026-27'), '2026-27 Current');
   assert.strictEqual(es3.length, 2 * set.jerseys.length);
   assert.strictEqual(es3.find((e) => e.team === 'AAA' && e.label.startsWith('Home') && e.members.length === 2).label, 'Home (1992-93 Cartridge to 1993-94)');
   assert.strictEqual(es3.find((e) => e.team === 'AAA' && e.label.startsWith('Home') && e.members.length === 1).label, 'Home (1992-93 Sega CD)');
+  // the Sega CD's jersey the same as the cartridge's: one entry; split off one jersey only (alone: a set of its keys)
+  const es4 = R.groupJerseys([mk('1992-93-cart'), mk('1992-93-segacd', new Set(['AAA away'])), mk('1993-94')]);
+  assert.strictEqual(es4.find((e) => e.team === 'AAA' && e.label.startsWith('Home')).label, 'Home (1992-93 to 1993-94)');
+  assert.deepStrictEqual(es4.filter((e) => e.team === 'AAA' && e.label.startsWith('Away')).map((e) => e.label).sort(), ['Away (1992-93 Cartridge to 1993-94)', 'Away (1992-93 Sega CD)']);
 }
 console.log('roster-jerseys: PC <-> Genesis, seasons, entries ok');

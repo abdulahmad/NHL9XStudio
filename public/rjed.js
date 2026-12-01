@@ -17,7 +17,7 @@
   const $ = (id) => document.getElementById(id);
   const G94 = { record: '94', boundsAt: 2, sprites: 384634, hotlist: 672968, palette: 366884 };
   const T = {
-    sets: [], classic: [], entries: [], entry: null, edits: new Map(), edit: 'pc', view: 'both',
+    sets: [], classic: [], segaOwn: new Set(), entries: [], entry: null, edits: new Map(), edit: 'pc', view: 'both',
     sel: { kind: 'part', part: 'body' }, hover: null, rom94: null, gen: null,
     frame: 'p369', undo: [], redo: [], cell: 0
   };
@@ -101,7 +101,7 @@
       }
     });
     return R.CLASSIC.map(([season, label]) => ({
-      season, label, order: -1, classic: true, alone: season === '1992-93-segacd', teams,
+      season, label, order: -1, classic: true, alone: season === '1992-93-segacd' ? T.segaOwn : null, teams,
       jerseys: jerseys.map((j) => Object.assign({}, j, { pc: j.pc && j.pc.map((c) => c.slice()), gen: j.gen && j.gen.slice() }))
     }));
   }
@@ -184,7 +184,12 @@
   // ---- UI ----
   function renderAll() { renderList(); renderPalette(); renderPreview(true); renderUndo(); renderOut(); renderNotes(); }
   function renderEdited() { renderPalette(); renderPreview(true); renderUndo(); renderOut(); markListItem(); }
-  function renderUndo() { $('rset-undo').disabled = !T.undo.length; $('rset-redo').disabled = !T.redo.length; }
+  function renderUndo() {
+    $('rset-undo').disabled = !T.undo.length; $('rset-redo').disabled = !T.redo.length;
+    const e = cur(), sega = e && e.members.some((m) => m.set.season === '1992-93-segacd'), b = $('rset-sega');
+    b.hidden = !sega; b.textContent = e && sega && e.members.length === 1 ? 'Same as cartridge' : 'Sega CD differs';
+    b.title = e && sega && e.members.length === 1 ? 'Drop the Sega CD\'s own jersey: it wears the cartridge\'s again' : 'Give the Sega CD its own copy of this jersey, to edit apart from the cartridge\'s';
+  }
   function renderNotes() {
     const S = st();
     $('rset-pc-note').textContent = !S.files.home && !S.files.away
@@ -520,6 +525,8 @@
       const f = R.diffFields(orig(e), T.edits.get(e.id)); if (!f) continue;
       for (const m of e.members) {
         if (!m.set.season) continue;
+        // (the game gives the Sega CD the cartridge's 1992-93 lines; a Sega CD line only for a jersey split off as its own)
+        if (m.set.season === '1992-93-segacd' && e.members.some((o) => o.set.season === '1992-93-cart')) continue;
         const k = m.set.season + ' ' + m.jersey.team + ' ' + m.jersey.jersey;
         if (done.has(k)) { if (done.get(k) !== f) lines.push('# ' + m.set.label + ': ' + k + ' is another jersey in another set; this line wins'); else continue; }
         done.set(k, f); lines.push(k + ' ' + f); n++;
@@ -610,6 +617,15 @@
     }));
     $('rset-undo').addEventListener('click', () => swap(T.undo, T.redo));
     $('rset-redo').addEventListener('click', () => swap(T.redo, T.undo));
+    // Sega CD's own: split the Sega CD's copy of this 1992-93 jersey off (it starts as it is now), or join it back
+    $('rset-sega').addEventListener('click', () => {
+      const e = cur(); if (!e) return;
+      const sega = e.members.find((m) => m.set.season === '1992-93-segacd'); if (!sega) return;
+      const key = sega.jersey.key, id = '1992-93-segacd ' + key;
+      if (e.members.length > 1) { T.edits.set(id, R.cloneColours(now(e))); T.segaOwn.add(key); regroup(); T.entry = id; X.status(e.team + ' ' + sega.jersey.jersey + ': the Sega CD now has its own jersey (exported as 1992-93-segacd lines over the cartridge\'s)'); }
+      else { T.segaOwn.delete(key); T.edits.delete(id); regroup(); const back = T.entries.find((x) => x.members.some((m) => m.set.season === '1992-93-segacd' && m.jersey.key === key)); if (back) T.entry = back.id; X.status(e.team + ' ' + sega.jersey.jersey + ': the Sega CD wears the cartridge\'s jersey again'); }
+      T.undo = []; T.redo = []; buildStrip(); renderAll();
+    });
     $('rset-revert').addEventListener('click', () => { const e = cur(); if (!e) return; remember(); T.edits.set(e.id, R.cloneColours(first(e))); renderEdited(); });
     $('rset-export').addEventListener('click', X.guard(() => {
       const o = exportText(); if (!o.lines) throw new Error('Nothing edited yet');
