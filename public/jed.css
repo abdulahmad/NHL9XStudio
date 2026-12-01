@@ -168,7 +168,8 @@
 .rset-gensw small span { color: var(--muted); font-family: var(--mono); }
 .rset-gensw.rset-fixed { opacity: .65; }
 .rset-preview { overflow: hidden; }
-.rset-stage { align-items: flex-start; flex-wrap: wrap; }
+.rset-stage { align-items: flex-start; justify-content: flex-start; }
+.rset-row { margin: auto; display: flex; align-items: flex-start; flex-wrap: wrap; justify-content: center; gap: 12px; padding: 8px; }
 .rset-stage figure { margin: 0; display: flex; flex-direction: column; align-items: center; gap: 4px; color: #333; font-size: 12px; }
 .rset-wrap { position: relative; line-height: 0; }
 .rset-wrap.main { outline: 2px solid var(--accent, #c8102e); outline-offset: 4px; }

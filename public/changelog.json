@@ -1,6 +1,13 @@
 {
   "releases": [
     {
+      "version": "1.60.2",
+      "date": "2026-11-30",
+      "changes": [
+        "Roster set jerseys: the preview frames sit in the middle of the stage, up and down as well as across, and a frame taller than the stage scrolls instead of being cut off at the top"
+      ]
+    },
+    {
       "version": "1.60.1",
       "date": "2026-11-30",
       "changes": [

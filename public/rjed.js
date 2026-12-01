@@ -462,9 +462,11 @@
     $('rset-preview-note').textContent = list.length + ' frames: 94G, 93G only, PC only';
     if (!e) { box.innerHTML = '<p class="jed-empty" style="display:block">Open roster sets, then your NHL 95 PC game folder (top right) and NHL 94 ROM for the sprites.</p>'; return; }
     const before = $('rset-before').checked, games = T.view === 'both' ? ['pc', 'gen'] : [T.view];
+    // (one row, centred both ways in the stage by margin: auto, which never pushes it past the top when it is taller)
+    const row = document.createElement('div'); row.className = 'rset-row'; box.appendChild(row);
     for (const gg of games) {
-      if (before) box.appendChild(bigFrame(gg, orig(e), Math.max(1, Math.round(scale * 0.6)), false, 'before'));
-      box.appendChild(bigFrame(gg, now(e), scale, true, before ? 'now' : ''));
+      if (before) row.appendChild(bigFrame(gg, orig(e), Math.max(1, Math.round(scale * 0.6)), false, 'before'));
+      row.appendChild(bigFrame(gg, now(e), scale, true, before ? 'now' : ''));
     }
     // line the frames up on their 0,0 point: the same row of pixels for all of them
     const wraps = [...box.querySelectorAll('.rset-wrap')], top = Math.max(0, ...wraps.map((w) => w._oy || 0));
