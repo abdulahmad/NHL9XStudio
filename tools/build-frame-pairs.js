@@ -46,7 +46,7 @@ for (const r of pcRows) {
 const g94 = [], pcAlso = [];
 const lastG = Math.max(...g94Rows.map((r) => Number(r.g94_frame)));
 for (let g = 1; g <= lastG; g++) {
-  const l = (byG.get(g) || []).sort((a, b) => a.mirrored - b.mirrored || Math.min(Math.abs(a.pc - (g - 1)), Math.abs(a.pc - (g - 10))) - Math.min(Math.abs(b.pc - (g - 1)), Math.abs(b.pc - (g - 10))) || a.pc - b.pc);
+  const l = (byG.get(g) || []).sort((a, b) => a.mirrored - b.mirrored || Math.min(Math.abs(a.pc - (g - 1)), Math.abs(a.pc - (g - 9))) - Math.min(Math.abs(b.pc - (g - 1)), Math.abs(b.pc - (g - 9))) || a.pc - b.pc);
   g94.push([g, l.length ? l[0].pc : -1]);
   for (const p of l.slice(1)) pcAlso.push([p.pc, g, p.mirrored ? 1 : 0]);
 }
