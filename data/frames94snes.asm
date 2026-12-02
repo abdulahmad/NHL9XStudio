@@ -231,7 +231,7 @@ SPAgdive	= *-SPAList	; SNES 94 sequence, named as in the NHL94SNES source (was S
 .6	dc.w	674,8,675,48,674,-8
 .7	dc.w	676,8,677,48,676,-8
 
-SPAgpoke	= *-SPAList	; SNES 94 sequence, named as in the NHL94SNES source (was SPAextra14)
+SPAgoaliepoke	= *-SPAList	; SNES 94 sequence, named as in the NHL94SNES source (was SPAextra14)
 .t
 	dc.w	.0-.t,.1-.t,.2-.t,.3-.t,.4-.t,.5-.t,.6-.t,.7-.t
 	dc.w	0
@@ -244,7 +244,7 @@ SPAgpoke	= *-SPAList	; SNES 94 sequence, named as in the NHL94SNES source (was S
 .6	dc.w	690,4,691,15,690,-6
 .7	dc.w	692,4,693,15,692,-6
 
-SPAgcover2	= *-SPAList	; SNES 94 sequence, named as in the NHL94SNES source (was SPAextra15)
+SPAgoalieknee	= *-SPAList	; SNES 94 sequence, named as in the NHL94SNES source (was SPAextra15)
 .t
 	dc.w	.0-.t,.1-.t,.2-.t,.3-.t,.4-.t,.5-.t,.6-.t,.7-.t
 	dc.w	0
@@ -257,7 +257,7 @@ SPAgcover2	= *-SPAList	; SNES 94 sequence, named as in the NHL94SNES source (was
 .6	dc.w	712,6,713,6,714,20,713,6,712,6,658,-8
 .7	dc.w	715,6,716,6,717,20,716,6,715,6,660,-8
 
-SPAgcover	= *-SPAList	; SNES 94 sequence, named as in the NHL94SNES source (was SPAextra16)
+SPAgokneehold	= *-SPAList	; SNES 94 sequence, named as in the NHL94SNES source (was SPAextra16)
 .t
 	dc.w	.0-.t,.1-.t,.2-.t,.3-.t,.4-.t,.5-.t,.6-.t,.7-.t
 	dc.w	0
@@ -270,7 +270,7 @@ SPAgcover	= *-SPAList	; SNES 94 sequence, named as in the NHL94SNES source (was 
 .6	dc.w	712,6,713,6,714,90,713,6,712,6,658,-4
 .7	dc.w	715,6,716,6,717,90,716,6,715,6,660,-4
 
-SPAgbutterfly	= *-SPAList	; SNES 94 sequence, named as in the NHL94SNES source (was SPAextra17)
+SPAgofallback	= *-SPAList	; SNES 94 sequence, named as in the NHL94SNES source (was SPAextra17)
 .t
 	dc.w	.0-.t,.1-.t,.2-.t,.3-.t,.4-.t,.5-.t,.6-.t,.7-.t
 	dc.w	0
@@ -283,7 +283,7 @@ SPAgbutterfly	= *-SPAList	; SNES 94 sequence, named as in the NHL94SNES source (
 .6	dc.w	736,6,737,6,738,20,658,-4
 .7	dc.w	739,6,740,6,741,20,660,-4
 
-SPAgsprawll	= *-SPAList	; SNES 94 sequence, named as in the NHL94SNES source (was SPAextra18)
+SPAgofallglove	= *-SPAList	; SNES 94 sequence, named as in the NHL94SNES source (was SPAextra18)
 .t
 	dc.w	.0-.t,.1-.t,.2-.t,.3-.t,.4-.t,.5-.t,.6-.t,.7-.t
 	dc.w	0
@@ -296,7 +296,7 @@ SPAgsprawll	= *-SPAList	; SNES 94 sequence, named as in the NHL94SNES source (wa
 .6	dc.w	760,4,761,4,762,20,658,-4
 .7	dc.w	763,4,764,4,765,20,660,-4
 
-SPAgsprawlr	= *-SPAList	; SNES 94 sequence, named as in the NHL94SNES source (was SPAextra19)
+SPAgofallstick	= *-SPAList	; SNES 94 sequence, named as in the NHL94SNES source (was SPAextra19)
 .t
 	dc.w	.0-.t,.1-.t,.2-.t,.3-.t,.4-.t,.5-.t,.6-.t,.7-.t
 	dc.w	0
@@ -476,7 +476,7 @@ SPAshotb	= *-SPAList	; backhand shot (93G $94E)
 .6	dc.w	136,4,137,4,138,4,138,4,137,0,136,0,135,0,134,-20
 .7	dc.w	142,4,143,4,144,4,144,4,143,0,142,0,141,0,140,-20
 
-SPAonetimerf	= *-SPAList	; SNES 94 sequence, named as in the NHL94SNES source (was SPAextra24)
+SPAonetimef	= *-SPAList	; SNES 94 sequence, named as in the NHL94SNES source (was SPAextra24)
 .t
 	dc.w	.0-.t,.1-.t,.2-.t,.3-.t,.4-.t,.5-.t,.6-.t,.7-.t
 	dc.w	0
@@ -489,7 +489,7 @@ SPAonetimerf	= *-SPAList	; SNES 94 sequence, named as in the NHL94SNES source (w
 .6	dc.w	134,55,135,2,136,2,137,2,138,-20
 .7	dc.w	140,55,141,2,142,2,143,2,144,-20
 
-SPAonetimerb	= *-SPAList	; SNES 94 sequence, named as in the NHL94SNES source (was SPAextra25)
+SPAonetimeb	= *-SPAList	; SNES 94 sequence, named as in the NHL94SNES source (was SPAextra25)
 .t
 	dc.w	.0-.t,.1-.t,.2-.t,.3-.t,.4-.t,.5-.t,.6-.t,.7-.t
 	dc.w	0
