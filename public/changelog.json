@@ -1,6 +1,13 @@
 {
   "releases": [
     {
+      "version": "1.60.4",
+      "date": "2026-12-02",
+      "changes": [
+        "NHL 94 SNES, SPF tab: the frame groups now use the NHL94SNES disassembly's names and starts (src/data/frames94s.asm), for example SPFcupover 225, SPFhipl 233, SPFGoalie, SPFSiren, SPFfaceoff and SPFhat, instead of the NHLPA 93 SNES bases and one SPFlater run. Animations and frames are unchanged"
+      ]
+    },
+    {
       "version": "1.60.3",
       "date": "2026-11-30",
       "changes": [
