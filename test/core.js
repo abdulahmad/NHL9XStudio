@@ -300,14 +300,15 @@ assert.strictEqual(snes93cat.spfs.find((item) => item.name === 'SPFzamboni').sta
 
 const snes94cat = parseFrames(fs.readFileSync(path.join(root, 'data', 'frames94snes.asm'), 'utf8'));
 assert.strictEqual(snes94cat.anims.length, 71);
-assert.strictEqual(snes94cat.spfs.length, 28);
+assert.strictEqual(snes94cat.spfs.length, 56);
 const skate94 = snes94cat.anims.find((anim) => anim.name === 'SPAskatewp');
 assert.deepStrictEqual(skate94.directions[0].steps.map((step) => step.frame), [2, 3, 4, 5, 1]);
 assert.deepStrictEqual(skate94.directions[0].steps.map((step) => step.rawTime), [10, 10, 10, 10, -15]);
-const later = snes94cat.spfs.find((item) => item.name === 'SPFlater');
-assert.strictEqual(later.start, 406);
-assert.strictEqual(later.end, null);
-assert.strictEqual(later.group, 'Other');
+// SPF names and starts are the NHL94SNES disassembly's (src/data/frames94s.asm)
+assert.ok(!snes94cat.spfs.some((item) => item.name === 'SPFlater'));
+assert.strictEqual(snes94cat.spfs.find((item) => item.name === 'SPFcupover').start, 225);
+assert.strictEqual(snes94cat.spfs.find((item) => item.name === 'SPFhipl').start, 233);
+assert.strictEqual(snes94cat.spfs.find((item) => item.name === 'SPFhatshadow').start, 976);
 assert.strictEqual(snes94cat.spfs.find((item) => item.name === 'SPFcelebrate').start, 185);
 assert.strictEqual(snes94cat.spfs.find((item) => item.name === 'SPFpump').start, 201);
 assert.ok(snes94cat.anims.some((anim) => anim.name === 'SPAcelebrate'));
