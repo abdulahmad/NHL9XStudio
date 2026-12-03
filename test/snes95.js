@@ -27,6 +27,17 @@ function set(size, format, bytes) {
   assert.deepStrictEqual(Array.from(d.data), [0x41, 0x42, 0x41, 0x42, 0x41]);
 }
 
+// The SPA/SPF lists come from data/frames95snes.asm (no ROM needed).
+const frames = parseFrames(fs.readFileSync(path.join(__dirname, '..', 'data', 'frames95snes.asm'), 'utf8'));
+assert.ok(frames.spfs.some((s) => s.name === 'SPFskate' && s.start === 1));
+assert.strictEqual(frames.anims.length, 59);
+const names = frames.anims.map((a) => a.name);
+for (const n of ['SPAskate', 'SPAglide', 'SPAgready', 'SPAgready2', 'SPAHold2', 'SPAwallin', 'SPAwallout', 'SPAfaceoff', 'SPAgoaliepoke', 'SPAgokneehold', 'SPAgofallback', 'SPAgofallglove', 'SPAgofallstick', 'SPAonetimef', 'SPAonetimeb']) assert.ok(names.includes(n), n);
+assert.ok(!names.some((n) => /SPAgpoke|SPAgcover|SPAgbutterfly|SPAgsprawl|SPAonetimer/.test(n)));
+assert.ok(frames.spfs.some((s) => s.name === 'SPFgofallback' && s.start === 886));
+assert.ok(frames.spfs.some((s) => s.name === 'SPFhip' && s.start === 834));
+assert.ok(!frames.spfs.some((s) => s.name === 'SPFgbutterfly' || s.name === 'SPFshoulder2'));
+
 const romPath = findRomIn(['/tmp/snes/95', path.join(__dirname, '..', 'roms')], ROMS.nhl95snes);
 if (!romPath) {
   console.log('snes95: no NHL 95 SNES ROM (set up /tmp/snes/95 or roms/); the ROM checks are skipped');
@@ -54,12 +65,6 @@ if (!romPath) {
   assert.ok(skate.pixels.every((p) => !p || (p >> 4) === 2), 'sprite palette 2 is the jersey');
   assert.strictEqual(drawn.renderFrame(0), null);
   assert.strictEqual(drawn.renderFrame(1), null, "frame 1 is an empty slot");
-  // The frame list names the game's own groups and its 59 sequences.
-  const frames = parseFrames(fs.readFileSync(path.join(__dirname, '..', 'data', 'frames95snes.asm'), 'utf8'));
-  assert.ok(frames.spfs.some((s) => s.name === 'SPFskate' && s.start === 1));
-  assert.strictEqual(frames.anims.length, 59);
-  const names = frames.anims.map((a) => a.name);
-  for (const n of ['SPAskate', 'SPAglide', 'SPAgready', 'SPAgready2', 'SPAHold2', 'SPAwallin', 'SPAwallout', 'SPAfaceoff']) assert.ok(names.includes(n), n);
   // Every frame a sequence uses draws, unless the game draws it by code (the goal and the puck).
   const missing = new Set();
   for (const anim of frames.anims) {

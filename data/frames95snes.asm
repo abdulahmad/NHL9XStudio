@@ -32,10 +32,10 @@ SPFSiren     = 701	; 14 frames: the goal light (SPAsiren)
 SPFgstack    = 715	; 40 frames: the goalie: +0 stacking left, +12 stacking right, +24 the
 SPFcrosscheck= 810	; 8 frames: cross check, one a direction (SPAcrosscheck)
 SPFcatch     = 818	; 16 frames: catching a pass, 2 a direction (SPAcatch)
-SPFshoulder2 = 834	; 4 frames: hip checks: +0 / +2 left (SPAhipchkl), +1 / +3 right
+SPFhip       = 834	; 4 frames: hip checks: +0 / +2 left (SPAhipchkl), +1 / +3 right
 SPFcelebrate = 838	; 16 frames: celebrating a goal, 2 a direction (SPAcelebrate)
-SPFgskate    = 854	; 32 frames: the goalie skating, 4 a direction (SPAgskate; SPAgpoke,
-SPFgbutterfly= 886	; 2 frames: the goalie's butterfly (SPAgbutterfly, SPAgcover)
+SPFgskate    = 854	; 32 frames: the goalie skating, 4 a direction (SPAgskate; SPAgoaliepoke,
+SPFgofallback= 886	; 2 frames: the goalie's butterfly (SPAgofallback, SPAgokneehold)
 SPFboardfront= 888	; 16 frames: checked into the boards, from the front (SPAboardfront)
 SPFboardright= 904	; 16 frames: checked into the boards, from the right (SPAboardright)
 SPFboardback = 920	; 14 frames: checked into the boards, from behind (SPAboardback)
@@ -187,7 +187,7 @@ SPAgdive	= *-SPAList	; the goalie's dive
 .6	dc.w	664,8,666,48,664,-8
 .7	dc.w	667,8,669,48,667,-8
 
-SPAgpoke	= *-SPAList	; the goalie's poke check
+SPAgoaliepoke	= *-SPAList	; the goalie's poke check
 .t
 	dc.w	.0-.t,.1-.t,.2-.t,.3-.t,.4-.t,.5-.t,.6-.t,.7-.t
 	dc.w	0
@@ -200,7 +200,7 @@ SPAgpoke	= *-SPAList	; the goalie's poke check
 .6	dc.w	872,4,664,15,872,-6
 .7	dc.w	875,4,667,15,875,-6
 
-SPAgcover	= *-SPAList	; the goalie covering the puck
+SPAgokneehold	= *-SPAList	; the goalie covering the puck
 .t
 	dc.w	.0-.t,.1-.t,.2-.t,.3-.t,.4-.t,.5-.t,.6-.t,.7-.t
 	dc.w	0
@@ -213,7 +213,7 @@ SPAgcover	= *-SPAList	; the goalie covering the puck
 .6	dc.w	887,6,887,6,660,90,887,6,887,6,887,-4
 .7	dc.w	886,6,886,6,648,90,886,6,886,6,886,-4
 
-SPAgbutterfly	= *-SPAList	; the goalie's butterfly save
+SPAgofallback	= *-SPAList	; the goalie's butterfly save
 .t
 	dc.w	.0-.t,.1-.t,.2-.t,.3-.t,.4-.t,.5-.t,.6-.t,.7-.t
 	dc.w	0
@@ -226,7 +226,7 @@ SPAgbutterfly	= *-SPAList	; the goalie's butterfly save
 .6	dc.w	887,4,887,4,885,20,885,-4
 .7	dc.w	886,4,886,4,885,20,885,-4
 
-SPAgsprawll	= *-SPAList	; the goalie's sprawl to the left
+SPAgofallglove	= *-SPAList	; the goalie's sprawl to the left
 .t
 	dc.w	.0-.t,.1-.t,.2-.t,.3-.t,.4-.t,.5-.t,.6-.t,.7-.t
 	dc.w	0
@@ -239,7 +239,7 @@ SPAgsprawll	= *-SPAList	; the goalie's sprawl to the left
 .6	dc.w	620,4,620,4,620,20,620,-4
 .7	dc.w	621,4,621,4,621,20,621,-4
 
-SPAgsprawlr	= *-SPAList	; the goalie's sprawl to the right
+SPAgofallstick	= *-SPAList	; the goalie's sprawl to the right
 .t
 	dc.w	.0-.t,.1-.t,.2-.t,.3-.t,.4-.t,.5-.t,.6-.t,.7-.t
 	dc.w	0
@@ -375,7 +375,7 @@ SPAshotb	= *-SPAList	; the backhand shot
 .6	dc.w	484,4,484,4,485,4,596,4,595,0,595,0,594,0,595,-20
 .7	dc.w	490,4,490,4,491,4,599,4,598,0,598,0,597,0,598,-20
 
-SPAonetimerf	= *-SPAList	; the one-timer forehand animation:
+SPAonetimef	= *-SPAList	; the one-timer forehand animation:
 .t
 	dc.w	.0-.t,.1-.t,.2-.t,.3-.t,.4-.t,.5-.t,.6-.t,.7-.t
 	dc.w	0
@@ -388,7 +388,7 @@ SPAonetimerf	= *-SPAList	; the one-timer forehand animation:
 .6	dc.w	485,27,486,2,487,2,488,2,489,-20
 .7	dc.w	491,27,492,2,493,2,494,2,495,-20
 
-SPAonetimerb	= *-SPAList	; the backhand one-timer
+SPAonetimeb	= *-SPAList	; the backhand one-timer
 .t
 	dc.w	.0-.t,.1-.t,.2-.t,.3-.t,.4-.t,.5-.t,.6-.t,.7-.t
 	dc.w	0

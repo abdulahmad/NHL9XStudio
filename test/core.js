@@ -309,6 +309,15 @@ assert.ok(!snes94cat.spfs.some((item) => item.name === 'SPFlater'));
 assert.strictEqual(snes94cat.spfs.find((item) => item.name === 'SPFcupover').start, 225);
 assert.strictEqual(snes94cat.spfs.find((item) => item.name === 'SPFhipl').start, 233);
 assert.strictEqual(snes94cat.spfs.find((item) => item.name === 'SPFhatshadow').start, 976);
+assert.strictEqual(snes94cat.spfs.find((item) => item.name === 'SPFgoaliepoke').start, 678);
+assert.strictEqual(snes94cat.spfs.find((item) => item.name === 'SPFgokneehold').start, 694);
+assert.strictEqual(snes94cat.spfs.find((item) => item.name === 'SPFgofallback').start, 718);
+assert.strictEqual(snes94cat.spfs.find((item) => item.name === 'SPFgofallglove').start, 742);
+assert.strictEqual(snes94cat.spfs.find((item) => item.name === 'SPFgofallstick').start, 766);
+assert.ok(!snes94cat.spfs.some((item) => /SPFgpoke|SPFgcover|SPFgbutterfly|SPFgsprawl/.test(item.name)));
+for (const n of ['SPAgoaliepoke', 'SPAgoalieknee', 'SPAgokneehold', 'SPAgofallback', 'SPAgofallglove', 'SPAgofallstick']) {
+  assert.ok(snes94cat.anims.some((anim) => anim.name === n), n);
+}
 assert.strictEqual(snes94cat.spfs.find((item) => item.name === 'SPFcelebrate').start, 185);
 assert.strictEqual(snes94cat.spfs.find((item) => item.name === 'SPFpump').start, 201);
 assert.ok(snes94cat.anims.some((anim) => anim.name === 'SPAcelebrate'));

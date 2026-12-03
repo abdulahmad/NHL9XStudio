@@ -1,6 +1,13 @@
 {
   "releases": [
     {
+      "version": "1.60.6",
+      "date": "2026-12-03",
+      "changes": [
+        "NHL 94 SNES and NHL 95 SNES, SPA and SPF tabs: the leftover goalie names now match the 95PC names in the NHL94SNES and NHL95SNES sources (SPAgoaliepoke, SPAgokneehold, SPAgoalieknee, SPAgofallstick, SPAgofallglove, SPAgofallback, and the matching SPF groups). 95 SNES also picks up SPAonetimef / SPAonetimeb and SPFhip from that source. Animations and frames are unchanged"
+      ]
+    },
+    {
       "version": "1.60.5",
       "date": "2026-12-03",
       "changes": [
