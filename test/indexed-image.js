@@ -150,6 +150,7 @@ const jed = fs.readFileSync(path.join(__dirname, '../public/jed.html'), 'utf8');
 assert.ok(jed.includes('lib/indexed-image.js'), 'jed.html loads indexed-image.js');
 const viewer = fs.readFileSync(path.join(__dirname, '../public/viewer.js'), 'utf8');
 assert.ok(viewer.includes('indexedPng') && viewer.includes('NhlIndexedImage'), 'viewer exports indexed PNG');
+assert.ok(viewer.includes("state.mode === 'spa'") && viewer.includes('exportAllFrameNumbers'), 'viewer exports SPA/SPF sequences');
 assert.ok(!/canvasPng/.test(viewer), 'viewer no longer flattens export through canvas.toBlob');
 const ice = fs.readFileSync(path.join(__dirname, '../public/ice.js'), 'utf8');
 assert.ok(ice.includes('NhlIndexedImage.encodePng8'), 'ice logo/rink PNG keeps indices');

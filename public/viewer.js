@@ -547,7 +547,43 @@ function exportCanvas(frame, colors) {
 function exportBase() {
   const strip = (s) => String(s || '').replace(/\.[^.]+$/, '').replace(/[^A-Za-z0-9_-]+/g, '_');
   const pal = state.paletteName ? (isEmbeddedLine(state.paletteName) ? 'line' + state.paletteName[1] : strip(state.paletteName)) : 'embedded';
-  return strip(spriteBank()) + '_' + pal;
+  let src = spriteBank();
+  if (state.mode === 'spa' && state.spa) src = state.spa;
+  else if (state.mode === 'spf' && state.spf) src = state.spf;
+  return strip(src) + '_' + pal;
+}
+
+/** Frame numbers "Export all frames" writes, in order. Frame and Images: every frame in the file. SPA and SPF: every frame of the selected sequence (all facings), first appearance only. */
+function exportAllFrameNumbers() {
+  if (state.mode === 'spf') {
+    const spf = catalog && (catalog.spfs.find((s) => s.name === state.spf) || catalog.spfs[0]);
+    if (!spf) return [];
+    const frames = [];
+    for (let f = spf.start; f <= spf.end; f++) frames.push(f);
+    return frames;
+  }
+  if (state.mode === 'spa') {
+    const spa = catalog && catalog.anims && (catalog.anims.find((s) => s.name === state.spa) || catalog.anims[0]);
+    if (!spa) return [];
+    const frames = [];
+    const seen = new Set();
+    const dirs = spa.directions || [];
+    for (let d = 0; d < dirs.length; d++) {
+      const dir = dirs[d];
+      if (!dir || dir.unused || !dir.steps) continue;
+      for (const step of dir.steps) {
+        if (seen.has(step.frame)) continue;
+        seen.add(step.frame);
+        frames.push(step.frame);
+      }
+    }
+    return frames;
+  }
+  const anim = currentAnim();
+  if (!anim) return [];
+  const frames = [];
+  for (let f = 1; f <= anim.numFrames; f++) frames.push(f);
+  return frames;
 }
 
 function exportPalette(frame, colors) {
@@ -603,14 +639,18 @@ function exportFrame() {
 }
 
 function exportAllFrames() {
-  const anim = currentAnim();
   const colors = activeColors();
-  if (!anim || !colors) throw new Error('nothing loaded');
+  if (!colors) throw new Error('nothing loaded');
+  const numbers = exportAllFrameNumbers();
   const entries = [];
-  for (let f = 1; f <= anim.numFrames; f++) {
+  const used = new Set();
+  for (const f of numbers) {
     const frame = renderedFrame(f);
     if (!frame || !frame.width || !frame.height) continue;
-    entries.push({ name: exportBase() + '_frame' + pad3(shownFrame(f)) + '.png', data: indexedPng(frame, colors) });
+    const name = exportBase() + '_frame' + pad3(shownFrame(f)) + '.png';
+    if (used.has(name)) continue;
+    used.add(name);
+    entries.push({ name, data: indexedPng(frame, colors) });
   }
   if (!entries.length) throw new Error('no frames to export');
   saveBlob(exportBase() + '_frames.zip', new Blob([NhlZipStore.zipStore(entries)], { type: 'application/zip' }));
@@ -1840,7 +1880,7 @@ function renderTransport() {
   const transparent = el('transparent');
   const showTransparent = state.mode === 'image';
   el('transparent-field').classList.toggle('is-hidden', !showTransparent);
-  const showExport = state.mode === 'image' || state.mode === 'frame';
+  const showExport = state.mode === 'image' || state.mode === 'frame' || state.mode === 'spa' || state.mode === 'spf';
   const editImage = el('edit-image');
   if (editImage) editImage.classList.toggle('is-hidden', state.mode !== 'image' || !!soundPanel());
   el('export-frame').classList.toggle('is-hidden', !showExport);
