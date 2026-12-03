@@ -1,6 +1,13 @@
 {
   "releases": [
     {
+      "version": "1.60.5",
+      "date": "2026-12-03",
+      "changes": [
+        "SPA and SPF tabs: Export frame (PNG) and Export all frames (ZIP) are the same controls as on Frame and Images. Export all writes every frame of the selected SPA or SPF, in order, as 8-bit PNGs that keep the game color indices and store the selected palette in the file"
+      ]
+    },
+    {
       "version": "1.60.4",
       "date": "2026-12-02",
       "changes": [

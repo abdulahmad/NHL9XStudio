@@ -119,7 +119,7 @@
         <label class="check" id="transparent-field" title="Screens start solid: pal 1+ color 0 is often the same ice as the VDP backdrop. Check this to punch those VDP holes (the studio stage shows through). Sprites still skip color 0 on export."><input id="transparent" type="checkbox"> Transparency</label>
         <button type="button" id="edit-image" title="Open this picture in the Image Editor">Edit image</button>
         <button type="button" id="export-frame" title="Save the shown frame as an 8-bit PNG at 1:1 size. The selected palette is stored in the file (PLTE). Sprites skip color 0. Pictures follow the Transparency checkbox.">Export frame (PNG)</button>
-        <button type="button" id="export-all" title="Save every frame in this file as 8-bit PNGs (1:1, selected palette stored in each file, no marks) in one ZIP. Sprites skip color 0. Pictures follow the Transparency checkbox.">Export all frames (ZIP)</button>
+        <button type="button" id="export-all" title="Save every frame this view shows as 8-bit PNGs (1:1, selected palette stored in each file, no marks) in one ZIP. Sprites skip color 0. Pictures follow the Transparency checkbox. On Frame and Images that is every frame in the file. On SPA and SPF that is every frame of the selected sequence, in order.">Export all frames (ZIP)</button>
         <label class="field grow" id="frame-field">
           <span>Step <b id="frame-readout">1</b></span>
           <input id="frame" type="range" min="1" max="1" value="1" title="Scrub through every step in the current sequence">
