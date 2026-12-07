@@ -1,6 +1,14 @@
 {
   "releases": [
     {
+      "version": "1.64.0",
+      "date": "2026-12-07",
+      "changes": [
+        "League editor: a Centre ice tab. Start from one picture: the team logo makes the Cartridge look (48 x 32 in the home jersey's colours), the arena's centre ice makes Realistic + arena text (116 x 94, the ice made clear). Every look is listed by the option that shows it (Cartridge, Realistic, Realistic + arena text, Red line), with its file, to replace or remove; Remake from the team logo after a colour change",
+        "League editor: PC-style jerseys on the cartridge. Jerseys picks the base template each home and away jersey falls back to without the SSF2 banks (pcsprites.csv; Automatic by default), League picks the base templates (pcsprites-templates.csv); the rules check both"
+      ]
+    },
+    {
       "version": "1.63.0",
       "date": "2026-12-07",
       "changes": [

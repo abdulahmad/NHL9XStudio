@@ -151,6 +151,75 @@ assert.strictEqual(NL.playoffTeams(again), 18);
   assert.deepStrictEqual(Object.keys(NL.applyAuto(T, b)).sort().includes('defense'), true);
 }
 
+// centre ice made from one picture (lib/league-art.js)
+{
+  const LA = require('../lib/league-art');
+  const zlib = require('zlib');
+  // a 100 x 50 logo: red left half, white right half, clear 10 px border
+  const w = 100, h = 50, logo = new Uint8ClampedArray(w * h * 4);
+  for (let y = 10; y < 40; y++) for (let x = 10; x < 90; x++) { const o = (y * w + x) * 4; logo.set(x < 50 ? [220, 20, 30, 255] : [255, 255, 255, 255], o); }
+  const crest = LA.crestFromLogo(logo, w, h);
+  assert.strictEqual(crest.length, 48 * 32 * 4);
+  assert.strictEqual(crest[(16 * 48 + 0) * 4 + 3], 0, 'clear round the fitted logo (48 x 24 in 48 x 32)');
+  assert.strictEqual(crest[(2 * 48 + 24) * 4 + 3], 0);
+  assert.strictEqual(crest[(16 * 48 + 12) * 4 + 3], 255);
+  // home colours: 0 ice, 1 black, 2 red, 6/7 skin, no white: the white half is the ice, the red half the red
+  const words = [0x0EEE, 0x0000, 0x000E, 0x0E00, 0x0EE0, 0x00E0, 0x068C, 0x046A, 0x0222, 0x0444, 0x0666, 0x0888, 0x0AAA, 0x0CCC, 0x0ACE, 0x0002];
+  words[0] = 0x0EE8;
+  const ice = LA.cartridgeIce(crest, words);
+  assert.deepStrictEqual(LA.genesisRgb(0x000E), [255, 0, 0]);
+  assert.strictEqual(ice.indices[16 * 48 + 12], 2, 'red to the red');
+  assert.strictEqual(ice.indices[16 * 48 + 36], 0, 'white with no white in the colours: the ice');
+  assert.strictEqual(ice.indices[0], 0);
+  // with a white among them it takes that white (never the skin 6, 7, 14)
+  const w2 = words.slice(); w2[13] = 0x0EEE;
+  assert.strictEqual(LA.cartridgeIce(crest, w2).indices[16 * 48 + 36], 13);
+  // the PNGs: indexed with the home palette, and RGBA, both readable
+  const png8 = LA.encodePng8(ice), pngA = LA.encodePngRgba(48, 32, crest);
+  const ihdr = (b) => [Buffer.from(b).readUInt32BE(16), Buffer.from(b).readUInt32BE(20), b[25]];
+  assert.deepStrictEqual(ihdr(png8), [48, 32, 3]);
+  assert.deepStrictEqual(ihdr(pngA), [48, 32, 6]);
+  const idat = (b) => { b = Buffer.from(b); let o = 8; while (o < b.length) { const n = b.readUInt32BE(o), t = b.toString('latin1', o + 4, o + 8); if (t === 'IDAT') return zlib.inflateSync(b.subarray(o + 8, o + 8 + n)); o += 12 + n; } return null; };
+  const raw = idat(pngA);
+  assert.strictEqual(raw.length, (48 * 4 + 1) * 32);
+  assert.deepStrictEqual([...raw.subarray(16 * 193 + 1 + 12 * 4, 16 * 193 + 1 + 12 * 4 + 4)], [...crest.subarray((16 * 48 + 12) * 4, (16 * 48 + 12) * 4 + 4)]);
+  // an arena's centre ice: 116 x 94, the white ice clear, the paint kept
+  const aw = 200, arena = new Uint8ClampedArray(aw * aw * 4).fill(250);
+  for (let y = 80; y < 120; y++) for (let x = 80; x < 120; x++) arena.set([20, 40, 160, 255], (y * aw + x) * 4);
+  const real = LA.realisticFromArena(arena, aw, aw);
+  assert.strictEqual(real.length, 116 * 94 * 4);
+  assert.strictEqual(real[3], 0, 'ice clear');
+  assert.strictEqual(real[(47 * 116 + 58) * 4 + 3], 255, 'paint kept');
+  // the league keeps and drops art
+  const T = NL.open(makeLeague());
+  NL.setArt(T, 'art/ice/TA.png', png8);
+  assert.ok('art/ice/TA.png' in NL.files(T));
+  NL.setArt(T, 'art/ice/TA.png', null);
+  assert.ok(!('art/ice/TA.png' in NL.files(T)));
+}
+
+// the cartridge's PC-style jerseys: base templates and each jersey's fallback
+{
+  const T = NL.open(makeLeague()), [a, b] = NL.teams(T).map((t) => t.abbr);
+  assert.deepStrictEqual(NL.baseTemplates(T), []);
+  NL.setBaseTemplate(T, NL.jerseyName(b, 'away'), true);
+  NL.setBaseTemplate(T, NL.jerseyName(a, 'home'), true);
+  assert.deepStrictEqual(NL.baseTemplates(T), [b + ' away', a + ' home']);
+  assert.match(NL.files(T)['pcsprites-templates.csv'], new RegExp('^template,bank,jerseys\\n' + b + ' away,0,' + b + ' away\\n'));
+  NL.setFallback(T, a, 'away', b + ' away');
+  assert.strictEqual(NL.fallback(T, a, 'away'), b + ' away');
+  assert.strictEqual(NL.fallback(T, a, 'home'), '');
+  assert.strictEqual(NL.files(T)['pcsprites.csv'], 'team,jersey,base_template\n' + a + ',away,' + b + ' away\n');
+  // renamed with its team
+  NL.renameTeam(T, b, 'ZZ');
+  assert.strictEqual(NL.fallback(T, a, 'away'), 'ZZ away');
+  assert.deepStrictEqual(NL.baseTemplates(T), ['ZZ away', a + ' home']);
+  // a base template dropped: the jerseys that fell back to it are automatic again, and the file goes with its last row
+  NL.setBaseTemplate(T, 'ZZ away', false);
+  assert.strictEqual(NL.fallback(T, a, 'away'), '');
+  assert.ok(!('pcsprites.csv' in NL.files(T)));
+}
+
 // the ROM build's rules: this is its copy (checked when NHL94Genesis is next to this checkout)
 const orig = path.join(__dirname, '..', '..', 'NHL94Genesis', 'tools', 'league', 'rules.js');
 if (fs.existsSync(orig)) {
