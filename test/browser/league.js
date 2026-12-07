@@ -88,11 +88,32 @@ withBrowser('league', async ({ url, newPage }) => {
   await page.waitForFunction(() => /TB,home,0E00 0E00/.test(NhlLeague.files(JedLeague.state.L)['colours.csv']));
   assert.match(await page.textContent('#jed-status'), /1 jersey/);
 
+  // divisions and a schedule (18 cup teams: no cartridge season, but the port's files and the generator take any count)
+  await page.click('[data-lgtab="divisions"]');
+  await page.click('[data-divfill]');
+  assert.strictEqual(await page.locator('.lg-divrow').count(), 18, 'the cup teams, each in a division');
+  await page.selectOption('.lg-divrow select >> nth=0', 'Metropolitan');
+  await page.click('[data-lgtab="schedule"]');
+  await page.click('[data-genform] button[type="submit"]');
+  await page.waitForFunction(() => NhlLeague.games(JedLeague.state.L).length > 100);
+  assert.match(await page.textContent('#lg-pane'), /games, \d{4}-10-07 to/);
+  await page.selectOption('[data-schedfilter]', 'TB');
+  const tbGames = await page.locator('.lg-games tr').count();
+  assert.ok(tbGames > 20, 'TB\'s games only: ' + tbGames);
+  await page.click('.lg-games tr:first-child [data-delgame]');
+  assert.strictEqual(await page.locator('.lg-games tr').count(), tbGames - 1);
+  await page.click('[data-lgtab="playoffs"]');
+  await page.click('[data-adddraw]');
+  assert.strictEqual(await page.locator('.lg-draw select').count(), 16);
+  await page.click('[data-dropdraws]');
+  assert.strictEqual(await page.locator('.lg-draw').count(), 0);
+
   // download the .zip and read it back
   const [dl] = await Promise.all([page.waitForEvent('download'), page.click('#lg-zipout')]);
   const zip = fs.readFileSync(await dl.path());
   const back = await page.evaluate(async (bytes) => { const f = await JedLeague.unzip(new Uint8Array(bytes).buffer); return [Object.keys(f).sort(), f['Test League/teams.csv'] || f[Object.keys(f).find((k) => k.endsWith('teams.csv'))]]; }, [...zip]);
   assert.ok(back[0].every((k) => /^[^/]+\/(rosters\.ini|[a-z]+\.csv)$/.test(k)), back[0].join(' '));
+  assert.ok(back[0].some((k) => k.endsWith('/schedule.csv')) && back[0].some((k) => k.endsWith('/divisions.csv')));
   assert.match(back[1], /\nKRA,Seattle,Kraken,/);
 
   // New from a game: only with the native port and a ROM in roms/

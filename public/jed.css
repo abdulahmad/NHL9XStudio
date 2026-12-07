@@ -252,3 +252,28 @@
 .lg-ok { color: var(--good); }
 .lg-files { line-height: 1.6; }
 @media (max-width: 1100px) { .league-main { grid-template-columns: 1fr; } }
+.lg-tabsep { width: 1px; align-self: stretch; background: var(--line); margin: 0 6px; }
+.lg-mini { width: 18px; height: 18px; image-rendering: pixelated; vertical-align: middle; margin-right: 4px; background: #fff; border-radius: 2px; display: inline-block; }
+i.lg-mini { background: var(--raise-2); }
+.lg-conf { display: grid; grid-template-columns: 1fr 1fr; gap: 8px 14px; }
+.lg-conf > h3 { margin: 6px 0 0; color: var(--amber); }
+.lg-divbox { border: 1px solid var(--line); border-radius: 6px; padding: 6px 8px; }
+.lg-divbox.off { border-color: var(--red); }
+.lg-divbox h3 { margin: 0 0 4px; }
+.lg-divrow { display: grid; grid-template-columns: 22px 3em 1fr auto; align-items: center; gap: 4px; font-size: 12px; padding: 1px 0; }
+.lg-divrow select, .lg-addgame select, .lg-addgame input, .lg-gen input { background: var(--raise-2); border: 1px solid var(--line); border-radius: 4px; padding: 1px 3px; }
+.lg-gen { display: flex; flex-wrap: wrap; gap: 6px 10px; align-items: center; font-size: 12px; padding: 6px 8px; border: 1px solid var(--line); border-radius: 6px; }
+.lg-gen input[type="number"] { width: 3.6em; }
+.lg-sched-head p { margin: 4px 0 8px; font-size: 13px; }
+.lg-counts { display: flex; flex-wrap: wrap; gap: 3px; font: 11px var(--mono); margin: 6px 0; }
+.lg-counts span { background: var(--raise-2); border-radius: 3px; padding: 1px 4px; }
+.lg-counts .lg-bad2 { background: var(--red); color: #fff; }
+.lg-addgame { align-items: center; font-size: 12px; }
+.lg-games td { padding: 1px 6px; }
+.lg-draws select { max-width: 4.6em; }
+.lg-draw { border: 1px solid var(--line); border-radius: 6px; padding: 6px 8px; margin: 6px 0; font-size: 12px; }
+.lg-draw .ghost-btn { padding: 0 6px; }
+.lg-side { display: flex; flex-wrap: wrap; gap: 4px; align-items: center; margin-top: 4px; }
+.lg-side .muted { width: 4em; }
+.lg-side select { background: var(--raise-2); border: 1px solid var(--line); border-radius: 4px; width: 6.2em; }
+.lg-games .ghost-btn { padding: 0 6px; font-size: 11px; line-height: 1.4; }

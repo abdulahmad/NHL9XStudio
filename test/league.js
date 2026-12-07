@@ -92,6 +92,37 @@ const again = NL.open(NL.files(L));
 assert.deepStrictEqual(NL.teams(again).map((t) => t.abbr), NL.teams(L).map((t) => t.abbr));
 assert.strictEqual(NL.playoffTeams(again), 18);
 
+
+// divisions and a season: a 32-team league in 4 divisions of 8, 84 games each, home and away even, the cartridge's rules
+{
+  const f = makeLeague(), T = NL.open(f);
+  for (let i = 0; i < 14; i++) NL.addTeam(T, { abbr: 'X' + String.fromCharCode(65 + i), from: 'TB', where: 'cup' });
+  assert.strictEqual(NL.playoffTeams(T), 32);
+  NL.divisionsFromConferences(T);
+  const per = NL.DIVISIONS.map((d) => NL.seasonTeams(T).filter((t) => NL.division(T, t.abbr) === d).length);
+  assert.deepStrictEqual(per, [8, 8, 8, 8]);
+  assert.match(NL.files(T)['divisions.csv'], /^team,division,conference\n/);
+  const r = NL.makeSchedule(T, { start: '2030-10-07', days: 185 });
+  const st = NL.scheduleStats(T);
+  assert.strictEqual(r.games, 1344);
+  const counts = [...st.per.values()];
+  assert.ok(counts.every((c) => c.home + c.away === 84), 'every team plays 84');
+  assert.ok(counts.every((c) => Math.abs(c.home - c.away) <= 2), 'home and away even (or off by one game)');
+  assert.ok(st.span <= 255 && st.bytes <= 4096, 'fits the cartridge');
+  const byDay = new Map(); for (const g of NL.games(T)) { const k = g.date; const s2 = byDay.get(k) || new Set(); assert.ok(!s2.has(g.home) && !s2.has(g.away), 'one game a day'); s2.add(g.home); s2.add(g.away); byDay.set(k, s2); }
+  assert.deepStrictEqual(errors(T, { cartridge: true, season: false }).filter((t) => !/All-Star/.test(t)), []);
+  // a game added and removed, draws set and dropped
+  const at = NL.addGame(T, '2030-10-07', 'TA', 'TB');
+  assert.strictEqual(NL.games(T)[at].home, 'TB');
+  NL.removeRow(T, 'schedule.csv', at);
+  NL.setDraws(T, [NL.seasonTeams(T).slice(0, 16).map((t) => t.abbr)]);
+  assert.match(NL.files(T)['playoffs.csv'], /^1,2,3/);
+  NL.setDraws(T, []);
+  assert.ok(!('playoffs.csv' in NL.files(T)));
+  NL.dropFile(T, 'divisions.csv');
+  assert.throws(() => NL.makeSchedule(T, { start: '2030-10-07' }), /division/);
+}
+
 // the ROM build's rules: this is its copy (checked when NHL94Genesis is next to this checkout)
 const orig = path.join(__dirname, '..', '..', 'NHL94Genesis', 'tools', 'league', 'rules.js');
 if (fs.existsSync(orig)) {
