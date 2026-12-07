@@ -1,6 +1,15 @@
 {
   "releases": [
     {
+      "version": "1.62.0",
+      "date": "2026-12-07",
+      "changes": [
+        "League editor: Divisions, Schedule and Playoffs tabs. Divisions puts the season's teams (the first 32) in Pacific, Central, Atlantic and Metropolitan, eight each (Make from the conferences fills them)",
+        "League editor, Schedule: make a whole regular season from the divisions (from and to dates; games against division rivals, the conference's other division and the other conference: 4, 3 and 2 is today's NHL, 84 games each for 32 teams), home and away even, one game a day per team and no back-to-backs where the dates allow; see each team's count, show one team's games, add or remove games, and how much of a cartridge's 255 days and 4096 bytes it takes",
+        "League editor, Playoffs: the playoffs.csv draws, two sides of eight, to add, change or remove"
+      ]
+    },
+    {
       "version": "1.61.0",
       "date": "2026-12-07",
       "changes": [
