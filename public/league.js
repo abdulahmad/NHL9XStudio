@@ -520,6 +520,7 @@
     if (list.length) { changed(false); status('Centre ice (Cartridge) made again in the new home colours: ' + list.join(', ')); }
     return list;
   }
+  document.addEventListener('photoderive:ready', () => { if (S.L && S.sub === 'photos') renderPane(); });
   // the PC-style jersey fallback, on the jersey editor beside the jersey it is for
   document.addEventListener('rset:jersey', (ev) => {
     const { box, team, jersey } = ev.detail;

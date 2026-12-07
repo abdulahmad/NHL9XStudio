@@ -144,6 +144,30 @@ withBrowser('league', async ({ url, newPage }) => {
     fs.rmSync(tmp, { recursive: true, force: true });
   }
 
+  // a player's photo: one picture makes the grey, Genesis colour and full colour, the same pixels as the port's photo maker
+  {
+    const LA = require('../../lib/league-art'), NP = require('../../lib/photoderive');
+    const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'photo-'));
+    const W = 70, H = 90, px = new Uint8ClampedArray(W * H * 4);
+    for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) px.set([(x * 3) & 255, (y * 2) & 255, (x * y) & 255, Math.hypot(x - 35, y - 40) < 30 ? 255 : 0], (y * W + x) * 4);
+    fs.writeFileSync(path.join(tmp, 'head.png'), Buffer.from(LA.encodePngRgba(W, H, px)));
+    await page.click('.lg-item[data-abbr="TB"]');
+    await page.click('[data-lgtab="photos"]');
+    await page.waitForSelector('tr[data-num] [data-photo]:not([disabled])');
+    const [chooser] = await Promise.all([page.waitForEvent('filechooser'), page.click('tr[data-num] [data-photo] >> nth=0')]);
+    await chooser.setFiles(path.join(tmp, 'head.png'));
+    await page.waitForFunction(() => NhlLeague.pictures(JedLeague.state.L, 'TB').some((p) => /^[A-Za-z]/.test(p.picture) && NhlLeague.files(JedLeague.state.L)['art/photos/full/' + p.picture + '.png']));
+    const got = await page.evaluate(() => { const L = JedLeague.state.L, n = NhlLeague.pictures(L, 'TB').find((p) => NhlLeague.files(L)['art/photos/full/' + p.picture + '.png']).picture, f = NhlLeague.files(L);
+      return ['art/photos/full/', 'art/photos/colour/', 'art/photos/'].map((d) => Array.from(f[d + n + '.png'])); });
+    const full = NP.importPicture({ w: W, h: H, rgba: px }), d = NP.derive(full, NP.FULL);
+    const pix = (b) => Buffer.from(NP.readPng(Buffer.from(b)).rgba).toString('hex');
+    const rgba = (rgb) => { const o = Buffer.alloc(rgb.length / 3 * 4); for (let i = 0; i < rgb.length / 3; i++) { o[4 * i] = rgb[3 * i]; o[4 * i + 1] = rgb[3 * i + 1]; o[4 * i + 2] = rgb[3 * i + 2]; o[4 * i + 3] = 255; } return o.toString('hex'); };
+    assert.strictEqual(pix(got[0]), rgba(full), 'full colour: the port\'s pixels');
+    assert.strictEqual(pix(got[1]), pix(d.colour), 'Genesis colour: the port\'s pixels');
+    assert.strictEqual(pix(got[2]), pix(d.grey), 'grey: the port\'s pixels');
+    fs.rmSync(tmp, { recursive: true, force: true });
+  }
+
   // divisions and a schedule (18 cup teams: no cartridge season, but the port's files and the generator take any count)
   await page.click('[data-lgtab="divisions"]');
   await page.click('[data-divfill]');
@@ -168,7 +192,7 @@ withBrowser('league', async ({ url, newPage }) => {
   const [dl] = await Promise.all([page.waitForEvent('download'), page.click('#lg-zipout')]);
   const zip = fs.readFileSync(await dl.path());
   const back = await page.evaluate(async (bytes) => { const f = await JedLeague.unzip(new Uint8Array(bytes).buffer); return [Object.keys(f).sort(), f['Test League/teams.csv'] || f[Object.keys(f).find((k) => k.endsWith('teams.csv'))]]; }, [...zip]);
-  assert.ok(back[0].every((k) => /^[^/]+\/(rosters\.ini|[a-z-]+\.csv|art\/[a-z/]+\/[A-Z]+\.png)$/.test(k)), back[0].join(' '));
+  assert.ok(back[0].every((k) => /^[^/]+\/(rosters\.ini|[a-z-]+\.csv|art\/[a-z/]+\/[A-Za-z0-9]+\.png)$/.test(k)), back[0].join(' '));
   assert.ok(back[0].some((k) => k.endsWith('/schedule.csv')) && back[0].some((k) => k.endsWith('/divisions.csv')));
   assert.match(back[1], /\nKRA,Seattle,Kraken,/);
 
