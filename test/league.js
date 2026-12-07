@@ -123,6 +123,34 @@ assert.strictEqual(NL.playoffTeams(again), 18);
   assert.throws(() => NL.makeSchedule(T, { start: '2030-10-07' }), /division/);
 }
 
+// ratings worked out as the game does: a card's overall, a team's rating, the Auto buttons
+{
+  const sk = (v, extra) => Object.assign(Object.fromEntries(RU.SKATER_COLS.map((c) => [c, String(v)])), { number: '10' }, extra || {});
+  const gk = (v) => Object.assign(Object.fromEntries(RU.GOALIE_COLS.map((c) => [c, String(v)])), { number: '30' });
+  assert.strictEqual(NL.overall(sk(4), false), 80);            // 4 x (2+2+4+6+4+2+4+6+6+4)/2
+  assert.strictEqual(NL.overall(sk(1), false), 35);            // 20: under 50, half of it and 25
+  assert.strictEqual(NL.overall(sk(6), false), 99);            // 120: over itself, less one
+  assert.strictEqual(NL.overall(sk(4, { weight: '15', handed_fighting: '15', aggressiveness: '9' }), false), 80);   // (not in the mask)
+  assert.strictEqual(NL.overall(gk(4), true), 70);             // 4 x (9+9+9)/2 + 4 x 4
+  const T = NL.open(makeLeague()), a = NL.teams(T)[0].abbr;
+  const all = NL.people(T, 'players.csv', a), gs = NL.people(T, 'goalies.csv', a);
+  const top = (l, n) => l.sort((x, y) => y - x).slice(0, n);
+  const want = top(gs.map((p) => NL.overall(p, true)), 1).concat(top(all.filter((p) => !/D$/.test(p.pos)).map((p) => NL.overall(p, false)), 7),
+    top(all.filter((p) => /D$/.test(p.pos)).map((p) => NL.overall(p, false)), 2)).reduce((x, y) => x + y, 0);
+  assert.strictEqual(NL.teamRating(T, a), Math.floor((want + 5) / 10));
+  const r = NL.autoRatings(T, a);
+  for (const [k, lo, hi] of [['rating', 25, 99], ['offense', 0, 7], ['defense', 0, 7], ['pp', 1, 4], ['pk', 1, 4]]) assert.ok(r[k] >= lo && r[k] <= hi, k + ' ' + r[k]);
+  // a team made better at scoring places higher on offense, and only the asked column is set
+  const b = NL.teams(T)[1].abbr;
+  for (const p of NL.people(T, 'players.csv', b)) for (const c of ['off_awareness', 'shot_power', 'shot_accuracy', 'stick_handling', 'pass_accuracy']) NL.setCell(T, 'players.csv', p._i, c, '15');
+  assert.strictEqual(NL.autoRatings(T, b).offense, 7);
+  NL.setField(T, b, 'defense', '9');
+  NL.applyAuto(T, b, ['offense']);
+  assert.strictEqual(NL.field(T, b, 'offense'), '7');
+  assert.strictEqual(NL.field(T, b, 'defense'), '9');
+  assert.deepStrictEqual(Object.keys(NL.applyAuto(T, b)).sort().includes('defense'), true);
+}
+
 // the ROM build's rules: this is its copy (checked when NHL94Genesis is next to this checkout)
 const orig = path.join(__dirname, '..', '..', 'NHL94Genesis', 'tools', 'league', 'rules.js');
 if (fs.existsSync(orig)) {

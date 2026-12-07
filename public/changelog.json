@@ -1,6 +1,14 @@
 {
   "releases": [
     {
+      "version": "1.63.0",
+      "date": "2026-12-07",
+      "changes": [
+        "League editor: ratings worked out for you. Skaters and Goalies show each player's overall as his card does (the cartridge's own sum of his ratings, worked out as you type)",
+        "League editor, Team: an Auto button beside Rating (the cartridge's reckoning: its best goalie, 7 best forwards and 2 best defensemen), Offense, Defense, Power play and Penalty kill (where the team's players place it among the league's teams), and Work out all its ratings; League: Work out every team's ratings"
+      ]
+    },
+    {
       "version": "1.62.0",
       "date": "2026-12-07",
       "changes": [
