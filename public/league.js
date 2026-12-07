@@ -1,0 +1,417 @@
+/* League tab (Teams & players): edit a league folder, the format the Genesis native port (NHL94Genesis-C-Port
+ * docs/ROSTERS.md) and the NHL 94 source's ROM build (NHL94Genesis leagues/README.md) both read.
+ *
+ * Open a folder or a .zip, or make one from a game (server: lib/league-new.js runs the port's generator on roms/).
+ * Teams are listed as the game lists them: the cup teams (rosters.ini playoff_teams), the All-Star teams after them, then
+ * the rest (exhibition games only). Add (a copy of a team), remove, rename, reorder, move in and out of the cup; edit a
+ * team's fields, skaters, goalies and lines. Jerseys go to the League jerseys tab (rjed.js) with this league loaded; its
+ * edits come back into colours.csv and pcjerseys.csv. Every rule (lib/league-rules.js, the ROM build's own copy) is
+ * checked as you go, for the native port, a cartridge, or a cartridge with the season mod.
+ * Save writes the folder back (File System Access, where the browser has it) or downloads a .zip. Model: lib/league.js. */
+(function () {
+  'use strict';
+  const NL = window.NhlLeague, RU = window.LeagueRules, X = window.JedShared;
+  const $ = (id) => document.getElementById(id);
+  const esc = (s) => String(s == null ? '' : s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  const S = { L: null, team: null, sub: 'team', check: 'port', dir: null, original: null, urls: new Map(), report: [], timer: 0 };
+
+  const status = (t, e) => X.status(t, e);
+  const guard = (fn) => async (...a) => { try { await fn(...a); } catch (err) { console.error(err); status(err.message, true); } };
+
+  // ---- opening ----
+  function load(files, label, dir) {
+    const L = NL.open(files);
+    S.L = L; S.dir = dir || null; S.original = new Set(L.raw.keys());
+    for (const u of S.urls.values()) URL.revokeObjectURL(u);
+    S.urls.clear();
+    const all = NL.teams(L);
+    S.team = all.length ? all[0].abbr : null;
+    for (const id of ['lg-save', 'lg-zipout', 'lg-add', 'lg-add-as', 'lg-remove', 'lg-up', 'lg-down', 'lg-cup']) $(id).disabled = false;
+    status((label || NL.name(L)) + ': ' + all.length + ' teams, ' + NL.playoffTeams(L) + ' play for the cup');
+    changed(true); S.dirty = false; renderPane();
+    if (window.JedRosterSets && window.JedRosterSets.openLeague) window.JedRosterSets.openLeague(NL.files(L), NL.name(L), S.team, true);
+  }
+  async function readList(list) {
+    const files = {};
+    for (const f of [...list]) {
+      const rel = f.webkitRelativePath || f.name;
+      files[rel] = /\.(csv|ini|txt|md)$/i.test(rel) ? await f.text() : new Uint8Array(await f.arrayBuffer());
+    }
+    return files;
+  }
+  async function readDir(handle) {
+    const files = {};
+    async function walk(h, rel) {
+      for await (const [name, e] of h.entries()) {
+        const r = rel ? rel + '/' + name : name;
+        if (e.kind === 'directory') await walk(e, r);
+        else { const f = await e.getFile(); files[r] = /\.(csv|ini|txt|md)$/i.test(name) ? await f.text() : new Uint8Array(await f.arrayBuffer()); }
+      }
+    }
+    await walk(handle, '');
+    return files;
+  }
+  /** a .zip's files (stored or deflated) */
+  async function unzip(buf) {
+    const b = new Uint8Array(buf), dv = new DataView(buf);
+    let e = b.length - 22; while (e >= 0 && dv.getUint32(e, true) !== 0x06054b50) e--;
+    if (e < 0) throw new Error('Not a .zip');
+    const n = dv.getUint16(e + 10, true); let p = dv.getUint32(e + 16, true);
+    const files = {};
+    for (let i = 0; i < n; i++) {
+      const method = dv.getUint16(p + 10, true), size = dv.getUint32(p + 20, true), nl = dv.getUint16(p + 28, true);
+      const xl = dv.getUint16(p + 30, true), cl = dv.getUint16(p + 32, true), off = dv.getUint32(p + 42, true);
+      const name = new TextDecoder().decode(b.subarray(p + 46, p + 46 + nl));
+      p += 46 + nl + xl + cl;
+      if (name.endsWith('/')) continue;
+      const lo = off + 30 + dv.getUint16(off + 26, true) + dv.getUint16(off + 28, true);
+      let data = b.subarray(lo, lo + size);
+      if (method === 8) data = new Uint8Array(await new Response(new Blob([data]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).arrayBuffer());
+      else if (method !== 0) throw new Error(name + ': packed in a way this cannot read (method ' + method + ')');
+      files[name] = /\.(csv|ini|txt|md)$/i.test(name) ? new TextDecoder('latin1').decode(data) : data;
+    }
+    return files;
+  }
+  async function sources() {
+    const sel = $('lg-from');
+    try {
+      const r = await fetch('api/league/sources'); if (!r.ok) throw new Error();
+      const j = await r.json();
+      sel.innerHTML = j.sources.length ? j.sources.map((s) => '<option value="' + esc(s.id) + '">' + esc(s.label) + '</option>').join('')
+        : '<option value="">(no game in roms/)</option>';
+      $('lg-new').disabled = !j.ready;
+      if (!j.ready) $('lg-new').title = j.why;
+    } catch (e) { sel.innerHTML = '<option value="">(needs node server.js)</option>'; }
+  }
+  async function makeNew() {
+    const from = $('lg-from').value; if (!from) return;
+    if (S.L && S.dirty && !confirmLeave()) return;
+    status('Making the league from ' + $('lg-from').selectedOptions[0].textContent + '…');
+    const r = await fetch('api/league/new?from=' + encodeURIComponent(from));
+    const j = await r.json();
+    if (!r.ok) throw new Error(j.error || 'The generator failed');
+    const files = {};
+    for (const [k, v] of Object.entries(j.files)) {
+      const bin = Uint8Array.from(atob(v), (c) => c.charCodeAt(0));
+      files[k] = /\.(csv|ini|txt|md)$/i.test(k) ? new TextDecoder('latin1').decode(bin) : bin;
+    }
+    load(files, j.name);
+    S.L.root = from.replace(/^rom:/, '').replace(/\.[^.]+$/, '').replace(/[^A-Za-z0-9 _-]+/g, '-');
+    status(j.name + ': made. Its files are yours to change; save them to a folder (or a .zip) to keep them.');
+  }
+  const confirmLeave = () => window.confirm('The league open now has changes that are not saved. Open another anyway?');
+
+  // ---- saving ----
+  function outFiles() { pullJerseys(); return NL.files(S.L); }
+  async function saveDir() {
+    if (!window.showDirectoryPicker) throw new Error('This browser cannot write a folder: use Download .zip');
+    if (!S.dir) S.dir = await window.showDirectoryPicker({ mode: 'readwrite' });
+    const files = outFiles();
+    for (const [p, v] of Object.entries(files)) {
+      const parts = p.split('/'); let h = S.dir;
+      for (const d of parts.slice(0, -1)) h = await h.getDirectoryHandle(d, { create: true });
+      const w = await (await h.getFileHandle(parts[parts.length - 1], { create: true })).createWritable();
+      await w.write(typeof v === 'string' ? new TextEncoder().encode(v) : v); await w.close();
+    }
+    // (files the league had when opened and no longer has: a removed team's art, a dropped playoffs.csv)
+    let gone = 0;
+    for (const p of S.original) {
+      if (p in files) continue;
+      try {
+        const parts = p.split('/'); let h = S.dir;
+        for (const d of parts.slice(0, -1)) h = await h.getDirectoryHandle(d);
+        await h.removeEntry(parts[parts.length - 1]); gone++;
+      } catch (e) { /* already gone */ }
+    }
+    S.original = new Set(Object.keys(files)); S.dirty = false;
+    status('Saved ' + Object.keys(files).length + ' files to ' + S.dir.name + (gone ? ', ' + gone + ' removed' : ''));
+  }
+  function saveZip() {
+    const files = outFiles(), top = (S.L.root || NL.name(S.L)).replace(/[^A-Za-z0-9 ._-]+/g, '-');
+    const enc = new TextEncoder();
+    const entries = Object.entries(files).sort(([a], [b]) => a.localeCompare(b)).map(([p, v]) => ({ name: top + '/' + p, data: typeof v === 'string' ? enc.encode(v) : v }));
+    X.download(NhlZipStore.zipStore(entries), top + '.zip');
+    S.dirty = false;
+    status(top + '.zip: ' + entries.length + ' files');
+  }
+
+  // ---- edits ----
+  function changed(listToo) {
+    S.dirty = true;
+    if (listToo) renderList();
+    renderHead();
+    clearTimeout(S.timer); S.timer = setTimeout(runRules, 250);
+  }
+  function edit(fn, listToo) { return guard(async (...a) => { await fn(...a); changed(listToo); renderPane(); })(); }
+
+  // ---- the team list ----
+  function art(path) {
+    const v = S.L.raw.get(path); if (!v || typeof v === 'string') return null;
+    if (!S.urls.has(path) || S.urls.get(path).bytes !== v) {
+      if (S.urls.has(path)) URL.revokeObjectURL(S.urls.get(path).url);
+      S.urls.set(path, { bytes: v, url: URL.createObjectURL(new Blob([v], { type: 'image/png' })) });
+    }
+    return S.urls.get(path).url;
+  }
+  function renderHead() {
+    if (!S.L) return;
+    $('lg-name').textContent = NL.name(S.L);
+    const sec = NL.sections(S.L);
+    $('lg-count').textContent = NL.teams(S.L).length + ' teams · ' + sec.cup.length + ' cup' + (sec.allStar.length ? ' · ' + sec.allStar.length + ' All-Star' : '');
+  }
+  function renderList() {
+    const box = $('lg-list'); if (!S.L) { box.innerHTML = ''; return; }
+    const sec = NL.sections(S.L);
+    const bad = new Map();
+    for (const r of S.report) { const m = /^([A-Z0-9]{1,3})\b/.exec(r.text); if (m && r.level === 'error') bad.set(m[1], (bad.get(m[1]) || 0) + 1); }
+    const item = (t) => {
+      const logo = art('art/logos/' + t.abbr + '.png') || art('art/logos/rgba/' + t.abbr + '.png');
+      const city = NL.field(S.L, t.abbr, 'city'), nick = NL.field(S.L, t.abbr, 'nickname');
+      return '<div class="item lg-item" role="option" data-abbr="' + esc(t.abbr) + '" aria-selected="' + (t.abbr === S.team) + '">' +
+        (logo ? '<img src="' + logo + '" alt="" width="24" height="24">' : '<i class="lg-nologo"></i>') +
+        '<b class="mono">' + esc(t.abbr) + '</b> <span>' + esc(city) + (nick ? ' ' + esc(nick) : '') + '</span>' +
+        (bad.has(t.abbr.toUpperCase()) ? '<em class="lg-bad" title="' + bad.get(t.abbr.toUpperCase()) + ' broken rule(s)">!</em>' : '') + '</div>';
+    };
+    const group = (title, list, tip) => '<div class="lg-sec" title="' + esc(tip) + '">' + esc(title) + ' <span class="muted">' + list.length + '</span></div>' + list.map(item).join('');
+    box.innerHTML = group('Play for the cup', sec.cup, 'The first playoff_teams teams (rosters.ini): they play the playoffs and the season') +
+      group('All-Star teams', sec.allStar, 'After the cup teams, on the cartridge\'s All-Star art (ASE, ASW): exhibition games. A cartridge needs two right after the cup teams.') +
+      (sec.other.length ? group('Other teams', sec.other, 'Exhibition games only (national teams ...)') : '');
+  }
+  function select(abbr) { S.team = abbr; renderList(); renderPane(); }
+
+  // ---- the team pane ----
+  const FIELD_INFO = {
+    team: ['Abbreviation', '1-3 letters: every file names the team by it', 3], city: ['City', 'setup screen and banners', 17],
+    nickname: ['Nickname', '', 14], arena: ['Arena', 'the announcer names it', 26], conference: ['Conference', 'its side of the playoff draws', 15],
+    art: ['Art team', 'the cartridge team whose logo, banners and colours it shows where it has none of its own'],
+    rating: ['Rating', '0-99, cards and matchups'], offense: ['Offense', '0-7, simulated games'], defense: ['Defense', '0-7, simulated games'],
+    pp: ['Power play', '0-15'], pk: ['Penalty kill', '0-15'], home: ['Home', '0-15'], away: ['Away', '0-15'],
+    songs: ['Organ songs', '6 numbers 0-255'], banner: ['Banner name', 'when not its city', 16]
+  };
+  function paneTeam(a) {
+    const opts = (v) => RU.CART_TEAMS.map((c) => '<option' + (c === v.toUpperCase() ? ' selected' : '') + '>' + c + '</option>').join('');
+    const rows = NL.TEAM_COLS.map((c) => {
+      const [label, tip, max] = FIELD_INFO[c] || [c, ''];
+      const v = c === 'team' ? a : NL.field(S.L, a, c);
+      const input = c === 'art' ? '<select data-field="art">' + opts(v || a) + '</select>'
+        : '<input data-field="' + c + '" value="' + esc(v) + '"' + (max ? ' maxlength="' + max + '"' : '') + ' spellcheck="false">';
+      return '<label class="lg-row" title="' + esc(tip) + '"><span>' + esc(label) + '</span>' + input + '</label>';
+    }).join('');
+    const pics = [['art/logos/', 'Logo'], ['art/logos/rgba/', 'Logo (full colour)'], ['art/banners/', 'Banners'], ['art/ice/', 'Centre ice'], ['art/ice/rgba/', 'Centre ice (full colour)']]
+      .map(([d, l]) => { const u = art(d + a + '.png'); return u ? '<figure><img src="' + u + '" alt=""><figcaption>' + l + '</figcaption></figure>' : ''; }).join('');
+    return '<div class="lg-form">' + rows + '</div><h3>Art <span class="muted">art/: shown where the team has its own, else its art team\'s</span></h3><div class="lg-art">' + (pics || '<p class="muted">None of its own.</p>') + '</div>';
+  }
+  function panePeople(a, file) {
+    const ps = NL.people(S.L, file, a), goalie = file === 'goalies.csv';
+    const ratings = goalie ? RU.GOALIE_COLS : RU.SKATER_COLS;
+    const shown = ratings.filter((c) => !/^unused/.test(c));
+    const head = (goalie ? [] : ['pos']).concat(['number', 'name'], shown, goalie ? ['start'] : []);
+    const short = (c) => ({ off_awareness: 'OfA', def_awareness: 'DfA', shot_power: 'ShP', shot_accuracy: 'ShA', stick_handling: 'StH', pass_accuracy: 'PsA',
+      shoot_or_pass: 'S/P', handed_fighting: 'H/F', aggressiveness: 'Agg', endurance: 'End', checking: 'Chk', puck_control: 'PkC', glove_hand: 'GlH',
+      stick_right: 'StR', stick_left: 'StL', glove_right: 'GlR', glove_left: 'GlL', weight: 'Wgt', agility: 'Agl', speed: 'Spd', number: '#', name: 'Name', pos: 'Pos', start: 'Start' }[c] || c);
+    const cell = (p, c) => {
+      if (c === 'pos') return '<select data-cell="pos">' + ['F', 'C', 'LW', 'RW', 'D', 'LD', 'RD'].map((x) => '<option' + (x === p.pos ? ' selected' : '') + '>' + x + '</option>').join('') + '</select>';
+      if (c === 'name') return '<input data-cell="name" value="' + esc(p.name) + '" maxlength="24" spellcheck="false">';
+      const max = c === 'number' ? 99 : 15;
+      return '<input data-cell="' + c + '" type="number" min="' + (c === 'start' ? 1 : 0) + '" max="' + max + '" value="' + esc(p[c]) + '">';
+    };
+    const counts = goalie ? ps.length + ' goalies (1 to 4)' : ps.filter((p) => /^(F|C|LW|RW)$/i.test(p.pos)).length + ' forwards (9-15), ' + ps.filter((p) => /^(D|LD|RD)$/i.test(p.pos)).length + ' defense (6-15)';
+    return '<p class="muted">' + counts + '. Ratings 0-15, as the roster screen labels them (hover a heading). ' + (goalie ? '' : 'H/F: bit 0 right handed, bits 1-3 fighting.') + '</p>' +
+      '<div class="lg-tablewrap"><table class="lg-table" data-file="' + file + '"><thead><tr>' + head.map((c) => '<th title="' + esc(c) + '">' + esc(short(c)) + '</th>').join('') + '<th></th></tr></thead><tbody>' +
+      ps.map((p) => '<tr data-i="' + p._i + '">' + head.map((c) => '<td>' + cell(p, c) + '</td>').join('') +
+        '<td class="lg-rowbtns"><button type="button" class="ghost-btn" data-dup title="Copy this player">+</button><button type="button" class="ghost-btn" data-del title="Remove this player">×</button></td></tr>').join('') +
+      '</tbody></table></div><div class="lg-btns"><button type="button" class="ghost-btn" data-addperson>Add ' + (goalie ? 'goalie' : 'skater') + '</button></div>';
+  }
+  function paneLines(a) {
+    const t = NL.table(S.L, 'lines.csv'), rows = NL.rowsOf(S.L, 'lines.csv', a);
+    const ki = (c) => t.header.findIndex((h) => h.toLowerCase() === c.toLowerCase());
+    const players = NL.people(S.L, 'players.csv', a), goalies = NL.people(S.L, 'goalies.csv', a);
+    const optsFor = (slot, v) => {
+      const list = slot === 'G' ? goalies : players;
+      return '<option value=""' + (v ? '' : ' selected') + '>—</option>' + list.map((p) => '<option value="' + esc(p.number) + '"' + (String(p.number) === String(v) ? ' selected' : '') + '>' + esc(p.number) + ' ' + esc(p.name) + '</option>').join('');
+    };
+    if (!rows.length) return '<p class="muted">No lines: the game makes them from the roster\'s order.</p><div class="lg-btns"><button type="button" class="ghost-btn" data-makelines>Write lines out to edit</button></div>';
+    return '<div class="lg-tablewrap"><table class="lg-table lg-lines"><thead><tr><th>Line</th>' + RU.SLOTS.map((s) => '<th>' + s + '</th>').join('') + '</tr></thead><tbody>' +
+      rows.map(({ i, row }) => '<tr data-i="' + i + '"><th>' + esc(row[ki('line')]) + '</th>' + RU.SLOTS.map((s) => '<td><select data-slot="' + s + '">' + optsFor(s, row[ki(s)] || '') + '</select></td>').join('') + '</tr>').join('') +
+      '</tbody></table></div><p class="muted">SC1 SC2 scoring, CHK checking, PP power play, PK penalty kill, L8 the eighth; X the extra attacker.</p>';
+  }
+  function paneJerseys(a) {
+    const pals = NL.palettes(S.L, a), pc = NL.rowsOf(S.L, 'pcjerseys.csv', a).length;
+    const rgb = (w) => 'rgb(' + [w & 15, (w >> 4) & 15, (w >> 8) & 15].map((v) => Math.round(v * 255 / 14)).join(',') + ')';
+    const list = pals.map((p) => '<div class="lg-pal"><b>' + esc(p.palette) + (p.name ? ' · ' + esc(p.name) : '') + '</b><span class="lg-sws">' +
+      p.words.map((w) => '<i style="background:' + rgb(w) + '"></i>').join('') + '</span></div>').join('');
+    return '<p class="muted">colours.csv: ' + pals.length + ' palettes · pcjerseys.csv: ' + pc + ' PC jerseys. A palette not given is the art team\'s (' + esc(NL.field(S.L, a, 'art') || a) + ').</p>' +
+      (list || '<p class="muted">None of its own.</p>') +
+      '<div class="lg-btns"><button type="button" class="ghost-btn" data-editjerseys>Edit jerseys on the sprites…</button></div>' +
+      '<p class="muted">Opens League jerseys with this league: PC and Genesis colours, the crest, on NHL 95 PC\'s and NHL 94\'s sprites. What you change there comes back here.</p>';
+  }
+  function paneLeague() {
+    const L = S.L, teams = NL.teams(L);
+    const pick = (k) => '<select data-ini="' + k + '"><option value="">(the game\'s own)</option>' + teams.map((t) => '<option' + (NL.getIni(L, k).toUpperCase() === t.abbr.toUpperCase() ? ' selected' : '') + '>' + esc(t.abbr) + '</option>').join('') + '</select>';
+    return '<div class="lg-form">' +
+      '<label class="lg-row"><span>Name</span><input data-ini="name" maxlength="63" value="' + esc(NL.getIni(L, 'name')) + '"></label>' +
+      '<label class="lg-row" title="Moves with Cup in / out and Add team"><span>Cup teams</span><input value="' + NL.playoffTeams(L) + '" disabled></label>' +
+      '<label class="lg-row" title="The setup screen\'s Team 1 (home) at power on"><span>Team 1</span>' + pick('team1') + '</label>' +
+      '<label class="lg-row" title="Team 2 at power on"><span>Team 2</span>' + pick('team2') + '</label>' +
+      '</div><h3>Files</h3><p class="muted mono lg-files">' + Object.keys(NL.files(L)).filter((p) => !p.startsWith('art/')).sort().map(esc).join('<br>') +
+      '<br>art/: ' + Object.keys(NL.files(L)).filter((p) => p.startsWith('art/')).length + ' pictures</p>';
+  }
+  function renderPane() {
+    document.querySelectorAll('[data-lgtab]').forEach((b) => b.setAttribute('aria-selected', String(b.dataset.lgtab === S.sub)));
+    const box = $('lg-pane');
+    if (!S.L) return;
+    const a = S.team;
+    if (!a && S.sub !== 'league') { box.innerHTML = '<p class="lg-empty">No team selected.</p>'; return; }
+    const head = S.sub === 'league' ? '' : '<h2>' + esc(a) + ' <span class="muted">' + esc(NL.field(S.L, a, 'city')) + ' ' + esc(NL.field(S.L, a, 'nickname')) + '</span></h2>';
+    box.innerHTML = head + ({ team: paneTeam, players: (x) => panePeople(x, 'players.csv'), goalies: (x) => panePeople(x, 'goalies.csv'),
+      lines: paneLines, jerseys: paneJerseys, league: paneLeague })[S.sub](a);
+  }
+
+  // ---- rules ----
+  function runRules() {
+    if (!S.L) return;
+    const opts = { cartridge: S.check !== 'port', season: S.check === 'season' };
+    S.report = RU.checkLeague(NL.files(S.L), opts);
+    const errs = S.report.filter((r) => r.level === 'error').length, warns = S.report.length - errs;
+    $('lg-rules-sum').textContent = errs ? errs + ' broken · ' + warns + ' notes' : 'all kept' + (warns ? ' · ' + warns + ' notes' : '');
+    $('lg-rules-sum').className = errs ? 'lg-err' : 'muted';
+    const what = S.check === 'port' ? 'the Genesis native port' : S.check === 'cart' ? 'a cartridge (the NHL 94 source\'s ROM build, expansion mod)' : 'a cartridge with the season mod';
+    $('lg-report').innerHTML = '<p class="muted">Checked for ' + what + '. The ROM build and the port check again what only a build shows (each picture\'s colours, the ROM\'s size).</p>' +
+      (S.report.length ? S.report.map((r) => '<div class="lg-msg ' + r.level + '"' + (/^([A-Z0-9]{1,3})\b/.test(r.text) ? ' data-abbr="' + /^([A-Z0-9]{1,3})\b/.exec(r.text)[1] + '"' : '') + '><b>' +
+        (r.level === 'error' ? 'Broken' : 'Note') + '</b> <span class="mono">' + esc(r.file) + (r.line ? ':' + r.line : '') + '</span> ' + esc(r.text) + '</div>').join('')
+        : '<p class="lg-ok">Every rule kept.</p>');
+    renderList();
+  }
+
+  // ---- jerseys (League jerseys tab, rjed.js) ----
+  function pushJerseys() {
+    const RJ = window.JedRosterSets; if (!RJ || !S.L || !RJ.openLeague) return;
+    RJ.openLeague(NL.files(S.L), NL.name(S.L), S.team);
+  }
+  function pullJerseys() {
+    const RJ = window.JedRosterSets; if (!RJ || !S.L || !RJ.leagueEdits) return 0;
+    const edits = RJ.leagueEdits(); if (!edits.length) return 0;
+    for (const e of edits) NL.setJersey(S.L, e.team, e.jersey, e);
+    RJ.openLeague(NL.files(S.L), NL.name(S.L), null, true);
+    changed(false);
+    return edits.length;
+  }
+
+  // ---- wiring ----
+  function wire() {
+    $('lg-open').addEventListener('click', guard(async () => {
+      if (S.L && S.dirty && !confirmLeave()) return;
+      if (window.showDirectoryPicker) {
+        let h; try { h = await window.showDirectoryPicker({ mode: 'readwrite' }); } catch (e) { return; }
+        load(await readDir(h), h.name, h); S.L.root = h.name;
+      } else { $('lg-folder').value = ''; $('lg-folder').click(); }
+    }));
+    $('lg-folder').addEventListener('change', guard(async (e) => { if (e.target.files.length) load(await readList(e.target.files)); }));
+    $('lg-open-zip').addEventListener('click', () => { $('lg-zip').value = ''; $('lg-zip').click(); });
+    $('lg-zip').addEventListener('change', guard(async (e) => {
+      const f = e.target.files[0]; if (!f) return; if (S.L && S.dirty && !confirmLeave()) return;
+      load(await unzip(await f.arrayBuffer()), f.name); if (!S.L.root) S.L.root = f.name.replace(/\.zip$/i, '');
+    }));
+    $('lg-new').addEventListener('click', guard(makeNew));
+    $('lg-save').addEventListener('click', guard(saveDir));
+    $('lg-zipout').addEventListener('click', guard(saveZip));
+    document.querySelectorAll('[data-lgcheck]').forEach((b) => b.addEventListener('click', () => {
+      S.check = b.dataset.lgcheck;
+      document.querySelectorAll('[data-lgcheck]').forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
+      runRules();
+    }));
+    document.querySelectorAll('[data-lgtab]').forEach((b) => b.addEventListener('click', () => { S.sub = b.dataset.lgtab; renderPane(); }));
+    $('lg-list').addEventListener('click', (e) => { const it = e.target.closest('.lg-item'); if (it) select(it.dataset.abbr); });
+    $('lg-list').addEventListener('keydown', (e) => {
+      if (!S.L || (e.key !== 'ArrowDown' && e.key !== 'ArrowUp')) return;
+      const vis = [...$('lg-list').querySelectorAll('.lg-item')].map((d) => d.dataset.abbr);
+      const i = vis.indexOf(S.team); select(vis[Math.max(0, Math.min(vis.length - 1, i + (e.key === 'ArrowDown' ? 1 : -1)))]); e.preventDefault();
+    });
+    $('lg-report').addEventListener('click', (e) => { const m = e.target.closest('.lg-msg[data-abbr]'); if (m && NL.teams(S.L).some((t) => t.abbr === m.dataset.abbr)) select(m.dataset.abbr); });
+    // add, remove, move
+    const openAdd = (allStar) => {
+      const f = $('lg-addform'); f.hidden = false;
+      $('lg-addtitle').textContent = allStar ? 'New All-Star team' : 'New team';
+      const teams = NL.teams(S.L);
+      const like = allStar ? (NL.sections(S.L).allStar[0] || {}).abbr || S.team : S.team;
+      $('lg-add-from').innerHTML = teams.map((t) => '<option' + (t.abbr === like ? ' selected' : '') + '>' + esc(t.abbr) + '</option>').join('') + '<option value="">(blank: no players)</option>';
+      $('lg-add-where').value = allStar ? 'allStar' : NL.playoffTeams(S.L) < 32 ? 'cup' : 'other';
+      $('lg-add-abbr').value = ''; $('lg-add-city').value = ''; $('lg-add-nick').value = '';
+      $('lg-add-abbr').focus();
+    };
+    $('lg-add').addEventListener('click', () => openAdd(false));
+    $('lg-add-as').addEventListener('click', () => openAdd(true));
+    $('lg-add-cancel').addEventListener('click', () => { $('lg-addform').hidden = true; });
+    $('lg-addform').addEventListener('submit', (e) => {
+      e.preventDefault();
+      edit(() => {
+        const where = $('lg-add-where').value;
+        const abbr = NL.addTeam(S.L, { abbr: $('lg-add-abbr').value, from: $('lg-add-from').value || null, where,
+          city: $('lg-add-city').value || null, nickname: $('lg-add-nick').value || null, art: where === 'allStar' && !$('lg-add-from').value ? 'ASE' : null });
+        $('lg-addform').hidden = true; S.team = abbr;
+        status(abbr + ' added' + ($('lg-add-from').value ? ' as a copy of ' + $('lg-add-from').value + ' (players, lines, jerseys, art)' : '') +
+          (where === 'cup' ? '; playoff_teams is ' + NL.playoffTeams(S.L) + ' (playoffs.csv dropped if there was one: the draws come from the conferences)' : ''));
+      }, true);
+    });
+    $('lg-remove').addEventListener('click', () => {
+      const a = S.team; if (!a || !window.confirm('Remove ' + a + ', its players, lines, jerseys and art?')) return;
+      edit(() => {
+        const vis = NL.teams(S.L).map((t) => t.abbr), i = vis.indexOf(a);
+        const said = NL.removeTeam(S.L, a);
+        const rest = NL.teams(S.L); S.team = rest.length ? rest[Math.min(i, rest.length - 1)].abbr : null;
+        status(a + ' removed' + (said.length ? ', with ' + said.join(', ') : ''));
+      }, true);
+    });
+    const move = (d) => edit(() => { const i = NL.teams(S.L).findIndex((t) => t.abbr === S.team); NL.moveTeam(S.L, S.team, i + d); }, true);
+    $('lg-up').addEventListener('click', () => move(-1));
+    $('lg-down').addEventListener('click', () => move(1));
+    $('lg-cup').addEventListener('click', () => edit(() => {
+      const i = NL.teams(S.L).findIndex((t) => t.abbr === S.team), p = NL.playoffTeams(S.L), inCup = i < p;
+      NL.moveTeam(S.L, S.team, inCup ? p - 1 : p, !inCup);
+      status(S.team + (inCup ? ' no longer plays for the cup' : ' plays for the cup') + '; playoff_teams is ' + NL.playoffTeams(S.L));
+    }, true));
+    // the pane's fields
+    const pane = $('lg-pane');
+    pane.addEventListener('change', (e) => {
+      const el = e.target, a = S.team;
+      if (el.dataset.field) edit(() => { NL.setField(S.L, a, el.dataset.field, el.value.trim()); if (el.dataset.field === 'team') S.team = el.value.trim().toUpperCase(); }, true);
+      else if (el.dataset.ini) edit(() => NL.setIni(S.L, el.dataset.ini, el.value.trim()), el.dataset.ini === 'name');
+      else if (el.dataset.cell) {
+        const tr = el.closest('tr'), file = el.closest('table').dataset.file;
+        edit(() => NL.setCell(S.L, file, Number(tr.dataset.i), el.dataset.cell, el.value.trim()), el.dataset.cell === 'number');
+      } else if (el.dataset.slot) edit(() => NL.setCell(S.L, 'lines.csv', Number(el.closest('tr').dataset.i), el.dataset.slot, el.value));
+    });
+    pane.addEventListener('click', (e) => {
+      const b = e.target.closest('button'); if (!b) return;
+      const table = b.closest('table'), tr = b.closest('tr');
+      if (b.hasAttribute('data-del')) edit(() => NL.removeRow(S.L, table.dataset.file, Number(tr.dataset.i)), true);
+      else if (b.hasAttribute('data-dup')) edit(() => NL.addPerson(S.L, table.dataset.file, S.team, Number(tr.dataset.i)), true);
+      else if (b.hasAttribute('data-addperson')) edit(() => NL.addPerson(S.L, S.sub === 'goalies' ? 'goalies.csv' : 'players.csv', S.team, null), true);
+      else if (b.hasAttribute('data-makelines')) edit(() => {
+        const ps = NL.people(S.L, 'players.csv', S.team), gs = NL.people(S.L, 'goalies.csv', S.team);
+        const fw = ps.filter((p) => !/D$/i.test(p.pos)), df = ps.filter((p) => /D$/i.test(p.pos));
+        const n = (l, k) => (l[k] || l[k % Math.max(1, l.length)] || {}).number || '';
+        const t = NL.table(S.L, 'lines.csv');
+        const ki = (c) => t.header.findIndex((h) => h.toLowerCase() === c.toLowerCase());
+        const spec = { SC1: [0, 0, 0], SC2: [1, 3, 2], CHK: [2, 6, 0], PP1: [0, 0, 0], PP2: [1, 3, 2], PK1: [0, 6, 1], PK2: [1, 3, 2], L8: [2, 6, 1] };
+        for (const [line, [d, f, g]] of Object.entries(spec)) {
+          const row = t.header.map(() => '');
+          row[ki('team')] = S.team; row[ki('line')] = line; row[ki('G')] = n(gs, g === 2 ? 1 : 0);
+          row[ki('LD')] = n(df, 2 * d); row[ki('RD')] = n(df, 2 * d + 1);
+          row[ki('LW')] = n(fw, f); row[ki('C')] = n(fw, f + 1); row[ki('RW')] = n(fw, f + 2); row[ki('X')] = n(fw, f + 3);
+          t.rows.push(row);
+        }
+        NL.setCell(S.L, 'lines.csv', t.rows.length - 1, 'team', S.team);
+      });
+      else if (b.hasAttribute('data-editjerseys')) { pushJerseys(); $('tab-rset').click(); }
+    });
+    // League jerseys tab in and out
+    document.addEventListener('jed:tab', (e) => {
+      if (e.detail.from === 'tab-rset' && S.L) { const n = pullJerseys(); if (n) { renderPane(); status(n + ' jersey(s) edited on League jerseys are in colours.csv / pcjerseys.csv now'); } }
+      if (e.detail.to === 'tab-league') { sources(); renderPane(); }
+    });
+    window.addEventListener('beforeunload', (e) => { if (S.L && S.dirty) { e.preventDefault(); e.returnValue = ''; } });
+  }
+  wire();
+  window.JedLeague = { state: S, load, pushJerseys, pullJerseys, runRules, select, unzip };
+}());

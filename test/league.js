@@ -1,0 +1,111 @@
+/** lib/league.js (the league editor's model), lib/league-rules.js (the ROM build's rules, a copy) and lib/league-new.js. */
+const assert = require('assert');
+const fs = require('fs');
+const os = require('os');
+const path = require('path');
+const NL = require('../lib/league');
+const RU = require('../lib/league-rules');
+const { romGame } = require('../lib/league-new');
+const { makeLeague } = require('./league-sample');
+
+const errors = (L, o) => RU.checkLeague(NL.files(L), o || {}).filter((r) => r.level === 'error').map((r) => r.text);
+/** a PNG's first bytes: what the rules read (its size) */
+const png = (w, h) => { const b = new Uint8Array(33); b.set([137, 80, 78, 71, 13, 10, 26, 10, 0, 0, 0, 13, 73, 72, 68, 82]); new DataView(b.buffer).setUint32(16, w); new DataView(b.buffer).setUint32(20, h); b[24] = 8; b[25] = 3; return b; };
+
+// a folder picked whole comes with its folder name in front
+const wrapped = {}; for (const [k, v] of Object.entries(makeLeague())) wrapped['my-league/' + k] = v;
+wrapped['my-league/art/logos/TA.png'] = png(48, 48); wrapped['my-league/art/banners/TA.png'] = png(88, 32); wrapped['my-league/art/logos/dark/TA_alt1.png'] = png(48, 48);
+let L = NL.open(wrapped);
+assert.strictEqual(L.root, 'my-league');
+assert.strictEqual(NL.name(L), 'Test League');
+assert.strictEqual(NL.teams(L).length, 20);
+assert.strictEqual(NL.playoffTeams(L), 18);
+assert.deepStrictEqual(NL.sections(L).allStar.map((t) => t.abbr), ['ASE', 'ASW']);
+assert.deepStrictEqual(errors(L, { cartridge: true }), [], 'the sample keeps every rule');
+// untouched files come back byte for byte (comments kept)
+assert.strictEqual(NL.files(L)['rosters.ini'], makeLeague()['rosters.ini']);
+
+// add a cup team as a copy: rows in every file, art renamed, playoff_teams up
+NL.addTeam(L, { abbr: 'sea', from: 'TA', where: 'cup', city: 'Seattle', nickname: 'Kraken' });
+assert.strictEqual(NL.teams(L)[18].abbr, 'SEA');
+assert.strictEqual(NL.playoffTeams(L), 19);
+assert.strictEqual(NL.people(L, 'players.csv', 'SEA').length, 15);
+assert.strictEqual(NL.rowsOf(L, 'lines.csv', 'SEA').length, 3);
+assert.strictEqual(NL.palettes(L, 'SEA').length, 2);
+assert.deepStrictEqual(NL.artOf(L, 'SEA').sort(), ['art/banners/SEA.png', 'art/logos/SEA.png', 'art/logos/dark/SEA_alt1.png']);
+assert.strictEqual(NL.field(L, 'SEA', 'city'), 'Seattle');
+assert.throws(() => NL.addTeam(L, { abbr: 'SEA', from: 'TA' }), /already/);
+assert.throws(() => NL.addTeam(L, { abbr: 'TOOLONG' }), /1 to 3/);
+assert.deepStrictEqual(errors(L, { cartridge: true }), []);
+
+// an All-Star team goes after the cup teams' All-Star teams
+NL.addTeam(L, { abbr: 'AS3', from: 'ASE', where: 'allStar' });
+assert.deepStrictEqual(NL.sections(L).allStar.map((t) => t.abbr), ['ASE', 'ASW', 'AS3']);
+// a blank team breaks the player rules, and the report says so by team
+NL.addTeam(L, { abbr: 'NEW', where: 'other' });
+assert.ok(errors(L).some((t) => /^NEW has 0 goalies/.test(t)));
+NL.removeTeam(L, 'NEW');
+
+// rename: every file, the art, rosters.ini
+NL.setIni(L, 'team1', 'TA');
+NL.renameTeam(L, 'TA', 'TOR');
+assert.strictEqual(NL.getIni(L, 'team1'), 'TOR');
+assert.strictEqual(NL.people(L, 'goalies.csv', 'TOR').length, 2);
+assert.ok(L.raw.has('art/logos/TOR.png') && !L.raw.has('art/logos/TA.png'));
+assert.deepStrictEqual(errors(L), []);
+
+// remove: rows, art, team1, playoff_teams down; playoffs.csv dropped (its draws named the team)
+L.raw.set('playoffs.csv', '1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16\n' + NL.teams(L).slice(0, 16).map((t) => t.abbr).join(',') + '\n');
+const said = NL.removeTeam(L, 'TOR');
+assert.ok(said.some((s) => /team1/.test(s)) && said.some((s) => /playoff draws/.test(s)));
+assert.ok(!('playoffs.csv' in NL.files(L)));
+assert.strictEqual(NL.playoffTeams(L), 18);
+assert.strictEqual(NL.artOf(L, 'TOR').length, 0);
+assert.strictEqual(NL.people(L, 'players.csv', 'TOR').length, 0);
+
+// cup in / out
+NL.moveTeam(L, 'TB', 99, false);
+assert.strictEqual(NL.playoffTeams(L), 17);
+assert.ok(NL.sections(L).other.some((t) => t.abbr === 'TB'));
+assert.ok(errors(L).some((t) => /playoff_teams: 17/.test(t)), 'fewer than 18 cup teams is a broken rule');
+NL.moveTeam(L, 'TB', 0, true);
+assert.strictEqual(NL.teams(L)[0].abbr, 'TB');
+assert.strictEqual(NL.playoffTeams(L), 18);
+
+// cells, people, jerseys
+const p0 = NL.people(L, 'players.csv', 'TB')[0];
+NL.setCell(L, 'players.csv', p0._i, 'speed', '15');
+assert.strictEqual(NL.people(L, 'players.csv', 'TB')[0].speed, '15');
+const at = NL.addPerson(L, 'goalies.csv', 'TB', null);
+assert.strictEqual(NL.people(L, 'goalies.csv', 'TB').length, 3);
+NL.removeRow(L, 'goalies.csv', at);
+NL.setJersey(L, 'TB', 'home', { gen: Array(16).fill(0x0EEE) });
+NL.setJersey(L, 'TB', 'alt1', { gen: Array(16).fill(0x0222), pc: Array.from({ length: 112 }, () => [255, 0, 0]) });
+assert.strictEqual(NL.palettes(L, 'TB').find((p) => p.palette === 'home').words[3], 0x0EEE);
+assert.ok(NL.palettes(L, 'TB').some((p) => p.palette === 'alt1'));
+assert.match(NL.files(L)['pcjerseys.csv'], /^team,jersey,record,colours\nTB,alt1,home,FF0000 /);
+assert.deepStrictEqual(errors(L), []);
+assert.ok(RU.checkLeague(NL.files(L), { cartridge: true }).some((r) => /alternate jerseys/.test(r.text)), 'the cartridge leaves alt jerseys out');
+
+// written CSVs read back the same
+const again = NL.open(NL.files(L));
+assert.deepStrictEqual(NL.teams(again).map((t) => t.abbr), NL.teams(L).map((t) => t.abbr));
+assert.strictEqual(NL.playoffTeams(again), 18);
+
+// the ROM build's rules: this is its copy (checked when NHL94Genesis is next to this checkout)
+const orig = path.join(__dirname, '..', '..', 'NHL94Genesis', 'tools', 'league', 'rules.js');
+if (fs.existsSync(orig)) {
+  const mine = fs.readFileSync(path.join(__dirname, '..', 'lib', 'league-rules.js'), 'utf8').split('\n').slice(1).join('\n');
+  assert.strictEqual(mine, fs.readFileSync(orig, 'utf8'), 'lib/league-rules.js is NHL94Genesis tools/league/rules.js with one line on top');
+}
+
+// the generator's sources: a ROM's game from its header
+const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'lg-'));
+const rom = (title, size) => { const b = Buffer.alloc(size); b.write(title, 0x120, 'latin1'); const f = path.join(dir, title.replace(/\W/g, '') + size); fs.writeFileSync(f, b); return f; };
+assert.strictEqual(romGame(rom('NHL Hockey \'94', 0x100000)), 'nhl94');
+assert.strictEqual(romGame(rom('NHLPA Hockey \'93', 0x80000)), 'nhlpa93');
+assert.strictEqual(romGame(rom('NHL \'95', 0x200000)), 'nhl95');
+assert.strictEqual(romGame(rom('NHL \'96', 0x200000)), null);
+fs.rmSync(dir, { recursive: true, force: true });
+
+console.log('league: model, rules copy and sources ok');

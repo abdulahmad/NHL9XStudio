@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Jersey & centre ice editor (NHL 94 / 95 PC) — NHL9X Studio</title>
+  <title>League &amp; jersey editor — NHL9X Studio</title>
   <link rel="stylesheet" href="viewer.css">
   <link rel="stylesheet" href="jed.css">
 </head>
@@ -13,17 +13,20 @@
       <h1 class="product-name studio-title">
         <a id="jed-exit" class="studio-back" href="index.html" title="Back to NHL9X Studio">← NHL9X Studio</a>
         <span class="studio-title-sep" aria-hidden="true">|</span>
-        Jersey &amp; centre ice editor
+        League &amp; jersey editor
       </h1>
       <nav class="jed-tabs" role="tablist" aria-label="Editor">
-        <button type="button" role="tab" id="tab-jerseys" aria-selected="true">Jerseys</button>
+        <span class="jed-tabgroup" title="A league folder: what the Genesis native port and the NHL 94 source's ROM build read (teams.csv, players.csv, colours.csv ...)">League</span>
+        <button type="button" role="tab" id="tab-league" aria-selected="false" title="Teams, All-Star teams, players, goalies and lines of a league, with its rules checked as you go">Teams &amp; players</button>
+        <button type="button" role="tab" id="tab-rset" aria-selected="false" title="A league's jerseys: its Genesis palettes (colours.csv) and NHL 95 PC sprite colours (pcjerseys.csv), on the sprites">League jerseys</button>
+        <span class="jed-tabgroup" title="NHL 94 PC and NHL 95 PC's own files">PC game files</span>
+        <button type="button" role="tab" id="tab-jerseys" aria-selected="true">PC jerseys</button>
         <button type="button" role="tab" id="tab-ice" aria-selected="false">Centre ice</button>
         <button type="button" role="tab" id="tab-fight" aria-selected="false" title="NHL 95 PC port: NHL 94 team colours on NHLPA 93's fight frames">Fight colours</button>
-        <button type="button" role="tab" id="tab-rset" aria-selected="false" title="The Genesis C port's modern roster sets: hand-edit their jerseys (PC sprites and cartridge) and export the changes as jerseyfixes.txt lines">Roster set jerseys</button>
       </nav>
       <p id="jed-status" class="jed-status">Open an NHL 94 PC or NHL 95 PC folder, or its HOMEPALS.BIN / AWAYPALS.BIN.</p>
     </div>
-    <div class="jed-actions" role="group" aria-label="Files">
+    <div class="jed-actions" id="jed-actions" role="group" aria-label="Files">
       <div id="jed-game" class="pin-options" role="group" aria-label="Game" hidden>
         <button type="button" id="jed-game-94" data-game="nhl94pc" aria-pressed="false">NHL 94 PC</button>
         <button type="button" id="jed-game-95" data-game="nhl95pc" aria-pressed="false">NHL 95 PC</button>
@@ -241,9 +244,67 @@
       <input type="file" id="ice-mask-file" hidden accept="image/png,image/bmp,image/gif,.png,.bmp,.gif">
     </section>
   </main>
+  <main class="league-main" id="league-main" hidden>
+    <div class="rset-toolbar" role="toolbar" aria-label="League">
+      <label class="lg-field" title="Make a league folder from a game's own rosters (the native port's generator, on the ROMs in roms/)">New from
+        <select id="lg-from"><option value="">(needs node server.js)</option></select></label>
+      <button type="button" id="lg-new" class="ghost-btn" disabled>Make</button>
+      <span class="rset-sep" aria-hidden="true"></span>
+      <button type="button" id="lg-open" class="ghost-btn" title="A league folder: teams.csv, goalies.csv, players.csv ... and art/">Open league folder…</button>
+      <input type="file" id="lg-folder" hidden multiple webkitdirectory>
+      <button type="button" id="lg-open-zip" class="ghost-btn" title="A league as a .zip (nhl94 --pack-rosters makes one)">Open .zip…</button>
+      <input type="file" id="lg-zip" hidden accept=".zip">
+      <span class="rset-sep" aria-hidden="true"></span>
+      <span class="rset-lbl">Check for</span>
+      <div class="pin-options" role="group" aria-label="Rules to check">
+        <button type="button" data-lgcheck="port" aria-pressed="true" title="The Genesis native port's rules (docs/ROSTERS.md)">Native port</button>
+        <button type="button" data-lgcheck="cart" aria-pressed="false" title="The NHL 94 source's ROM build too (its expansion mod): what a cartridge can hold, and what it leaves out">Cartridge</button>
+        <button type="button" data-lgcheck="season" aria-pressed="false" title="The ROM build with the season mod: 32 cup teams, 4 divisions of 8, a schedule">Cartridge + season</button>
+      </div>
+      <span class="rset-sep" aria-hidden="true"></span>
+      <button type="button" id="lg-save" class="ghost-btn" disabled title="Write the league back into the folder it came from (asks for a folder the first time)">Save to folder…</button>
+      <button type="button" id="lg-zipout" class="ghost-btn" disabled title="The whole league as one .zip, a folder inside">Download .zip</button>
+    </div>
+    <section class="jed-col lg-teams" aria-label="Teams">
+      <h2><span id="lg-name">No league open</span> <span class="muted" id="lg-count"></span></h2>
+      <div id="lg-list" class="jed-team-list lg-list" role="listbox" aria-label="Teams" tabindex="0"></div>
+      <div class="lg-btns">
+        <button type="button" id="lg-add" class="ghost-btn" disabled title="A new team, copied from the selected one (its players, lines, jerseys and art), to change">Add team</button>
+        <button type="button" id="lg-add-as" class="ghost-btn" disabled title="A new All-Star team after the cup teams (the cartridge's ASE and ASW are two)">Add All-Star team</button>
+        <button type="button" id="lg-remove" class="ghost-btn" disabled title="The selected team, its players, lines, jerseys, art and games">Remove</button>
+        <button type="button" id="lg-up" class="ghost-btn" disabled aria-label="Move up">↑</button>
+        <button type="button" id="lg-down" class="ghost-btn" disabled aria-label="Move down">↓</button>
+        <button type="button" id="lg-cup" class="ghost-btn" disabled title="The selected team plays for the cup, or no longer does (rosters.ini playoff_teams follows)">Cup in / out</button>
+      </div>
+      <form id="lg-addform" class="lg-addform" hidden>
+        <h3 id="lg-addtitle">New team</h3>
+        <label>Abbreviation <input id="lg-add-abbr" maxlength="3" size="4" required pattern="[A-Za-z0-9]{1,3}" spellcheck="false"></label>
+        <label>City <input id="lg-add-city" maxlength="17"></label>
+        <label>Nickname <input id="lg-add-nick" maxlength="14"></label>
+        <label>Copy of <select id="lg-add-from"></select></label>
+        <label>Plays <select id="lg-add-where"><option value="cup">for the cup</option><option value="allStar">as an All-Star team</option><option value="other">exhibition games only</option></select></label>
+        <div class="lg-btns"><button type="submit" class="ghost-btn">Add</button><button type="button" id="lg-add-cancel" class="ghost-btn">Cancel</button></div>
+      </form>
+    </section>
+    <section class="jed-col lg-edit" aria-label="Team">
+      <nav class="jed-tabs lg-subtabs" role="tablist" aria-label="Team">
+        <button type="button" role="tab" data-lgtab="team" aria-selected="true">Team</button>
+        <button type="button" role="tab" data-lgtab="players" aria-selected="false">Skaters</button>
+        <button type="button" role="tab" data-lgtab="goalies" aria-selected="false">Goalies</button>
+        <button type="button" role="tab" data-lgtab="lines" aria-selected="false">Lines</button>
+        <button type="button" role="tab" data-lgtab="jerseys" aria-selected="false">Jerseys</button>
+        <button type="button" role="tab" data-lgtab="league" aria-selected="false">League</button>
+      </nav>
+      <div id="lg-pane" class="lg-pane"><p class="lg-empty">Open a league folder, or make one from a game (New from … Make), to edit its teams.</p></div>
+    </section>
+    <section class="jed-col lg-rules" aria-label="Rules">
+      <h2>Rules <span class="muted" id="lg-rules-sum"></span></h2>
+      <div id="lg-report" class="lg-report"></div>
+    </section>
+  </main>
   <main class="rset-main" id="rset-main" hidden>
     <div class="rset-toolbar" role="toolbar" aria-label="Roster set jerseys">
-      <button type="button" id="rset-open" class="ghost-btn" title="A roster set folder from NHL94Genesis-C-Port mods/rosters-modern/sets (teams.csv, colours.csv, pcjerseys.csv, rosters.ini), or the sets folder itself to load them all">Open roster sets…</button>
+      <button type="button" id="rset-open" class="ghost-btn" title="League folders (teams.csv, colours.csv, pcjerseys.csv, rosters.ini), or a folder of them to load them all. A league open on Teams &amp; players is here already.">Open leagues…</button>
       <input type="file" id="rset-folder" hidden multiple webkitdirectory>
       <button type="button" id="rset-open-rom94" class="ghost-btn" title="Your NHL Hockey 94 Genesis ROM (retail, any file name) for the Genesis sprites. A 1 MB ROM in the opened game folder is found by itself.">Open NHL 94 ROM…</button>
       <input type="file" id="rset-rom94-file" hidden>
@@ -412,5 +473,9 @@
   <script src="lib/roster-jerseys.js"></script>
   <script src="rjed.js"></script>
   <script src="jed-gen.js"></script>
+  <script src="lib/league-rules.js"></script>
+  <script src="lib/league.js"></script>
+  <script src="league.js"></script>
+  <script src="jed-tabs.js"></script>
 </body>
 </html>

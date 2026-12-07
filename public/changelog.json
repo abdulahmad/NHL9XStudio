@@ -1,6 +1,15 @@
 {
   "releases": [
     {
+      "version": "1.61.0",
+      "date": "2026-12-07",
+      "changes": [
+        "League editor (the League editor button, jed.html#league): open a league folder or .zip (the Genesis native port's roster set format, which the NHL 94 source's ROM build also takes), or make one from NHL 94, its Sega CD, the 1993-94 sets, NHLPA 93, NHL 95 or an NHL 94 hack (New from … Make, with node server.js and the native port next to this checkout). Add teams as copies of others, add All-Star teams, remove, rename, reorder and move teams in or out of the cup; edit each team's fields, skaters, goalies and lines",
+        "League editor: every rule is checked as you edit, for the native port, a cartridge, or a cartridge with the season mode (the same rules the ROM build runs), each with its file and line; click one to go to its team. Save to the folder you opened, or download a .zip",
+        "Jersey editor: the tabs are grouped. League holds Teams & players and League jerseys (was Roster set jerseys); PC game files holds PC jerseys, Centre ice and Fight colours. League jerseys edits the league open on Teams & players, and its changes go back into its colours.csv and pcjerseys.csv. The page is the League & jersey editor; the main page links to it as League editor and PC jerseys"
+      ]
+    },
+    {
       "version": "1.60.6",
       "date": "2026-12-03",
       "changes": [

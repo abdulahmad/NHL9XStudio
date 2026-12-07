@@ -1,0 +1,113 @@
+/**
+ * Browser test: the league editor (jed.html#league, public/league.js). Opens a made-up league (test/league-sample.js),
+ * adds a team as a copy and an All-Star team, renames, edits a skater, moves a team out of the cup and sees the rules
+ * say so, takes a jersey edit from League jerseys back into colours.csv, and downloads the .zip. With the native port
+ * and a ROM in roms/ it also makes a league from the cartridge (New from ... Make). NHL_LEAGUE_SHOT=<png> saves a
+ * screenshot.
+ *
+ *   node test/browser/league.js
+ */
+const assert = require('assert');
+const fs = require('fs');
+const os = require('os');
+const path = require('path');
+const { withBrowser } = require('./harness');
+const { makeLeague } = require('../league-sample');
+
+const OPTIONAL = /Failed to load resource.*(\/api\/|404)/;
+
+withBrowser('league', async ({ url, newPage }) => {
+  const page = await newPage(1500);
+  await page.goto(url + 'jed.html#league');
+  assert.strictEqual(await page.getAttribute('#tab-league', 'aria-selected'), 'true');
+  assert.strictEqual(await page.isVisible('#league-main'), true);
+  assert.strictEqual(await page.isVisible('main.jed-main'), false);
+  assert.strictEqual(await page.isVisible('#jed-actions'), false, 'the PC file buttons belong to the PC tabs');
+
+  // open: the folder input (a browser without the folder picker)
+  const dir = path.join(fs.mkdtempSync(path.join(os.tmpdir(), 'league-')), 'test-league');
+  fs.mkdirSync(dir);
+  for (const [name, text] of Object.entries(makeLeague())) fs.writeFileSync(path.join(dir, name), text, 'latin1');
+  await page.setInputFiles('#lg-folder', dir);
+  await page.waitForSelector('.lg-item');
+  assert.strictEqual(await page.locator('.lg-item').count(), 20);
+  assert.match(await page.textContent('#lg-count'), /20 teams · 18 cup · 2 All-Star/);
+  await page.waitForFunction(() => /all kept/.test(document.getElementById('lg-rules-sum').textContent));
+
+  // add a team as a copy of the selected one
+  await page.click('.lg-item[data-abbr="TB"]');
+  await page.click('#lg-add');
+  await page.fill('#lg-add-abbr', 'SEA'); await page.fill('#lg-add-city', 'Seattle'); await page.fill('#lg-add-nick', 'Kraken');
+  assert.strictEqual(await page.inputValue('#lg-add-from'), 'TB');
+  await page.click('#lg-addform button[type="submit"]');
+  await page.waitForSelector('.lg-item[data-abbr="SEA"][aria-selected="true"]');
+  assert.match(await page.textContent('#lg-count'), /21 teams · 19 cup/);
+  // an All-Star team (copy of ASE by default)
+  await page.click('#lg-add-as');
+  assert.strictEqual(await page.inputValue('#lg-add-from'), 'ASE');
+  await page.fill('#lg-add-abbr', 'AS3');
+  await page.click('#lg-addform button[type="submit"]');
+  await page.waitForSelector('.lg-item[data-abbr="AS3"]');
+  assert.match(await page.textContent('#lg-count'), /3 All-Star/);
+
+  // rename SEA on the Team pane
+  await page.click('.lg-item[data-abbr="SEA"]');
+  await page.fill('[data-field="team"]', 'KRA'); await page.press('[data-field="team"]', 'Tab');
+  await page.waitForSelector('.lg-item[data-abbr="KRA"]');
+  // a skater's speed
+  await page.click('[data-lgtab="players"]');
+  await page.fill('table[data-file="players.csv"] tr:first-child input[data-cell="speed"]', '15');
+  await page.press('table[data-file="players.csv"] tr:first-child input[data-cell="speed"]', 'Tab');
+  const speed = await page.evaluate(() => NhlLeague.people(JedLeague.state.L, 'players.csv', 'KRA')[0].speed);
+  assert.strictEqual(speed, '15');
+
+  // out of the cup twice: 17 cup teams breaks a rule, and the report says where
+  for (const t of ['KRA', 'TA']) { await page.click('.lg-item[data-abbr="' + t + '"]'); await page.click('#lg-cup'); }
+  await page.waitForFunction(() => /broken/.test(document.getElementById('lg-rules-sum').textContent));
+  assert.match(await page.textContent('#lg-report'), /playoff_teams: 17/);
+  await page.click('.lg-item[data-abbr="TA"]'); await page.click('#lg-cup');
+  await page.waitForFunction(() => /all kept/.test(document.getElementById('lg-rules-sum').textContent));
+  // the cartridge's rules: the All-Star teams right after the cup teams are fine; the season is not
+  await page.click('[data-lgcheck="season"]');
+  assert.match(await page.textContent('#lg-report'), /divisions\.csv/);
+  await page.click('[data-lgcheck="port"]');
+
+  // jerseys: League jerseys has this league alone; an edit there comes back into colours.csv
+  await page.click('.lg-item[data-abbr="TB"]');
+  await page.click('[data-lgtab="jerseys"]');
+  assert.strictEqual(await page.locator('.lg-pal').count(), 2);
+  await page.click('[data-editjerseys]');
+  assert.strictEqual(await page.isVisible('#rset-main'), true);
+  assert.strictEqual(await page.isVisible('#league-main'), false);
+  const entry = await page.evaluate(() => { const T = JedRosterSets.state; return [T.entries.length, T.entry, T.classic.length]; });
+  assert.strictEqual(entry[0], 44, 'the league\'s jerseys alone: 22 teams x home and away');
+  assert.match(entry[1], /TB home/);
+  assert.strictEqual(entry[2], 0, 'no built-in seasons mixed in');
+  await page.evaluate(() => { const T = JedRosterSets.state, e = T.entries.find((x) => x.id === T.entry); T.edits.set(e.id, { pc: null, gen: Array(16).fill(0x0E00) }); });
+  await page.click('#tab-league');
+  await page.waitForFunction(() => /TB,home,0E00 0E00/.test(NhlLeague.files(JedLeague.state.L)['colours.csv']));
+  assert.match(await page.textContent('#jed-status'), /1 jersey/);
+
+  // download the .zip and read it back
+  const [dl] = await Promise.all([page.waitForEvent('download'), page.click('#lg-zipout')]);
+  const zip = fs.readFileSync(await dl.path());
+  const back = await page.evaluate(async (bytes) => { const f = await JedLeague.unzip(new Uint8Array(bytes).buffer); return [Object.keys(f).sort(), f['Test League/teams.csv'] || f[Object.keys(f).find((k) => k.endsWith('teams.csv'))]]; }, [...zip]);
+  assert.ok(back[0].every((k) => /^[^/]+\/(rosters\.ini|[a-z]+\.csv)$/.test(k)), back[0].join(' '));
+  assert.match(back[1], /\nKRA,Seattle,Kraken,/);
+
+  // New from a game: only with the native port and a ROM in roms/
+  const src = await page.evaluate(async () => (await (await fetch('api/league/sources')).json()));
+  if (src.ready) {
+    page.on('dialog', (d) => d.accept());
+    await page.selectOption('#lg-from', 'cartridge');
+    await page.click('#lg-new');
+    await page.waitForFunction(() => /from the cartridge/.test(document.getElementById('lg-name').textContent), null, { timeout: 60000 });
+    assert.strictEqual(await page.locator('.lg-item').count(), 28);
+    await page.waitForFunction(() => /all kept/.test(document.getElementById('lg-rules-sum').textContent));
+    console.log('league: New from the cartridge ok');
+  } else console.log('league: New from a game skipped (' + (src.why || 'no sources') + ')');
+  if (process.env.NHL_LEAGUE_SHOT) await page.screenshot({ path: process.env.NHL_LEAGUE_SHOT });
+  const problems = page.problems.filter((p) => !OPTIONAL.test(p));
+  assert.deepStrictEqual(problems, []);
+  console.log('league: ok');
+});
