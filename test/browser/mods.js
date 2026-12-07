@@ -1,7 +1,7 @@
 /**
  * Browser test: the ROM mods page (mods.html, public/mods.js). Presets tick their mods and give the build command, a
  * mod that clashes unticks the other, and with a ROM in roms/ the rink is drawn from it, with an opened league's centre
- * ice in the crest's 24 tiles. NHL_MODS_SHOT=<png> saves a screenshot.
+ * ice in the crest's 24 tiles, and the look mods (lib/rink-art.js) are drawn. NHL_MODS_SHOT=<png> saves a screenshot.
  *
  *   node test/browser/mods.js
  */
@@ -71,6 +71,14 @@ withBrowser('mods', async ({ url, newPage }) => {
       return diff;
     });
     assert.ok(crest > 200, 'the centre ice changed ' + crest + ' pixels');
+    // the look mods, drawn by the build's code: white ice changes the ice; arenas adds the whole rink + 3 arena rinks
+    await page.waitForFunction(() => !!window.NhlRinkArt);
+    const iceAt = () => page.evaluate(async (mods) => { const p = await window.ModsPage.picture('forward', mods); const o = (100 * p.width + 100) * 4; return [...p.rgba.subarray(o, o + 3)]; }, ['ice-white']);
+    const cart = await page.evaluate(async () => { const p = await window.ModsPage.picture('forward', []); const o = (100 * p.width + 100) * 4; return [...p.rgba.subarray(o, o + 3)]; });
+    assert.notDeepStrictEqual(await iceAt(), cart, 'white ice');
+    await page.check('[data-mod="ice-white"]'); await page.check('[data-mod="arenas"]');
+    await page.waitForFunction(() => document.querySelectorAll('#md-pics canvas').length === 6);
+    assert.match(await page.textContent('#md-pics'), /Boston Garden.*Buffalo.*Chicago Stadium/);
     console.log('mods: rink + centre ice ok');
   } else console.log('mods: rink skipped (no NHL 94 ROM in roms/)');
   if (process.env.NHL_MODS_SHOT) await page.screenshot({ path: process.env.NHL_MODS_SHOT, fullPage: true });

@@ -2,6 +2,25 @@
  "from": "NHL94Genesis mods/ (tools/sync-rom-mods.js)",
  "mods": [
   {
+   "name": "arenas",
+   "title": "Arena rinks (Boston, Buffalo, Chicago)",
+   "about": "The shorter rinks of 1993 for their home teams: Boston Garden (about 8 ft shorter, out of the end zones), Buffalo's Memorial Auditorium (5 ft, out of the neutral zone) and Chicago Stadium (11 ft, out of the neutral zone). Whole tile rows of ice are left out and play skips over them, so no game constant, tile or line moves; every other home team keeps the cartridge's rink. For the cartridge's own teams (not with the expansion mod, whose team numbers differ). About 50 KB.",
+   "needs": [
+    "rink-art"
+   ],
+   "conflicts": [
+    "expansion"
+   ]
+  },
+  {
+   "name": "bench-floor",
+   "title": "Bench and box floors",
+   "about": "The floors of the benches, the gap between them, the penalty boxes and the timekeeper's stall in a near-black grey instead of clear (the cartridge lets the ice colour show there). One colour, the dark grey every team palette has, so it holds for every team. The bench tiles keep their numbers. No ROM space; a few VRAM tiles at most.",
+   "needs": [
+    "rink-art"
+   ]
+  },
+  {
    "name": "colourcards",
    "title": "Colour player photos",
    "about": "The cartridge's 144 grey player photos in colour (15 colours each), on the game setup screen, the matchups and the player cards. Made at build from the faces in EA-NHL-Tools' NHL94-colored-faces (COLORED_FACES_DIR, or that folder beside this repo). A player with no photo keeps the grey generic picture. About 170 KB, laid after every other mod."
@@ -26,6 +45,14 @@
    ]
   },
   {
+   "name": "ice-white",
+   "title": "White ice",
+   "about": "The ice near white instead of the cartridge's pale blue, with white glimmer streaks and starbursts. The Genesis has one step between its pale ice blue and pure white, so the ice takes that step and the sparkles stay visible as white on it. Two palette words of the rink picture: no ROM space, no extra VRAM, and the same in every rink mod.",
+   "needs": [
+    "rink-art"
+   ]
+  },
+  {
    "name": "msu",
    "title": "CD music (MSU-MD)",
    "about": "Plays the Sega CD's audio tracks through MSU-MD (MegaSD and others) in place of the FM songs: in-game organ, title, intermission, scouting, and the crowd bed. A CD Music line on the options screen switches between CD and FM. Needs the NHL '94 Sega CD disc image set up as the MSU cue. Driver: krikzz's msu-md (MIT).",
@@ -42,6 +69,28 @@
    "name": "perf",
    "title": "Performance overlay",
    "about": "Three lines of frame stats on the window plane at the top of the screen during play (CPU scanline percent, scanlines per loop and the period's maximum, FPS, sprite words, queued DMA, lag, stack depth). The overlay itself costs about 45 scanlines a frame. docs/perf.md in the mod has the fields."
+  },
+  {
+   "name": "rink-art",
+   "title": "Rink art (part of the rink mods)",
+   "about": "Redraws the cartridge's rink picture from your ROM at build time (rinkArt.js) for the rink-solid and rink-modern mods. The rink's size and every line's place stay the cartridge's. A few bytes of ROM, no code.",
+   "hidden": true
+  },
+  {
+   "name": "rink-modern",
+   "title": "Today's rink markings",
+   "about": "The rink painted as it is today, for current rosters: the goal crease cut off straight beside the posts, the trapezoid behind each net, the L marks round each end zone face-off dot, and every line solid (as rink-solid). The rink's size, the circles, the lines' places and the rules stay the cartridge's. Ten more VRAM tiles than the cartridge's rink.",
+   "needs": [
+    "rink-art"
+   ]
+  },
+  {
+   "name": "rink-solid",
+   "title": "Solid rink lines",
+   "about": "The cartridge's rink with its dithered markings drawn in solid colours: red line (its windows and shape kept), blue lines, goal lines, face-off circles, the referee's crease, and one blue for the goal crease. Nothing moves, so the game plays the same. For the 1993 rosters. No ROM space, no extra VRAM.",
+   "needs": [
+    "rink-art"
+   ]
   },
   {
    "name": "season",

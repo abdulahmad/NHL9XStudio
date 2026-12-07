@@ -10,9 +10,19 @@
   const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   const status = (t) => { $('md-status').textContent = t; };
 
-  // ---- the look mods: what each changes in the rink picture (name -> fn(jim, pal, rink) that edits them) ----
-  // (filled as the look mods come: each is drawn by the same code the ROM build uses)
-  const LOOK = window.NhlRomModLooks || {};
+  // ---- the look mods: drawn by the ROM build's own code (lib/rink-art.js = NHL94Genesis mods/rink-art/rinkArt.js) ----
+  const LOOKS = ['ice-white', 'rink-solid', 'rink-modern', 'bench-floor'];   // (rinkArt redraw's mods; arenas = arenaMaps)
+  const NAME = { forward: 'IceRink94', reverse: 'IceRink94Reverse' };
+  const art = () => window.NhlRinkArt;
+  const lookMods = (mods) => mods.filter((n) => LOOKS.includes(n));
+  /** the rink picture's bytes with these look mods, as the build makes them (null: the cartridge's) */
+  function drawnJim(rink, mods) {
+    const on = lookMods(mods);
+    if (!on.length || !art()) return null;
+    const key = rink + ':' + on.join(',');
+    if (!(key in S.looks)) S.looks[key] = art().redraw(S.raw[rink], NAME[rink], { mods: on }).jim;
+    return S.looks[key];
+  }
 
   // ---- the mods list ----
   function renderList() {
@@ -71,24 +81,27 @@
   }
   const crestPixels = (abbr) => { const b = S.league && S.league.files['art/ice/' + abbr + '.png']; return b ? indexedPng(b) : null; };
   /** the rink picture: { width, height, rgba } of the view's rows, with these look mods */
-  async function picture(rink, mods) {
-    const base = S.jims[rink], j = { ...base, tiles: base.tiles.slice(), map: base.map.slice() }, pal = base.pal.slice();
-    const home = teamPal(S.home, 'home'), away = S.league && S.league.teams.find((t) => t !== S.home);
+  async function picture(rink, mods, opt = {}) {
+    const drawn = drawnJim(rink, mods), base = drawn ? M.parseJim(drawn) : S.jims[rink];
+    const j = { ...base, tiles: base.tiles.slice(), map: base.map.slice() }, pal = base.pal.slice();
+    const homeAbbr = opt.home || S.home;
+    const home = teamPal(homeAbbr, 'home'), away = S.league && S.league.teams.find((t) => t !== homeAbbr);
     const aw = teamPal(away, 'away');
     if (home) for (let k = 1; k < 16; k++) pal[32 + k] = home[k];
     if (aw) for (let k = 1; k < 16; k++) pal[48 + k] = aw[k];
-    for (const n of mods) if (LOOK[n]) LOOK[n](j, pal, rink, mods);
+    if (opt.map) { j.map = opt.map.cells; j.w = opt.map.w; j.h = opt.map.h; }
     // the home team's centre ice in the crest's 24 tiles (the rink's last: 6 x 4 cells, in the home palette line), as
     // LoadHomeTeamGfx loads it: each pixel its palette place, 0 the ice
-    const crest = await crestPixels(S.home);
+    const crest = await crestPixels(homeAbbr);
     if (crest && crest.w === 48 && crest.h === 32) {
       for (let t = 0; t < 24; t++) {
         const px = new Uint8Array(64), tx = t % 6, ty = Math.floor(t / 6);
         for (let y = 0; y < 8; y++) for (let x = 0; x < 8; x++) px[y * 8 + x] = crest.idx[(ty * 8 + y) * 48 + tx * 8 + x] & 15;
-        j.tiles[base.nt - 24 + t] = px;
+        j.tiles[j.nt - 24 + t] = px;
       }
     }
-    const r = M.rasterize(j, pal);
+    const r = M.rasterize(j, pal, opt.whole ? art().RINK_ROWS : 0);
+    if (opt.whole) return r;
     const [a, b] = VIEW[rink], out = r.rgba.slice(a * r.width * 4, b * r.width * 4);
     return { width: r.width, height: b - a, rgba: out };
   }
@@ -103,16 +116,29 @@
     if (!S.jims) { box.innerHTML = '<p class="muted">Open your NHL 94 ROM to see the rink.</p>'; return; }
     const me = ++drawing, rink = $('md-reverse').checked ? 'reverse' : 'forward';
     let built = []; try { built = M.resolve(S.data, [...S.picks]).map((m) => m.name); } catch (e) { /* (the command says why) */ }
-    const looks = built.filter((n) => LOOK[n]);
+    const looks = art() ? lookMods(built) : [];
     const pics = [];
-    if ($('md-compare').checked) pics.push(['Cartridge', await picture(rink, [])]);
-    pics.push([looks.length ? 'With ' + looks.join(', ') : 'With these mods (no look mods ticked: the rink as the cartridge shows it)', await picture(rink, built)]);
+    let err = '';
+    try {
+      if ($('md-compare').checked) pics.push(['Cartridge', await picture(rink, []), 1.5]);
+      pics.push([looks.length ? 'With ' + looks.join(', ') : 'With these mods (no look mods ticked: the rink as the cartridge shows it)', await picture(rink, built), pics.length ? 1.5 : 2]);
+      // the arena rinks: the whole rink beside Boston Garden, Buffalo's Aud and Chicago Stadium (each its home team's)
+      if (built.includes('arenas') && art()) {
+        const drawn = { forward: drawnJim('forward', built) || S.raw.forward, reverse: drawnJim('reverse', built) || S.raw.reverse };
+        const maps = art().arenaMaps({ IceRink94: drawn.forward, IceRink94Reverse: drawn.reverse }).files;
+        pics.push(['Whole rink (every other home team)', await picture(rink, built, { whole: true }), 0.65]);
+        for (const [abbr, A] of Object.entries(art().ARENA)) {
+          const b = maps['Arena' + abbr + (rink === 'reverse' ? 'Rev' : '') + '.map'], u16 = (o) => (b[o] << 8) | b[o + 1];
+          const w = u16(0), h = u16(2), cells = []; for (let i = 0; i < w * h; i++) cells.push(u16(4 + 2 * i));
+          pics.push([A.name + ' (' + abbr + ' at home)', await picture(rink, built, { whole: true, map: { w, h, cells }, home: S.league && S.league.teams.includes(abbr) ? abbr : null }), 0.65]);
+        }
+      }
+    } catch (e) { err = e.message; }
     if (me !== drawing) return;
-    const scale = pics.length > 1 ? 1.5 : 2;
     box.innerHTML = '';
-    for (const [t, p] of pics) { const f = document.createElement('figure'); f.appendChild(canvasOf(p, scale)); const cap = document.createElement('figcaption'); cap.textContent = t; f.appendChild(cap); box.appendChild(f); }
-    const pending = built.filter((n) => /^(rink-|arenas|ice-|bench)/.test(n) && !LOOK[n]);
-    $('md-looknote').textContent = (pending.length ? 'Not drawn here yet: ' + pending.join(', ') + '. ' : '') + (S.league ? 'Team colours and centre ice: ' + S.league.name + '.' : 'Open a league to see its team colours and centre ice on the rink.');
+    for (const [t, p, scale] of pics) { const f = document.createElement('figure'); f.appendChild(canvasOf(p, scale)); const cap = document.createElement('figcaption'); cap.textContent = t; f.appendChild(cap); box.appendChild(f); }
+    const pending = built.filter((n) => (LOOKS.includes(n) || n === 'arenas') && !art());
+    $('md-looknote').textContent = (err ? 'Not drawn: ' + err + '. ' : '') + (pending.length ? 'Not drawn here (no lib/rink-art.js): ' + pending.join(', ') + '. ' : '') + (S.league ? 'Team colours and centre ice: ' + S.league.name + '.' : 'Open a league to see its team colours and centre ice on the rink.');
   }
 
   // ---- the ROM and a league ----
@@ -120,7 +146,8 @@
     if (bytes.length === 0x100200) bytes = bytes.subarray(0x200);
     const title = String.fromCharCode(...bytes.subarray(0x120, 0x140));
     if (!/NHL.*94/i.test(title)) throw new Error('Not an NHL 94 ROM (' + title.trim() + ')');
-    S.jims = { forward: M.parseJim(bytes.subarray(...RINKS.forward)), reverse: M.parseJim(bytes.subarray(...RINKS.reverse)) };
+    S.raw = { forward: bytes.slice(...RINKS.forward), reverse: bytes.slice(...RINKS.reverse) };
+    S.jims = { forward: M.parseJim(S.raw.forward), reverse: M.parseJim(S.raw.reverse) }; S.looks = {};
     status('NHL 94 ROM ' + from + '. Pick a preset or tick mods.');
     renderPics();
   }
@@ -143,6 +170,7 @@
   async function start() {
     S.data = await (await fetch('lib/rom-mods.json')).json();
     renderList();
+    document.addEventListener('rinkart:ready', () => { S.looks = {}; renderPics(); });
     $('md-list').addEventListener('change', (e) => { const n = e.target.dataset.mod; if (n) tick(n, e.target.checked); });
     $('md-presets').addEventListener('click', (e) => {
       const b = e.target.closest('[data-preset]'); if (!b) return;
@@ -162,6 +190,6 @@
     });
     try { const r = await fetch('api/games/nhl94/rom'); if (r.ok) useRom(new Uint8Array(await r.arrayBuffer()), 'from the server'); else renderPics(); } catch (e) { renderPics(); }
   }
-  window.ModsPage = { state: S, LOOK, openLeague, useRom, picture };
+  window.ModsPage = { state: S, LOOKS, openLeague, useRom, picture };
   start().catch((e) => status(e.message));
 }());

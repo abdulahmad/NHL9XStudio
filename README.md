@@ -120,9 +120,11 @@ pc96/FRONT1.BNK
 presets in its `mods/presets.json`. Tick mods or pick a preset: the page shows what each mod pulls in, which mods can't
 share a ROM, and the command to build it (`npm run build -- --mods ...`), or downloads the picks as `mods.config.json`.
 With your NHL 94 ROM (opened, or `roms/nhl94.bin` under `node server.js`) it draws the rink as the cartridge shows it
-beside the rink with the ticked look mods; **Open league folder…** puts a league's team colours and centre ice on it.
+beside the rink with the ticked look mods (white ice, rink markings, bench floors, arena rinks), drawn by the build's own
+code: `lib/rink-art.js` is NHL94Genesis `mods/rink-art/rinkArt.js` copied whole, run in the browser by
+`public/rink-art-loader.js`. **Open league folder…** puts a league's team colours and centre ice on it.
 After the mods change in NHL94Genesis, run `node tools/sync-rom-mods.js` (NHL94G_DIR or `../NHL94Genesis`) to refresh
-`lib/rom-mods.json`.
+`lib/rom-mods.json` and `lib/rink-art.js`.
 
 ## Jersey editor (NHL 94 PC / NHL 95 PC)
 

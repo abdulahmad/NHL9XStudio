@@ -70,7 +70,7 @@ const RULES = [
   { re: /^(lib|test)\/pc-crests\.js$/, tests: ['pc-crests', 'browser:jed'], why: 'scoreboard crests (CRESTS4.PPV, PCX)' },
   { re: /^lib\/pc-rink\.js$/, tests: ['pc-rink', 'browser:jed-ice'], why: 'centre ice .TIL / .MAP format' },
   { re: /^test\/pc-rink\.js$/, tests: ['pc-rink'], why: 'centre ice tests' },
-  { re: /^(lib\/rom-mods\.(js|json)|public\/mods\.(js|css|html)|tools\/sync-rom-mods\.js|test\/rom-mods\.js|test\/browser\/mods\.js)$/, tests: ['rom-mods', 'browser:mods'], why: 'ROM mods page' },
+  { re: /^(lib\/rom-mods\.(js|json)|lib\/rink-art\.js|public\/rink-art-loader\.js|public\/mods\.(js|css|html)|tools\/sync-rom-mods\.js|test\/rom-mods\.js|test\/browser\/mods\.js)$/, tests: ['rom-mods', 'browser:mods'], why: 'ROM mods page' },
   { re: /^(lib\/league(-rules|-new|-art)?\.js|lib\/photoderive\.js|public\/(league|photo-loader)\.js|test\/photoderive\/|test\/league(-sample)?\.js)$/, tests: ['league', 'browser:league'], why: 'league editor' },
   { re: /^public\/(jed|jed-gen|jed-tabs)\.(js|css|html)$/, tests: ['browser:jed', 'browser:jed-ice', 'browser:jed-server', 'browser:rjed', 'browser:league'], why: 'jersey editor page' },
   { re: /^(lib\/roster-jerseys\.js|public\/rjed\.js|public\/frame-pairs\/|tools\/build-frame-pairs\.js|test\/fixtures\/roster-set\/)/, tests: ['roster-jerseys', 'browser:rjed', 'browser:league'], why: 'roster set jerseys tab' },
