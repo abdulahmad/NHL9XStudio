@@ -283,6 +283,39 @@
       (base.length ? 'Base templates: ' + base.map(esc).join(', ') + ' (League tab).' : 'This league has no pcsprites-templates.csv yet, so every jersey is offered; a pick that is not a base template is reported by the build. Set the base templates on the League tab.') + '</p>' +
       ['home', 'away'].map(row).join('');
   }
+  // ---- player photos: one full-colour picture in, the cartridge's grey, the Genesis colour and the full colour out ----
+  function panePhotos(a) {
+    const ps = NL.people(S.L, 'goalies.csv', a).map((p) => Object.assign(p, { pos: 'G' })).concat(NL.people(S.L, 'players.csv', a));
+    const n = NL.pictures(S.L, a).length;
+    const img = (path, t) => { const u = art(path); return '<td class="lg-ph">' + (u ? '<img src="' + u + '" alt="" title="' + esc(t + ': ' + path) + '">' : '<span class="muted">—</span>') + '</td>'; };
+    const row = (p) => {
+      const pic = NL.pictureOf(S.L, a, p.number), own = pic && !/^(Card|NoPic)/.test(pic);
+      return '<tr data-num="' + esc(p.number) + '" data-name="' + esc(p.name) + '"><td>' + esc(p.pos) + '</td><td>' + esc(p.number) + '</td><td>' + esc(p.name) + '</td>' +
+        (own ? img('art/photos/' + pic + '.png', 'Grey') + img('art/photos/colour/' + pic + '.png', 'Genesis colour') + img('art/photos/full/' + pic + '.png', 'Full colour') : '<td></td><td></td><td></td>') +
+        '<td><input data-picname value="' + esc(pic) + '" maxlength="31" spellcheck="false" placeholder="(no photo)"></td>' +
+        '<td class="lg-rowbtns"><button type="button" class="ghost-btn" data-photo title="A full-colour picture of him: makes all three">Photo…</button>' +
+        (pic ? '<button type="button" class="ghost-btn" data-nophoto title="No photo: the cartridge\'s blank card">×</button>' : '') + '</td></tr>';
+    };
+    return '<p class="muted">pictures.csv: ' + n + ' of this team\'s players have photos (32 at most). <b>Photo…</b> takes one full-colour picture (a head and shoulders, square is best) and makes every version the games show: ' +
+      '<b>Grey</b> 48 x 48 in the cartridge\'s 8 greys (art/photos), <b>Genesis colour</b> 48 x 48 in 15 Genesis colours (art/photos/colour: the colour cards mod and the reduced-colour look) and <b>Full colour</b> (art/photos/full). ' +
+      'A name such as CardMarioLemieux or NoPicSkater1 is one of the cartridge\'s own pictures.</p>' +
+      '<div class="lg-tablewrap"><table class="lg-table lg-photos"><thead><tr><th>Pos</th><th>#</th><th>Name</th><th>Grey</th><th>Genesis colour</th><th>Full colour</th><th>Photo name</th><th></th></tr></thead><tbody>' +
+      ps.map(row).join('') + '</tbody></table></div>';
+  }
+  async function photoImport(a, num, who) {
+    const PD = window.NhlPhotoDerive;
+    if (!PD) throw new Error('The photo converter is not loaded');
+    const f = await pickFile('image/png,image/jpeg,image/webp,image/svg+xml'); if (!f) return;
+    const p = await readPicture(f);
+    const name = NL.pictureOf(S.L, a, num) && !/^(Card|NoPic)/.test(NL.pictureOf(S.L, a, num)) ? NL.pictureOf(S.L, a, num) : NL.photoName(S.L, who);
+    const out = PD.derive({ width: p.w, height: p.h, rgba: p.rgba });
+    NL.setArt(S.L, 'art/photos/full/' + name + '.png', out.full);
+    NL.setArt(S.L, 'art/photos/colour/' + name + '.png', out.colour);
+    NL.setArt(S.L, 'art/photos/' + name + '.png', out.grey);
+    NL.setPicture(S.L, a, num, name);
+    status(who + ': photo ' + name + ' made from ' + f.name + ' (grey, Genesis colour, full colour)');
+  }
+
   // ---- centre ice: one picture in, every look the game has out ----
   // (each look named as the Game page's options name it; the files as docs/ROSTERS.md of the native port lists them)
   const ICE_LOOKS = [
@@ -457,7 +490,7 @@
     if (!a && !leagueWide) { box.innerHTML = '<p class="lg-empty">No team selected.</p>'; return; }
     const head = leagueWide ? '' : '<h2>' + esc(a) + ' <span class="muted">' + esc(NL.field(S.L, a, 'city')) + ' ' + esc(NL.field(S.L, a, 'nickname')) + '</span></h2>';
     box.innerHTML = head + ({ team: paneTeam, players: (x) => panePeople(x, 'players.csv'), goalies: (x) => panePeople(x, 'goalies.csv'),
-      lines: paneLines, jerseys: paneJerseys, ice: paneIce, league: paneLeague, divisions: paneDivisions, schedule: paneSchedule, playoffs: panePlayoffs })[S.sub](a);
+      lines: paneLines, jerseys: paneJerseys, photos: panePhotos, ice: paneIce, league: paneLeague, divisions: paneDivisions, schedule: paneSchedule, playoffs: panePlayoffs })[S.sub](a);
   }
 
   // ---- rules ----
@@ -573,6 +606,7 @@
         const tr = el.closest('tr'), file = el.closest('table').dataset.file;
         edit(() => NL.setCell(S.L, file, Number(tr.dataset.i), el.dataset.cell, el.value.trim()), el.dataset.cell === 'number');
       } else if (el.dataset.slot) edit(() => NL.setCell(S.L, 'lines.csv', Number(el.closest('tr').dataset.i), el.dataset.slot, el.value));
+      else if (el.hasAttribute('data-picname')) edit(() => NL.setPicture(S.L, a, el.closest('tr').dataset.num, el.value));
       else if (el.dataset.fallback) edit(() => { NL.setFallback(S.L, a, el.dataset.fallback, el.value); status(a + ' ' + el.dataset.fallback + ': falls back to ' + (el.value || 'the automatic pick')); });
       else if (el.hasAttribute('data-baseadd')) { if (el.value) edit(() => { NL.setBaseTemplate(S.L, el.value, true); status(el.value + ' is a base template'); }); }
       else if (el.dataset.div) edit(() => NL.setDivision(S.L, el.dataset.div, el.value));
@@ -596,6 +630,8 @@
         for (const [a, r] of all) for (const [k, v] of Object.entries(r)) if (String(NL.field(S.L, a, k)) !== String(v)) { NL.setField(S.L, a, k, String(v)); n++; }
         status(n ? n + ' team ratings changed, ' + all.length + ' teams worked out' : 'Every team\'s ratings already match its players');
       }, true);
+      else if (b.hasAttribute('data-photo')) edit(() => photoImport(S.team, tr.dataset.num, tr.dataset.name), true);
+      else if (b.hasAttribute('data-nophoto')) edit(() => { NL.setPicture(S.L, S.team, tr.dataset.num, ''); status(tr.dataset.name + ': no photo (his picture files stay in art/photos)'); });
       else if (b.dataset.icemake) edit(() => iceMake(b.dataset.icemake), true);
       else if (b.dataset.icefile) edit(() => iceReplace(b.dataset.icefile), true);
       else if (b.dataset.icedrop) { if (window.confirm('Remove ' + b.dataset.icedrop + '?')) edit(() => { NL.setArt(S.L, b.dataset.icedrop, null); status(b.dataset.icedrop + ' removed'); }, true); }
