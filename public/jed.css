@@ -277,3 +277,8 @@ i.lg-mini { background: var(--raise-2); }
 .lg-side .muted { width: 4em; }
 .lg-side select { background: var(--raise-2); border: 1px solid var(--line); border-radius: 4px; width: 6.2em; }
 .lg-games .ghost-btn { padding: 0 6px; font-size: 11px; line-height: 1.4; }
+
+.lg-auto { display: flex; gap: 6px; align-items: center; }
+.lg-auto input { flex: 1; min-width: 0; }
+.lg-auto button { white-space: nowrap; font-size: 12px; padding: 2px 8px; }
+.lg-ovr { display: inline-block; min-width: 2em; text-align: right; font-weight: 600; font-variant-numeric: tabular-nums; }

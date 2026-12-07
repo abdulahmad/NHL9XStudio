@@ -188,15 +188,25 @@
     pp: ['Power play', '0-15'], pk: ['Penalty kill', '0-15'], home: ['Home', '0-15'], away: ['Away', '0-15'],
     songs: ['Organ songs', '6 numbers 0-255'], banner: ['Banner name', 'when not its city', 16]
   };
+  // what Auto would put in each team rating (shown on the button), and how it is worked out
+  let AUTO = {};
+  const AUTO_TIP = {
+    rating: 'The cartridge\'s own reckoning: the average overall of its best goalie, its 7 best forwards and its 2 best defensemen',
+    offense: 'Where its attack places it among this league\'s teams (its 9 best skaters\' offensive awareness, shot power, shot accuracy, stick handling, passing): 7 = the best',
+    defense: 'Where its defending places it among this league\'s teams (its 6 best defenders and its best goalie\'s overall): 0 = lets in the least',
+    pp: 'From its attack, as offense: 1-4', pk: 'From its defending, as defense: 1 (kills the most) - 4'
+  };
   function paneTeam(a) {
+    AUTO = NL.autoRatings(S.L, a);
     const opts = (v) => RU.CART_TEAMS.map((c) => '<option' + (c === v.toUpperCase() ? ' selected' : '') + '>' + c + '</option>').join('');
     const rows = NL.TEAM_COLS.map((c) => {
       const [label, tip, max] = FIELD_INFO[c] || [c, ''];
       const v = c === 'team' ? a : NL.field(S.L, a, c);
-      const input = c === 'art' ? '<select data-field="art">' + opts(v || a) + '</select>'
+      let input = c === 'art' ? '<select data-field="art">' + opts(v || a) + '</select>'
         : '<input data-field="' + c + '" value="' + esc(v) + '"' + (max ? ' maxlength="' + max + '"' : '') + ' spellcheck="false">';
+      if (AUTO[c] != null) input = '<span class="lg-auto">' + input + '<button type="button" class="ghost-btn" data-auto="' + c + '" title="' + esc(AUTO_TIP[c]) + '">Auto ' + AUTO[c] + '</button></span>';
       return '<label class="lg-row" title="' + esc(tip) + '"><span>' + esc(label) + '</span>' + input + '</label>';
-    }).join('');
+    }).join('') + '<div class="lg-btns"><button type="button" class="ghost-btn" data-autoall title="Rating, offense, defense, power play and penalty kill, all from the players">Work out all its ratings</button></div>';
     const pics = [['art/logos/', 'Logo'], ['art/logos/rgba/', 'Logo (full colour)'], ['art/banners/', 'Banners'], ['art/ice/', 'Centre ice'], ['art/ice/rgba/', 'Centre ice (full colour)']]
       .map(([d, l]) => { const u = art(d + a + '.png'); return u ? '<figure><img src="' + u + '" alt=""><figcaption>' + l + '</figcaption></figure>' : ''; }).join('');
     return '<div class="lg-form">' + rows + '</div><h3>Art <span class="muted">art/: shown where the team has its own, else its art team\'s</span></h3><div class="lg-art">' + (pics || '<p class="muted">None of its own.</p>') + '</div>';
@@ -205,19 +215,20 @@
     const ps = NL.people(S.L, file, a), goalie = file === 'goalies.csv';
     const ratings = goalie ? RU.GOALIE_COLS : RU.SKATER_COLS;
     const shown = ratings.filter((c) => !/^unused/.test(c));
-    const head = (goalie ? [] : ['pos']).concat(['number', 'name'], shown, goalie ? ['start'] : []);
+    const head = (goalie ? [] : ['pos']).concat(['number', 'name'], shown, goalie ? ['start'] : [], ['ovr']);
     const short = (c) => ({ off_awareness: 'OfA', def_awareness: 'DfA', shot_power: 'ShP', shot_accuracy: 'ShA', stick_handling: 'StH', pass_accuracy: 'PsA',
       shoot_or_pass: 'S/P', handed_fighting: 'H/F', aggressiveness: 'Agg', endurance: 'End', checking: 'Chk', puck_control: 'PkC', glove_hand: 'GlH',
-      stick_right: 'StR', stick_left: 'StL', glove_right: 'GlR', glove_left: 'GlL', weight: 'Wgt', agility: 'Agl', speed: 'Spd', number: '#', name: 'Name', pos: 'Pos', start: 'Start' }[c] || c);
+      stick_right: 'StR', stick_left: 'StL', glove_right: 'GlR', glove_left: 'GlL', weight: 'Wgt', agility: 'Agl', speed: 'Spd', number: '#', name: 'Name', pos: 'Pos', start: 'Start', ovr: 'Ovr' }[c] || c);
     const cell = (p, c) => {
       if (c === 'pos') return '<select data-cell="pos">' + ['F', 'C', 'LW', 'RW', 'D', 'LD', 'RD'].map((x) => '<option' + (x === p.pos ? ' selected' : '') + '>' + x + '</option>').join('') + '</select>';
       if (c === 'name') return '<input data-cell="name" value="' + esc(p.name) + '" maxlength="24" spellcheck="false">';
+      if (c === 'ovr') return '<output class="lg-ovr" title="His overall, as his card shows it: worked out from his ratings (and his number), as the game does">' + NL.overall(p, goalie) + '</output>';
       const max = c === 'number' ? 99 : 15;
       return '<input data-cell="' + c + '" type="number" min="' + (c === 'start' ? 1 : 0) + '" max="' + max + '" value="' + esc(p[c]) + '">';
     };
     const counts = goalie ? ps.length + ' goalies (1 to 4)' : ps.filter((p) => /^(F|C|LW|RW)$/i.test(p.pos)).length + ' forwards (9-15), ' + ps.filter((p) => /^(D|LD|RD)$/i.test(p.pos)).length + ' defense (6-15)';
     return '<p class="muted">' + counts + '. Ratings 0-15, as the roster screen labels them (hover a heading). ' + (goalie ? '' : 'H/F: bit 0 right handed, bits 1-3 fighting.') + '</p>' +
-      '<div class="lg-tablewrap"><table class="lg-table" data-file="' + file + '"><thead><tr>' + head.map((c) => '<th title="' + esc(c) + '">' + esc(short(c)) + '</th>').join('') + '<th></th></tr></thead><tbody>' +
+      '<div class="lg-tablewrap"><table class="lg-table" data-file="' + file + '"><thead><tr>' + head.map((c) => '<th title="' + esc(c === 'ovr' ? 'overall (worked out)' : c) + '">' + esc(short(c)) + '</th>').join('') + '<th></th></tr></thead><tbody>' +
       ps.map((p) => '<tr data-i="' + p._i + '">' + head.map((c) => '<td>' + cell(p, c) + '</td>').join('') +
         '<td class="lg-rowbtns"><button type="button" class="ghost-btn" data-dup title="Copy this player">+</button><button type="button" class="ghost-btn" data-del title="Remove this player">×</button></td></tr>').join('') +
       '</tbody></table></div><div class="lg-btns"><button type="button" class="ghost-btn" data-addperson>Add ' + (goalie ? 'goalie' : 'skater') + '</button></div>';
@@ -253,7 +264,7 @@
       '<label class="lg-row" title="Moves with Cup in / out and Add team"><span>Cup teams</span><input value="' + NL.playoffTeams(L) + '" disabled></label>' +
       '<label class="lg-row" title="The setup screen\'s Team 1 (home) at power on"><span>Team 1</span>' + pick('team1') + '</label>' +
       '<label class="lg-row" title="Team 2 at power on"><span>Team 2</span>' + pick('team2') + '</label>' +
-      '</div><h3>Files</h3><p class="muted mono lg-files">' + Object.keys(NL.files(L)).filter((p) => !p.startsWith('art/')).sort().map(esc).join('<br>') +
+      '</div><div class="lg-btns"><button type="button" class="ghost-btn" data-autoleague title="Each team\'s rating, offense, defense, power play and penalty kill, worked out from its players">Work out every team\'s ratings</button></div><h3>Files</h3><p class="muted mono lg-files">' + Object.keys(NL.files(L)).filter((p) => !p.startsWith('art/')).sort().map(esc).join('<br>') +
       '<br>art/: ' + Object.keys(NL.files(L)).filter((p) => p.startsWith('art/')).length + ' pictures</p>';
   }
 
@@ -444,6 +455,15 @@
       const table = b.closest('table'), tr = b.closest('tr');
       if (b.hasAttribute('data-del')) edit(() => NL.removeRow(S.L, table.dataset.file, Number(tr.dataset.i)), true);
       else if (b.hasAttribute('data-dup')) edit(() => NL.addPerson(S.L, table.dataset.file, S.team, Number(tr.dataset.i)), true);
+      else if (b.dataset.auto) edit(() => { const ch = NL.applyAuto(S.L, S.team, [b.dataset.auto]); status(S.team + ' ' + b.dataset.auto + (ch[b.dataset.auto] ? ': ' + ch[b.dataset.auto][0] + ' to ' + ch[b.dataset.auto][1] : ' already ' + NL.field(S.L, S.team, b.dataset.auto))); }, true);
+      else if (b.hasAttribute('data-autoall')) edit(() => { const ch = NL.applyAuto(S.L, S.team); status(S.team + ': ' + (Object.keys(ch).length ? Object.entries(ch).map(([k, [o, v]]) => k + ' ' + o + ' to ' + v).join(', ') : 'its ratings already match its players')); }, true);
+      else if (b.hasAttribute('data-autoleague')) edit(() => {
+        // (worked out from the players first, then set, so one team's new numbers do not move the next's)
+        const all = NL.teams(S.L).map((t) => [t.abbr, NL.autoRatings(S.L, t.abbr)]);
+        let n = 0;
+        for (const [a, r] of all) for (const [k, v] of Object.entries(r)) if (String(NL.field(S.L, a, k)) !== String(v)) { NL.setField(S.L, a, k, String(v)); n++; }
+        status(n ? n + ' team ratings changed, ' + all.length + ' teams worked out' : 'Every team\'s ratings already match its players');
+      }, true);
       else if (b.hasAttribute('data-addperson')) edit(() => NL.addPerson(S.L, S.sub === 'goalies' ? 'goalies.csv' : 'players.csv', S.team, null), true);
       else if (b.hasAttribute('data-makelines')) edit(() => {
         const ps = NL.people(S.L, 'players.csv', S.team), gs = NL.people(S.L, 'goalies.csv', S.team);

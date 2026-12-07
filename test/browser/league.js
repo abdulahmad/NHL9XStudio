@@ -60,6 +60,21 @@ withBrowser('league', async ({ url, newPage }) => {
   await page.press('table[data-file="players.csv"] tr:first-child input[data-cell="speed"]', 'Tab');
   const speed = await page.evaluate(() => NhlLeague.people(JedLeague.state.L, 'players.csv', 'KRA')[0].speed);
   assert.strictEqual(speed, '15');
+  // his overall follows his ratings (worked out as the card does)
+  const ovr = await page.evaluate(() => NhlLeague.overall(NhlLeague.people(JedLeague.state.L, 'players.csv', 'KRA')[0], false));
+  assert.strictEqual(await page.textContent('table[data-file="players.csv"] tbody tr:first-child .lg-ovr'), String(ovr));
+  // Auto: the team rating from its players, then all its ratings, then every team's
+  await page.click('[data-lgtab="team"]');
+  await page.fill('[data-field="rating"]', '1'); await page.press('[data-field="rating"]', 'Tab');
+  await page.click('[data-auto="rating"]');
+  const tr = await page.evaluate(() => NhlLeague.teamRating(JedLeague.state.L, 'KRA'));
+  assert.strictEqual(await page.inputValue('[data-field="rating"]'), String(tr));
+  await page.click('[data-autoall]');
+  assert.match(await page.textContent('#jed-status'), /KRA: /);
+  await page.click('[data-lgtab="league"]');
+  await page.click('[data-autoleague]');
+  const left = await page.evaluate(() => NhlLeague.teams(JedLeague.state.L).filter((t) => Object.keys(NhlLeague.applyAuto(JedLeague.state.L, t.abbr)).length).length);
+  assert.strictEqual(left, 0, 'every team\'s ratings worked out');
 
   // out of the cup twice: 17 cup teams breaks a rule, and the report says where
   for (const t of ['KRA', 'TA']) { await page.click('.lg-item[data-abbr="' + t + '"]'); await page.click('#lg-cup'); }
