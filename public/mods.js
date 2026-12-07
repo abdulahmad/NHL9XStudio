@@ -180,7 +180,7 @@
     $('md-rom-file').addEventListener('change', async (e) => { const f = e.target.files[0]; if (!f) return; try { useRom(new Uint8Array(await f.arrayBuffer()), f.name); } catch (err) { status(err.message); } });
     $('md-league').addEventListener('click', () => { $('md-league-dir').value = ''; $('md-league-dir').click(); });
     $('md-league-dir').addEventListener('change', async (e) => { if (e.target.files.length) try { await openLeague(e.target.files); } catch (err) { status(err.message); } });
-    $('md-home').addEventListener('change', (e) => { S.home = e.target.value; renderPics(); });
+    $('md-home').addEventListener('change', (e) => { S.home = e.target.value; status(S.league.name + ': ' + S.league.teams.length + ' teams. Home team ' + S.home + '.'); renderPics(); });
     $('md-reverse').addEventListener('change', renderPics);
     $('md-compare').addEventListener('change', renderPics);
     $('md-copy').addEventListener('click', () => { navigator.clipboard.writeText($('md-cmd').textContent.split('\n')[0]).then(() => status('Command copied'), () => status('Select the command and copy it')); });
