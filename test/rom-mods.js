@@ -22,6 +22,15 @@ assert.throws(() => M.resolve(fake, ['z']), /no mod z/);
 assert.deepStrictEqual([...M.pulled(fake, ['a']).entries()], [['c', ['a']]]);
 assert.strictEqual(M.command(['b', 'a']), 'npm run build -- --mods a,b');
 assert.strictEqual(M.command([]), 'npm run build:retail');
+assert.strictEqual(M.command(['b', 'a'], { X: '' }), 'npm run build -- --mods a,b');
+assert.strictEqual(M.command(['b', 'a'], { X: 'turned' }), 'npm run mods -- a b --set X=turned');
+// settings: the expansion mod's Centre ice crest, first choice the default
+const ex = D.mods.find((m) => m.name === 'expansion');
+assert.ok(ex.settings && ex.settings[0].env === 'LEAGUE_CREST' && ex.settings[0].choices[0].value === '' && ex.settings[0].choices.some((c) => c.value === 'turned'));
+assert.deepStrictEqual(M.settingsOf(D, ['expansion'], {}).map((st) => [st.env, st.value]), [['LEAGUE_CREST', '']]);
+assert.deepStrictEqual(M.settingsOf(D, ['expansion'], { LEAGUE_CREST: 'turned' }).map((st) => st.value), ['turned']);
+assert.deepStrictEqual(M.settingsOf(D, ['expansion'], { LEAGUE_CREST: 'nonsense' }).map((st) => st.value), ['']);
+assert.deepStrictEqual(M.settingsOf(D, ['organ'], { LEAGUE_CREST: 'turned' }), []);
 
 // a .map.jim: 2 x 1 cells, one tile, palette line 1 and flips
 const jim = Buffer.alloc(10 + 32 + 128 + 4 + 4);

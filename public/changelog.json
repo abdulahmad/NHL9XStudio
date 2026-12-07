@@ -1,6 +1,14 @@
 {
   "releases": [
     {
+      "version": "1.67.0",
+      "date": "2026-12-07",
+      "changes": [
+        "ROM mods page: a mod's settings beside the picture, first the league mod's Centre ice crest (Upright, or Turned as arena from the league's art/ice/turned); the rink shows the picked crest, and the command and mods.config.json carry it (npm run mods --set)",
+        "ROM mods page: ticking a mod also unticks a pick it can't share a ROM with through the mods that pick pulls in (League from a roster set unticks the Sega CD parent, whose rosters it replaces)"
+      ]
+    },
+    {
       "version": "1.66.1",
       "date": "2026-12-07",
       "changes": [

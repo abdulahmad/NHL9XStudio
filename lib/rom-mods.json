@@ -34,6 +34,24 @@
    ],
    "needsEnv": [
     "LEAGUE_SET"
+   ],
+   "settings": [
+    {
+     "env": "LEAGUE_CREST",
+     "title": "Centre ice crest",
+     "choices": [
+      {
+       "value": "",
+       "title": "Upright",
+       "about": "The roster set's art/ice crest: the team logo standing up, as the cartridge draws its own."
+      },
+      {
+       "value": "turned",
+       "title": "Turned as arena",
+       "about": "The roster set's art/ice/turned crest: the logo turned the way the team's arena paints it (falls back to art/ice where a team has none)."
+      }
+     ]
+    }
    ]
   },
   {

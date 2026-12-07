@@ -13,7 +13,7 @@ const SRC = process.env.NHL94G_DIR || path.join(__dirname, '..', '..', 'NHL94Gen
 const OUT = path.join(__dirname, '..', 'lib', 'rom-mods.json');
 const ART = path.join(__dirname, '..', 'lib', 'rink-art.js');
 const artOf = (src) => fs.readFileSync(path.join(src, 'mods', 'rink-art', 'rinkArt.js'), 'utf8');
-const KEYS = ['title', 'about', 'needs', 'conflicts', 'group', 'parent', 'hidden', 'needsEnv'];
+const KEYS = ['title', 'about', 'needs', 'conflicts', 'group', 'parent', 'hidden', 'needsEnv', 'settings'];
 
 function build(src) {
   const dir = path.join(src, 'mods');

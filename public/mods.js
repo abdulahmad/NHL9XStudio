@@ -6,7 +6,7 @@
   const M = window.NhlRomMods, $ = (id) => document.getElementById(id);
   const RINKS = { forward: [352346, 377864], reverse: [741760, 767214] };   // (IceRink94.map.jim, IceRink94Reverse.map.jim)
   const VIEW = { forward: [232, 512], reverse: [168, 448] };                // (map y: the centre ice and both blue lines)
-  const S = { data: null, picks: new Set(), preset: null, rom: null, jims: null, league: null, home: '', looks: {} };
+  const S = { data: null, picks: new Set(), preset: null, rom: null, jims: null, league: null, home: '', looks: {}, settings: {} };
   const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   const status = (t) => { $('md-status').textContent = t; };
 
@@ -40,10 +40,17 @@
     $('md-count').textContent = built.filter((n) => !(D.mods.find((m) => m.name === n) || {}).hidden).length + ' built';
     $('md-presets').innerHTML = D.presets.map((p) => '<button type="button" class="ghost-btn" data-preset="' + esc(p.name) + '" aria-pressed="' + (S.preset === p.name) + '" title="' + esc(p.about || '') + '">' + esc(p.title) + '</button>').join('');
     const names = [...S.picks].sort();
-    $('md-cmd').textContent = err ? err : M.command(names) + (S.preset ? '\n# or: npm run mods -- --preset ' + S.preset : '');
+    // the built mods' settings (mod.json "settings", such as the expansion mod's Centre ice crest): a select each
+    const sets = M.settingsOf(D, built, S.settings);
+    $('md-settings').innerHTML = sets.map((st) => '<label title="' + esc(st.mod + ': ' + st.env) + '">' + esc(st.title) + ' <select data-setting="' + esc(st.env) + '">' +
+      st.choices.map((c) => '<option value="' + esc(c.value) + '"' + (c.value === st.value ? ' selected' : '') + ' title="' + esc(c.about || '') + '">' + esc(c.title) + '</option>').join('') + '</select></label>').join('');
+    const picked = Object.fromEntries(sets.map((st) => [st.env, st.value]));
+    $('md-cmd').textContent = err ? err : M.command(names, picked) + (S.preset && !Object.values(picked).some(Boolean) ? '\n# or: npm run mods -- --preset ' + S.preset : '');
   }
   function tick(name, on) {
-    if (on) { S.picks.add(name); for (const [a, b] of M.clashes(S.data, [...S.picks])) S.picks.delete(a === name ? b : a); } else S.picks.delete(name);
+    // a pick that can't be built with this one, itself or through the mods it pulls in (segacd's segacd-rosters and
+    // expansion), is unticked, as npm run mods does
+    if (on) { S.picks.add(name); for (const t of [...S.picks]) if (t !== name) { try { M.resolve(S.data, [name, t]); } catch (e) { S.picks.delete(t); } } } else S.picks.delete(name);
     const p = S.data.presets.find((x) => x.name === S.preset);
     if (p && (p.mods.length !== S.picks.size || p.mods.some((m) => !S.picks.has(m)))) S.preset = null;
     renderList(); renderPics();
@@ -79,7 +86,13 @@
     }
     return { w, h, idx };
   }
-  const crestPixels = (abbr) => { const b = S.league && S.league.files['art/ice/' + abbr + '.png']; return b ? indexedPng(b) : null; };
+  // the crest the build puts in: LEAGUE_CREST=KIND reads art/ice/KIND/TEAM.png where the set has one, else art/ice/TEAM.png
+  const crestKind = () => { let built = []; try { built = M.resolve(S.data, [...S.picks]).map((m) => m.name); } catch (e) { /* */ } return (M.settingsOf(S.data, built, S.settings).find((st) => st.env === 'LEAGUE_CREST') || {}).value || ''; };
+  const crestPixels = (abbr, mods) => {
+    const f = S.league && S.league.files, kind = mods.length ? crestKind() : '';
+    const b = f && ((kind && f['art/ice/' + kind + '/' + abbr + '.png']) || f['art/ice/' + abbr + '.png']);
+    return b ? indexedPng(b) : null;
+  };
   /** the rink picture: { width, height, rgba } of the view's rows, with these look mods */
   async function picture(rink, mods, opt = {}) {
     const drawn = drawnJim(rink, mods), base = drawn ? M.parseJim(drawn) : S.jims[rink];
@@ -92,7 +105,7 @@
     if (opt.map) { j.map = opt.map.cells; j.w = opt.map.w; j.h = opt.map.h; }
     // the home team's centre ice in the crest's 24 tiles (the rink's last: 6 x 4 cells, in the home palette line), as
     // LoadHomeTeamGfx loads it: each pixel its palette place, 0 the ice
-    const crest = await crestPixels(homeAbbr);
+    const crest = await crestPixels(homeAbbr, mods);
     if (crest && crest.w === 48 && crest.h === 32) {
       for (let t = 0; t < 24; t++) {
         const px = new Uint8Array(64), tx = t % 6, ty = Math.floor(t / 6);
@@ -167,6 +180,12 @@
     renderPics();
   }
 
+  /** mods.config.json as npm run mods writes it: the picks, and the settings that are not the default */
+  function configText() {
+    let built = []; try { built = M.resolve(S.data, [...S.picks]).map((m) => m.name); } catch (e) { /* */ }
+    const set = Object.fromEntries(M.settingsOf(S.data, built, S.settings).filter((st) => st.value !== '').map((st) => [st.env, st.value]));
+    return JSON.stringify(Object.keys(set).length ? { mods: [...S.picks].sort(), settings: set } : { mods: [...S.picks].sort() }, null, 2) + '\n';
+  }
   async function start() {
     S.data = await (await fetch('lib/rom-mods.json')).json();
     renderList();
@@ -174,22 +193,23 @@
     $('md-list').addEventListener('change', (e) => { const n = e.target.dataset.mod; if (n) tick(n, e.target.checked); });
     $('md-presets').addEventListener('click', (e) => {
       const b = e.target.closest('[data-preset]'); if (!b) return;
-      const p = S.data.presets.find((x) => x.name === b.dataset.preset); S.preset = p.name; S.picks = new Set(p.mods); renderList(); renderPics();
+      const p = S.data.presets.find((x) => x.name === b.dataset.preset); S.preset = p.name; S.picks = new Set(p.mods); S.settings = { ...(p.settings || {}) }; renderList(); renderPics();
     });
     $('md-rom').addEventListener('click', () => { $('md-rom-file').value = ''; $('md-rom-file').click(); });
     $('md-rom-file').addEventListener('change', async (e) => { const f = e.target.files[0]; if (!f) return; try { useRom(new Uint8Array(await f.arrayBuffer()), f.name); } catch (err) { status(err.message); } });
     $('md-league').addEventListener('click', () => { $('md-league-dir').value = ''; $('md-league-dir').click(); });
     $('md-league-dir').addEventListener('change', async (e) => { if (e.target.files.length) try { await openLeague(e.target.files); } catch (err) { status(err.message); } });
+    $('md-settings').addEventListener('change', (e) => { const k = e.target.dataset.setting; if (!k) return; S.settings[k] = e.target.value; renderList(); renderPics(); });
     $('md-home').addEventListener('change', (e) => { S.home = e.target.value; status(S.league.name + ': ' + S.league.teams.length + ' teams. Home team ' + S.home + '.'); renderPics(); });
     $('md-reverse').addEventListener('change', renderPics);
     $('md-compare').addEventListener('change', renderPics);
     $('md-copy').addEventListener('click', () => { navigator.clipboard.writeText($('md-cmd').textContent.split('\n')[0]).then(() => status('Command copied'), () => status('Select the command and copy it')); });
     $('md-config').addEventListener('click', () => {
-      const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify({ mods: [...S.picks].sort() }, null, 2) + '\n'], { type: 'application/json' }));
+      const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([configText()], { type: 'application/json' }));
       a.download = 'mods.config.json'; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1000);
     });
     try { const r = await fetch('api/games/nhl94/rom'); if (r.ok) useRom(new Uint8Array(await r.arrayBuffer()), 'from the server'); else renderPics(); } catch (e) { renderPics(); }
   }
-  window.ModsPage = { state: S, LOOKS, openLeague, useRom, picture };
+  window.ModsPage = { state: S, LOOKS, openLeague, useRom, picture, configText };
   start().catch((e) => status(e.message));
 }());
