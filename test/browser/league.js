@@ -158,8 +158,10 @@ withBrowser('league', async ({ url, newPage }) => {
     await chooser.setFiles(path.join(tmp, 'head.png'));
     await page.waitForFunction(() => NhlLeague.pictures(JedLeague.state.L, 'TB').some((p) => /^[A-Za-z]/.test(p.picture) && NhlLeague.files(JedLeague.state.L)['art/photos/full/' + p.picture + '.png']));
     const got = await page.evaluate(() => { const L = JedLeague.state.L, n = NhlLeague.pictures(L, 'TB').find((p) => NhlLeague.files(L)['art/photos/full/' + p.picture + '.png']).picture, f = NhlLeague.files(L);
-      return ['art/photos/full/', 'art/photos/colour/', 'art/photos/'].map((d) => Array.from(f[d + n + '.png'])); });
-    const full = NP.importPicture({ w: W, h: H, rgba: px }), d = NP.derive(full, NP.FULL);
+      return ['art/photos/full/', 'art/photos/colour/', 'art/photos/'].map((d) => Array.from(f[d + n + '.png'])).concat([n]); });
+    // (the backdrop's seed: the player's id for a P1234567 name, else a number from the name, as public/league.js)
+    const nm = got[3], id = /^P(\d+)$/.exec(nm), seed = id ? Number(id[1]) : [...nm].reduce((h, ch) => (Math.imul(h, 31) + ch.charCodeAt(0)) | 0, 0);
+    const full = NP.importPicture({ w: W, h: H, rgba: px }, null, seed), d = NP.derive(full, NP.FULL);
     const pix = (b) => Buffer.from(NP.readPng(Buffer.from(b)).rgba).toString('hex');
     const rgba = (rgb) => { const o = Buffer.alloc(rgb.length / 3 * 4); for (let i = 0; i < rgb.length / 3; i++) { o[4 * i] = rgb[3 * i]; o[4 * i + 1] = rgb[3 * i + 1]; o[4 * i + 2] = rgb[3 * i + 2]; o[4 * i + 3] = 255; } return o.toString('hex'); };
     assert.strictEqual(pix(got[0]), rgba(full), 'full colour: the port\'s pixels');

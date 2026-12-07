@@ -1,6 +1,13 @@
 {
   "releases": [
     {
+      "version": "1.66.1",
+      "date": "2026-12-07",
+      "changes": [
+        "Player photos as the native port now makes them: a cut-out picture goes on a mottled 1990s studio backdrop (each player's own, from his id), and the Genesis colour photo is the grey photo's 8 greys with the picture's colour on them"
+      ]
+    },
+    {
       "version": "1.66.0",
       "date": "2026-12-07",
       "changes": [
