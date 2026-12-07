@@ -14,7 +14,7 @@
   const NL = window.NhlLeague, RU = window.LeagueRules, X = window.JedShared;
   const $ = (id) => document.getElementById(id);
   const esc = (s) => String(s == null ? '' : s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
-  const S = { L: null, team: null, sub: 'team', check: 'port', dir: null, original: null, urls: new Map(), report: [], timer: 0 };
+  const S = { L: null, team: null, sub: 'team', check: 'port', dir: null, original: null, urls: new Map(), report: [], timer: 0, iceStale: new Set() };
 
   const status = (t, e) => X.status(t, e);
   const guard = (fn) => async (...a) => { try { await fn(...a); } catch (err) { console.error(err); status(err.message, true); } };
@@ -105,6 +105,7 @@
   // ---- saving ----
   function outFiles() { pullJerseys(); return NL.files(S.L); }
   async function saveDir() {
+    await remakeStaleIce();
     if (!window.showDirectoryPicker) throw new Error('This browser cannot write a folder: use Download .zip');
     if (!S.dir) S.dir = await window.showDirectoryPicker({ mode: 'readwrite' });
     const files = outFiles();
@@ -127,7 +128,8 @@
     S.original = new Set(Object.keys(files)); S.dirty = false;
     status('Saved ' + Object.keys(files).length + ' files to ' + S.dir.name + (gone ? ', ' + gone + ' removed' : ''));
   }
-  function saveZip() {
+  async function saveZip() {
+    await remakeStaleIce();
     const files = outFiles(), top = (S.L.root || NL.name(S.L)).replace(/[^A-Za-z0-9 ._-]+/g, '-');
     const enc = new TextEncoder();
     const entries = Object.entries(files).sort(([a], [b]) => a.localeCompare(b)).map(([p, v]) => ({ name: top + '/' + p, data: typeof v === 'string' ? enc.encode(v) : v }));
@@ -283,6 +285,39 @@
       (base.length ? 'Base templates: ' + base.map(esc).join(', ') + ' (League tab).' : 'This league has no pcsprites-templates.csv yet, so every jersey is offered; a pick that is not a base template is reported by the build. Set the base templates on the League tab.') + '</p>' +
       ['home', 'away'].map(row).join('');
   }
+  // ---- player photos: one full-colour picture in, the cartridge's grey, the Genesis colour and the full colour out ----
+  function panePhotos(a) {
+    const ps = NL.people(S.L, 'goalies.csv', a).map((p) => Object.assign(p, { pos: 'G' })).concat(NL.people(S.L, 'players.csv', a));
+    const n = NL.pictures(S.L, a).length;
+    const img = (path, t) => { const u = art(path); return '<td class="lg-ph">' + (u ? '<img src="' + u + '" alt="" title="' + esc(t + ': ' + path) + '">' : '<span class="muted">—</span>') + '</td>'; };
+    const row = (p) => {
+      const pic = NL.pictureOf(S.L, a, p.number), own = pic && !/^(Card|NoPic)/.test(pic);
+      return '<tr data-num="' + esc(p.number) + '" data-name="' + esc(p.name) + '"><td>' + esc(p.pos) + '</td><td>' + esc(p.number) + '</td><td>' + esc(p.name) + '</td>' +
+        (own ? img('art/photos/' + pic + '.png', 'Grey') + img('art/photos/colour/' + pic + '.png', 'Genesis colour') + img('art/photos/full/' + pic + '.png', 'Full colour') : '<td></td><td></td><td></td>') +
+        '<td><input data-picname value="' + esc(pic) + '" maxlength="31" spellcheck="false" placeholder="(no photo)"></td>' +
+        '<td class="lg-rowbtns"><button type="button" class="ghost-btn" data-photo' + (window.NhlPhotoDerive ? ' title="A full-colour picture of him: makes all three"' : ' disabled title="Coming: the photo converter the games use is being finished"') + '>Photo…</button>' +
+        (pic ? '<button type="button" class="ghost-btn" data-nophoto title="No photo: the cartridge\'s blank card">×</button>' : '') + '</td></tr>';
+    };
+    return '<p class="muted">pictures.csv: ' + n + ' of this team\'s players have photos (32 at most). <b>Photo…</b> takes one full-colour picture (a head and shoulders, square is best) and makes every version the games show: ' +
+      '<b>Grey</b> 48 x 48 in the cartridge\'s 8 greys (art/photos), <b>Genesis colour</b> 48 x 48 in 15 Genesis colours (art/photos/colour: the colour cards mod and the reduced-colour look) and <b>Full colour</b> (art/photos/full). ' +
+      'A name such as CardMarioLemieux or NoPicSkater1 is one of the cartridge\'s own pictures.</p>' +
+      '<div class="lg-tablewrap"><table class="lg-table lg-photos"><thead><tr><th>Pos</th><th>#</th><th>Name</th><th>Grey</th><th>Genesis colour</th><th>Full colour</th><th>Photo name</th><th></th></tr></thead><tbody>' +
+      ps.map(row).join('') + '</tbody></table></div>';
+  }
+  async function photoImport(a, num, who) {
+    const PD = window.NhlPhotoDerive;
+    if (!PD) throw new Error('The photo converter is not loaded');
+    const f = await pickFile('image/png,image/jpeg,image/webp,image/svg+xml'); if (!f) return;
+    const p = await readPicture(f);
+    const name = NL.pictureOf(S.L, a, num) && !/^(Card|NoPic)/.test(NL.pictureOf(S.L, a, num)) ? NL.pictureOf(S.L, a, num) : NL.photoName(S.L, who);
+    const out = PD.derive({ width: p.w, height: p.h, rgba: p.rgba });
+    NL.setArt(S.L, 'art/photos/full/' + name + '.png', out.full);
+    NL.setArt(S.L, 'art/photos/colour/' + name + '.png', out.colour);
+    NL.setArt(S.L, 'art/photos/' + name + '.png', out.grey);
+    NL.setPicture(S.L, a, num, name);
+    status(who + ': photo ' + name + ' made from ' + f.name + ' (grey, Genesis colour, full colour)');
+  }
+
   // ---- centre ice: one picture in, every look the game has out ----
   // (each look named as the Game page's options name it; the files as docs/ROSTERS.md of the native port lists them)
   const ICE_LOOKS = [
@@ -457,7 +492,7 @@
     if (!a && !leagueWide) { box.innerHTML = '<p class="lg-empty">No team selected.</p>'; return; }
     const head = leagueWide ? '' : '<h2>' + esc(a) + ' <span class="muted">' + esc(NL.field(S.L, a, 'city')) + ' ' + esc(NL.field(S.L, a, 'nickname')) + '</span></h2>';
     box.innerHTML = head + ({ team: paneTeam, players: (x) => panePeople(x, 'players.csv'), goalies: (x) => panePeople(x, 'goalies.csv'),
-      lines: paneLines, jerseys: paneJerseys, ice: paneIce, league: paneLeague, divisions: paneDivisions, schedule: paneSchedule, playoffs: panePlayoffs })[S.sub](a);
+      lines: paneLines, jerseys: paneJerseys, photos: panePhotos, ice: paneIce, league: paneLeague, divisions: paneDivisions, schedule: paneSchedule, playoffs: panePlayoffs })[S.sub](a);
   }
 
   // ---- rules ----
@@ -477,6 +512,27 @@
   }
 
   // ---- jerseys (League jerseys tab, rjed.js) ----
+  /** the cartridge centre ices whose home colours changed, made again from their team logos */
+  async function remakeStaleIce() {
+    pullJerseys();
+    const list = [...S.iceStale]; S.iceStale.clear();
+    for (const a of list) { await crestPixels(a); remakeCart(a); }
+    if (list.length) { changed(false); status('Centre ice (Cartridge) made again in the new home colours: ' + list.join(', ')); }
+    return list;
+  }
+  document.addEventListener('photoderive:ready', () => { if (S.L && S.sub === 'photos') renderPane(); });
+  // the PC-style jersey fallback, on the jersey editor beside the jersey it is for
+  document.addEventListener('rset:jersey', (ev) => {
+    const { box, team, jersey } = ev.detail;
+    if (!S.L || !/^(home|away)$/i.test(jersey)) { box.innerHTML = ''; return; }
+    const base = NL.baseTemplates(S.L), choices = base.length ? base : allJerseys(), v = NL.fallback(S.L, team, jersey);
+    const list = v && !choices.some((c) => c.toLowerCase() === v.toLowerCase()) ? choices.concat([v]) : choices;
+    box.innerHTML = '<b>PC-style jerseys on the cartridge</b><label class="lg-fb"><span class="muted">' + esc(team + ' ' + jersey) + ' falls back to</span>' +
+      '<select data-rfallback><option value="">Automatic</option>' + list.map((c) => '<option' + (c.toLowerCase() === v.toLowerCase() ? ' selected' : '') + '>' + esc(c) + '</option>').join('') + '</select></label>' +
+      '<p class="muted">The base template it is drawn on without the SSF2 banks (pcsprites.csv). ' + (base.length ? '' : 'No base templates set yet (League tab): every jersey is offered.') + '</p>' +
+      (/^home$/i.test(jersey) && S.L.raw.has('art/logos/crest/' + team + '.png') ? '<p class="muted">Its centre ice (Cartridge) is made again in the new home colours from the team logo when you go back or save.</p>' : '');
+    box.querySelector('select').addEventListener('change', (e) => { NL.setFallback(S.L, team, jersey, e.target.value); changed(false); status(team + ' ' + jersey + ': falls back to ' + (e.target.value || 'the automatic pick')); });
+  });
   function pushJerseys() {
     const RJ = window.JedRosterSets; if (!RJ || !S.L || !RJ.openLeague) return;
     RJ.openLeague(NL.files(S.L), NL.name(S.L), S.team);
@@ -484,7 +540,11 @@
   function pullJerseys() {
     const RJ = window.JedRosterSets; if (!RJ || !S.L || !RJ.leagueEdits) return 0;
     const edits = RJ.leagueEdits(); if (!edits.length) return 0;
-    for (const e of edits) NL.setJersey(S.L, e.team, e.jersey, e);
+    for (const e of edits) {
+      NL.setJersey(S.L, e.team, e.jersey, e);
+      // (the cartridge's centre ice is in the home colours: made again from the team logo kept in art/logos/crest)
+      if (e.gen && /^home$/i.test(e.jersey) && S.L.raw.has('art/logos/crest/' + e.team + '.png')) S.iceStale.add(e.team.toUpperCase());
+    }
     RJ.openLeague(NL.files(S.L), NL.name(S.L), null, true);
     changed(false);
     return edits.length;
@@ -513,7 +573,10 @@
       document.querySelectorAll('[data-lgcheck]').forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
       runRules();
     }));
-    document.querySelectorAll('[data-lgtab]').forEach((b) => b.addEventListener('click', () => { S.sub = b.dataset.lgtab; renderPane(); }));
+    document.querySelectorAll('[data-lgtab]').forEach((b) => b.addEventListener('click', () => {
+      if (b.dataset.lgtab === 'jerseys') { if (S.L && S.team) { pushJerseys(); $('tab-rset').click(); } return; }   // (the full jersey editor, this team's jersey first)
+      S.sub = b.dataset.lgtab; renderPane();
+    }));
     $('lg-list').addEventListener('click', (e) => { const it = e.target.closest('.lg-item'); if (it) select(it.dataset.abbr); });
     $('lg-list').addEventListener('keydown', (e) => {
       if (!S.L || (e.key !== 'ArrowDown' && e.key !== 'ArrowUp')) return;
@@ -573,6 +636,7 @@
         const tr = el.closest('tr'), file = el.closest('table').dataset.file;
         edit(() => NL.setCell(S.L, file, Number(tr.dataset.i), el.dataset.cell, el.value.trim()), el.dataset.cell === 'number');
       } else if (el.dataset.slot) edit(() => NL.setCell(S.L, 'lines.csv', Number(el.closest('tr').dataset.i), el.dataset.slot, el.value));
+      else if (el.hasAttribute('data-picname')) edit(() => NL.setPicture(S.L, a, el.closest('tr').dataset.num, el.value));
       else if (el.dataset.fallback) edit(() => { NL.setFallback(S.L, a, el.dataset.fallback, el.value); status(a + ' ' + el.dataset.fallback + ': falls back to ' + (el.value || 'the automatic pick')); });
       else if (el.hasAttribute('data-baseadd')) { if (el.value) edit(() => { NL.setBaseTemplate(S.L, el.value, true); status(el.value + ' is a base template'); }); }
       else if (el.dataset.div) edit(() => NL.setDivision(S.L, el.dataset.div, el.value));
@@ -596,6 +660,8 @@
         for (const [a, r] of all) for (const [k, v] of Object.entries(r)) if (String(NL.field(S.L, a, k)) !== String(v)) { NL.setField(S.L, a, k, String(v)); n++; }
         status(n ? n + ' team ratings changed, ' + all.length + ' teams worked out' : 'Every team\'s ratings already match its players');
       }, true);
+      else if (b.hasAttribute('data-photo')) edit(() => photoImport(S.team, tr.dataset.num, tr.dataset.name), true);
+      else if (b.hasAttribute('data-nophoto')) edit(() => { NL.setPicture(S.L, S.team, tr.dataset.num, ''); status(tr.dataset.name + ': no photo (his picture files stay in art/photos)'); });
       else if (b.dataset.icemake) edit(() => iceMake(b.dataset.icemake), true);
       else if (b.dataset.icefile) edit(() => iceReplace(b.dataset.icefile), true);
       else if (b.dataset.icedrop) { if (window.confirm('Remove ' + b.dataset.icedrop + '?')) edit(() => { NL.setArt(S.L, b.dataset.icedrop, null); status(b.dataset.icedrop + ' removed'); }, true); }
@@ -654,7 +720,7 @@
     });
     // League jerseys tab in and out
     document.addEventListener('jed:tab', (e) => {
-      if (e.detail.from === 'tab-rset' && S.L) { const n = pullJerseys(); if (n) { renderPane(); status(n + ' jersey(s) edited on League jerseys are in colours.csv / pcjerseys.csv now'); } }
+      if (e.detail.from === 'tab-rset' && S.L) { const n = pullJerseys(); if (n) { renderPane(); status(n + ' jersey(s) edited on League jerseys are in colours.csv / pcjerseys.csv now'); } guard(async () => { if ((await remakeStaleIce()).length) renderPane(); })(); }
       if (e.detail.to === 'tab-league') { sources(); renderPane(); }
     });
     window.addEventListener('beforeunload', (e) => { if (S.L && S.dirty) { e.preventDefault(); e.returnValue = ''; } });

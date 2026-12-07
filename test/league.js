@@ -220,6 +220,24 @@ assert.strictEqual(NL.playoffTeams(again), 18);
   assert.ok(!('pcsprites.csv' in NL.files(T)));
 }
 
+// the player photo maker: lib/photoderive.js is the native port's tools/photos/photoderive.js, whole; its own test (a copy in
+// test/photoderive/) passes on the copy, and the two are the same file when the port is next to this checkout
+{
+  const out = require('child_process').execFileSync(process.execPath, [path.join(__dirname, 'photoderive', 'test.js'), path.join(__dirname, '..', 'lib', 'photoderive.js')]).toString();
+  assert.match(out, /the same bytes/);
+  const port = path.join(__dirname, '..', '..', 'NHL94Genesis-C-Port', 'tools', 'photos', 'photoderive.js');
+  if (fs.existsSync(port)) assert.strictEqual(fs.readFileSync(path.join(__dirname, '..', 'lib', 'photoderive.js'), 'utf8'), fs.readFileSync(port, 'utf8'), 'lib/photoderive.js is the port\'s tools/photos/photoderive.js');
+  const NP = require('../lib/photoderive'), T = NL.open(makeLeague()), a = NL.teams(T)[0].abbr;
+  const p0 = NL.people(T, 'players.csv', a)[0];
+  NL.setPicture(T, a, p0.number, NL.photoName(T, 'Ann Ö Smith'));
+  assert.strictEqual(NL.pictureOf(T, a, p0.number), 'AnnOSmith');
+  assert.strictEqual(NL.photoName(T, 'Ann Ö Smith'), 'AnnOSmith2');
+  assert.throws(() => NL.setPicture(T, a, p0.number, 'bad name'), /letters/);
+  NL.setPicture(T, a, p0.number, '');
+  assert.strictEqual(NL.pictureOf(T, a, p0.number), '');
+  assert.strictEqual(NP.FULL, 96);
+}
+
 // the ROM build's rules: this is its copy (checked when NHL94Genesis is next to this checkout)
 const orig = path.join(__dirname, '..', '..', 'NHL94Genesis', 'tools', 'league', 'rules.js');
 if (fs.existsSync(orig)) {

@@ -1,6 +1,16 @@
 {
   "releases": [
     {
+      "version": "1.65.0",
+      "date": "2026-12-07",
+      "changes": [
+        "League editor: a team's Jerseys tab opens the full jersey editor (PC and Genesis colours on the sprites, crest, parts), that team's jersey first; ← Teams & players goes back with the edits",
+        "Jersey editor with a league open: PC → Genesis, all jerseys (the PC → Genesis mapping for every jersey in one click), and each home and away jersey's PC-style fallback template beside it",
+        "A home jersey's new colours remake the team's Cartridge centre ice from its kept team logo (art/logos/crest) when you go back or save",
+        "League editor: a Photos tab: pictures.csv names and each player's grey, Genesis colour and full-colour photos; Photo… takes one picture and makes all three (96 x 96 full colour, 48 x 48 in 15 Genesis colours for the colour cards, 48 x 48 in the cartridge's 8 greys) with the native port's own photo maker (lib/photoderive.js, the same pixels)"
+      ]
+    },
+    {
       "version": "1.64.0",
       "date": "2026-12-07",
       "changes": [
