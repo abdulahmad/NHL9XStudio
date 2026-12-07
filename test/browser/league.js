@@ -89,9 +89,9 @@ withBrowser('league', async ({ url, newPage }) => {
 
   // jerseys: League jerseys has this league alone; an edit there comes back into colours.csv
   await page.click('.lg-item[data-abbr="TB"]');
-  await page.click('[data-lgtab="jerseys"]');
-  assert.strictEqual(await page.locator('.lg-pal').count(), 2);
-  await page.click('[data-editjerseys]');
+  await page.click('[data-lgtab="jerseys"]');   // (the full jersey editor, TB's jersey first)
+  assert.strictEqual(await page.isVisible('#rset-back'), true);
+  assert.strictEqual(await page.isVisible('#rset-pc2gen-all'), true);
   assert.strictEqual(await page.isVisible('#rset-main'), true);
   assert.strictEqual(await page.isVisible('#league-main'), false);
   const entry = await page.evaluate(() => { const T = JedRosterSets.state; return [T.entries.length, T.entry, T.classic.length]; });
@@ -99,7 +99,7 @@ withBrowser('league', async ({ url, newPage }) => {
   assert.match(entry[1], /TB home/);
   assert.strictEqual(entry[2], 0, 'no built-in seasons mixed in');
   await page.evaluate(() => { const T = JedRosterSets.state, e = T.entries.find((x) => x.id === T.entry); T.edits.set(e.id, { pc: null, gen: Array(16).fill(0x0E00) }); });
-  await page.click('#tab-league');
+  await page.click('#rset-back');
   await page.waitForFunction(() => /TB,home,0E00 0E00/.test(NhlLeague.files(JedLeague.state.L)['colours.csv']));
   assert.match(await page.textContent('#jed-status'), /1 jersey/);
 
@@ -109,8 +109,13 @@ withBrowser('league', async ({ url, newPage }) => {
   await page.waitForFunction(() => NhlLeague.baseTemplates(JedLeague.state.L).join() === 'TA home');
   await page.click('.lg-item[data-abbr="TB"]');
   await page.click('[data-lgtab="jerseys"]');
-  await page.selectOption('[data-fallback="away"]', 'TA home');
+  await page.evaluate(() => { const T = JedRosterSets.state; T.entry = T.entries.find((x) => /TB away/.test(x.id)).id; document.querySelector('#rset-list [data-id="' + T.entry + '"]').click(); });
+  await page.selectOption('#rset-league-extra [data-rfallback]', 'TA home');
   await page.waitForFunction(() => /TB,away,TA home/.test(NhlLeague.files(JedLeague.state.L)['pcsprites.csv'] || ''));
+  // PC -> Genesis for every jersey: one click, then back to the league
+  await page.click('#rset-pc2gen-all');
+  assert.match(await page.textContent('#jed-status'), /jerseys: Genesis colours made from the PC ones|No jersey has both/);
+  await page.click('#rset-back');
 
   // centre ice: one logo makes Cartridge in the home colours; one arena picture makes Realistic + arena text
   {
@@ -129,6 +134,13 @@ withBrowser('league', async ({ url, newPage }) => {
     const made = await page.evaluate(() => { const f = NhlLeague.files(JedLeague.state.L); return ['art/ice/TB.png', 'art/logos/crest/TB.png', 'art/ice/rgba/TB.png'].map((k) => f[k] && [f[k][25], f[k].length > 100]); });
     assert.deepStrictEqual(made, [[3, true], [6, true], [6, true]], 'Cartridge indexed, logo and Realistic in full colour');
     assert.strictEqual(await page.locator('.lg-ice:not(.off)').count() >= 3, true);
+    // the home jersey's colours change on the jersey editor: Cartridge is made again from the kept logo, in the new colours
+    const before = await page.evaluate(() => Array.from(NhlLeague.files(JedLeague.state.L)['art/ice/TB.png']).join());
+    await page.click('[data-lgtab="jerseys"]');
+    await page.evaluate(() => { const T = JedRosterSets.state, e = T.entries.find((x) => /TB home/.test(x.id)); const g = Array(16).fill(0x0000); g[2] = 0x000E; g[5] = 0x0E00; T.edits.set(e.id, { pc: null, gen: g }); });
+    await page.click('#rset-back');
+    await page.waitForFunction((b) => Array.from(NhlLeague.files(JedLeague.state.L)['art/ice/TB.png']).join() !== b, before);
+    assert.match(await page.textContent('#jed-status'), /Centre ice \(Cartridge\) made again/);
     fs.rmSync(tmp, { recursive: true, force: true });
   }
 

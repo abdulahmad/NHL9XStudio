@@ -292,7 +292,7 @@
         <button type="button" role="tab" data-lgtab="players" aria-selected="false">Skaters</button>
         <button type="button" role="tab" data-lgtab="goalies" aria-selected="false">Goalies</button>
         <button type="button" role="tab" data-lgtab="lines" aria-selected="false">Lines</button>
-        <button type="button" role="tab" data-lgtab="jerseys" aria-selected="false">Jerseys</button>
+        <button type="button" role="tab" data-lgtab="jerseys" aria-selected="false" title="The jersey editor: PC and Genesis colours on the sprites, this team first">Jerseys</button>
         <button type="button" role="tab" data-lgtab="photos" aria-selected="false" title="pictures.csv and the players' photos">Photos</button>
         <button type="button" role="tab" data-lgtab="ice" aria-selected="false" title="The team's centre ice, every look the game has">Centre ice</button>
         <span class="lg-tabsep" aria-hidden="true"></span>
@@ -310,6 +310,7 @@
   </main>
   <main class="rset-main" id="rset-main" hidden>
     <div class="rset-toolbar" role="toolbar" aria-label="Roster set jerseys">
+      <button type="button" id="rset-back" class="ghost-btn" hidden title="Back to the league's teams and players (what you changed here goes with you)">← Teams &amp; players</button>
       <button type="button" id="rset-open" class="ghost-btn" title="League folders (teams.csv, colours.csv, pcjerseys.csv, rosters.ini), or a folder of them to load them all. A league open on Teams &amp; players is here already.">Open leagues…</button>
       <input type="file" id="rset-folder" hidden multiple webkitdirectory>
       <button type="button" id="rset-open-rom94" class="ghost-btn" title="Your NHL Hockey 94 Genesis ROM (retail, any file name) for the Genesis sprites. A 1 MB ROM in the opened game folder is found by itself.">Open NHL 94 ROM…</button>
@@ -328,6 +329,7 @@
       </div>
       <span class="rset-sep" aria-hidden="true"></span>
       <button type="button" id="rset-pc2gen" class="ghost-btn" title="Make this jersey's Genesis colours from its PC colours: body to 11-13, sleeve stripe A to 8-9, stripe B to 10, pants to 3-5 (as the rosters scripts make a palette row)">PC → Genesis</button>
+      <button type="button" id="rset-pc2gen-all" class="ghost-btn" hidden title="Every jersey of the open league: its Genesis colours made from its PC colours (the same mapping as PC → Genesis). Undo takes it back.">PC → Genesis, all jerseys</button>
       <button type="button" id="rset-gen2pc" class="ghost-btn" title="Make this jersey's PC parts from its Genesis colours, in the PC's shades: body, yoke, sleeves, socks and helmet the jersey colour, outer stripes stripe 1, middle stripes stripe 2, pants the pants. The crest is kept.">Genesis → PC</button>
       <span class="rset-sep" aria-hidden="true"></span>
       <button type="button" id="rset-undo" class="ghost-btn" title="Undo (Ctrl+Z)" disabled>Undo</button>
@@ -344,6 +346,7 @@
       <input type="search" id="rset-filter" class="rset-filter" placeholder="Filter (team, slot, name, season)" aria-label="Filter jerseys">
       <div id="rset-list" class="jed-team-list" role="listbox" aria-label="Jerseys" tabindex="0"></div>
       <p class="keys">↑ ↓ jersey · Tab PC / Genesis · PgUp PgDn frame</p>
+      <div id="rset-league-extra" class="rset-league-extra" hidden></div>
       <p class="muted" id="rset-pc-note"></p>
       <p class="muted">NHL 94 ROM: <span id="rset-rom94-note">not open</span></p>
       <details class="rset-outbox"><summary>Export <span class="muted" id="rset-count"></span></summary>

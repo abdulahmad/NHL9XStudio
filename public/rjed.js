@@ -183,7 +183,15 @@
   }
 
   // ---- UI ----
-  function renderAll() { renderList(); renderPalette(); renderPreview(true); renderUndo(); renderOut(); renderNotes(); }
+  function renderAll() { renderList(); renderPalette(); renderPreview(true); renderUndo(); renderOut(); renderNotes(); renderLeague(); }
+  /** with a league open from Teams & players: its buttons, and what the league adds for this jersey (league.js draws it) */
+  function renderLeague() {
+    const on = !!T.leagueOnly; $('rset-back').hidden = !on; $('rset-pc2gen-all').hidden = !on;
+    const box = $('rset-league-extra'), e = cur(); box.hidden = !on || !e;
+    if (!on || !e) return;
+    const m = e.members.find((x) => x.set.league);
+    document.dispatchEvent(new CustomEvent('rset:jersey', { detail: { box, team: m ? m.jersey.team : e.team, jersey: m ? m.jersey.jersey : e.label } }));
+  }
   function renderEdited() { renderPalette(); renderPreview(true); renderUndo(); renderOut(); markListItem(); }
   function renderUndo() {
     $('rset-undo').disabled = !T.undo.length; $('rset-redo').disabled = !T.redo.length;
@@ -612,6 +620,13 @@
       const e = cur(); if (!e) return; const c = now(e); if (!c.pc || !c.gen) throw new Error('This jersey needs both a PC and a Genesis row');
       remember(); c.gen = R.pcToGen(c.pc, c.gen); renderEdited(); X.status(e.team + ' ' + e.label + ': Genesis colours made from the PC ones (Undo to take it back)');
     }));
+    $('rset-pc2gen-all').addEventListener('click', X.guard(() => {
+      const list = T.entries.filter((e) => { const c = now(e); return c.pc && c.gen; }); if (!list.length) throw new Error('No jersey has both PC and Genesis colours');
+      for (const e of list) T.undo.push({ id: e.id, c: R.cloneColours(now(e)) });
+      T.redo = []; for (const e of list) { const c = now(e); c.gen = R.pcToGen(c.pc, c.gen); }
+      renderAll(); X.status(list.length + ' jerseys: Genesis colours made from the PC ones (Undo takes them back one by one)');
+    }));
+    $('rset-back').addEventListener('click', () => { const t = document.getElementById('tab-league'); if (t) t.click(); });
     $('rset-gen2pc').addEventListener('click', X.guard(() => {
       const e = cur(); if (!e) return; const c = now(e); if (!c.pc || !c.gen) throw new Error('This jersey needs both a PC and a Genesis row');
       remember(); c.pc = R.genToPc(c.gen, c.pc); renderEdited(); X.status(e.team + ' ' + e.label + ': PC parts made from the Genesis colours, crest kept (Undo to take it back)');
