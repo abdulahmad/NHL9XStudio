@@ -1,6 +1,13 @@
 {
   "releases": [
     {
+      "version": "1.68.0",
+      "date": "2026-12-07",
+      "changes": [
+        "ROM mods page: a League pick, the cartridge's own or a league folder you open; a league is built in with the League from a roster set mod (npm run mods --league leagues/NAME), and the picture, command and mods.config.json follow it"
+      ]
+    },
+    {
       "version": "1.67.1",
       "date": "2026-12-07",
       "changes": [

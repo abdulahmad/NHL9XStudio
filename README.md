@@ -121,6 +121,8 @@ presets in its `mods/presets.json`. Tick mods or pick a preset: the page shows w
 share a ROM, and the command to build it (`npm run build -- --mods ...`), or downloads the picks as `mods.config.json`.
 A mod's settings (its mod.json `settings`, such as the league mod's **Centre ice crest**: Upright or Turned as arena) sit
 beside the picture; the picture, the command (`npm run mods -- ... --set LEAGUE_CREST=turned`) and the file follow them.
+**League** picks the league the ROM is built with: the cartridge's own, or a league folder you open (built in with the
+League from a roster set mod: `npm run mods -- ... --league leagues/NAME`, the folder in the NHL 94 source's `leagues/`).
 With your NHL 94 ROM (opened, or `roms/nhl94.bin` under `node server.js`) it draws the rink as the cartridge shows it
 beside the rink with the ticked look mods (white ice, rink markings, bench floors, arena rinks), drawn by the build's own
 code: `lib/rink-art.js` is NHL94Genesis `mods/rink-art/rinkArt.js` copied whole, run in the browser by
