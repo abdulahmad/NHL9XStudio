@@ -1,0 +1,239 @@
+{
+ "from": "NHL94Genesis mods/ (tools/sync-rom-mods.js)",
+ "mods": [
+  {
+   "name": "arenas",
+   "title": "Arena rinks (Boston, Buffalo, Chicago)",
+   "about": "The shorter rinks of 1993 for their home teams: Boston Garden (about 8 ft shorter, out of the end zones), Buffalo's Memorial Auditorium (5 ft, out of the neutral zone) and Chicago Stadium (11 ft, out of the neutral zone). Whole tile rows of ice are left out and play skips over them, so no game constant, tile or line moves; every other home team keeps the cartridge's rink. For the cartridge's own teams (not with the expansion mod, whose team numbers differ). About 50 KB.",
+   "needs": [
+    "rink-art"
+   ],
+   "conflicts": [
+    "expansion"
+   ]
+  },
+  {
+   "name": "bench-floor",
+   "title": "Bench and box floors",
+   "about": "The floors of the benches, the gap between them, the penalty boxes and the timekeeper's stall in a near-black grey instead of clear (the cartridge lets the ice colour show there). One colour, the dark grey every team palette has, so it holds for every team. The bench tiles keep their numbers. No ROM space; a few VRAM tiles at most.",
+   "needs": [
+    "rink-art"
+   ]
+  },
+  {
+   "name": "colourcards",
+   "title": "Colour player photos",
+   "about": "The cartridge's 144 grey player photos in colour (15 colours each), on the game setup screen, the matchups and the player cards. Made at build from the faces in EA-NHL-Tools' NHL94-colored-faces (COLORED_FACES_DIR, or that folder beside this repo). A player with no photo keeps the grey generic picture. About 170 KB, laid after every other mod."
+  },
+  {
+   "name": "expansion",
+   "title": "League from a roster set",
+   "about": "Puts a roster set's whole league in the ROM after the first 1 MB, for example today's 32 clubs, the all-star teams and national teams: rosters, ratings, logos, banners, photos, and with the season mod its schedule, divisions and today's playoff format. Set LEAGUE_SET to a league folder (npm run league:new makes one from your ROM; npm run league:check lists every rule it breaks), or LEAGUE_DIR to romleague's output (league.inc, league.bin, league.rel). The roster set's data is never committed. It loads each team's banners on its own, so it replaces the teamblock mod.",
+   "conflicts": [
+    "teamblock"
+   ],
+   "needsEnv": [
+    "LEAGUE_SET"
+   ]
+  },
+  {
+   "name": "fight",
+   "title": "Fighting (NHLPA 93)",
+   "about": "NHLPA Hockey '93's fights in NHL 94: a hard check can drop the gloves, both players fight with the pad (high / low punches, grab), the loser falls (or is hurt) and both go to the box, the other skaters watch. Fighting ratings on NHLPA 93's scale (matched by name), and a player out for the game lies bleeding with 93's frames. A Fighting line on the game setup menu turns all of it on or off for each game (and the season setup's, with the season mod). Needs your NHLPA 93 cartridge (NHLPA93_ROM, or ../NHLPA93Genesis): its fight and injury frames and ratings.",
+   "needs": [
+    "setuplines"
+   ]
+  },
+  {
+   "name": "ice-white",
+   "title": "White ice",
+   "about": "The ice near white instead of the cartridge's pale blue, with white glimmer streaks and starbursts. The Genesis has one step between its pale ice blue and pure white, so the ice takes that step and the sparkles stay visible as white on it. Two palette words of the rink picture: no ROM space, no extra VRAM, and the same in every rink mod.",
+   "needs": [
+    "rink-art"
+   ]
+  },
+  {
+   "name": "msu",
+   "title": "CD music (MSU-MD)",
+   "about": "Plays the Sega CD's audio tracks through MSU-MD (MegaSD and others) in place of the FM songs: in-game organ, title, intermission, scouting, and the crowd bed. A CD Music line on the options screen switches between CD and FM. Needs the NHL '94 Sega CD disc image set up as the MSU cue. Driver: krikzz's msu-md (MIT).",
+   "needs": [
+    "setuplines"
+   ]
+  },
+  {
+   "name": "organ",
+   "title": "Realistic organ",
+   "about": "In-game organ tunes on a Hammond-style FM patch with a hardware FM echo (each note again 18 frames later at 45% velocity, only on a free FM voice). About 66 KB of new sound data. The streams go after every other mod and may pass 2 MB (up to 4 MB, through the Sega mapper)."
+  },
+  {
+   "name": "perf",
+   "title": "Performance overlay",
+   "about": "Three lines of frame stats on the window plane at the top of the screen during play (CPU scanline percent, scanlines per loop and the period's maximum, FPS, sprite words, queued DMA, lag, stack depth). The overlay itself costs about 45 scanlines a frame. docs/perf.md in the mod has the fields."
+  },
+  {
+   "name": "rink-art",
+   "title": "Rink art (part of the rink mods)",
+   "about": "Redraws the cartridge's rink picture from your ROM at build time (rinkArt.js) for the rink-solid and rink-modern mods. The rink's size and every line's place stay the cartridge's. A few bytes of ROM, no code.",
+   "hidden": true
+  },
+  {
+   "name": "rink-modern",
+   "title": "Today's rink markings",
+   "about": "The rink painted as it is today, for current rosters: the goal crease cut off straight beside the posts, the trapezoid behind each net, the L marks round each end zone face-off dot, and every line solid (as rink-solid). The rink's size, the circles, the lines' places and the rules stay the cartridge's. Ten more VRAM tiles than the cartridge's rink.",
+   "needs": [
+    "rink-art"
+   ]
+  },
+  {
+   "name": "rink-solid",
+   "title": "Solid rink lines",
+   "about": "The cartridge's rink with its dithered markings drawn in solid colours: red line (its windows and shape kept), blue lines, goal lines, face-off circles, the referee's crease, and one blue for the goal crease. Nothing moves, so the game plays the same. For the 1993 rosters. No ROM space, no extra VRAM.",
+   "needs": [
+    "rink-art"
+   ]
+  },
+  {
+   "name": "season",
+   "title": "Season mode",
+   "about": "NHL 95's season mode in NHL 94: New Season and Continue Season, a saved campaign in battery RAM, schedule, standings, stats, playoffs, awards, trades, create and sign players, in the 94 look. Needs an NHL 95 Genesis ROM for its art: in the repo folder under any file name (or NHL95_ROM, or ../NHL95Genesis/lst/nhl95.bin). LEAGUE=32 makes the port's 32-team league build."
+  },
+  {
+   "name": "segacd",
+   "title": "Sega CD (the disc's differences)",
+   "about": "Ticks every Sega CD difference below that suits a cartridge: the EA SPORTS logo with its voice, the opening pages, the disc's rosters, skating, corner bounces, penalty-shot box, team colours, the disc's player photos, Ron Barr's script as text and the two bugs the disc fixed (4-way play and settings). Each one is also a mod of its own (segacd-...), so you can pick only some. Period end is left out because on a cartridge it can leave a sound playing. The CD music is the msu mod (MSU-MD).",
+   "needs": [
+    "segacd-colours",
+    "segacd-corners",
+    "segacd-ealogo",
+    "segacd-fourway-play-fix",
+    "segacd-photos",
+    "segacd-psbox",
+    "segacd-rosters",
+    "segacd-screens",
+    "segacd-script",
+    "segacd-settings-fix",
+    "segacd-skating"
+   ],
+   "parent": true
+  },
+  {
+   "name": "segacd-colours",
+   "title": "Sega CD team colours",
+   "about": "Hartford's home uniform and Ottawa's away uniform in the Sega CD's colours: lighter green stripes for HFD, black with dark-blue pants for OTW (the cartridge's grey with dark-red pants). No ROM space.",
+   "group": "segacd"
+  },
+  {
+   "name": "segacd-corners",
+   "title": "Sega CD corner bounces",
+   "about": "checkcornercoll's corner radius squared is $42 as on the Sega CD (the cartridge's $1000): a body-checked player near the boards gets the corner bounce almost anywhere in a corner zone. No ROM space.",
+   "group": "segacd"
+  },
+  {
+   "name": "segacd-ealogo",
+   "title": "Sega CD EA SPORTS logo and voice",
+   "about": "The Sega CD's EA SPORTS screen in place of the cartridge's still splash: the logo goes up a piece at a time with the \"EA SPORTS, it's in the game\" voice, on the disc's timing (about 4 s). The voice plays through the cartridge's own sample player at the disc's rate. Needs STARTER.BIN from your own disc in cdbin/ (or SEGACD_DIR). About 70 KB.",
+   "group": "segacd"
+  },
+  {
+   "name": "segacd-fourway-play-fix",
+   "title": "4-way play bug fix",
+   "about": "Fixes how a playoff password brings back which pads control which teams when you play without the 4-way adaptor: the cartridge turns pad layout 1 or 2 into layout 4, so a continued playoff can hand the pads to the wrong teams. Read the way the Sega CD reads it (ReadPassBits remaps layouts only with the adaptor: 1 to 3, 2 to 4; ContinuePlayoffs subtracts 2 only above layout 2). With the adaptor nothing changes. The stock code gets 28 bytes shorter; 44 bytes after the first MB.",
+   "group": "segacd"
+  },
+  {
+   "name": "segacd-periodend",
+   "title": "Sega CD period end",
+   "about": "PeriodOver_sp goes straight to the end-of-period song, as on the Sega CD: no two vblank waits and no p_turnoff between them. On the cartridge this can leave a sound effect playing into the intermission, so it is not in the Sega CD set by default.",
+   "group": "segacd"
+  },
+  {
+   "name": "segacd-photos",
+   "title": "Sega CD player photos",
+   "about": "The Sega CD's photos for players the cartridge shows a generic picture for: Rick Tocchet (PIT, ASE) and Jari Kurri (LA, ASW), in the cartridge's portrait style. The disc has photos for every featured player, but the rest are the cartridge's own pictures or the disc's generic action shots, so those stay as they are. Needs GRAPH2.BIN and GTABLE.BIN from your own disc in cdbin/ (or SEGACD_DIR). About 2 KB.",
+   "group": "segacd"
+  },
+  {
+   "name": "segacd-psbox",
+   "title": "Sega CD penalty-shot box",
+   "about": "While the PENALTY SHOT (or shootout) box is up, A is ignored and a d-pad press only shortens the box, as on the Sega CD; the cartridge passes the pad on to the player. A few bytes.",
+   "group": "segacd"
+  },
+  {
+   "name": "segacd-rosters",
+   "title": "Sega CD rosters",
+   "about": "The Sega CD's rosters: 31 players fewer (28 the cartridge also lists on Florida or Anaheim, plus Bobby Smith, Dan Marois and Rick Wamsley), with the disc's lines, goalie counts, forward counts and scouting bytes, and the disc's featured player pictures. Two of the disc's picture slips are not copied: John Vanbiesbrouck's card goes with him to Florida (the disc put a generic picture in the Rangers' list), and Doug Weight keeps his card (the disc left it on Todd Elik). Every other player and rating is the same. Saves a little ROM. Not with expansion, which brings its own league.",
+   "conflicts": [
+    "expansion"
+   ],
+   "group": "segacd"
+  },
+  {
+   "name": "segacd-screens",
+   "title": "Sega CD opening pages",
+   "about": "The Sega CD's opening pages in place of the cartridge's: the High Score Productions page, the title page with the disc's credits rolling up under it (its own timing and font), then the license page over the goalie before the menus (10 s or a button). The title song is the cartridge's. Needs STARTER.BIN and GRAPH2.BIN from your own disc in cdbin/ (or SEGACD_DIR). About 47 KB.",
+   "group": "segacd"
+  },
+  {
+   "name": "segacd-script",
+   "title": "Sega CD Ron Barr script (text)",
+   "about": "The MATCHUPS screen types the Sega CD's own Ron Barr script in place of the cartridge's: the arena's welcome, \"Let's take a look at tonight's matchups\", a paragraph on each team, then one on each position's player, home then visitors, with the matchup page turning to that position as on the disc. Text only: the disc's voice (52 MB) does not fit a cartridge. The script is written for the disc's rosters, so this brings in segacd-rosters. Needs GRAPH2.BIN from your own disc in cdbin/ (or SEGACD_DIR). About 60 KB.",
+   "needs": [
+    "segacd-rosters"
+   ],
+   "group": "segacd"
+  },
+  {
+   "name": "segacd-settings-fix",
+   "title": "Settings bug fix",
+   "about": "A playoff or season game's start clears the shot chart with ClearShotData, which on the cartridge clears 228 words instead of its own 114, running on into the temporary password bits (tpassbits) and the FM driver's channel tables. This clears only its own buffer, as the Sega CD does. No ROM space.",
+   "group": "segacd"
+  },
+  {
+   "name": "segacd-skating",
+   "title": "Sega CD skating",
+   "about": "playeracc adds the crowd meter boost twice, as the Sega CD does (+4, not +2): every skater and goalie accelerates a little faster (about 2-6%). No ROM space.",
+   "group": "segacd"
+  },
+  {
+   "name": "setuplines",
+   "title": "Setup menu extra lines",
+   "about": "A part of other mods, ticked with them: the game setup menu's lines after Line Changes, one for each mod that adds one (msu's CD Music, fight's Fighting), with the menu's scrolling, Shootout's skips and the values. Each line is On / Off (User Records' Strings).",
+   "hidden": true
+  },
+  {
+   "name": "teamblock",
+   "title": "Team banner VRAM",
+   "about": "Loads only the two playing teams' banner tiles instead of copying all 501 to a VRAM scratch area that overruns plane B, the sprite table and plane A. Lifts the 33-40 team limit for adding teams. Costs about 35 KB of ROM for 28 teams. Check: node mods/teamblock/test.js after the build."
+  }
+ ],
+ "presets": [
+  {
+   "name": "cartridge",
+   "title": "Cartridge",
+   "about": "No mods: the stock NHL 94 ROM, byte for byte.",
+   "mods": []
+  },
+  {
+   "name": "all-mods",
+   "title": "All mods",
+   "about": "Every mod that can share a ROM, for play (docs/MODS.md \"The all-mods ROM\"): not perf (its overlay measures), not expansion (needs a league; conflicts with the Sega CD rosters and teamblock), not segacd-periodend.",
+   "mods": [
+    "colourcards",
+    "segacd",
+    "season",
+    "msu",
+    "organ",
+    "fight",
+    "teamblock"
+   ]
+  },
+  {
+   "name": "sega-cd",
+   "title": "Sega CD",
+   "about": "The Sega CD's game on a cartridge: every Sega CD difference that fits (segacd ticks them).",
+   "mods": [
+    "segacd"
+   ]
+  }
+ ]
+}

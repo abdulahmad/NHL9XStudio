@@ -1,6 +1,16 @@
 {
   "releases": [
     {
+      "version": "1.66.0",
+      "date": "2026-12-07",
+      "changes": [
+        "ROM mods page (index: ROM mods): the NHL 94 source's mods with their presets (Cartridge, All mods, Sega CD), what each pulls in or can't share a ROM with, and the build command or mods.config.json for your NHL94Genesis folder",
+        "The rink from your NHL 94 ROM as the cartridge shows it, beside the rink with the ticked mods; open a league folder to see its team colours and its centre ice on the rink (normal or reverse angle)",
+        "Look mods drawn by the ROM build's own code (lib/rink-art.js, a copy of NHL94Genesis mods/rink-art/rinkArt.js): white ice, solid or today's rink markings, bench and box floors, and the Boston, Buffalo and Chicago arena rinks beside the whole rink",
+        "The mods list comes from NHL94Genesis (tools/sync-rom-mods.js writes lib/rom-mods.json; npm test checks it is current)"
+      ]
+    },
+    {
       "version": "1.65.0",
       "date": "2026-12-07",
       "changes": [

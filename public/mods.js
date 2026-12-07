@@ -1,0 +1,195 @@
+/* The ROM mods page (mods.html): the NHL 94 source's mods (lib/rom-mods.json) with their presets, what they build
+ * together, and a picture of the rink from the user's ROM as the cartridge shows it and as the ticked look mods change
+ * it, with a league's team colours and centre ice on it. lib/rom-mods.js does the rules and the drawing. */
+(function () {
+  'use strict';
+  const M = window.NhlRomMods, $ = (id) => document.getElementById(id);
+  const RINKS = { forward: [352346, 377864], reverse: [741760, 767214] };   // (IceRink94.map.jim, IceRink94Reverse.map.jim)
+  const VIEW = { forward: [232, 512], reverse: [168, 448] };                // (map y: the centre ice and both blue lines)
+  const S = { data: null, picks: new Set(), preset: null, rom: null, jims: null, league: null, home: '', looks: {} };
+  const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  const status = (t) => { $('md-status').textContent = t; };
+
+  // ---- the look mods: drawn by the ROM build's own code (lib/rink-art.js = NHL94Genesis mods/rink-art/rinkArt.js) ----
+  const LOOKS = ['ice-white', 'rink-solid', 'rink-modern', 'bench-floor'];   // (rinkArt redraw's mods; arenas = arenaMaps)
+  const NAME = { forward: 'IceRink94', reverse: 'IceRink94Reverse' };
+  const art = () => window.NhlRinkArt;
+  const lookMods = (mods) => mods.filter((n) => LOOKS.includes(n));
+  /** the rink picture's bytes with these look mods, as the build makes them (null: the cartridge's) */
+  function drawnJim(rink, mods) {
+    const on = lookMods(mods);
+    if (!on.length || !art()) return null;
+    const key = rink + ':' + on.join(',');
+    if (!(key in S.looks)) S.looks[key] = art().redraw(S.raw[rink], NAME[rink], { mods: on }).jim;
+    return S.looks[key];
+  }
+
+  // ---- the mods list ----
+  function renderList() {
+    const D = S.data, by = M.pulled(D, [...S.picks]);
+    const vis = D.mods.filter((m) => !m.hidden);
+    let built = []; let err = '';
+    try { built = M.resolve(D, [...S.picks]).map((m) => m.name); } catch (e) { err = e.message; }
+    $('md-list').innerHTML = vis.map((m) => {
+      const on = S.picks.has(m.name), via = by.get(m.name), cl = (m.conflicts || []).filter((c) => S.picks.has(c)).concat(D.mods.filter((x) => (x.conflicts || []).includes(m.name) && S.picks.has(x.name)).map((x) => x.name));
+      return '<label class="md-mod' + (m.group ? ' sub' : '') + (cl.length && !on ? ' off' : '') + '" title="' + esc(m.about || '') + '"><input type="checkbox" data-mod="' + esc(m.name) + '"' + (on || via ? ' checked' : '') + (via && !on ? ' disabled' : '') + '>' +
+        '<span><b>' + esc(m.title || m.name) + '</b> <span class="muted mono">' + esc(m.name) + '</span>' +
+        (via && !on ? ' <span class="why">with ' + esc(via.join(', ')) + '</span>' : '') + (cl.length && !on ? ' <span class="why">not with ' + esc(cl.join(', ')) + '</span>' : '') +
+        '<small>' + esc(m.about || '') + '</small></span></label>';
+    }).join('');
+    $('md-count').textContent = built.filter((n) => !(D.mods.find((m) => m.name === n) || {}).hidden).length + ' built';
+    $('md-presets').innerHTML = D.presets.map((p) => '<button type="button" class="ghost-btn" data-preset="' + esc(p.name) + '" aria-pressed="' + (S.preset === p.name) + '" title="' + esc(p.about || '') + '">' + esc(p.title) + '</button>').join('');
+    const names = [...S.picks].sort();
+    $('md-cmd').textContent = err ? err : M.command(names) + (S.preset ? '\n# or: npm run mods -- --preset ' + S.preset : '');
+  }
+  function tick(name, on) {
+    if (on) { S.picks.add(name); for (const [a, b] of M.clashes(S.data, [...S.picks])) S.picks.delete(a === name ? b : a); } else S.picks.delete(name);
+    const p = S.data.presets.find((x) => x.name === S.preset);
+    if (p && (p.mods.length !== S.picks.size || p.mods.some((m) => !S.picks.has(m)))) S.preset = null;
+    renderList(); renderPics();
+  }
+
+  // ---- the pictures ----
+  function teamPal(abbr, which) {
+    if (!S.league || !abbr) return null;
+    const row = S.league.colours.find((r) => r.team === abbr && r.palette === which);
+    return row ? row.words : null;
+  }
+  /** an 8-bit indexed PNG's palette places: { w, h, idx } (null for any other kind) */
+  async function indexedPng(b) {
+    const dv = new DataView(b.buffer, b.byteOffset, b.byteLength);
+    let o = 8, w = 0, h = 0, depth = 0, type = 0; const idat = [];
+    while (o + 8 <= b.length) {
+      const n = dv.getUint32(o), t = String.fromCharCode(...b.subarray(o + 4, o + 8));
+      if (t === 'IHDR') { w = dv.getUint32(o + 8); h = dv.getUint32(o + 12); depth = b[o + 16]; type = b[o + 17]; }
+      if (t === 'IDAT') idat.push(b.subarray(o + 8, o + 8 + n));
+      o += 12 + n;
+    }
+    if (type !== 3 || depth !== 8) return null;
+    const raw = new Uint8Array(await new Response(new Blob(idat).stream().pipeThrough(new DecompressionStream('deflate'))).arrayBuffer());
+    const idx = new Uint8Array(w * h);
+    for (let y = 0; y < h; y++) {
+      const f = raw[y * (w + 1)], row = raw.subarray(y * (w + 1) + 1, (y + 1) * (w + 1));
+      for (let x = 0; x < w; x++) {
+        const a = x ? idx[y * w + x - 1] : 0, up = y ? idx[(y - 1) * w + x] : 0, c = x && y ? idx[(y - 1) * w + x - 1] : 0;
+        const pa = Math.abs(up - c), pb = Math.abs(a - c), pc = Math.abs(a + up - 2 * c);
+        const pred = f === 1 ? a : f === 2 ? up : f === 3 ? (a + up) >> 1 : f === 4 ? (pa <= pb && pa <= pc ? a : pb <= pc ? up : c) : 0;
+        idx[y * w + x] = (row[x] + pred) & 255;
+      }
+    }
+    return { w, h, idx };
+  }
+  const crestPixels = (abbr) => { const b = S.league && S.league.files['art/ice/' + abbr + '.png']; return b ? indexedPng(b) : null; };
+  /** the rink picture: { width, height, rgba } of the view's rows, with these look mods */
+  async function picture(rink, mods, opt = {}) {
+    const drawn = drawnJim(rink, mods), base = drawn ? M.parseJim(drawn) : S.jims[rink];
+    const j = { ...base, tiles: base.tiles.slice(), map: base.map.slice() }, pal = base.pal.slice();
+    const homeAbbr = opt.home || S.home;
+    const home = teamPal(homeAbbr, 'home'), away = S.league && S.league.teams.find((t) => t !== homeAbbr);
+    const aw = teamPal(away, 'away');
+    if (home) for (let k = 1; k < 16; k++) pal[32 + k] = home[k];
+    if (aw) for (let k = 1; k < 16; k++) pal[48 + k] = aw[k];
+    if (opt.map) { j.map = opt.map.cells; j.w = opt.map.w; j.h = opt.map.h; }
+    // the home team's centre ice in the crest's 24 tiles (the rink's last: 6 x 4 cells, in the home palette line), as
+    // LoadHomeTeamGfx loads it: each pixel its palette place, 0 the ice
+    const crest = await crestPixels(homeAbbr);
+    if (crest && crest.w === 48 && crest.h === 32) {
+      for (let t = 0; t < 24; t++) {
+        const px = new Uint8Array(64), tx = t % 6, ty = Math.floor(t / 6);
+        for (let y = 0; y < 8; y++) for (let x = 0; x < 8; x++) px[y * 8 + x] = crest.idx[(ty * 8 + y) * 48 + tx * 8 + x] & 15;
+        j.tiles[j.nt - 24 + t] = px;
+      }
+    }
+    const r = M.rasterize(j, pal, opt.whole ? art().RINK_ROWS : 0);
+    if (opt.whole) return r;
+    const [a, b] = VIEW[rink], out = r.rgba.slice(a * r.width * 4, b * r.width * 4);
+    return { width: r.width, height: b - a, rgba: out };
+  }
+  function canvasOf(p, scale) {
+    const c = document.createElement('canvas'); c.width = p.width; c.height = p.height; c.style.width = p.width * scale + 'px';
+    c.getContext('2d').putImageData(new ImageData(new Uint8ClampedArray(p.rgba), p.width, p.height), 0, 0);
+    return c;
+  }
+  let drawing = 0;
+  async function renderPics() {
+    const box = $('md-pics');
+    if (!S.jims) { box.innerHTML = '<p class="muted">Open your NHL 94 ROM to see the rink.</p>'; return; }
+    const me = ++drawing, rink = $('md-reverse').checked ? 'reverse' : 'forward';
+    let built = []; try { built = M.resolve(S.data, [...S.picks]).map((m) => m.name); } catch (e) { /* (the command says why) */ }
+    const looks = art() ? lookMods(built) : [];
+    const pics = [];
+    let err = '';
+    try {
+      if ($('md-compare').checked) pics.push(['Cartridge', await picture(rink, []), 1.5]);
+      pics.push([looks.length ? 'With ' + looks.join(', ') : 'With these mods (no look mods ticked: the rink as the cartridge shows it)', await picture(rink, built), pics.length ? 1.5 : 2]);
+      // the arena rinks: the whole rink beside Boston Garden, Buffalo's Aud and Chicago Stadium (each its home team's)
+      if (built.includes('arenas') && art()) {
+        const drawn = { forward: drawnJim('forward', built) || S.raw.forward, reverse: drawnJim('reverse', built) || S.raw.reverse };
+        const maps = art().arenaMaps({ IceRink94: drawn.forward, IceRink94Reverse: drawn.reverse }).files;
+        pics.push(['Whole rink (every other home team)', await picture(rink, built, { whole: true }), 0.65]);
+        for (const [abbr, A] of Object.entries(art().ARENA)) {
+          const b = maps['Arena' + abbr + (rink === 'reverse' ? 'Rev' : '') + '.map'], u16 = (o) => (b[o] << 8) | b[o + 1];
+          const w = u16(0), h = u16(2), cells = []; for (let i = 0; i < w * h; i++) cells.push(u16(4 + 2 * i));
+          pics.push([A.name + ' (' + abbr + ' at home)', await picture(rink, built, { whole: true, map: { w, h, cells }, home: S.league && S.league.teams.includes(abbr) ? abbr : null }), 0.65]);
+        }
+      }
+    } catch (e) { err = e.message; }
+    if (me !== drawing) return;
+    box.innerHTML = '';
+    for (const [t, p, scale] of pics) { const f = document.createElement('figure'); f.appendChild(canvasOf(p, scale)); const cap = document.createElement('figcaption'); cap.textContent = t; f.appendChild(cap); box.appendChild(f); }
+    const pending = built.filter((n) => (LOOKS.includes(n) || n === 'arenas') && !art());
+    $('md-looknote').textContent = (err ? 'Not drawn: ' + err + '. ' : '') + (pending.length ? 'Not drawn here (no lib/rink-art.js): ' + pending.join(', ') + '. ' : '') + (S.league ? 'Team colours and centre ice: ' + S.league.name + '.' : 'Open a league to see its team colours and centre ice on the rink.');
+  }
+
+  // ---- the ROM and a league ----
+  function useRom(bytes, from) {
+    if (bytes.length === 0x100200) bytes = bytes.subarray(0x200);
+    const title = String.fromCharCode(...bytes.subarray(0x120, 0x140));
+    if (!/NHL.*94/i.test(title)) throw new Error('Not an NHL 94 ROM (' + title.trim() + ')');
+    S.raw = { forward: bytes.slice(...RINKS.forward), reverse: bytes.slice(...RINKS.reverse) };
+    S.jims = { forward: M.parseJim(S.raw.forward), reverse: M.parseJim(S.raw.reverse) }; S.looks = {};
+    status('NHL 94 ROM ' + from + '. Pick a preset or tick mods.');
+    renderPics();
+  }
+  async function openLeague(list) {
+    const files = {}; let root = '';
+    for (const f of [...list]) { const rel = f.webkitRelativePath || f.name; root = rel.split('/')[0]; files[rel.split('/').slice(1).join('/') || rel] = new Uint8Array(await f.arrayBuffer()); }
+    const text = (k) => (files[k] ? new TextDecoder('latin1').decode(files[k]) : '');
+    const rows = (k) => { const l = text(k).replace(/\r/g, '').split('\n').filter((x) => x.trim() && !x.startsWith('#')); const h = (l.shift() || '').split(','); return l.map((x) => { const c = x.split(','), o = {}; h.forEach((k2, i) => { o[k2.trim().toLowerCase()] = (c[i] || '').trim(); }); return o; }); };
+    if (!files['teams.csv']) throw new Error('No teams.csv: pick a league folder');
+    const teams = rows('teams.csv').map((r) => r.team.toUpperCase());
+    const colours = rows('colours.csv').map((r) => ({ team: (r.team || '').toUpperCase(), palette: r.palette, words: (r.colours || '').split(/\s+/).filter(Boolean).map((w) => parseInt(w, 16)) }));
+    S.league = { name: root, files, teams, colours };
+    $('md-home').innerHTML = teams.map((t) => '<option>' + esc(t) + '</option>').join('');
+    S.home = teams.find((t) => files['art/ice/' + t + '.png']) || teams[0];
+    $('md-home').value = S.home;
+    status(root + ': ' + teams.length + ' teams. Home team ' + S.home + '.');
+    renderPics();
+  }
+
+  async function start() {
+    S.data = await (await fetch('lib/rom-mods.json')).json();
+    renderList();
+    document.addEventListener('rinkart:ready', () => { S.looks = {}; renderPics(); });
+    $('md-list').addEventListener('change', (e) => { const n = e.target.dataset.mod; if (n) tick(n, e.target.checked); });
+    $('md-presets').addEventListener('click', (e) => {
+      const b = e.target.closest('[data-preset]'); if (!b) return;
+      const p = S.data.presets.find((x) => x.name === b.dataset.preset); S.preset = p.name; S.picks = new Set(p.mods); renderList(); renderPics();
+    });
+    $('md-rom').addEventListener('click', () => { $('md-rom-file').value = ''; $('md-rom-file').click(); });
+    $('md-rom-file').addEventListener('change', async (e) => { const f = e.target.files[0]; if (!f) return; try { useRom(new Uint8Array(await f.arrayBuffer()), f.name); } catch (err) { status(err.message); } });
+    $('md-league').addEventListener('click', () => { $('md-league-dir').value = ''; $('md-league-dir').click(); });
+    $('md-league-dir').addEventListener('change', async (e) => { if (e.target.files.length) try { await openLeague(e.target.files); } catch (err) { status(err.message); } });
+    $('md-home').addEventListener('change', (e) => { S.home = e.target.value; status(S.league.name + ': ' + S.league.teams.length + ' teams. Home team ' + S.home + '.'); renderPics(); });
+    $('md-reverse').addEventListener('change', renderPics);
+    $('md-compare').addEventListener('change', renderPics);
+    $('md-copy').addEventListener('click', () => { navigator.clipboard.writeText($('md-cmd').textContent.split('\n')[0]).then(() => status('Command copied'), () => status('Select the command and copy it')); });
+    $('md-config').addEventListener('click', () => {
+      const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify({ mods: [...S.picks].sort() }, null, 2) + '\n'], { type: 'application/json' }));
+      a.download = 'mods.config.json'; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+    });
+    try { const r = await fetch('api/games/nhl94/rom'); if (r.ok) useRom(new Uint8Array(await r.arrayBuffer()), 'from the server'); else renderPics(); } catch (e) { renderPics(); }
+  }
+  window.ModsPage = { state: S, LOOKS, openLeague, useRom, picture };
+  start().catch((e) => status(e.message));
+}());
