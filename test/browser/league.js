@@ -103,6 +103,35 @@ withBrowser('league', async ({ url, newPage }) => {
   await page.waitForFunction(() => /TB,home,0E00 0E00/.test(NhlLeague.files(JedLeague.state.L)['colours.csv']));
   assert.match(await page.textContent('#jed-status'), /1 jersey/);
 
+  // PC-style jerseys on the cartridge: a base template (League), then TB's away falls back to it (Jerseys)
+  await page.click('[data-lgtab="league"]');
+  await page.selectOption('[data-baseadd]', 'TA home');
+  await page.waitForFunction(() => NhlLeague.baseTemplates(JedLeague.state.L).join() === 'TA home');
+  await page.click('.lg-item[data-abbr="TB"]');
+  await page.click('[data-lgtab="jerseys"]');
+  await page.selectOption('[data-fallback="away"]', 'TA home');
+  await page.waitForFunction(() => /TB,away,TA home/.test(NhlLeague.files(JedLeague.state.L)['pcsprites.csv'] || ''));
+
+  // centre ice: one logo makes Cartridge in the home colours; one arena picture makes Realistic + arena text
+  {
+    const LA = require('../../lib/league-art');
+    const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'ice-'));
+    const pic = (w, h, f) => { const px = new Uint8ClampedArray(w * h * 4); for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) px.set(f(x, y), (y * w + x) * 4); return Buffer.from(LA.encodePngRgba(w, h, px)); };
+    fs.writeFileSync(path.join(tmp, 'logo.png'), pic(60, 40, (x, y) => (x > 5 && x < 55 && y > 5 && y < 35 ? [200, 20, 30, 255] : [0, 0, 0, 0])));
+    fs.writeFileSync(path.join(tmp, 'arena.png'), pic(120, 120, (x, y) => ((x - 60) ** 2 + (y - 60) ** 2 < 900 ? [20, 40, 160, 255] : [250, 250, 250, 255])));
+    await page.click('[data-lgtab="ice"]');
+    assert.match(await page.textContent('#lg-pane'), /Realistic \+ arena text/);
+    for (const [kind, file] of [['logo', 'logo.png'], ['arena', 'arena.png']]) {
+      const [chooser] = await Promise.all([page.waitForEvent('filechooser'), page.click('[data-icemake="' + kind + '"]')]);
+      await chooser.setFiles(path.join(tmp, file));
+      await page.waitForFunction((k) => NhlLeague.files(JedLeague.state.L)[k === 'logo' ? 'art/ice/TB.png' : 'art/ice/rgba/TB.png'], kind);
+    }
+    const made = await page.evaluate(() => { const f = NhlLeague.files(JedLeague.state.L); return ['art/ice/TB.png', 'art/logos/crest/TB.png', 'art/ice/rgba/TB.png'].map((k) => f[k] && [f[k][25], f[k].length > 100]); });
+    assert.deepStrictEqual(made, [[3, true], [6, true], [6, true]], 'Cartridge indexed, logo and Realistic in full colour');
+    assert.strictEqual(await page.locator('.lg-ice:not(.off)').count() >= 3, true);
+    fs.rmSync(tmp, { recursive: true, force: true });
+  }
+
   // divisions and a schedule (18 cup teams: no cartridge season, but the port's files and the generator take any count)
   await page.click('[data-lgtab="divisions"]');
   await page.click('[data-divfill]');
@@ -127,7 +156,7 @@ withBrowser('league', async ({ url, newPage }) => {
   const [dl] = await Promise.all([page.waitForEvent('download'), page.click('#lg-zipout')]);
   const zip = fs.readFileSync(await dl.path());
   const back = await page.evaluate(async (bytes) => { const f = await JedLeague.unzip(new Uint8Array(bytes).buffer); return [Object.keys(f).sort(), f['Test League/teams.csv'] || f[Object.keys(f).find((k) => k.endsWith('teams.csv'))]]; }, [...zip]);
-  assert.ok(back[0].every((k) => /^[^/]+\/(rosters\.ini|[a-z]+\.csv)$/.test(k)), back[0].join(' '));
+  assert.ok(back[0].every((k) => /^[^/]+\/(rosters\.ini|[a-z-]+\.csv|art\/[a-z/]+\/[A-Z]+\.png)$/.test(k)), back[0].join(' '));
   assert.ok(back[0].some((k) => k.endsWith('/schedule.csv')) && back[0].some((k) => k.endsWith('/divisions.csv')));
   assert.match(back[1], /\nKRA,Seattle,Kraken,/);
 
