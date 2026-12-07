@@ -293,15 +293,15 @@
     const row = (p) => {
       const pic = NL.pictureOf(S.L, a, p.number), own = pic && !/^(Card|NoPic)/.test(pic);
       return '<tr data-num="' + esc(p.number) + '" data-name="' + esc(p.name) + '"><td>' + esc(p.pos) + '</td><td>' + esc(p.number) + '</td><td>' + esc(p.name) + '</td>' +
-        (own ? img('art/photos/' + pic + '.png', 'Grey') + img('art/photos/colour/' + pic + '.png', 'Genesis colour') + img('art/photos/full/' + pic + '.png', 'Full colour') : '<td></td><td></td><td></td>') +
+        (own ? img('art/photos/' + pic + '.png', 'Grey') + img('art/photos/colour/' + pic + '.png', 'Genesis colour') + img('art/photos/cart/' + pic + '.png', 'Cartridge colour') + img('art/photos/full/' + pic + '.png', 'Full colour') : '<td></td><td></td><td></td><td></td>') +
         '<td><input data-picname value="' + esc(pic) + '" maxlength="31" spellcheck="false" placeholder="(no photo)"></td>' +
-        '<td class="lg-rowbtns"><button type="button" class="ghost-btn" data-photo' + (window.NhlPhotoDerive ? ' title="A full-colour picture of him: makes all three"' : ' disabled title="Coming: the photo converter the games use is being finished"') + '>Photo…</button>' +
+        '<td class="lg-rowbtns"><button type="button" class="ghost-btn" data-photo' + (window.NhlPhotoDerive ? ' title="A full-colour picture of him: makes all four"' : ' disabled title="Coming: the photo converter the games use is being finished"') + '>Photo…</button>' +
         (pic ? '<button type="button" class="ghost-btn" data-nophoto title="No photo: the cartridge\'s blank card">×</button>' : '') + '</td></tr>';
     };
     return '<p class="muted">pictures.csv: ' + n + ' of this team\'s players have photos (32 at most). <b>Photo…</b> takes one full-colour picture (a head and shoulders, square is best) and makes every version the games show: ' +
-      '<b>Grey</b> 48 x 48 in the cartridge\'s 8 greys (art/photos), <b>Genesis colour</b> 48 x 48, the grey photo\'s 8 greys with the picture\'s colour on them (art/photos/colour: the colour cards mod and the Genesis colours look) and <b>Full colour</b> (art/photos/full, a cut-out picture on a 1990s studio backdrop). ' +
+      '<b>Grey</b> 48 x 48 in the cartridge\'s 8 greys (art/photos), <b>Genesis colour</b> 48 x 48, the grey photo\'s 8 greys with the picture\'s colour on them (art/photos/colour: the Genesis colours look), <b>Cartridge colour</b> 48 x 48 in one palette line\'s 15 colours, as a real Genesis shows it (art/photos/cart: the colour photo for the cartridge) and <b>Full colour</b> (art/photos/full, a cut-out picture on a 1990s studio backdrop). ' +
       'A name such as CardMarioLemieux or NoPicSkater1 is one of the cartridge\'s own pictures.</p>' +
-      '<div class="lg-tablewrap"><table class="lg-table lg-photos"><thead><tr><th>Pos</th><th>#</th><th>Name</th><th>Grey</th><th>Genesis colour</th><th>Full colour</th><th>Photo name</th><th></th></tr></thead><tbody>' +
+      '<div class="lg-tablewrap"><table class="lg-table lg-photos"><thead><tr><th>Pos</th><th>#</th><th>Name</th><th>Grey</th><th>Genesis colour</th><th>Cartridge colour</th><th>Full colour</th><th>Photo name</th><th></th></tr></thead><tbody>' +
       ps.map(row).join('') + '</tbody></table></div>';
   }
   async function photoImport(a, num, who) {
@@ -310,14 +310,15 @@
     const f = await pickFile('image/png,image/jpeg,image/webp,image/svg+xml'); if (!f) return;
     const p = await readPicture(f);
     const name = NL.pictureOf(S.L, a, num) && !/^(Card|NoPic)/.test(NL.pictureOf(S.L, a, num)) ? NL.pictureOf(S.L, a, num) : NL.photoName(S.L, who);
-    // the backdrop's seed: the player's id where the name is one (P8479979), else a number from the name
-    const id = /^P(\d+)$/.exec(name), seed = id ? Number(id[1]) : [...name].reduce((h, ch) => (Math.imul(h, 31) + ch.charCodeAt(0)) | 0, 0);
+    // the backdrop's seed: the player's id where the name is one (P8479979), as the port's photo maker reads it
+    const seed = PD.seedOf(name);
     const out = PD.derive({ width: p.w, height: p.h, rgba: p.rgba }, null, seed);
     NL.setArt(S.L, 'art/photos/full/' + name + '.png', out.full);
     NL.setArt(S.L, 'art/photos/colour/' + name + '.png', out.colour);
+    NL.setArt(S.L, 'art/photos/cart/' + name + '.png', out.cart);
     NL.setArt(S.L, 'art/photos/' + name + '.png', out.grey);
     NL.setPicture(S.L, a, num, name);
-    status(who + ': photo ' + name + ' made from ' + f.name + ' (grey, Genesis colour, full colour)');
+    status(who + ': photo ' + name + ' made from ' + f.name + ' (grey, Genesis colour, cartridge colour, full colour)');
   }
 
   // ---- centre ice: one picture in, every look the game has out ----

@@ -1,6 +1,13 @@
 {
   "releases": [
     {
+      "version": "1.67.1",
+      "date": "2026-12-07",
+      "changes": [
+        "Player photos: Photo… also makes the cartridge colour photo (art/photos/cart, 48 x 48 in one palette line's 15 colours, as a real Genesis shows it), with the native port's photo maker; the Photos tab shows it beside the others"
+      ]
+    },
+    {
       "version": "1.67.0",
       "date": "2026-12-07",
       "changes": [
