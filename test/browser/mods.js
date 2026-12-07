@@ -70,12 +70,16 @@ withBrowser('mods', async ({ url, newPage }) => {
     for (const [name, text] of Object.entries(makeLeague())) fs.writeFileSync(path.join(dir, name), text, 'latin1');
     fs.writeFileSync(path.join(dir, 'art', 'ice', 'TB.png'), indexedPng(48, 32, (x, y) => (x >= 8 && x < 40 && y >= 8 && y < 24 ? 1 + (x >> 3) : 0)));
     await page.setInputFiles('#md-league-dir', dir);
-    await page.waitForFunction(() => /test-league/.test(document.getElementById('md-looknote').textContent));
+    await page.waitForFunction(() => window.ModsPage.state.useLeague);
+    // opening a league picks it: the League from a roster set mod builds it in (npm run mods --league)
+    assert.strictEqual(await page.isChecked('[data-mod="expansion"]'), true);
+    assert.match(await page.textContent('#md-cmd'), /^npm run mods -- expansion --league leagues\/test-league$/m);
+    assert.strictEqual(JSON.parse(await page.evaluate(() => window.ModsPage.configText())).league, 'leagues/test-league');
     assert.strictEqual(await page.inputValue('#md-home'), 'TB', 'the team with a centre ice is home');
     // the crest tiles now hold the picture's places
     const crest = await page.evaluate(async () => {
       const S = window.ModsPage.state, p = await window.ModsPage.picture('forward', []);
-      const base = await (async () => { const h = S.league; S.league = null; const q = await window.ModsPage.picture('forward', []); S.league = h; return q; })();
+      const base = await (async () => { S.useLeague = false; const q = await window.ModsPage.picture('forward', []); S.useLeague = true; return q; })();
       let diff = 0; for (let i = 0; i < p.rgba.length; i += 4) if (p.rgba[i] !== base.rgba[i] || p.rgba[i + 1] !== base.rgba[i + 1] || p.rgba[i + 2] !== base.rgba[i + 2]) diff++;
       return diff;
     });
@@ -101,6 +105,12 @@ withBrowser('mods', async ({ url, newPage }) => {
     await page.check('[data-mod="ice-white"]'); await page.check('[data-mod="arenas"]');
     await page.waitForFunction(() => document.querySelectorAll('#md-pics canvas').length === 6);
     assert.match(await page.textContent('#md-pics'), /Boston Garden.*Buffalo.*Chicago Stadium/);
+    // the cartridge's league again: expansion off, the league's colours gone from the picture
+    await page.selectOption('#md-leaguepick', '1'); await page.selectOption('#md-leaguepick', '');
+    assert.strictEqual(await page.isChecked('[data-mod="expansion"]'), false);
+    assert.strictEqual(await page.evaluate(() => window.ModsPage.state.useLeague), false);
+    await page.selectOption('#md-leaguepick', '1');
+    assert.strictEqual(await page.isChecked('[data-mod="expansion"]'), true);
     console.log('mods: rink + centre ice ok');
   } else console.log('mods: rink skipped (no NHL 94 ROM in roms/)');
   if (process.env.NHL_MODS_SHOT) await page.screenshot({ path: process.env.NHL_MODS_SHOT, fullPage: true });

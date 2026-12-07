@@ -6,7 +6,7 @@
   const M = window.NhlRomMods, $ = (id) => document.getElementById(id);
   const RINKS = { forward: [352346, 377864], reverse: [741760, 767214] };   // (IceRink94.map.jim, IceRink94Reverse.map.jim)
   const VIEW = { forward: [232, 512], reverse: [168, 448] };                // (map y: the centre ice and both blue lines)
-  const S = { data: null, picks: new Set(), preset: null, rom: null, jims: null, league: null, home: '', looks: {}, settings: {} };
+  const S = { useLeague: false, data: null, picks: new Set(), preset: null, rom: null, jims: null, league: null, home: '', looks: {}, settings: {} };
   const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   const status = (t) => { $('md-status').textContent = t; };
 
@@ -22,6 +22,22 @@
     const key = rink + ':' + on.join(',');
     if (!(key in S.looks)) S.looks[key] = art().redraw(S.raw[rink], NAME[rink], { mods: on }).jim;
     return S.looks[key];
+  }
+
+  /** the league the ROM is built with, when it is a folder (null: the cartridge's own): the preview's colours and centre ice */
+  const lg = () => (S.useLeague ? S.league : null);
+  /** its name in the NHL 94 source: leagues/<the folder's name> */
+  const leagueArg = () => (lg() ? 'leagues/' + lg().name : '');
+  function renderLeaguePick() {
+    $('md-leaguepick').innerHTML = '<option value="">NHL \'94 (the cartridge\'s)</option>' + (S.league ? '<option value="1">' + esc(S.league.title + ' (leagues/' + S.league.name + ')') + '</option>' : '');
+    $('md-leaguepick').value = lg() ? '1' : '';
+  }
+  function pickLeague(on) {
+    S.useLeague = !!(on && S.league);
+    if (S.useLeague && !S.picks.has('expansion')) tick('expansion', true);
+    else if (!S.useLeague && S.picks.has('expansion')) tick('expansion', false);
+    else { renderList(); renderPics(); }
+    renderLeaguePick();
   }
 
   // ---- the mods list ----
@@ -45,12 +61,16 @@
     $('md-settings').innerHTML = sets.map((st) => '<label title="' + esc(st.mod + ': ' + st.env) + '">' + esc(st.title) + ' <select data-setting="' + esc(st.env) + '">' +
       st.choices.map((c) => '<option value="' + esc(c.value) + '"' + (c.value === st.value ? ' selected' : '') + ' title="' + esc(c.about || '') + '">' + esc(c.title) + '</option>').join('') + '</select></label>').join('');
     const picked = Object.fromEntries(sets.map((st) => [st.env, st.value]));
-    $('md-cmd').textContent = err ? err : M.command(names, picked) + (S.preset && !Object.values(picked).some(Boolean) ? '\n# or: npm run mods -- --preset ' + S.preset : '');
+    $('md-cmd').textContent = err ? err : M.command(names, picked, leagueArg()) + (S.preset && !Object.values(picked).some(Boolean) && !leagueArg() ? '\n# or: npm run mods -- --preset ' + S.preset : '') +
+      (names.includes('expansion') && !leagueArg() ? '\n# the League from a roster set mod needs a league: pick one above (or --league NAME)' : '');
   }
   function tick(name, on) {
     // a pick that can't be built with this one, itself or through the mods it pulls in (segacd's segacd-rosters and
     // expansion), is unticked, as npm run mods does
     if (on) { S.picks.add(name); for (const t of [...S.picks]) if (t !== name) { try { M.resolve(S.data, [name, t]); } catch (e) { S.picks.delete(t); } } } else S.picks.delete(name);
+    if (name === 'expansion' && on) S.useLeague = !!S.league;
+    if (!S.picks.has('expansion')) S.useLeague = false;   // (the league is built in by expansion: unticked, by hand or by a clash, the cartridge's)
+    renderLeaguePick();
     const p = S.data.presets.find((x) => x.name === S.preset);
     if (p && (p.mods.length !== S.picks.size || p.mods.some((m) => !S.picks.has(m)))) S.preset = null;
     renderList(); renderPics();
@@ -58,8 +78,8 @@
 
   // ---- the pictures ----
   function teamPal(abbr, which) {
-    if (!S.league || !abbr) return null;
-    const row = S.league.colours.find((r) => r.team === abbr && r.palette === which);
+    if (!lg() || !abbr) return null;
+    const row = lg().colours.find((r) => r.team === abbr && r.palette === which);
     return row ? row.words : null;
   }
   /** an 8-bit indexed PNG's palette places: { w, h, idx } (null for any other kind) */
@@ -89,7 +109,7 @@
   // the crest the build puts in: LEAGUE_CREST=KIND reads art/ice/KIND/TEAM.png where the set has one, else art/ice/TEAM.png
   const crestKind = () => { let built = []; try { built = M.resolve(S.data, [...S.picks]).map((m) => m.name); } catch (e) { /* */ } return (M.settingsOf(S.data, built, S.settings).find((st) => st.env === 'LEAGUE_CREST') || {}).value || ''; };
   const crestPixels = (abbr, mods) => {
-    const f = S.league && S.league.files, kind = mods.length ? crestKind() : '';
+    const f = lg() && lg().files, kind = mods.length ? crestKind() : '';
     const b = f && ((kind && f['art/ice/' + kind + '/' + abbr + '.png']) || f['art/ice/' + abbr + '.png']);
     return b ? indexedPng(b) : null;
   };
@@ -98,7 +118,7 @@
     const drawn = drawnJim(rink, mods), base = drawn ? M.parseJim(drawn) : S.jims[rink];
     const j = { ...base, tiles: base.tiles.slice(), map: base.map.slice() }, pal = base.pal.slice();
     const homeAbbr = opt.home || S.home;
-    const home = teamPal(homeAbbr, 'home'), away = S.league && S.league.teams.find((t) => t !== homeAbbr);
+    const home = teamPal(homeAbbr, 'home'), away = lg() && lg().teams.find((t) => t !== homeAbbr);
     const aw = teamPal(away, 'away');
     if (home) for (let k = 1; k < 16; k++) pal[32 + k] = home[k];
     if (aw) for (let k = 1; k < 16; k++) pal[48 + k] = aw[k];
@@ -143,7 +163,7 @@
         for (const [abbr, A] of Object.entries(art().ARENA)) {
           const b = maps['Arena' + abbr + (rink === 'reverse' ? 'Rev' : '') + '.map'], u16 = (o) => (b[o] << 8) | b[o + 1];
           const w = u16(0), h = u16(2), cells = []; for (let i = 0; i < w * h; i++) cells.push(u16(4 + 2 * i));
-          pics.push([A.name + ' (' + abbr + ' at home)', await picture(rink, built, { whole: true, map: { w, h, cells }, home: S.league && S.league.teams.includes(abbr) ? abbr : null }), 0.65]);
+          pics.push([A.name + ' (' + abbr + ' at home)', await picture(rink, built, { whole: true, map: { w, h, cells }, home: lg() && lg().teams.includes(abbr) ? abbr : null }), 0.65]);
         }
       }
     } catch (e) { err = e.message; }
@@ -151,7 +171,7 @@
     box.innerHTML = '';
     for (const [t, p, scale] of pics) { const f = document.createElement('figure'); f.appendChild(canvasOf(p, scale)); const cap = document.createElement('figcaption'); cap.textContent = t; f.appendChild(cap); box.appendChild(f); }
     const pending = built.filter((n) => (LOOKS.includes(n) || n === 'arenas') && !art());
-    $('md-looknote').textContent = (err ? 'Not drawn: ' + err + '. ' : '') + (pending.length ? 'Not drawn here (no lib/rink-art.js): ' + pending.join(', ') + '. ' : '') + (S.league ? 'Team colours and centre ice: ' + S.league.name + '.' : 'Open a league to see its team colours and centre ice on the rink.');
+    $('md-looknote').textContent = (err ? 'Not drawn: ' + err + '. ' : '') + (pending.length ? 'Not drawn here (no lib/rink-art.js): ' + pending.join(', ') + '. ' : '') + (lg() ? 'Team colours and centre ice: ' + lg().title + '.' : 'The cartridge\'s league: pick or open a league folder to build yours in and see its team colours and centre ice here.');
   }
 
   // ---- the ROM and a league ----
@@ -172,19 +192,23 @@
     if (!files['teams.csv']) throw new Error('No teams.csv: pick a league folder');
     const teams = rows('teams.csv').map((r) => r.team.toUpperCase());
     const colours = rows('colours.csv').map((r) => ({ team: (r.team || '').toUpperCase(), palette: r.palette, words: (r.colours || '').split(/\s+/).filter(Boolean).map((w) => parseInt(w, 16)) }));
-    S.league = { name: root, files, teams, colours };
+    const ini = /^\s*name\s*=\s*(.+?)\s*$/m.exec(text('rosters.ini'));
+    S.league = { name: root, title: ini ? ini[1] : root, files, teams, colours };
     $('md-home').innerHTML = teams.map((t) => '<option>' + esc(t) + '</option>').join('');
     S.home = teams.find((t) => files['art/ice/' + t + '.png']) || teams[0];
     $('md-home').value = S.home;
     status(root + ': ' + teams.length + ' teams. Home team ' + S.home + '.');
-    renderPics();
+    pickLeague(true);
   }
 
   /** mods.config.json as npm run mods writes it: the picks, and the settings that are not the default */
   function configText() {
     let built = []; try { built = M.resolve(S.data, [...S.picks]).map((m) => m.name); } catch (e) { /* */ }
     const set = Object.fromEntries(M.settingsOf(S.data, built, S.settings).filter((st) => st.value !== '').map((st) => [st.env, st.value]));
-    return JSON.stringify(Object.keys(set).length ? { mods: [...S.picks].sort(), settings: set } : { mods: [...S.picks].sort() }, null, 2) + '\n';
+    const o = { mods: [...S.picks].sort() };
+    if (leagueArg()) o.league = leagueArg();
+    if (Object.keys(set).length) o.settings = set;
+    return JSON.stringify(o, null, 2) + '\n';
   }
   async function start() {
     S.data = await (await fetch('lib/rom-mods.json')).json();
@@ -193,13 +217,15 @@
     $('md-list').addEventListener('change', (e) => { const n = e.target.dataset.mod; if (n) tick(n, e.target.checked); });
     $('md-presets').addEventListener('click', (e) => {
       const b = e.target.closest('[data-preset]'); if (!b) return;
-      const p = S.data.presets.find((x) => x.name === b.dataset.preset); S.preset = p.name; S.picks = new Set(p.mods); S.settings = { ...(p.settings || {}) }; renderList(); renderPics();
+      const p = S.data.presets.find((x) => x.name === b.dataset.preset); S.preset = p.name; S.picks = new Set(p.mods); S.settings = { ...(p.settings || {}) }; S.useLeague = false; renderLeaguePick(); renderList(); renderPics();
     });
     $('md-rom').addEventListener('click', () => { $('md-rom-file').value = ''; $('md-rom-file').click(); });
     $('md-rom-file').addEventListener('change', async (e) => { const f = e.target.files[0]; if (!f) return; try { useRom(new Uint8Array(await f.arrayBuffer()), f.name); } catch (err) { status(err.message); } });
     $('md-league').addEventListener('click', () => { $('md-league-dir').value = ''; $('md-league-dir').click(); });
     $('md-league-dir').addEventListener('change', async (e) => { if (e.target.files.length) try { await openLeague(e.target.files); } catch (err) { status(err.message); } });
     $('md-settings').addEventListener('change', (e) => { const k = e.target.dataset.setting; if (!k) return; S.settings[k] = e.target.value; renderList(); renderPics(); });
+    $('md-leaguepick').addEventListener('change', (e) => pickLeague(e.target.value === '1'));
+    $('md-league2').addEventListener('click', () => $('md-league').click());
     $('md-home').addEventListener('change', (e) => { S.home = e.target.value; status(S.league.name + ': ' + S.league.teams.length + ' teams. Home team ' + S.home + '.'); renderPics(); });
     $('md-reverse').addEventListener('change', renderPics);
     $('md-compare').addEventListener('change', renderPics);
