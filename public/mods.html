@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>ROM mods — NHL9X Studio</title>
+  <link rel="stylesheet" href="viewer.css">
+  <link rel="stylesheet" href="jed.css">
+  <link rel="stylesheet" href="mods.css">
+</head>
+<body class="jed">
+  <header class="jed-head">
+    <div>
+      <h1 class="product-name studio-title">
+        <a class="studio-back" href="index.html" title="Back to NHL9X Studio">← NHL9X Studio</a>
+        <span class="studio-title-sep" aria-hidden="true">|</span>
+        NHL 94 ROM mods
+      </h1>
+      <p id="md-status" class="jed-status">Pick a preset or tick mods: the picture shows what the look mods change, from your NHL 94 ROM.</p>
+    </div>
+  </header>
+  <main class="md-main">
+    <section class="jed-col md-pick" aria-label="Mods">
+      <h2>Presets</h2>
+      <div id="md-presets" class="md-presets"></div>
+      <h2>Mods <span class="muted" id="md-count"></span></h2>
+      <div id="md-list" class="md-list"></div>
+    </section>
+    <section class="jed-col md-view" aria-label="Preview">
+      <div class="md-bar">
+        <button type="button" id="md-rom" class="ghost-btn" title="Your NHL 94 Genesis ROM (retail, any file name). Under node server.js the one in roms/ is found by itself.">Open NHL 94 ROM…</button>
+        <input type="file" id="md-rom-file" hidden>
+        <button type="button" id="md-league" class="ghost-btn" title="A league folder: its teams' colours and centre ice on the rink">Open league folder…</button>
+        <input type="file" id="md-league-dir" hidden multiple webkitdirectory>
+        <label>Home <select id="md-home"></select></label>
+        <label class="check"><input type="checkbox" id="md-reverse"> Reverse angle</label>
+        <label class="check"><input type="checkbox" id="md-compare" checked> Cartridge beside it</label>
+      </div>
+      <div id="md-pics" class="md-pics"></div>
+      <p class="muted" id="md-looknote"></p>
+      <h2>Build</h2>
+      <pre id="md-cmd" class="md-cmd mono"></pre>
+      <div class="lg-btns">
+        <button type="button" id="md-copy" class="ghost-btn">Copy command</button>
+        <button type="button" id="md-config" class="ghost-btn" title="The picks as mods.config.json: put it in your NHL94Genesis folder, then npm run mods -- --saved">Download mods.config.json</button>
+      </div>
+      <p class="muted">Run the command in your NHL94Genesis folder (the NHL 94 source). The ROM comes out as output/nhl94-…bin.</p>
+    </section>
+  </main>
+  <script src="lib/rom-mods.js"></script>
+  <script src="mods.js"></script>
+</body>
+</html>

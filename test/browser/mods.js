@@ -1,0 +1,80 @@
+/**
+ * Browser test: the ROM mods page (mods.html, public/mods.js). Presets tick their mods and give the build command, a
+ * mod that clashes unticks the other, and with a ROM in roms/ the rink is drawn from it, with an opened league's centre
+ * ice in the crest's 24 tiles. NHL_MODS_SHOT=<png> saves a screenshot.
+ *
+ *   node test/browser/mods.js
+ */
+const assert = require('assert');
+const fs = require('fs');
+const os = require('os');
+const path = require('path');
+const zlib = require('zlib');
+const { withBrowser } = require('./harness');
+const { makeLeague } = require('../league-sample');
+
+const OPTIONAL = /Failed to load resource.*(\/api\/|404)/;
+
+/** an 8-bit indexed PNG, w x h, of fn(x, y) -> palette place */
+function indexedPng(w, h, fn) {
+  const crc = (b) => { let c = ~0; for (const x of b) { c ^= x; for (let k = 0; k < 8; k++) c = (c >>> 1) ^ (0xEDB88320 & -(c & 1)); } return ~c >>> 0; };
+  const chunk = (t, d) => { const len = Buffer.alloc(4), td = Buffer.concat([Buffer.from(t), d]), c = Buffer.alloc(4); len.writeUInt32BE(d.length); c.writeUInt32BE(crc(td)); return Buffer.concat([len, td, c]); };
+  const ihdr = Buffer.alloc(13); ihdr.writeUInt32BE(w, 0); ihdr.writeUInt32BE(h, 4); ihdr[8] = 8; ihdr[9] = 3;
+  const plte = Buffer.alloc(48); for (let i = 0; i < 16; i++) plte.fill(i * 16, i * 3, i * 3 + 3);
+  const raw = Buffer.alloc(h * (w + 1)); for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) raw[y * (w + 1) + 1 + x] = fn(x, y);
+  return Buffer.concat([Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]), chunk('IHDR', ihdr), chunk('PLTE', plte), chunk('IDAT', zlib.deflateSync(raw)), chunk('IEND', Buffer.alloc(0))]);
+}
+
+withBrowser('mods', async ({ url, newPage }) => {
+  const page = await newPage(1500);
+  await page.goto(url + 'mods.html');
+  await page.waitForSelector('.md-mod');
+  await page.waitForSelector('[data-preset="all-mods"]');
+
+  // a preset ticks its mods and gives the command (and its preset line)
+  await page.click('[data-preset="all-mods"]');
+  assert.strictEqual(await page.getAttribute('[data-preset="all-mods"]', 'aria-pressed'), 'true');
+  const cmd = await page.textContent('#md-cmd');
+  assert.strictEqual(cmd.split('\n')[0], 'npm run build -- --mods colourcards,fight,msu,organ,season,segacd,teamblock');
+  assert.match(cmd, /npm run mods -- --preset all-mods/);
+  assert.strictEqual(await page.isChecked('[data-mod="teamblock"]'), true);
+  assert.strictEqual(await page.isChecked('[data-mod="segacd-photos"]'), true, 'segacd pulls in its parts');
+
+  // expansion clashes with teamblock: ticking it unticks teamblock and drops the preset
+  await page.check('[data-mod="expansion"]');
+  assert.strictEqual(await page.isChecked('[data-mod="teamblock"]'), false);
+  assert.strictEqual(await page.getAttribute('[data-preset="all-mods"]', 'aria-pressed'), 'false');
+  assert.doesNotMatch(await page.textContent('#md-cmd'), /teamblock|--preset/);
+
+  // Cartridge = no mods
+  await page.click('[data-preset="cartridge"]');
+  assert.match(await page.textContent('#md-cmd'), /^npm run build:retail/);
+
+  // the rink: only with the ROM in roms/
+  const rom = await page.evaluate(async () => (await fetch('api/games/nhl94/rom')).ok);
+  if (rom) {
+    await page.waitForSelector('#md-pics canvas');
+    assert.strictEqual(await page.locator('#md-pics canvas').count(), 2, 'cartridge beside it');
+    // a league whose first team has a centre ice: palette places 1..15 in stripes
+    const dir = path.join(fs.mkdtempSync(path.join(os.tmpdir(), 'mods-')), 'test-league');
+    fs.mkdirSync(path.join(dir, 'art', 'ice'), { recursive: true });
+    for (const [name, text] of Object.entries(makeLeague())) fs.writeFileSync(path.join(dir, name), text, 'latin1');
+    fs.writeFileSync(path.join(dir, 'art', 'ice', 'TB.png'), indexedPng(48, 32, (x, y) => (x >= 8 && x < 40 && y >= 8 && y < 24 ? 1 + (x >> 3) : 0)));
+    await page.setInputFiles('#md-league-dir', dir);
+    await page.waitForFunction(() => /test-league/.test(document.getElementById('md-looknote').textContent));
+    assert.strictEqual(await page.inputValue('#md-home'), 'TB', 'the team with a centre ice is home');
+    // the crest tiles now hold the picture's places
+    const crest = await page.evaluate(async () => {
+      const S = window.ModsPage.state, p = await window.ModsPage.picture('forward', []);
+      const base = await (async () => { const h = S.league; S.league = null; const q = await window.ModsPage.picture('forward', []); S.league = h; return q; })();
+      let diff = 0; for (let i = 0; i < p.rgba.length; i += 4) if (p.rgba[i] !== base.rgba[i] || p.rgba[i + 1] !== base.rgba[i + 1] || p.rgba[i + 2] !== base.rgba[i + 2]) diff++;
+      return diff;
+    });
+    assert.ok(crest > 200, 'the centre ice changed ' + crest + ' pixels');
+    console.log('mods: rink + centre ice ok');
+  } else console.log('mods: rink skipped (no NHL 94 ROM in roms/)');
+  if (process.env.NHL_MODS_SHOT) await page.screenshot({ path: process.env.NHL_MODS_SHOT, fullPage: true });
+  const problems = page.problems.filter((p) => !OPTIONAL.test(p));
+  assert.deepStrictEqual(problems, []);
+  console.log('mods: ok');
+});
