@@ -33,7 +33,7 @@ withBrowser('jed', async ({ url, newPage }) => {
   await page.goto(url + 'jed.html');
   assert.ok(await page.locator('#jed-exit.studio-back').count());
   assert.match(await page.locator('#jed-exit').textContent(), /←\s*NHL9X Studio/);
-  assert.match(await page.locator('h1.studio-title').textContent(), /←\s*NHL9X Studio\s*\|\s*Jersey/);
+  assert.match(await page.locator('h1.studio-title').textContent(), /←\s*NHL9X Studio\s*\|\s*League & jersey editor/);
   const jedBack = await page.locator('#jed-exit').boundingBox();
   const jedTitle = await page.locator('h1.studio-title').boundingBox();
   const jedOpen = await page.locator('#jed-open-files').boundingBox();

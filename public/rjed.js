@@ -1,6 +1,7 @@
-/* Roster set jerseys tab: hand edits to the Genesis C port's modern roster sets (NHL94Genesis-C-Port
- * mods/rosters-modern/sets/<set>: colours.csv, pcjerseys.csv), exported as jerseyfixes.txt lines that the rosters scripts
- * apply (px.XX=RRGGBB: NHL 95 PC colour number 0xXX exactly; gen.N=XXXX: the cartridge's colour N). Format, part names and
+/* League jerseys tab: hand edits to a league's jerseys (a league folder, the Genesis native port's roster set format:
+ * colours.csv, pcjerseys.csv). The league open on Teams & players (league.js) is edited alone, and its edits go back into
+ * its files (openLeague, leagueEdits). Leagues opened here instead are exported as jerseyfixes.txt lines that a set's
+ * scripts apply (px.XX=RRGGBB: NHL 95 PC colour number 0xXX exactly; gen.N=XXXX: the cartridge's colour N). Format, part names and
  * the PC <-> Genesis copies: lib/roster-jerseys.js.
  *
  * Works like the Jerseys tab (jed.js): pick a colour (a part, a shade, a crest cell, a Genesis colour) and edit it with the
@@ -52,7 +53,7 @@
     }
     if (!sets.length) throw new Error('No roster set there: pick a folder with teams.csv, colours.csv and pcjerseys.csv (or the sets folder)');
     sets.sort((a, b) => a.order - b.order || a.label.localeCompare(b.label));
-    T.sets = sets; T.edits = new Map(); T.undo = []; T.redo = []; T.entry = null;
+    T.sets = sets; T.leagueOnly = false; T.edits = new Map(); T.undo = []; T.redo = []; T.entry = null;
     await findRom94(); await loadPairs(); regroup();
     X.status(sets.length + ' roster set' + (sets.length > 1 ? 's' : '') + ' opened (' + sets.map((s) => s.label).join(', ') + '): ' +
       T.entries.length + ' jerseys, each once however many sets wear it');
@@ -62,7 +63,7 @@
   const allSets = () => T.sets.concat(T.classic);
   /** the entries again (after a set, the ROM or the PC records came or went); ids, and so edits and undo, stay */
   function regroup() {
-    T.classic = classicSets();
+    T.classic = T.leagueOnly ? [] : classicSets();
     T.entries = R.groupJerseys(allSets());
     // (a jersey looked at before the PC records or the ROM came has no PC or Genesis colours yet in its working copy: give it them)
     for (const e of T.entries) {
@@ -555,7 +556,7 @@
         // (the roster sets' PC side is NHL 95 PC's: with the server's 94 and 95 PC both there, switch to 95 PC)
         const b95 = $('jed-game-95'); if (st().game !== '95' && b95 && !b95.hidden && !$('jed-game').hidden) { b95.click(); await waitLoaded(); }
         await findRom94(); await loadPairs(); regroup(); framesCache.key = ''; buildStrip(); renderAll(); })();
-      if (!T.sets.length) X.status('Open roster sets (NHL94Genesis-C-Port mods/rosters-modern/sets) to edit their jerseys; the 1992-93 and 1993-94 ones come from your NHL 94 ROM and NHL 95 PC folder');
+      if (!T.sets.length) X.status('Open a league on Teams & players (or Open leagues… here) to edit its jerseys; the 1992-93 and 1993-94 ones come from your NHL 94 ROM and NHL 95 PC folder');
     }
   }
   function wireSplit() {
@@ -682,5 +683,29 @@
     const m = P.g94.find((x) => x[1] === p); if (m) return { label: '94G:' + m[0] + ' PC:' + p, g: m[0] };
     const b = backFrame(p); return b ? { label: 'PC:' + p + ' · backport', back: b } : null;
   }
-  window.JedRosterSets = { frames, loadPairs, genForPc, state: T, openFolder, tab, exportText, setEdit, setView };
+  /**
+   * The league open on Teams & players (league.js), alone: its jerseys, edited here, go back into its colours.csv and
+   * pcjerseys.csv (leagueEdits). quiet: no status line and no redraw (the league tab is showing).
+   */
+  function openLeague(files, label, team, quiet) {
+    const set = R.openSet(files);
+    set.label = label; set.order = 0; set.league = true;
+    T.sets = [set]; T.leagueOnly = true; T.edits = new Map(); T.undo = []; T.redo = []; T.entry = null;
+    regroup();
+    if (team) { const e = T.entries.find((x) => x.team.toUpperCase() === String(team).toUpperCase()); if (e) T.entry = e.id; }
+    if (quiet) return;
+    X.status(label + ': ' + T.entries.length + ' jerseys. What you change here goes back into the league (colours.csv, pcjerseys.csv).');
+    buildStrip(); renderAll();
+  }
+  /** the open league's edited jerseys: [{ team, jersey, record, gen, pc }] */
+  function leagueEdits() {
+    const out = [];
+    for (const e of T.entries) {
+      if (!edited(e)) continue;
+      const c = T.edits.get(e.id);
+      for (const m of e.members) if (m.set.league) out.push({ team: m.jersey.team, jersey: m.jersey.jersey, record: m.jersey.record, gen: c.gen, pc: m.jersey.pc ? c.pc : null });
+    }
+    return out;
+  }
+  window.JedRosterSets = { frames, loadPairs, genForPc, state: T, openFolder, openLeague, leagueEdits, tab, exportText, setEdit, setView };
 }());
