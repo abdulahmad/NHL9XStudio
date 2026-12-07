@@ -4,7 +4,7 @@
  * loaded with stand-ins for the Node modules it names (used only by its file and command-line parts), and its pictures are
  * written with the Studio's PNG writers: the same pixels.
  *
- *   window.NhlPhotoDerive.derive({ width, height, rgba }) -> { full, colour, grey } PNG bytes (96 x 96, 48 x 48, 48 x 48)
+ *   window.NhlPhotoDerive.derive({ width, height, rgba }, crop, seed) -> { full, colour, grey } PNG bytes (96 x 96, 48 x 48, 48 x 48)
  */
 (function () {
   'use strict';
@@ -18,9 +18,10 @@
     const rgbToRgba = (rgb, n) => { const o = new Uint8Array(n * n * 4); for (let i = 0; i < n * n; i++) { o[4 * i] = rgb[3 * i]; o[4 * i + 1] = rgb[3 * i + 1]; o[4 * i + 2] = rgb[3 * i + 2]; o[4 * i + 3] = 255; } return o; };
     window.NhlPhotoDerive = {
       FULL: P.FULL, CARD: P.CARD,
-      derive(pic, crop) {
-        const full = P.importPicture({ w: pic.width, h: pic.height, rgba: pic.rgba }, crop);
-        const c = P.down(full, P.FULL), col = P.colour(c).rgb, grey = P.grey(c);
+      /** seed: the player's id (P8479979 -> 8479979), the studio backdrop's clouds and tint, as the sets' photos */
+      derive(pic, crop, seed) {
+        const full = P.importPicture({ w: pic.width, h: pic.height, rgba: pic.rgba }, crop, seed);
+        const c = P.down(full, P.FULL), col = P.colour(c), grey = P.grey(c);
         return {
           full: LA.encodePngRgba(P.FULL, P.FULL, rgbToRgba(full, P.FULL)),
           colour: LA.encodePngRgba(P.CARD, P.CARD, rgbToRgba(col, P.CARD)),
