@@ -1,6 +1,13 @@
 {
   "releases": [
     {
+      "version": "1.69.0",
+      "date": "2026-12-07",
+      "changes": [
+        "League editor: New from works with just your NHL 94 Genesis ROM, on the live site too. The native port's own league maker runs in the page (built as WebAssembly), so the cartridge, Sega CD, 1993-94 sets, NHLPA 93, NHL 95 or a hack ROM become a league with nothing installed; the ROMs stay in the page"
+      ]
+    },
+    {
       "version": "1.68.0",
       "date": "2026-12-07",
       "changes": [

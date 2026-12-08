@@ -246,8 +246,9 @@
   </main>
   <main class="league-main" id="league-main" hidden>
     <div class="rset-toolbar" role="toolbar" aria-label="League">
-      <label class="lg-field" title="Make a league folder from a game's own rosters (the native port's generator, on the ROMs in roms/)">New from
-        <select id="lg-from"><option value="">(needs node server.js)</option></select></label>
+      <label class="lg-field" title="Make a league folder from a game's own rosters (the native port's league maker: on the ROMs in roms/ with node server.js, else in this page on your ROM)">New from
+        <select id="lg-from"></select></label>
+      <button type="button" id="lg-rom" class="ghost-btn" hidden title="Your NHL 94 Genesis ROM: the league maker reads the cartridge's rosters and art from it. It stays in this page.">NHL 94 ROM…</button>
       <button type="button" id="lg-new" class="ghost-btn" disabled>Make</button>
       <span class="rset-sep" aria-hidden="true"></span>
       <button type="button" id="lg-open" class="ghost-btn" title="A league folder: teams.csv, goalies.csv, players.csv ... and art/">Open league folder…</button>
@@ -485,6 +486,7 @@
   <script src="lib/league-rules.js"></script>
   <script src="lib/league.js"></script>
   <script src="lib/league-art.js"></script>
+  <script src="lib/romleague-run.js"></script>
   <script src="photo-loader.js"></script>
   <script src="league.js"></script>
   <script src="jed-tabs.js"></script>
