@@ -553,7 +553,7 @@
       const pic = NL.pictureOf(S.L, a, p.number), own = pic && !/^(Card|NoPic)/.test(pic);
       // (the cartridge's own pictures, CardMarioLemieux and NoPicSkater1, are shown where the league has them: one made from a ROM does)
       return '<tr data-num="' + esc(p.number) + '" data-name="' + esc(p.name) + '"><td>' + esc(p.pos) + '</td><td>' + esc(p.number) + '</td><td>' + esc(p.name) + (pic && !own ? '<br><span class="muted">' + (/^NoPic/.test(pic) ? 'the cartridge\'s blank card' : 'the cartridge\'s own photo') + '</span>' : '') + '</td>' +
-        (pic ? img('art/photos/' + pic + '.png', 'Grey') + img('art/photos/colour/' + pic + '.png', 'Tinted grey') + img('art/photos/cart/' + pic + '.png', '15 colours') + img('art/photos/full/' + pic + '.png', 'Full colour') : '<td></td><td></td><td></td><td></td>') +
+        (pic ? img('art/photos/' + pic + '.png', 'Grey') + img('art/photos/cart/' + pic + '.png', '15 colours') + img('art/photos/colour/' + pic + '.png', 'Reduced colours') + img('art/photos/full/' + pic + '.png', 'Full colour') : '<td></td><td></td><td></td><td></td>') +
         '<td><input data-picname value="' + esc(pic) + '" maxlength="31" spellcheck="false" placeholder="(no photo)"></td>' +
         '<td class="lg-rowbtns"><button type="button" class="ghost-btn" data-photo' + (window.NhlPhotoDerive ? ' title="A full-colour picture of him: makes all four"' : ' disabled title="Coming: the photo converter the games use is being finished"') + '>Photo…</button>' +
         (pic ? '<button type="button" class="ghost-btn" data-nophoto title="No photo: the cartridge\'s blank card">×</button>' : '') + '</td></tr>';
@@ -562,8 +562,8 @@
       (have.full < ps.length && have.grey ? '<p class="muted">' + (have.grey - have.full) + ' have no full-colour photo (a ROM keeps only the grey ones). <b>Photo…</b> gives a player one.</p>' : '') +
       '<div class="lg-tablewrap"><table class="lg-table lg-photos"><thead><tr><th>Pos</th><th>#</th><th>Name</th>' +
       [['Grey', ['cart', 'port'], 'art/photos/NAME.png, 48 x 48 in the cartridge\'s 8 greys: every ROM, and the native port with Colour player photos off. A name such as CardMarioLemieux or NoPicSkater1 is one of the cartridge\'s own pictures'],
-        ['Tinted grey', ['port'], 'art/photos/colour/NAME.png: the grey photo\'s 8 greys with the picture\'s colour laid on them. The native port\'s Colour player photos: Genesis colours. More colours than a real cartridge can show in one photo'],
         ['15 colours', ['cart', 'port'], 'art/photos/cart/NAME.png: one palette line\'s 15 colours, dithered, as a real cartridge can show it: the colour cards ROM mod, and the native port\'s Colour player photos: cartridge colours'],
+        ['Reduced colours', ['port'], 'art/photos/colour/NAME.png: the grey photo\'s 8 greys with the picture\'s colour laid on them. The native port\'s Colour player photos: Genesis colours. More colours than a real cartridge can show in one photo'],
         ['Full colour', ['port'], 'art/photos/full/NAME.png: the master picture, cut out on a 1990s studio backdrop; every other one is made from it. The native port\'s Colour player photos: full colour']].map(([t, w, tip]) => '<th title="' + esc(tip) + '">' + t + pills(w) + '</th>').join('') +
       '<th>Photo name</th><th></th></tr></thead><tbody>' +
       ps.map(row).join('') + '</tbody></table></div>';
@@ -582,7 +582,7 @@
     NL.setArt(S.L, 'art/photos/cart/' + name + '.png', out.cart);
     NL.setArt(S.L, 'art/photos/' + name + '.png', out.grey);
     NL.setPicture(S.L, a, num, name);
-    status(who + ': photo ' + name + ' made from ' + f.name + ' (grey, tinted grey, 15 colours, full colour)');
+    status(who + ': photo ' + name + ' made from ' + f.name + ' (grey, 15 colours, reduced colours, full colour)');
   }
 
   // ---- centre ice: one picture in, every look the game has out ----
