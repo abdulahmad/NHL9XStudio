@@ -16,11 +16,11 @@ const SUITES = [
   'snes-gm-analysis', 'snes-sfx-midi', 'nhl92-68k-driver', 'nhl92-sound-chain', 'nhl9x-sound-chain', 'nhl95-sound-chain', 'nhl96-sound-chain',
   'nhl95-seq', 'nhl95-stream', 'nhl9x-song-gm', 'nhl9x-stream', 'nhl9x-gm-audition', 'ym-note-tracker', 'nhl92-gm-map',
   'nhl92-sequencer', 'fingerprint-site', 'editor-extras', 'patch-edits-export', 'pc-jersey', 'roster-jerseys', 'rom94', 'genesis95-pals', 'pc-rink', 'pc-palette', 'pc-crests',
-  'jim-roundtrip', 'genesis-quantize', 'jim-compress', 'sjim', 'sscr', 'indexed-image', 'snes94-pals', 'snes95', 'segacd-disc', 'segacd-rips', 'frame-number', 'league', 'rom-mods'
+  'jim-roundtrip', 'genesis-quantize', 'jim-compress', 'sjim', 'sscr', 'indexed-image', 'snes94-pals', 'snes95', 'segacd-disc', 'segacd-rips', 'frame-number', 'league', 'rom-mods', 'romleague-wasm'
 ];
 // Playwright scripts under test/browser/ that test.js runs.
 const BROWSER = ['load-errors', 'audio-list', 'sound-smoke', 'snes93-roll', 'nhl95-sequencer', 'rev-switch', 'revision-picker', 'jed', 'jed-ice', 'jed-server', 'rjed', 'league', 'jim', 'indexed-export', 'frame-numbers', 'mods'];
-const NON_SOUND = ['fingerprint-site', 'pc-jersey', 'roster-jerseys', 'pc-rink', 'pc-palette', 'pc-crests', 'jim-roundtrip', 'genesis-quantize', 'jim-compress', 'sjim', 'sscr', 'pc94-shape', 'indexed-image', 'snes94-pals', 'snes95', 'segacd-disc', 'segacd-rips', 'frame-number', 'league', 'rom-mods'];
+const NON_SOUND = ['fingerprint-site', 'pc-jersey', 'roster-jerseys', 'pc-rink', 'pc-palette', 'pc-crests', 'jim-roundtrip', 'genesis-quantize', 'jim-compress', 'sjim', 'sscr', 'pc94-shape', 'indexed-image', 'snes94-pals', 'snes95', 'segacd-disc', 'segacd-rips', 'frame-number', 'league', 'rom-mods', 'romleague-wasm'];
 const SOUND = SUITES.filter((s) => !NON_SOUND.includes(s));
 const M68K = ['m68k-cpu', 'nhl92-68k-driver', 'nhl92-sound-chain', 'nhl9x-sound-chain', 'nhl95-sound-chain', 'nhl96-sound-chain', 'nhl92-sequencer'];
 const Z80 = ['chip-audio', 'nhl92-z80-driver', 'nhl92-z80-audio', 'nhl92-sound-chain', 'nhl92-68k-driver'];
@@ -71,6 +71,7 @@ const RULES = [
   { re: /^lib\/pc-rink\.js$/, tests: ['pc-rink', 'browser:jed-ice'], why: 'centre ice .TIL / .MAP format' },
   { re: /^test\/pc-rink\.js$/, tests: ['pc-rink'], why: 'centre ice tests' },
   { re: /^(lib\/rom-mods\.(js|json)|lib\/rink-art\.js|public\/rink-art-loader\.js|public\/mods\.(js|css|html)|tools\/sync-rom-mods\.js|test\/rom-mods\.js|test\/browser\/mods\.js)$/, tests: ['rom-mods', 'browser:mods'], why: 'ROM mods page' },
+  { re: /^(lib\/romleague(-run\.js|\.wasm(\.txt)?)|tools\/romleague-wasm\/.*|test\/romleague-wasm\.js)$/, tests: ['romleague-wasm', 'browser:league'], why: 'league maker (WebAssembly)' },
   { re: /^(lib\/league(-rules|-new|-art)?\.js|lib\/photoderive\.js|public\/(league|photo-loader)\.js|test\/photoderive\/|test\/league(-sample)?\.js)$/, tests: ['league', 'browser:league'], why: 'league editor' },
   { re: /^public\/(jed|jed-gen|jed-tabs)\.(js|css|html)$/, tests: ['browser:jed', 'browser:jed-ice', 'browser:jed-server', 'browser:rjed', 'browser:league'], why: 'jersey editor page' },
   { re: /^(lib\/roster-jerseys\.js|public\/rjed\.js|public\/frame-pairs\/|tools\/build-frame-pairs\.js|test\/fixtures\/roster-set\/)/, tests: ['roster-jerseys', 'browser:rjed', 'browser:league'], why: 'roster set jerseys tab' },

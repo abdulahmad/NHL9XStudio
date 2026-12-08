@@ -73,32 +73,92 @@
     }
     return files;
   }
+  // "New from": the server's generator when it is ready (node server.js with the native port built), else the same
+  // generator built as WebAssembly (lib/romleague.wasm via lib/romleague-run.js), run here on the user's own ROM.
+  const IN_PAGE = [['cartridge', 'NHL 94 (the cartridge)'], ['sega-cd', 'NHL 94 Sega CD'], ['1993-94-opening', '1993-94, opening night'],
+    ['1993-94-deadline', '1993-94, trade deadline'], ['other', 'Another game\'s ROM (NHLPA 93, NHL 95, an NHL 94 hack)…']];
+  function showRom() {
+    const b = $('lg-rom');
+    b.hidden = S.fromServer;
+    b.textContent = S.rom94 ? 'NHL 94 ROM: ' + S.rom94.name : 'NHL 94 ROM…';
+  }
   async function sources() {
     const sel = $('lg-from');
-    try {
-      const r = await fetch('api/league/sources'); if (!r.ok) throw new Error();
-      const j = await r.json();
-      sel.innerHTML = j.sources.length ? j.sources.map((s) => '<option value="' + esc(s.id) + '">' + esc(s.label) + '</option>').join('')
-        : '<option value="">(no game in roms/)</option>';
-      $('lg-new').disabled = !j.ready;
-      if (!j.ready) $('lg-new').title = j.why;
-    } catch (e) { sel.innerHTML = '<option value="">(needs node server.js)</option>'; }
+    let j = null;
+    try { const r = await fetch('api/league/sources'); if (r.ok) j = await r.json(); } catch (e) { /* the static site: no server */ }
+    S.fromServer = Boolean(j && j.ready && j.sources.length);
+    if (S.fromServer) sel.innerHTML = j.sources.map((s) => '<option value="' + esc(s.id) + '">' + esc(s.label) + '</option>').join('');
+    else sel.innerHTML = IN_PAGE.map(([id, label]) => '<option value="page:' + id + '">' + esc(label) + '</option>').join('');
+    $('lg-new').disabled = false;
+    $('lg-new').title = S.fromServer ? 'Runs the native port\'s generator on the ROMs in roms/'
+      : 'Runs the native port\'s league maker in this page on your NHL 94 Genesis ROM (nothing is sent anywhere)';
+    showRom();
+  }
+  /** one file from a picker; null when it is closed with nothing picked */
+  function pickFile(accept) {
+    return new Promise((resolve) => {
+      const inp = document.createElement('input');
+      inp.type = 'file'; inp.accept = accept;
+      inp.addEventListener('change', () => resolve(inp.files[0] || null));
+      inp.addEventListener('cancel', () => resolve(null));
+      inp.click();
+    });
+  }
+  const ROM_ACCEPT = '.bin,.md,.gen,.smd,.68k';
+  /** a Genesis ROM's title from its header (latin1, trimmed) */
+  function romTitle(b) { return b.length < 0x200 ? '' : new TextDecoder('latin1').decode(b.subarray(0x120, 0x150)).replace(/[^\x20-\x7e]+/g, '').replace(/\s+/g, ' ').trim(); }
+  function isNhl94(b) { const t = romTitle(b).toUpperCase(); return b.length >= 0x80000 && b.length <= 0x400000 && /NHL/.test(t) && /94/.test(t) && !/95|NHLPA/.test(t); }
+  async function pickRom94() {
+    const f = await pickFile(ROM_ACCEPT); if (!f) return false;
+    const b = new Uint8Array(await f.arrayBuffer());
+    if (!isNhl94(b)) throw new Error(f.name + ' is not the NHL 94 Genesis ROM' + (romTitle(b) ? ' (its header says "' + romTitle(b) + '")' : '') + ': the league maker reads the cartridge\'s rosters and art from it');
+    S.rom94 = { name: f.name, bytes: b }; showRom();
+    status(f.name + ': ready. Pick what to make it from and press Make.');
+    return true;
+  }
+  let wasm = null;
+  async function makeInPage(what, label) {
+    if (!S.rom94 && !(await pickRom94())) return null;
+    let other = null, otherName = '';
+    if (what === 'other') {
+      status('Pick the other game\'s ROM (NHLPA 93, NHL 95, or an NHL 94 hack)');
+      const f = await pickFile(ROM_ACCEPT); if (!f) { status(''); return null; }
+      other = new Uint8Array(await f.arrayBuffer()); otherName = f.name; label = f.name;
+    }
+    status('Making the league from ' + label + '…');
+    if (!wasm) { const r = await fetch('lib/romleague.wasm'); if (!r.ok) throw new Error('lib/romleague.wasm: ' + r.status); wasm = new Uint8Array(await r.arrayBuffer()); }
+    await new Promise((r) => setTimeout(r, 0));   // let the status show
+    const r = NhlRomLeague.run(wasm, { rom: S.rom94.bytes, what, other });
+    const msg = r.out.replace(/\/w\/other\.bin/g, otherName).replace(/\/w\/rom\.bin/g, S.rom94.name).replace(/\/w\/out/g, 'the league').trim();
+    if (r.code !== 0) throw new Error(msg || 'The league maker stopped (' + r.code + ')');
+    const files = {};
+    for (const [k, v] of Object.entries(r.files)) files[k] = /\.(csv|ini|txt|md)$/i.test(k) ? new TextDecoder('latin1').decode(v) : v;
+    const ini = files['rosters.ini'] || '';
+    return { name: (/^\s*name\s*=\s*(.+?)\s*$/m.exec(ini) || [])[1] || label, files, root: what === 'other' ? otherName : what };
   }
   async function makeNew() {
     const from = $('lg-from').value; if (!from) return;
     if (S.L && S.dirty && !confirmLeave()) return;
-    status('Making the league from ' + $('lg-from').selectedOptions[0].textContent + '…');
-    const r = await fetch('api/league/new?from=' + encodeURIComponent(from));
-    const j = await r.json();
-    if (!r.ok) throw new Error(j.error || 'The generator failed');
-    const files = {};
-    for (const [k, v] of Object.entries(j.files)) {
-      const bin = Uint8Array.from(atob(v), (c) => c.charCodeAt(0));
-      files[k] = /\.(csv|ini|txt|md)$/i.test(k) ? new TextDecoder('latin1').decode(bin) : bin;
+    const label = $('lg-from').selectedOptions[0].textContent;
+    let made;
+    if (from.startsWith('page:')) {
+      made = await makeInPage(from.slice(5), label);
+      if (!made) return;
+    } else {
+      status('Making the league from ' + label + '…');
+      const r = await fetch('api/league/new?from=' + encodeURIComponent(from));
+      const j = await r.json();
+      if (!r.ok) throw new Error(j.error || 'The generator failed');
+      const files = {};
+      for (const [k, v] of Object.entries(j.files)) {
+        const bin = Uint8Array.from(atob(v), (c) => c.charCodeAt(0));
+        files[k] = /\.(csv|ini|txt|md)$/i.test(k) ? new TextDecoder('latin1').decode(bin) : bin;
+      }
+      made = { name: j.name, files, root: from.replace(/^rom:/, '') };
     }
-    load(files, j.name);
-    S.L.root = from.replace(/^rom:/, '').replace(/\.[^.]+$/, '').replace(/[^A-Za-z0-9 _-]+/g, '-');
-    status(j.name + ': made. Its files are yours to change; save them to a folder (or a .zip) to keep them.');
+    load(made.files, made.name);
+    S.L.root = made.root.replace(/\.[^.]+$/, '').replace(/[^A-Za-z0-9 _-]+/g, '-');
+    status(made.name + ': made. Its files are yours to change; save them to a folder (or a .zip) to keep them.');
   }
   const confirmLeave = () => window.confirm('The league open now has changes that are not saved. Open another anyway?');
 
@@ -374,7 +434,6 @@
       return { rgba: g.getImageData(0, 0, w, h).data, w, h };
     } finally { URL.revokeObjectURL(url); }
   }
-  const pickFile = (accept) => new Promise((ok) => { const i = document.createElement('input'); i.type = 'file'; i.accept = accept; i.onchange = () => ok(i.files[0] || null); i.click(); });
   function remakeCart(a) {
     const home = NL.palettes(S.L, a).find((p) => p.palette === 'home');
     const crest = S.L.raw.get('art/logos/crest/' + a + '.png');
@@ -569,6 +628,7 @@
       load(await unzip(await f.arrayBuffer()), f.name); if (!S.L.root) S.L.root = f.name.replace(/\.zip$/i, '');
     }));
     $('lg-new').addEventListener('click', guard(makeNew));
+    $('lg-rom').addEventListener('click', guard(pickRom94));
     $('lg-save').addEventListener('click', guard(saveDir));
     $('lg-zipout').addEventListener('click', guard(saveZip));
     document.querySelectorAll('[data-lgcheck]').forEach((b) => b.addEventListener('click', () => {

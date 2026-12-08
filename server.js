@@ -52,7 +52,8 @@ const MIME = {
   '.asm': 'text/plain; charset=utf-8',
   '.json': 'application/json; charset=utf-8',
   '.anim': 'application/octet-stream',
-  '.pal': 'application/octet-stream'
+  '.pal': 'application/octet-stream',
+  '.wasm': 'application/wasm'
 };
 
 function send(res, status, body, type, extra) {

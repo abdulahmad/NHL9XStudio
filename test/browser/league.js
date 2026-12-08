@@ -210,6 +210,44 @@ withBrowser('league', async ({ url, newPage }) => {
     await page.waitForFunction(() => /all kept/.test(document.getElementById('lg-rules-sum').textContent));
     console.log('league: New from the cartridge ok');
   } else console.log('league: New from a game skipped (' + (src.why || 'no sources') + ')');
+
+  // New from in the page (no server generator: the static site, or no port): the maker as WebAssembly on the user's ROM
+  {
+    const p2 = await newPage(1500);
+    await p2.route('**/api/league/sources', (r) => r.fulfill({ status: 404, body: '' }));
+    p2.on('dialog', (d) => d.accept());
+    await p2.goto(url + 'jed.html#league');
+    await p2.waitForSelector('#lg-from option[value="page:cartridge"]', { state: 'attached' });
+    assert.strictEqual(await p2.isVisible('#lg-rom'), true, 'the NHL 94 ROM button shows');
+    assert.strictEqual(await p2.isDisabled('#lg-new'), false);
+    const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'rom-'));
+    fs.writeFileSync(path.join(tmp, 'not94.bin'), Buffer.alloc(0x80000));
+    const [ch] = await Promise.all([p2.waitForEvent('filechooser'), p2.click('#lg-new')]);
+    await ch.setFiles(path.join(tmp, 'not94.bin'));
+    await p2.waitForFunction(() => /is not the NHL 94 Genesis ROM/.test(document.getElementById('jed-status').textContent));
+    const rom = path.join(__dirname, '..', '..', 'roms', 'nhl94.bin');
+    if (fs.existsSync(rom)) {
+      const [c2] = await Promise.all([p2.waitForEvent('filechooser'), p2.click('#lg-rom')]);
+      await c2.setFiles(rom);
+      await p2.waitForFunction(() => /NHL 94 ROM: nhl94\.bin/.test(document.getElementById('lg-rom').textContent));
+      await p2.click('#lg-new');
+      await p2.waitForFunction(() => /from the cartridge/.test(document.getElementById('lg-name').textContent), null, { timeout: 60000 });
+      assert.strictEqual(await p2.locator('.lg-item').count(), 28);
+      await p2.waitForFunction(() => /all kept/.test(document.getElementById('lg-rules-sum').textContent));
+      // another game's ROM: NHL 95 (when there)
+      const r95 = path.join(__dirname, '..', '..', 'roms', 'nhl95.bin');
+      if (fs.existsSync(r95)) {
+        await p2.selectOption('#lg-from', 'page:other');
+        const [c3] = await Promise.all([p2.waitForEvent('filechooser'), p2.click('#lg-new')]);
+        await c3.setFiles(r95);
+        await p2.waitForFunction(() => /nhl95\.bin: made/.test(document.getElementById('jed-status').textContent) || /made/.test(document.getElementById('jed-status').textContent) && JedLeague.state.L.root === 'nhl95', null, { timeout: 60000 });
+      }
+      console.log('league: New from in the page (WebAssembly) ok');
+    } else console.log('league: New from in the page: refusal checked (no roms/nhl94.bin to make one)');
+    if (process.env.NHL_LEAGUE_SHOT2) await p2.screenshot({ path: process.env.NHL_LEAGUE_SHOT2 });
+    assert.deepStrictEqual(p2.problems.filter((p) => !OPTIONAL.test(p) && !/is not the NHL 94 Genesis ROM/.test(p)), []);
+    fs.rmSync(tmp, { recursive: true, force: true });
+  }
   if (process.env.NHL_LEAGUE_SHOT) await page.screenshot({ path: process.env.NHL_LEAGUE_SHOT });
   const problems = page.problems.filter((p) => !OPTIONAL.test(p));
   assert.deepStrictEqual(problems, []);
