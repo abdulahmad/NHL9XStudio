@@ -573,7 +573,7 @@
     cap.textContent = (caption ? caption + ' · ' : '') + x.label + ' · ' + (g === 'cart' ? 'PC on cartridge (Genesis colours)' : g === 'pc' ? 'PC' + (x.key[0] === 'h' || /^g\d+$/.test(x.key) ? ' (Abdul\'s drawing)' : '') : 'Genesis' + (x.key[0] === 'p' ? ' (backport)' : x.key[0] === 'h' ? ' (NHLPA 93)' : ''));
     // (what each picture is and where it runs, above it: Abdul 2026-12-08 "there's 3 sprites, what are each of them?")
     const head = document.createElement('div'); head.className = 'rset-fighead';
-    const WHERE = { pc: ['PC', 'NHL Classic: the PC sprites, full colour'], cart: ['PC on cartridge', 'real cartridge (ROM) and native port with PC sprites on: Genesis colours'], gen: ['Genesis', 'real cartridge (ROM) and native port with PC sprites off: the cartridge\'s own sprites'] };
+    const WHERE = { pc: ['PC', 'PC sprites (full colour), as NHL 95 PC draws them'], cart: ['PC on cartridge', 'real cartridge (ROM) and native port with PC sprites on: Genesis colours'], gen: ['Genesis', 'real cartridge (ROM) and native port with PC sprites off: the cartridge\'s own sprites'] };
     head.innerHTML = '<b>' + WHERE[g][0] + '</b><span>' + WHERE[g][1] + '</span>';
     fig.append(head, wrap, cap);
     return fig;
