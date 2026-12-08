@@ -25,6 +25,7 @@
         const c = P.down(full, P.FULL), col = P.colour(c), grey = P.grey(c), cart = P.cart(full, P.FULL, seed | 0);
         return {
           full: LA.encodePngRgba(P.FULL, P.FULL, rgbToRgba(full, P.FULL)),
+          full48: LA.encodePngRgba(P.CARD, P.CARD, rgbToRgba(Uint8Array.from(c, (v) => Math.max(0, Math.min(255, Math.round(v)))), P.CARD)),
           colour: LA.encodePngRgba(P.CARD, P.CARD, rgbToRgba(col, P.CARD)),
           grey: IMG.encodePng8(P.CARD, P.CARD, grey, P.PAL),
           cart: LA.encodePngRgba(P.CARD, P.CARD, rgbToRgba(cart, P.CARD))
