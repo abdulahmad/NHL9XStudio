@@ -1,7 +1,7 @@
 {
   "releases": [
     {
-      "version": "1.82.0",
+      "version": "1.83.0",
       "date": "2026-12-08",
       "changes": [
         "League editor: one Open menu: a ROM (the original NHL 94 cartridge opens its league at once; a ROM made on Build ROM gives back the league it was built with), a league folder or a league .zip, and NHL 94's other rosters (Sega CD, 1993-94). A ROM the editor cannot read says why. The original ROM is kept in this browser, so it is asked for only once",
@@ -13,6 +13,13 @@
         "Jerseys: the PC-style fallback pick is gone from the jersey editor; fallbacks are picked on Cartridge jerseys, where the ROM's template count is known",
         "Build ROM page: hover a mod (or Tab to it) to see it before and after beside it: the look mods drawn from your ROM, the arena rinks, the NHL 92 score box",
         "Build ROM: with PC sprites ticked the build gives two ROMs, the 4 MB cartridge and a 10 MB SSF2 one (-ssf2.bin); the page and the command say so"
+      ]
+    },
+    {
+      "version": "1.82.0",
+      "date": "2026-12-08",
+      "changes": [
+        "ROM mods list synced: the fight mod's Who starts a fight setting (NHL 93, NHL 92 or Hybrid, as the native port's Fighting row), and the newest mods"
       ]
     },
     {
