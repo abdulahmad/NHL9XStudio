@@ -151,10 +151,12 @@
     const G = window.NhlRomMods && window.NhlRomMods.grouped ? window.NhlRomMods.grouped(allMods, ctx.romData ? ctx.romData() : null) : [{ id: 'all', title: 'Mods', mods: allMods }];
     const modRow = (m) => '<label class="check pcs-mod' + (m.group ? ' sub' : '') + '" title="' + esc(m.about || '') + '"><input type="checkbox" data-pcs-mod="' + esc(m.name) + '"' + (r.mods.includes(m.name) ? ' checked' : '') + (m.name === 'pcsprites' ? ' disabled checked' : '') + '> ' + esc(m.title || m.name) +
       (m.recommended === true ? ' <span class="md-rec yes">Recommended</span>' : '') + ' <span class="muted mono">' + esc(m.name) + (R.SIZES[m.name] ? ' ' + ((R.SIZES[m.name].code || 0) + (R.SIZES[m.name].high || 0)).toLocaleString() + ' B' : m.cost ? ' ' + ((m.cost.lowBytes || 0) + (m.cost.codeBytes || 0) + (m.cost.highBytes || 0)).toLocaleString() + ' B' : ' (not measured)') + '</span></label>';
-    const groupsHtml = G.map((g) => {
-      const on = g.mods.filter((m) => r.mods.includes(m.name)).length, rec = g.mods.filter((m) => m.recommended === true).length;
-      return '<details class="pcs-group" data-pcs-fold="mods.' + g.id + '"' + (isOpen('mods.' + g.id, false) ? ' open' : '') + '><summary><b>' + esc(g.title) + '</b> <span class="muted">' + on + ' of ' + g.mods.length + ' on' + (rec ? ' · ' + rec + ' recommended' : '') + '</span></summary>' + g.mods.map(modRow).join('') + '</details>';
-    }).join('');
+    const fold = (g) => {                                   // (nested as the Build ROM page and npm run mods)
+      const counted = g.mods.filter((m) => !m.parent);
+      const on = counted.filter((m) => r.mods.includes(m.name)).length, rec = counted.filter((m) => m.recommended === true).length;
+      return '<details class="pcs-group" data-pcs-fold="mods.' + g.id + '"' + (isOpen('mods.' + g.id, false) ? ' open' : '') + '><summary><b>' + esc(g.title) + '</b> <span class="muted">' + on + ' of ' + counted.length + ' on' + (rec ? ' · ' + rec + ' recommended' : '') + '</span></summary>' + (g.own || g.mods).map(modRow).join('') + (g.sub || []).map(fold).join('') + '</details>';
+    };
+    const groupsHtml = G.map(fold).join('');
     const sec = (key, title, note, body) => '<details class="pcs-sec" data-pcs-fold="' + key + '"' + (isOpen(key, true) ? ' open' : '') + '><summary><h3>' + title + ' <span class="muted">' + note + '</span></h3></summary>' + body + '</details>';
     const exactAll = (tier) => P.js.filter((_, j) => pickOf(tier, j).exact).length;
     const need = (tier) => P.js.map((_, j) => j).filter((j) => !pickOf(tier, j).exact);

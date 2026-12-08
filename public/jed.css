@@ -524,3 +524,4 @@ details.pcs-sec > summary h3 { display: inline; }
 .pcs-group .pcs-mod { display: block; margin: 2px 8px; }
 .pcs-group .pcs-mod.sub { margin-left: 28px; }
 .md-rec { font-size: 11px; padding: 0 5px; border-radius: 8px; border: 1px solid var(--good, #3c9); color: var(--good, #3c9); }
+.pcs-group .pcs-group { margin: 4px 6px; }
