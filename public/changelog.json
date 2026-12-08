@@ -1,6 +1,13 @@
 {
   "releases": [
     {
+      "version": "1.85.1",
+      "date": "2026-12-08",
+      "changes": [
+        "Photos: the grey-with-colour column is Reduced colours (was Tinted grey) and comes third: Grey, 15 colours, Reduced colours, Full colour"
+      ]
+    },
+    {
       "version": "1.85.0",
       "date": "2026-12-08",
       "changes": [
