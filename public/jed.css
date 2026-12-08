@@ -221,11 +221,11 @@
 .lg-pane h3 { font-size: 13px; margin: 14px 0 6px; }
 .lg-empty { color: var(--muted); }
 .lg-form { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px 14px; font-size: 13px; }
-.lg-row { display: grid; grid-template-columns: 8.5em 1fr; align-items: center; gap: 6px; }
+.lg-row { display: grid; grid-template-columns: 8.5em minmax(0, 1fr); min-width: 0; align-items: center; gap: 6px; }
 .lg-row span { color: var(--muted); }
 .lg-art { display: flex; flex-wrap: wrap; gap: 12px; }
 .lg-art figure { margin: 0; text-align: center; font-size: 11px; color: var(--muted); }
-.lg-art img { image-rendering: pixelated; height: 96px; background: #fff; border-radius: 4px; display: block; }
+.lg-art img { image-rendering: pixelated; height: 96px; background: #eef2f4; border-radius: 4px; display: block; }
 .lg-tablewrap { overflow: auto; }
 .lg-table { border-collapse: collapse; font-size: 12px; }
 .lg-table th { position: sticky; top: 0; background: var(--raise); color: var(--muted); font-weight: 600; padding: 2px 3px; text-align: left; }
@@ -293,7 +293,8 @@ i.lg-mini { background: var(--raise-2); }
 .lg-side select { background: var(--raise-2); border: 1px solid var(--line); border-radius: 4px; width: 6.2em; }
 .lg-games .ghost-btn { padding: 0 6px; font-size: 11px; line-height: 1.4; }
 
-.lg-auto { display: flex; gap: 6px; align-items: center; }
+.lg-auto { display: flex; gap: 6px; align-items: center; min-width: 0; }
+.lg-auto input { width: 0; }
 .lg-auto input { flex: 1; min-width: 0; }
 .lg-auto button { white-space: nowrap; font-size: 12px; padding: 2px 8px; }
 .lg-ovr { display: inline-block; min-width: 2em; text-align: right; font-weight: 600; font-variant-numeric: tabular-nums; }
@@ -468,3 +469,13 @@ body.jed-rset #jed-game, body.jed-rset #jed-open-files, body.jed-rset #jed-expor
 .lg-fold { position: absolute; top: 12px; right: 8px; float: none; }
 .lg-art figure { max-width: 280px; }
 .lg-where.soft { color: #c99af0; border-color: #c99af088; background: #c99af01a; }
+/* the Team tab's art, grouped by what it is (league.js teamArt); Realistic = the circle, its text and red line stacked */
+.lg-artgroup { margin: 0 0 14px; }
+.lg-artgroup h4 { margin: 0 0 6px; font-size: 13px; }
+.lg-artgroup h4 .muted { font-weight: 400; font-size: 12px; }
+.lg-stack { position: relative; overflow: hidden; background: #eef2f4; border-radius: 4px; }
+.lg-art .lg-stack img { position: absolute; inset: 0; width: 100%; height: 100%; background: none; border-radius: 0; }
+.lg-art .lg-stack img.lg-line { inset: auto; left: 50%; top: 50%; transform: translate(-50%, -50%); }
+.lg-pill.extra { color: var(--muted); border-color: var(--line); border-style: dashed; }
+.lg-art figure:has(.lg-stack) { max-width: none; }
+.lg-art figure:has(img[style]) { max-width: none; }

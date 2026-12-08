@@ -208,7 +208,7 @@
   function opened(made, label, root, from) {
     load(made.files, made.name || label, null, from);
     S.L.root = root.replace(/\.[^.]+$/, '').replace(/[^A-Za-z0-9 _-]+/g, '-');
-    status((made.name || label) + ': opened from ' + label + '. Its files are yours to change: Save all writes them to a folder (or Download league makes a .zip).' + (made.note ? ' Note: ' + made.note.trim() + '.' : ''));
+    status((made.name || label) + ': opened from ' + label + '. Its files are yours to change: Save all writes them to a folder (or Export league makes a .zip).' + (made.note ? ' Note: ' + made.note.trim() + '.' : ''));
   }
   async function openRom() {
     if (S.L && S.dirty && !confirmLeave()) return;
@@ -416,41 +416,63 @@
     return '<div class="lg-form">' + rows + '</div>' + teamArt(a);
   }
   // where each picture shows: the real cartridge (a ROM built from the league) and/or the native port
-  const PILL = { cart: ['Cartridge (ROM)', 'A ROM built from this league shows it'], port: ['Native port', 'The native port shows it'], edit: ['Editor', 'Kept for this editor: other pictures are made from it'] };
+  const PILL = { cart: ['Cartridge (ROM)', 'A ROM built from this league shows it'], port: ['Native port', 'The native port shows it'], edit: ['Source', 'Kept for this editor: other pictures are made from it'], extra: ['Extra', 'Kept in the league for other games: the cartridge and the native port don\'t draw it'] };
   const pills = (list) => '<span class="lg-pills">' + list.map((k) => '<span class="lg-pill ' + k + '" title="' + esc(PILL[k][1]) + '">' + esc(PILL[k][0]) + '</span>').join('') + '</span>';
-  // the team's art by folder (docs/ROSTERS.md of the native port): label, where it shows, a note
-  const ART_KINDS = [
-    ['art/logos/', 'Logo', ['cart', 'port'], '48 x 48, the team\'s 15 colours'],
-    ['art/logos/rgba/', 'Logo, full colour', ['port'], 'the menus, over the game\'s logo'],
-    ['art/logos/dark/', 'Score box crest', ['port'], 'full colour for black; _alt1 … the alternate jerseys\''],
-    ['art/logos/turned/', 'Logo, turned', ['port'], 'the turned centre ice look'],
-    ['art/logos/crest/', 'Centre ice logo source', ['edit'], 'the Cartridge centre ice is made from it'],
-    ['art/banners/', 'Banners', ['cart', 'port'], 'the bracket, the top bar and the setup screen'],
-    ['art/ice/', 'Centre ice', ['cart', 'port'], '48 x 32 in the home colours'],
-    ['art/ice/rgba/', 'Centre ice, realistic', ['port'], 'Centre ice logo: Realistic'],
-    ['art/ice/text/', 'Arena text', ['port'], 'Centre ice arena text'],
-    ['art/ice/line/', 'Red line', ['port'], 'Centre red line: Realistic'],
-    ['art/ice/turned/', 'Centre ice, turned', ['port'], ''],
-    ['art/ice/big/', 'Centre ice, big', ['port'], ''],
-    ['art/ice/big/text/', 'Arena text, big', ['port'], ''],
-    ['art/ice/own/full/', 'Centre ice, own (full)', ['port'], ''],
-    ['art/ice/own/fullbig/', 'Centre ice, own (full, big)', ['port'], ''],
-    ['art/ice/own/turned/', 'Centre ice, own (turned)', ['port'], ''],
-    ['art/ice/own/upright/', 'Centre ice, own (upright)', ['port'], '']
+  // the team's art (docs/ROSTERS.md of the native port), grouped by what it is: [heading, about, [[folder, label, where, note]]].
+  // A centre ice comes in four shapes; each shape in the cartridge's pixels and/or full colour. 'stack' = Realistic: the
+  // full-colour circle with its arena text over it and the season's red line through it, drawn as the native port draws them.
+  const ART_GROUPS = [
+    ['Logos', '', [['art/logos/', 'Logo', ['cart', 'port'], '48 x 48 in the team\'s 15 colours'], ['art/logos/rgba/', 'Full colour', ['port'], 'the menus, over the game\'s logo'],
+      ['art/logos/dark/', 'Score box crest', ['port'], 'full colour for black; _alt1 … the alternate jerseys\'']]],
+    ['Banners', '', [['art/banners/', 'Banners', ['cart', 'port'], 'the bracket, the top bar and the setup screen']]],
+    ['Centre ice: crest, upright', 'as the original NHL 94: the logo standing up, at NHL 94\'s crest size (48 x 32)',
+      [['art/ice/', 'Cartridge pixels', ['cart', 'port'], 'in the home team\'s palette; Build ROM: Centre ice crest Upright'], ['art/ice/own/upright/', 'Logo colours', ['extra'], ''],
+        ['art/logos/crest/', 'Made from', ['edit'], 'the source picture: the cartridge pixels one is made from it']]],
+    ['Centre ice: crest, turned', 'the arena\'s real design, turned as it is painted, at NHL 94\'s crest size (48 x 32)',
+      [['art/ice/turned/', 'Cartridge pixels', ['cart', 'port'], 'in the home team\'s palette; Build ROM: Centre ice crest Turned'], ['art/ice/own/turned/', 'Logo colours', ['extra'], ''],
+        ['art/logos/turned/', 'Made from', ['edit'], 'the source picture: the cartridge pixels one is made from it']]],
+    ['Centre ice: circle', 'the arena\'s design (logo, ring, lettering) filling NHL 94\'s centre circle (116 x 94)',
+      [['stack:art/ice/rgba/|art/ice/text/|art/ice/line/', 'Full colour: Realistic', ['port'], 'Centre ice logo Realistic, with Centre ice arena text and Centre red line'],
+        ['art/ice/own/full/', 'Cartridge pixels', ['extra'], '']]],
+    ['Centre ice: circle, to scale', 'the same at true size, a 30 ft circle, for a bigger rink (164 x 130)',
+      [['stack:art/ice/big/|art/ice/big/text/|', 'Full colour', ['extra'], ''], ['art/ice/own/fullbig/', 'Cartridge pixels', ['extra'], '']]]
   ];
-  /** every picture under art/ of the team's own, by kind, with where it shows */
+  const pngSize = (path) => { const v = S.L.raw.get(path); return v && typeof v !== 'string' && v.length > 24 ? [(v[16] << 24 | v[17] << 16 | v[18] << 8 | v[19]) >>> 0, (v[20] << 24 | v[21] << 16 | v[22] << 8 | v[23]) >>> 0] : null; };
+  /** every picture under art/ of the team's own, grouped by what it is, with where it shows */
   function teamArt(a) {
-    const A = a.toUpperCase(), known = new Set(ART_KINDS.map((k) => k[0]));
+    const A = a.toUpperCase();
     const mine = [...S.L.raw.keys()].filter((p) => /^art\//i.test(p) && !/^art\/(photos|game)\//i.test(p) && new RegExp('/' + A + '(_[A-Za-z0-9]+)?\\.png$', 'i').test(p));
-    const dirOf = (p) => p.slice(0, p.lastIndexOf('/') + 1);
-    const kinds = ART_KINDS.slice();
-    for (const p of mine) if (!known.has(dirOf(p))) { known.add(dirOf(p)); kinds.push([dirOf(p), dirOf(p).replace(/^art\/|\/$/g, ''), ['port'], '']); }
-    const figs = kinds.flatMap(([d, label, where, note]) => mine.filter((p) => dirOf(p).toLowerCase() === d.toLowerCase()).sort().map((p) => {
-      const alt = /_([A-Za-z0-9]+)\.png$/i.exec(p), u = art(p);
-      return '<figure title="' + esc(p + (note ? ': ' + note : '')) + '"><img src="' + u + '" alt=""' + (/\/(line)\//.test(p) ? ' class="lg-wide"' : '') + '><figcaption>' + esc(label + (alt ? ' (' + alt[1] + ')' : '')) + pills(where) + '</figcaption></figure>';
-    })).join('');
-    const sum = (k) => kinds.filter((x) => x[2].includes(k)).reduce((n, [d]) => n + mine.filter((p) => dirOf(p).toLowerCase() === d.toLowerCase()).length, 0);
-    return '<h3>Art <span class="muted">art/: ' + mine.length + ' pictures of its own (' + sum('cart') + ' a cartridge shows, ' + sum('port') + ' the native port shows); where it has none, its art team\'s show</span></h3><div class="lg-art">' + (figs || '<p class="muted">None of its own.</p>') + '</div>';
+    const dirOf = (p) => p.slice(0, p.lastIndexOf('/') + 1).toLowerCase();
+    const shown = new Set();
+    const fig = (inner, label, where, title) => '<figure title="' + esc(title) + '">' + inner + '<figcaption>' + esc(label) + pills(where) + '</figcaption></figure>';
+    const figsOf = ([d, label, where, note]) => {
+      if (d.startsWith('stack:')) {
+        const [base, text, line] = d.slice(6).split('|'), bp = mine.find((p) => dirOf(p) === base.toLowerCase() && new RegExp('/' + A + '\\.png$', 'i').test(p));
+        if (!bp) return '';
+        const sz = pngSize(bp) || [116, 94], tp = text && mine.find((p) => dirOf(p) === text.toLowerCase() && new RegExp('/' + A + '\\.png$', 'i').test(p)),
+          lp = line && mine.find((p) => dirOf(p) === line.toLowerCase()), lz = lp && pngSize(lp);
+        [bp, tp, lp].forEach((p) => p && shown.add(p));
+        const k = 2;
+        return fig('<div class="lg-stack" style="width:' + sz[0] * k + 'px;height:' + sz[1] * k + 'px">' +
+          (lp && lz ? '<img class="lg-line" src="' + art(lp) + '" alt="" style="width:' + lz[0] * k + 'px;height:' + lz[1] * k + 'px">' : '') +
+          '<img src="' + art(bp) + '" alt="">' + (tp ? '<img src="' + art(tp) + '" alt="">' : '') + '</div>', label, where,
+        [bp, tp, lp].filter(Boolean).join(' + ') + (note ? ': ' + note : ''));
+      }
+      return mine.filter((p) => dirOf(p) === d.toLowerCase()).sort().map((p) => {
+        shown.add(p);
+        const alt = /_([A-Za-z0-9]+)\.png$/i.exec(p);
+        const z = pngSize(p), big = z && z[0] * 2 <= 340 && z[1] * 2 <= 280;   // (twice the game's pixels, as the circles: one scale for a shape's pictures)
+        return fig('<img src="' + art(p) + '" alt=""' + (big ? ' style="width:' + z[0] * 2 + 'px;height:' + z[1] * 2 + 'px"' : '') + '>', label + (alt ? ' (' + alt[1] + ')' : ''), where, p + (note ? ': ' + note : ''));
+      }).join('');
+    };
+    let html = '';
+    for (const [head, about, kinds] of ART_GROUPS) {
+      const f = kinds.map(figsOf).join('');
+      if (f) html += '<div class="lg-artgroup"><h4>' + esc(head) + (about ? ' <span class="muted">' + esc(about) + '</span>' : '') + '</h4><div class="lg-art">' + f + '</div></div>';
+    }
+    const rest = mine.filter((p) => !shown.has(p));
+    if (rest.length) html += '<div class="lg-artgroup"><h4>Other</h4><div class="lg-art">' + rest.map((p) => fig('<img src="' + art(p) + '" alt="">', p.replace(/^art\/|\/[^/]+$/g, ''), [], p)).join('') + '</div></div>';
+    return '<h3>Art <span class="muted">' + mine.length + ' pictures of its own; where it has none, its art team\'s show</span></h3>' + (html || '<p class="muted">None of its own.</p>');
   }
   function toneCss(t) {
     const x = NL.TONES.find((y) => y.tone === Number(t)) || NL.TONES[0];
@@ -531,20 +553,18 @@
       const pic = NL.pictureOf(S.L, a, p.number), own = pic && !/^(Card|NoPic)/.test(pic);
       // (the cartridge's own pictures, CardMarioLemieux and NoPicSkater1, are shown where the league has them: one made from a ROM does)
       return '<tr data-num="' + esc(p.number) + '" data-name="' + esc(p.name) + '"><td>' + esc(p.pos) + '</td><td>' + esc(p.number) + '</td><td>' + esc(p.name) + (pic && !own ? '<br><span class="muted">' + (/^NoPic/.test(pic) ? 'the cartridge\'s blank card' : 'the cartridge\'s own photo') + '</span>' : '') + '</td>' +
-        (pic ? img('art/photos/' + pic + '.png', 'Grey') + img('art/photos/colour/' + pic + '.png', 'Genesis colour') + img('art/photos/cart/' + pic + '.png', 'Cartridge colour') + img('art/photos/full/' + pic + '.png', 'Full colour') : '<td></td><td></td><td></td><td></td>') +
+        (pic ? img('art/photos/' + pic + '.png', 'Grey') + img('art/photos/colour/' + pic + '.png', 'Tinted grey') + img('art/photos/cart/' + pic + '.png', '15 colours') + img('art/photos/full/' + pic + '.png', 'Full colour') : '<td></td><td></td><td></td><td></td>') +
         '<td><input data-picname value="' + esc(pic) + '" maxlength="31" spellcheck="false" placeholder="(no photo)"></td>' +
         '<td class="lg-rowbtns"><button type="button" class="ghost-btn" data-photo' + (window.NhlPhotoDerive ? ' title="A full-colour picture of him: makes all four"' : ' disabled title="Coming: the photo converter the games use is being finished"') + '>Photo…</button>' +
         (pic ? '<button type="button" class="ghost-btn" data-nophoto title="No photo: the cartridge\'s blank card">×</button>' : '') + '</td></tr>';
     };
-    return '<p class="muted">pictures.csv: ' + n + ' of this team\'s players have photos (32 at most). <b>Photo…</b> takes one full-colour picture (a head and shoulders, square is best) and makes every version the games show: ' +
-      '<b>Grey</b> 48 x 48 in the cartridge\'s 8 greys (art/photos), <b>Genesis colour</b> 48 x 48, the grey photo\'s 8 greys with the picture\'s colour on them (art/photos/colour: the Genesis colours look), <b>Cartridge colour</b> 48 x 48 in one palette line\'s 15 colours, as a real Genesis shows it (art/photos/cart: the colour photo for the cartridge) and <b>Full colour</b> (art/photos/full, a cut-out picture on a 1990s studio backdrop). ' +
-      'A name such as CardMarioLemieux or NoPicSkater1 is one of the cartridge\'s own pictures.</p>' +
-      (have.full < ps.length && have.grey ? '<p class="muted">' + (have.grey - have.full) + ' of them have no full-colour photo: a league made from a ROM has only what the ROM keeps (the grey photos; the cartridge\'s own 146 faces have no full-colour originals). <b>Photo…</b> gives a player one.</p>' : '') +
+    return '<p class="muted">' + n + ' of 32 photos used. <b>Photo…</b> makes all four from one picture; hover a heading to see where each one shows.</p>' +
+      (have.full < ps.length && have.grey ? '<p class="muted">' + (have.grey - have.full) + ' have no full-colour photo (a ROM keeps only the grey ones). <b>Photo…</b> gives a player one.</p>' : '') +
       '<div class="lg-tablewrap"><table class="lg-table lg-photos"><thead><tr><th>Pos</th><th>#</th><th>Name</th>' +
-      [['Grey', ['cart', 'port'], 'The cartridge\'s 8 greys: every ROM, and the native port with Colour player photos off'],
-        ['Genesis colour', ['port'], 'The native port, Colour player photos: Genesis colours (the grey photo\'s greys with colour on them: more colours than a real cartridge can show in one photo)'],
-        ['Cartridge colour', ['cart', 'port'], 'What a real cartridge can show in colour (15 colours, one palette line): the colour cards ROM mod, and the native port\'s Colour player photos: cartridge colours'],
-        ['Full colour', ['port'], 'The native port, Colour player photos: full colour']].map(([t, w, tip]) => '<th title="' + esc(tip) + '">' + t + pills(w) + '</th>').join('') +
+      [['Grey', ['cart', 'port'], 'art/photos/NAME.png, 48 x 48 in the cartridge\'s 8 greys: every ROM, and the native port with Colour player photos off. A name such as CardMarioLemieux or NoPicSkater1 is one of the cartridge\'s own pictures'],
+        ['Tinted grey', ['port'], 'art/photos/colour/NAME.png: the grey photo\'s 8 greys with the picture\'s colour laid on them. The native port\'s Colour player photos: Genesis colours. More colours than a real cartridge can show in one photo'],
+        ['15 colours', ['cart', 'port'], 'art/photos/cart/NAME.png: one palette line\'s 15 colours, dithered, as a real cartridge can show it: the colour cards ROM mod, and the native port\'s Colour player photos: cartridge colours'],
+        ['Full colour', ['port'], 'art/photos/full/NAME.png: the master picture, cut out on a 1990s studio backdrop; every other one is made from it. The native port\'s Colour player photos: full colour']].map(([t, w, tip]) => '<th title="' + esc(tip) + '">' + t + pills(w) + '</th>').join('') +
       '<th>Photo name</th><th></th></tr></thead><tbody>' +
       ps.map(row).join('') + '</tbody></table></div>';
   }
@@ -562,7 +582,7 @@
     NL.setArt(S.L, 'art/photos/cart/' + name + '.png', out.cart);
     NL.setArt(S.L, 'art/photos/' + name + '.png', out.grey);
     NL.setPicture(S.L, a, num, name);
-    status(who + ': photo ' + name + ' made from ' + f.name + ' (grey, Genesis colour, cartridge colour, full colour)');
+    status(who + ': photo ' + name + ' made from ' + f.name + ' (grey, tinted grey, 15 colours, full colour)');
   }
 
   // ---- centre ice: one picture in, every look the game has out ----

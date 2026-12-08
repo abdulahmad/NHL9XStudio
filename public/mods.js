@@ -270,7 +270,7 @@
     $('md-looknote').textContent = (err ? 'Not drawn: ' + err + '. ' : '') + (pending.length ? 'Not drawn here (no lib/rink-art.js): ' + pending.join(', ') + '. ' : '') + (lg() ? 'Team colours and centre ice: ' + lg().title + '.' : 'The cartridge\'s league: pick or open a league folder to build yours in and see its team colours and centre ice here.');
   }
 
-  // ---- before and after, for the mod under the mouse or the keyboard ----
+  // ---- before and after, for the mod under the mouse or the keyboard: in the big pane, in place of the picks' pictures ----
   // A look mod's pictures are drawn here from the user's ROM, with only that mod (lib/rink-art.js, as the build draws
   // them). Any mod can also have screenshots the NHL 94 source makes in an emulator (npm run mods:shots there:
   // output/shots/MOD/before.png and after.png), served by node server.js beside it; the static site has none.
@@ -309,7 +309,7 @@
   let hoverFor = '', hoverN = 0;
   async function showHover(name, anchor) {
     const box = $('md-hover');
-    if (!name) { hoverFor = ''; box.hidden = true; return; }
+    if (!name) { hoverFor = ''; box.hidden = true; $('md-pics').hidden = $('md-looknote').hidden = false; return; }
     if (name === hoverFor && !box.hidden) return;
     hoverFor = name; const me = ++hoverN;
     const m = S.data.mods.find((x) => x.name === name) || { name };
@@ -329,10 +329,7 @@
     }
     if (shotAbout) box.insertAdjacentHTML('beforeend', '<p class="md-hover-shot">' + esc(shotAbout) + '</p>');
     box.insertAdjacentHTML('beforeend', '<p class="md-hover-about">' + esc(m.about || '') + '</p>');
-    const r = anchor.getBoundingClientRect(), list = $('md-list').getBoundingClientRect();
-    box.hidden = false;
-    box.style.left = Math.round(list.right + 12) + 'px';
-    box.style.top = Math.round(Math.max(8, Math.min(r.top, window.innerHeight - box.offsetHeight - 8))) + 'px';
+    box.hidden = false; $('md-pics').hidden = $('md-looknote').hidden = true;   // (the big pane shows this one mod; leaving the list brings the picks back)
   }
 
   // ---- the ROM and a league ----
