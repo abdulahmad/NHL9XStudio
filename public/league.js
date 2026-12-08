@@ -571,6 +571,9 @@
       (P.seeding === 'conference' ? row('Seeding', '<label><input type="checkbox" data-fmt="division_winners_first"' + (P.division_winners_first ? ' checked' : '') + '> Division winners take the top seeds</label>') : '') +
       row('After each round', '<select data-fmt="bracket"' + (P.seeding === 'division' ? ' disabled' : '') + '>' + opt('reseed', P.bracket, 'Re-seed: the best left plays the worst left') + opt('fixed', P.bracket, 'A fixed bracket') + '</select>') +
       row('Series (rounds 1-4)', P.series.map((n, i) => '<select data-fmtseries="' + i + '">' + [1, 3, 5, 7].map((k) => opt(k, n, 'best of ' + k)).join('') + '</select>').join(' '), 'the season\'s "best of 1" option still plays single games') +
+      '<h3 class="lg-fh">Game rules</h3>' +
+      row('Faceoffs', '<label><input type="checkbox" data-fmt="faceoff_dots"' + (f.rules && f.rules.faceoff_dots ? ' checked' : '') + '> On the nine dots</label>', 'centre after a goal, the offending team\'s end after a penalty; off: the cartridge\'s') +
+      row('Icing', '<select data-fmt="icing">' + opt('touch', (f.rules || {}).icing, 'Touch (the cartridge\'s)') + opt('hybrid', (f.rules || {}).icing, 'Hybrid: called at the goal line, by who is nearer the dots') + '</select>', 'today\'s NHL: hybrid') +
       '<h3 class="lg-fh">First round, how it is drawn</h3><div class="lg-fbracket">' +
       fr.map(([c, l]) => '<div><b>' + esc(c) + '</b>' + l.map((x) => '<div class="mono">' + esc(x) + '</div>').join('') + '</div>').join('') + '</div>';
   }
@@ -851,6 +854,8 @@
         if (el.dataset.fmt === 'games') f.games = Math.max(1, Math.min(120, +el.value || 82));
         else if (el.dataset.fmt === 'division_spots') f.playoffs.division_spots = Math.max(0, Math.min(8, +el.value || 0));
         else if (el.dataset.fmt === 'division_winners_first') f.playoffs.division_winners_first = el.checked;
+        else if (el.dataset.fmt === 'faceoff_dots') f.rules.faceoff_dots = el.checked ? 1 : 0;
+        else if (el.dataset.fmt === 'icing') f.rules.icing = el.value;
         else if (el.dataset.fmt === 'seeding') { f.playoffs.seeding = el.value; if (el.value === 'division') { f.playoffs.bracket = 'fixed'; if (f.playoffs.division_spots < 3) f.playoffs.division_spots = 3; } }
         else if (el.dataset.fmt) f.playoffs[el.dataset.fmt] = el.value;
         else if (el.dataset.fmtseries != null) f.playoffs.series[+el.dataset.fmtseries] = +el.value;

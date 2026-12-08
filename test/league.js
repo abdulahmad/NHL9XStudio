@@ -130,6 +130,14 @@ assert.strictEqual(NL.playoffTeams(again), 18);
   const H = NL.format(T); H.playoffs.seeding = 'division';
   NL.setFormat(T, H);
   assert.ok(errors(T, { cartridge: true, season: true }).some((t) => /division_spots 1/.test(t)), 'seeding division needs 3 or 4 spots');
+  // the game rules: the cartridge's by default (no [rules] written), hybrid icing from the 2013 preset, kept through format()
+  assert.deepStrictEqual(NL.format(T).rules, { faceoff_dots: 0, icing: 'touch' });
+  assert.doesNotMatch(NL.files(T)['format.ini'], /\[rules\]/);
+  assert.strictEqual(NL.presetFormat('nhl-2013').rules.icing, 'hybrid');
+  const K = NL.format(T); K.rules.icing = 'hybrid'; K.rules.faceoff_dots = 1;
+  NL.setFormat(T, K);
+  assert.match(NL.files(T)['format.ini'], /\[rules\]\nfaceoff_dots = 1\nicing = hybrid/);
+  assert.deepStrictEqual(NL.format(T).rules, { faceoff_dots: 1, icing: 'hybrid' });
 }
 
 // divisions and a season: a 32-team league in 4 divisions of 8, 84 games each, home and away even, the cartridge's rules
