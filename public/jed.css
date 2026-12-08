@@ -524,3 +524,57 @@ details.pcs-sec > summary h3 { display: inline; }
 .pcs-group .pcs-mod { display: block; margin: 2px 8px; }
 .pcs-group .pcs-mod.sub { margin-left: 28px; }
 .md-rec { font-size: 11px; padding: 0 5px; border-radius: 8px; border: 1px solid var(--good, #3c9); color: var(--good, #3c9); }
+
+/* League > Lines: NHL 95 PC's line editor, one page (league.js paneLines) */
+.ln95-bar { display: flex; align-items: center; gap: 12px; margin: 4px 0 8px; }
+.ln95c { container-type: inline-size; }
+.ln95 { display: flex; gap: 10px; align-items: flex-start; }
+.ln95-right { display: flex; flex-direction: column; gap: 10px; width: 290px; flex: none; position: sticky; top: 0; }
+.ln95-card2 { display: none; height: 380px; overflow: hidden; }
+.ln95-board { display: grid; grid-template-columns: max-content max-content minmax(250px, 1fr); grid-template-areas: "fwd def card" "spec side card"; gap: 10px 18px; background: var(--raise); border: 1px solid var(--line); border-radius: 10px; padding: 10px; flex: 1 1 auto; min-width: 0; }
+.ln95-fwd { grid-area: fwd; } .ln95-def { grid-area: def; } .ln95-spec { grid-area: spec; } .ln95-side { grid-area: side; display: flex; flex-direction: column; gap: 12px; }
+.ln95-cardwrap { grid-area: card; position: relative; }
+.ln95-row { display: flex; align-items: center; gap: 2px; margin-bottom: 4px; }
+.ln95-lab { width: 86px; height: 52px; flex: none; margin-right: 6px; border: 1px solid var(--line); background: var(--raise-2); border-radius: 8px; display: flex; flex-direction: column; justify-content: center; padding-left: 9px; }
+.ln95-lab b { font-size: 12.5px; } .ln95-lab span { font-size: 11px; color: var(--muted); }
+.ln95-head { display: inline-block; padding: 4px 10px; border: 1px solid var(--line); background: var(--raise-2); border-radius: 8px; font-weight: 600; margin-bottom: 4px; }
+.ln95-j { width: 74px; text-align: center; border-radius: 8px; padding: 2px 0 3px; cursor: pointer; user-select: none; }
+.ln95-j img { width: 70px; height: 40px; display: block; margin: 0 auto; }
+.ln95-j b { display: block; font-size: 11px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; padding: 0 2px; }
+.ln95-j i { display: block; font-style: normal; font-size: 9.5px; color: var(--muted); line-height: 10px; }
+.ln95-j:hover { background: rgba(255, 255, 255, 0.06); }
+.ln95-j.sel { outline: 2px solid var(--amber); background: rgba(240, 180, 41, 0.12); }
+.ln95-j.drop { outline: 2px dashed var(--good); }
+.ln95-j.empty img { opacity: 0.45; }
+.ln95-note { color: var(--muted); font-size: 11.5px; max-width: 250px; margin: 6px 0 0; }
+.ln95-cardwrap .ln95-card { position: absolute; top: 0; left: 0; right: 0; }
+.ln95-card { background: var(--raise-2); border: 1px solid var(--line); border-radius: 10px; padding: 12px; }
+.ln95-card .hd { display: flex; gap: 10px; align-items: center; }
+.ln95-card img, .ln95-card .nophoto { width: 80px; height: 80px; border-radius: 8px; background: #0c1014; flex: none; }
+.ln95-card .nm { font-size: 15px; font-weight: 700; } .ln95-card .sub { color: var(--muted); font-size: 12px; margin-top: 2px; }
+.ln95-card .ovr { margin-left: auto; text-align: center; } .ln95-card .ovr b { display: block; font-size: 28px; color: var(--amber); line-height: 28px; } .ln95-card .ovr span { font-size: 10px; color: var(--muted); }
+.ln95-card .bars { margin-top: 10px; display: grid; grid-template-columns: 96px 1fr 18px; gap: 3px 8px; align-items: center; font-size: 11.5px; }
+.ln95-card .bars i { display: block; height: 7px; border-radius: 4px; background: #0c1014; position: relative; overflow: hidden; }
+.ln95-card .bars u { position: absolute; left: 0; top: 0; bottom: 0; background: linear-gradient(90deg, #5aa7d6, var(--good)); border-radius: 4px; }
+.ln95-card .bars em { font-style: normal; color: var(--muted); text-align: right; }
+.ln95-card .on { margin-top: 10px; font-size: 11.5px; color: var(--muted); }
+.ln95-card .chip { display: inline-block; padding: 1px 7px; border-radius: 10px; background: #0c1014; border: 1px solid var(--line); margin: 2px 3px 0 0; color: var(--text); }
+.ln95-roster { background: var(--raise); border: 1px solid var(--line); border-radius: 10px; padding: 8px; }
+.ln95-rh { color: var(--muted); font-size: 12px; padding: 2px 6px 8px; border-bottom: 1px solid var(--line); margin-bottom: 4px; } .ln95-rh b { color: var(--amber); }
+.ln95-cols, .ln95-p { display: flex; gap: 8px; padding: 3px 6px; align-items: center; }
+.ln95-cols { color: var(--muted); font-size: 10.5px; text-transform: uppercase; letter-spacing: 0.04em; }
+.ln95-p { border-radius: 5px; cursor: pointer; user-select: none; } .ln95-p:hover { background: var(--raise-2); } .ln95-p.sel { outline: 2px solid var(--amber); }
+.ln95-cols .dot, .ln95-p .dot { width: 6px; height: 6px; border-radius: 3px; flex: none; } .ln95-p .dot.on { background: var(--good); }
+.ln95-cols .pp, .ln95-p .pp { width: 24px; color: var(--muted); font-size: 11px; }
+.ln95-cols .num, .ln95-p .num { width: 24px; text-align: right; } .ln95-p .num { font-family: var(--mono); color: var(--amber); }
+.ln95-cols .nm, .ln95-p .nm { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ln95-cols .ov, .ln95-p .ov { width: 26px; text-align: right; } .ln95-p .ov { font-family: var(--mono); } .ln95-p .ov.hi { color: var(--good); } .ln95-p .ov.lo { color: var(--muted); }
+/* narrower: the card goes over the roster; narrower still: the roster under the board, card and list side by side */
+@container (max-width: 1240px) {
+  .ln95-board { grid-template-columns: max-content max-content; grid-template-areas: "fwd def" "spec side"; }
+  .ln95-cardwrap { display: none; } .ln95-card2 { display: block; }
+}
+@container (max-width: 1010px) {
+  .ln95 { flex-direction: column; } .ln95-board { align-self: flex-start; }
+  .ln95-right { position: static; width: auto; flex-direction: row; align-items: flex-start; } .ln95-right > * { flex: 1 1 0; min-width: 0; }
+}

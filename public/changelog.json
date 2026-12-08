@@ -1,6 +1,15 @@
 {
   "releases": [
     {
+      "version": "1.88.0",
+      "date": "2026-12-08",
+      "changes": [
+        "League editor, Lines: one page laid out as NHL 95 PC's line editor: forward lines 1-4, defence pairs 1-3, power play and penalty kill units, no line changes, goaltender and extra attackers, with the roster beside them. Click a jersey then a player (or a player then a jersey), drag a player onto a jersey, right-click a jersey to empty it",
+        "Lines: the jerseys are NHL 95 PC's own line editor jersey in the team's PC sprite colours (pick home, away or an alternate), its number in the game's font; read from the NHL 95 PC disc in roms/ (without it, a plain jersey in the same colours)",
+        "Lines: each player's overall beside his name, and his card (photo, overall, ratings, the lines he plays on) when you point at him on a jersey or in the list"
+      ]
+    },
+    {
       "version": "1.87.0",
       "date": "2026-12-08",
       "changes": [

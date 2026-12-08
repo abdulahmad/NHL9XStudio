@@ -70,6 +70,42 @@ withBrowser('league', async ({ url, newPage }) => {
   await page.waitForFunction(() => NhlLeague.skinTones(JedLeague.state.L, 'KRA').length === 2);
   assert.strictEqual(await page.inputValue('table[data-file="players.csv"] tbody tr:nth-child(2) select[data-skin]'), '3');
   if (process.env.NHL_SKIN_SHOT) await page.screenshot({ path: process.env.NHL_SKIN_SHOT, clip: { x: 0, y: 0, width: 1500, height: 520 } });
+  // Lines: NHL 95 PC's line editor, one page. A jersey then a player, a player then a jersey, drag and drop, right-click empties,
+  // the card follows the pointer, the list shows each player's overall
+  await page.click('[data-lgtab="lines"]');
+  await page.waitForSelector('.ln95-j[data-ln="F2"][data-ls="C"]');
+  assert.strictEqual(await page.locator('.ln95-j').count(), 3 * 4 + 2 * 3 + 5 * 5 + 1 + 3, 'every slot of the 95 screen');
+  const sk = await page.evaluate(() => NhlLeague.people(JedLeague.state.L, 'players.csv', 'KRA').map((p) => [p.number, NhlLeague.overall(p, false)]));
+  assert.strictEqual(await page.textContent('.ln95-p[data-pnum="' + sk[0][0] + '"] .ov'), String(sk[0][1]));
+  const lineOf = (ln, ls) => page.evaluate(([l, s]) => String(NhlLeague.linesOf(JedLeague.state.L, 'KRA').rows[l][s] || ''), [ln, ls]);
+  await page.dispatchEvent('.ln95-j[data-ln="F2"][data-ls="C"]', 'click');
+  await page.waitForSelector('.ln95-j.sel[data-ln="F2"][data-ls="C"]');
+  await page.dispatchEvent('.ln95-p[data-pnum="' + sk[0][0] + '"]', 'click');
+  await page.waitForSelector('.ln95-j[data-ln="F2"][data-ls="C"][data-pnum="' + sk[0][0] + '"]');
+  assert.strictEqual(await lineOf('F2', 'C'), sk[0][0]);
+  assert.match(await page.evaluate(() => NhlLeague.files(JedLeague.state.L)['lines.csv']), /\nKRA,F1,/, 'written as today\'s rows');
+  await page.dispatchEvent('.ln95-p[data-pnum="' + sk[1][0] + '"]', 'click');
+  await page.dispatchEvent('.ln95-j[data-ln="PP1"][data-ls="RD"]', 'click');
+  await page.waitForSelector('.ln95-j[data-ln="PP1"][data-ls="RD"][data-pnum="' + sk[1][0] + '"]');
+  // (clicks sent to the element: the pane re-renders as the rules run, which moves things under a pointer between its move and its click)
+  // (drag and drop as the browser sends it: the board and the list need not both be on screen)
+  await page.evaluate(([from, to]) => {
+    const dt = new DataTransfer(), src = document.querySelector(from), dst = document.querySelector(to);
+    src.dispatchEvent(new DragEvent('dragstart', { bubbles: true, dataTransfer: dt }));
+    dst.dispatchEvent(new DragEvent('dragover', { bubbles: true, cancelable: true, dataTransfer: dt }));
+    dst.dispatchEvent(new DragEvent('drop', { bubbles: true, cancelable: true, dataTransfer: dt }));
+  }, ['.ln95-p[data-pnum="' + sk[2][0] + '"]', '.ln95-j[data-ln="F4"][data-ls="LW"]']);
+  await page.waitForSelector('.ln95-j[data-ln="F4"][data-ls="LW"][data-pnum="' + sk[2][0] + '"]');
+  await page.dispatchEvent('.ln95-j[data-ln="F4"][data-ls="LW"]', 'contextmenu');
+  await page.waitForSelector('.ln95-j.empty[data-ln="F4"][data-ls="LW"]');
+  const gn = await page.evaluate(() => NhlLeague.people(JedLeague.state.L, 'goalies.csv', 'KRA').slice(-1)[0].number);
+  await page.dispatchEvent('.ln95-j[data-ln="G*"]', 'click'); await page.dispatchEvent('.ln95-p[data-pnum="' + gn + '"]', 'click');
+  await page.waitForSelector('.ln95-j[data-ln="G*"][data-pnum="' + gn + '"]');
+  for (const l of ['F1', 'F2']) assert.strictEqual(await lineOf(l, 'G'), gn, l + ' takes the goaltender');
+  await page.dispatchEvent('.ln95-p[data-pnum="' + sk[0][0] + '"]', 'mouseover');
+  await page.waitForFunction((n) => [...document.querySelectorAll('.ln95-card')].every((c) => /Line 2 C/.test(c.textContent) && c.textContent.includes(n)), sk[0][1] + 'OVR');
+  if (process.env.NHL_LINES_SHOT) await page.screenshot({ path: process.env.NHL_LINES_SHOT, fullPage: true });
+
   // Auto: the team rating from its players, then all its ratings, then every team's
   await page.click('[data-lgtab="team"]');
   await page.fill('[data-field="rating"]', '1'); await page.press('[data-field="rating"]', 'Tab');
