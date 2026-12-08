@@ -1,10 +1,20 @@
 {
   "releases": [
     {
-      "version": "1.85.0",
+      "version": "1.86.0",
       "date": "2026-12-08",
       "changes": [
         "League editor, Format tab: Tied after regulation is a choice now: a tie (the cartridge's 10:00 overtime) or a shootout (a 5:00 overtime, then a shootout; a loss in either is a point, the standings say W L OT). The 2013-today and Top 16 presets play shootouts."
+      ]
+    },
+    {
+      "version": "1.85.0",
+      "date": "2026-12-08",
+      "changes": [
+        "League editor, Team tab: the art grouped by what it is: Logos, Banners and the four centre ice shapes (crest upright, crest turned, circle, circle to scale), each in cartridge pixels and full colour at the same scale. Realistic shows as one picture (the circle, its arena text and the red line), as the native port draws it. The turned crest is marked Cartridge (ROM) too (Build ROM's Centre ice crest: Turned). Source pictures and extras are marked so",
+        "Photos: Grey, Tinted grey (was Genesis colour), 15 colours (was Cartridge colour), Full colour; the note above the table is one line, and each heading says the file and where it shows",
+        "Download league is now Export league",
+        "Build ROM: hovering a mod shows its before and after in the big pane, in place of your picks' pictures, larger"
       ]
     },
     {
