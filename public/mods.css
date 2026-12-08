@@ -51,3 +51,9 @@
 /* the rink pictures side by side, each at most half the pane (Abdul 2026-12-08: "why is this zoomed in?") */
 .md-pics figure { flex: 1 1 280px; max-width: calc(50% - 7px); }
 .md-pics canvas { width: 100% !important; height: auto; }
+/* a mod's own settings under its row (mod.json "settings") */
+.md-modset { display: flex; flex-wrap: wrap; gap: 4px 8px; align-items: center; margin: -2px 8px 4px 38px; font-size: 12px; }
+.md-group .md-group .md-modset { margin-left: 38px; }
+.md-modset select { background: var(--raise-2); border: 1px solid var(--line); border-radius: 6px; padding: 2px 4px; color: inherit; }
+.md-modset .muted { flex-basis: 100%; }
+.md-lgpreset { border-style: dashed; }
