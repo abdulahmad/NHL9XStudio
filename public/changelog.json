@@ -1,6 +1,13 @@
 {
   "releases": [
     {
+      "version": "1.82.0",
+      "date": "2026-12-08",
+      "changes": [
+        "ROM mods list synced: the fight mod's Who starts a fight setting (NHL 93, NHL 92 or Hybrid, as the native port's Fighting row), and the newest mods"
+      ]
+    },
+    {
       "version": "1.81.0",
       "date": "2026-12-08",
       "changes": [
