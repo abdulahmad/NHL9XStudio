@@ -1,6 +1,14 @@
 {
   "releases": [
     {
+      "version": "1.76.1",
+      "date": "2026-12-08",
+      "changes": [
+        "Cartridge jerseys: the sprites show each jersey's crest, on its own look and on every template (as the ROM draws it: the template's colours plus its spare slots)",
+        "Cartridge jerseys fallbacks: a + tile after the closest three opens every template as pictures (− closes it), in place of the More list"
+      ]
+    },
+    {
       "version": "1.76.0",
       "date": "2026-12-08",
       "changes": [

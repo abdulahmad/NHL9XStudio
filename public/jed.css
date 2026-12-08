@@ -354,4 +354,5 @@ body.jed-rset #jed-game, body.jed-rset #jed-open-files, body.jed-rset #jed-expor
 .pcs-opt.on { border-color: #e5483d; }
 .pcs-opt i { color: #9fd49f; font-style: normal; }
 .pcs-row canvas { image-rendering: pixelated; }
-.pcs-row select { align-self: center; }
+.pcs-plus { justify-content: center; min-width: 90px; background: var(--raise-2); }
+.pcs-plus b { font-size: 22px; }

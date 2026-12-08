@@ -15,7 +15,7 @@
   const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
   const KEY = 'pcsPicker.room';
   const POSES = [369, 605];
-  const P = { key: '', js: [], ts: [], E: null, base: [], ssf2: [], picks: { base: new Map(), ssf2: new Map() }, tier: 'base', onlyFar: true, loaded: false };
+  const P = { key: '', js: [], ts: [], E: null, base: [], ssf2: [], picks: { base: new Map(), ssf2: new Map() }, tier: 'base', onlyFar: true, loaded: false, open: new Set() };
   const roomSet = () => { try { return Object.assign({ preset: 'optionB', mods: R.OPTION_B.slice(), mb: 10 }, JSON.parse(localStorage.getItem(KEY) || '{}')); } catch (e) { return { preset: 'optionB', mods: R.OPTION_B.slice(), mb: 10 }; } };
   const saveRoom = (r) => localStorage.setItem(KEY, JSON.stringify(r));
   const fmt = (x) => (x === Infinity ? '—' : x.toFixed(1));
@@ -102,14 +102,14 @@
     for (const f of fs) {
       for (let y = 0; y < f.height; y++) for (let x = 0; x < f.width; x++) {
         const v = f.pixels[y * f.width + x], it = LUTI[v]; if (it == null) continue;
-        const c = it === 'S' ? [60, 90, 150] : colours[it]; if (!c) continue;
+        const c = it === 'S' ? [60, 90, 150] : (colours.crest && colours.crest[v]) || colours[it]; if (!c) continue;   // (0xC0-0xF3: the crest)
         const o = ((h - f.height + y) * w + x0 + x) * 4; img.data[o] = c[0]; img.data[o + 1] = c[1]; img.data[o + 2] = c[2]; img.data[o + 3] = it === 'S' ? 120 : 255;
       }
       x0 += f.width + gap;
     }
     ctx.putImageData(img, 0, 0);
   }
-  const lookOf = (j, t) => (t == null ? F.own(P.js[j]) : F.onTemplate(P.js[j], P.ts[t].P).got);
+  const lookOf = (j, t) => { const look = t == null ? F.own(P.js[j]) : F.onTemplate(P.js[j], P.ts[t].P).got; return Object.assign({}, look, { crest: t == null ? Object.fromEntries(P.js[j].crest.map((c, i) => [0xC0 + i, c])) : F.crestOn(P.js[j], look) }); };
 
   // ---- the pane ----
   function render(box, ctx) {
@@ -176,11 +176,13 @@
   }
   function rowHtml(tier, j) {
     const cur = pickOf(tier, j), set = tierSet(tier).slice().sort((a, b) => P.E[a][j] - P.E[b][j]);
-    const show = set.slice(0, 3); if (!show.includes(cur.t)) show.push(cur.t);
+    const key = tier + ':' + j, open = P.open.has(key);
+    const show = open ? set : set.slice(0, 3); if (!show.includes(cur.t)) show.push(cur.t);
     const cell = (t) => '<button type="button" class="pcs-opt' + (t === cur.t ? ' on' : '') + '" data-pcs-pick="' + tier + ':' + j + ':' + t + '"><canvas data-look="' + j + ':' + t + '"></canvas><span>' + esc(P.ts[t].name) + ' <b>' + fmt(P.E[t][j]) + '</b>' + (t === set[0] ? ' <i>closest</i>' : '') + '</span></button>';
     return '<div class="pcs-row"><div class="pcs-own"><b>' + esc(P.js[j].name) + '</b><canvas data-look="' + j + ':"></canvas><span class="muted">its own look</span>' +
       (cur.auto ? '' : '<button type="button" class="ghost-btn" data-pcs-unpick="' + tier + ':' + j + '">Back to closest</button>') + '</div>' + show.map(cell).join('') +
-      (set.length > show.length ? '<select data-pcs-more="' + tier + ':' + j + '"><option value="">More…</option>' + set.filter((t) => !show.includes(t)).map((t) => '<option value="' + t + '">' + esc(P.ts[t].name) + ' ' + fmt(P.E[t][j]) + '</option>').join('') + '</select>' : '') + '</div>';
+      (set.length > show.length ? '<button type="button" class="pcs-opt pcs-plus" data-pcs-open="' + key + '" title="Show every template"><b>+' + (set.length - show.length) + '</b><span>more templates</span></button>'
+        : open && set.length > 3 ? '<button type="button" class="pcs-opt pcs-plus" data-pcs-open="' + key + '" title="Back to the closest 3"><b>−</b><span>fewer</span></button>' : '') + '</div>';
   }
   function wire(box, ctx) {
     const again = () => render(box, ctx);
@@ -210,7 +212,7 @@
     const pick = (tier, j, t) => { const name = P.js[j].name; if (t == null) P.picks[tier].delete(name); else P.picks[tier].set(name, t); keep(); };
     box.querySelectorAll('[data-pcs-pick]').forEach((b) => b.addEventListener('click', () => { const [tier, j, t] = b.dataset.pcsPick.split(':'); pick(tier, Number(j), Number(t)); }));
     box.querySelectorAll('[data-pcs-unpick]').forEach((b) => b.addEventListener('click', () => { const [tier, j] = b.dataset.pcsUnpick.split(':'); pick(tier, Number(j), null); }));
-    box.querySelectorAll('[data-pcs-more]').forEach((s) => s.addEventListener('change', () => { if (s.value !== '') { const [tier, j] = s.dataset.pcsMore.split(':'); pick(tier, Number(j), Number(s.value)); } }));
+    box.querySelectorAll('[data-pcs-open]').forEach((b) => b.addEventListener('click', () => { const k = b.dataset.pcsOpen; if (P.open.has(k)) P.open.delete(k); else P.open.add(k); again(); }));
     const k = box.querySelector('[data-pcs-keep]'); if (k) k.addEventListener('click', keep);
   }
   /** a league was opened (or made again): start over from its files */
