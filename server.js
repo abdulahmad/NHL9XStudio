@@ -582,6 +582,21 @@ const server = http.createServer((req, res) => {
     return;
   }
 
+  // the ROM mods page's before and after pictures: screenshots the NHL 94 source's npm run mods:shots makes in an
+  // emulator (MOD_SHOTS_DIR/MOD/, else NHL94G_DIR or NHL94Genesis next to this checkout: output/shots/MOD/before.png, after.png,
+  // about.txt or the folder's captions.json { MOD: text }: the screen they show). Retail art: never in this repo.
+  const modShot = /^\/api\/mods\/shots\/([a-z0-9-]+)(?:\/(before|after)\.png)?$/.exec(pathname);
+  if (modShot) {
+    const dir = path.join(process.env.MOD_SHOTS_DIR || path.join(process.env.NHL94G_DIR || path.join(ROOT, '..', 'NHL94Genesis'), 'output', 'shots'), modShot[1]);
+    if (modShot[2]) { serveFile(res, path.join(dir, modShot[2] + '.png'), req); return; }
+    const has = (n) => fs.existsSync(path.join(dir, n + '.png'));
+    if (!has('before') || !has('after')) { send(res, 200, '{}', MIME['.json']); return; }
+    let about = fs.existsSync(path.join(dir, 'about.txt')) ? fs.readFileSync(path.join(dir, 'about.txt'), 'utf8').trim() : '';   // (which screen the shots show)
+    try { if (!about) about = String(JSON.parse(fs.readFileSync(path.join(dir, '..', 'captions.json'), 'utf8'))[modShot[1]] || ''); } catch (e) { /* none */ }
+    send(res, 200, JSON.stringify({ before: 'api/mods/shots/' + modShot[1] + '/before.png', after: 'api/mods/shots/' + modShot[1] + '/after.png', about }), MIME['.json']);
+    return;
+  }
+
   if (pathname === '/api/games') {
     send(res, 200, JSON.stringify(GAMES.map(gameStatus)), MIME['.json']);
     return;

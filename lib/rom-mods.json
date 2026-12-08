@@ -136,6 +136,17 @@
    }
   },
   {
+   "name": "droppass",
+   "title": "Drop pass (NHL 95)",
+   "about": "NHL 95 Genesis's drop pass: press A while pulling the pad back (away from the goal he attacks) and the puck carrier leaves the puck behind: a soft pass along the ice, a quarter of the speed, to a team-mate trailing the play (four times as long to reach him), with a short tap of the stick and no pass sound. As 95G's input95.asm (doinput, dopass, passtoa0); the C port's Drop pass option 1 is the same. No new pictures: the cartridge's own swing. Not with nose4webrocketpass yet: both rewrite passtoa0's pass time.",
+   "needs": [
+    "moves"
+   ],
+   "conflicts": [
+    "nose4webrocketpass"
+   ]
+  },
+  {
    "name": "expansion",
    "title": "League from a roster set",
    "about": "Puts a roster set's whole league in the ROM after the first 1 MB, for example today's 32 clubs, the all-star teams and national teams: rosters, ratings, logos, banners, photos, and with the season mod its schedule, divisions and today's playoff format. Set LEAGUE_SET to a league folder (npm run league:new makes one from your ROM; npm run league:check lists every rule it breaks), or LEAGUE_DIR to romleague's output (league.inc, league.bin, league.rel). The roster set's data is never committed. It loads each team's banners on its own, so it replaces the teamblock mod.",
@@ -205,11 +216,42 @@
    }
   },
   {
+   "name": "fakeshot",
+   "title": "Fake shot (NHL 95)",
+   "about": "NHL 95 Genesis's fake shot: let go of A with the puck in the attacking zone and the skater winds up and swings without shooting, then glides on with the puck (the goalie may bite). A again does nothing until the fake is over. Out of the zone, letting go of A passes as before. As 95G's input95.asm (doinput, SetShotMode, doshot); the C port's Fake shot option 1 is the same. No new pictures: the cartridge's own swing.",
+   "needs": [
+    "moves"
+   ]
+  },
+  {
    "name": "fight",
    "title": "Fighting (NHLPA 93)",
    "about": "NHLPA Hockey '93's fights in NHL 94: a hard check can drop the gloves, both players fight with the pad (high / low punches, grab), the loser falls (or is hurt) and both go to the box, the other skaters watch. Fighting ratings on NHLPA 93's scale (matched by name), and a player out for the game lies bleeding with 93's frames. A Fighting line on the game setup menu turns all of it on or off for each game (and the season setup's, with the season mod). Needs your NHLPA 93 cartridge (NHLPA93_ROM, or ../NHLPA93Genesis): its fight and injury frames and ratings.",
    "needs": [
     "setuplines"
+   ],
+   "settings": [
+    {
+     "env": "FIGHT_STYLE",
+     "title": "Who starts a fight",
+     "choices": [
+      {
+       "value": "",
+       "title": "NHL 93",
+       "about": "NHLPA 93's way: a hit of 10 or more on both, then each player's fighting rating against how many checks there have been."
+      },
+      {
+       "value": "92",
+       "title": "NHL 92",
+       "about": "NHL 92's way: any hit can start one, more likely the harder the hit and the more aggressive the two players (their aggression ratings). A shoulder checker who starts it sends a teammate to serve the instigator's minor."
+      },
+      {
+       "value": "hybrid",
+       "title": "Hybrid",
+       "about": "93's hard hits between players who can fight (fighting 2 and up), then 92's roll on aggression and the hit. The native port's Recommended."
+      }
+     ]
+    }
    ],
    "cost": {
     "lowBytes": 30,
@@ -301,6 +343,12 @@
    }
   },
   {
+   "name": "moves",
+   "title": "NHL 95 moves (shared part)",
+   "about": "The part the fake shot, drop pass and shot block mods share: NHL 95 Genesis's GameFlags bits for the fake shot and drop pass (cleared whenever someone else gets the puck, as 95's CheckNewCarrier) and the moves' animations (95G's fake shot and drop pass, NHL 95 PC's four shot blocks; SPA values from MOVESPA, read through MovesSPAfixU and MovesSPAfixH after the cartridge's or the fight mod's table).",
+   "hidden": true
+  },
+  {
    "name": "msu",
    "title": "CD music (MSU-MD)",
    "about": "Plays the Sega CD's audio tracks through MSU-MD (MegaSD and others) in place of the FM songs: in-game organ, title, intermission, scouting, and the crowd bed. A CD Music line on the options screen switches between CD and FM. Needs the NHL '94 Sega CD disc image set up as the MSU cue. Driver: krikzz's msu-md (MIT).",
@@ -346,7 +394,6 @@
     "nose4webbenchhop",
     "nose4webcomeback",
     "nose4webonetimerassist",
-    "nose4weborgan",
     "nose4webpenaltyshot",
     "nose4webpowerplay",
     "nose4webpstable",
@@ -357,7 +404,31 @@
     "nose4webstickshots",
     "nose4webweightfix"
    ],
-   "parent": true
+   "parent": true,
+   "cost": {
+    "lowBytes": -86,
+    "codeBytes": 394,
+    "highBytes": 0,
+    "frames": 18000,
+    "seeds": [
+     1,
+     3,
+     7
+    ],
+    "measured": "2026-12-08",
+    "commit": "99af593",
+    "missedPct": [
+     8,
+     6.1,
+     7.7
+    ],
+    "missedStockPct": [
+     7.2,
+     6.6,
+     5.7
+    ],
+    "lines": 7.4
+   }
   },
   {
    "name": "nose4webaggression",
@@ -365,7 +436,31 @@
    "about": "Penalties rise with the Aggression rating, 6 taking the most and 0 the fewest. The cartridge keeps only the low 4 bits of the working value, so it wraps round and some low ratings take the most penalties. Clamped to 0-$1E and halved instead (0-15). In place, no ROM space.",
    "credits": "Found by the NHL94 Match Viewer project (github.com/nhl94dotcom/NHL94MatchViewer). Brought to NHL 94 ROMs by NOSE4Web (Tickenest, github.com/nhl94dotcom/NOSE4Web); our own code.",
    "recommended": true,
-   "group": "nose4web"
+   "group": "nose4web",
+   "cost": {
+    "lowBytes": 0,
+    "codeBytes": 20,
+    "highBytes": 0,
+    "frames": 18000,
+    "seeds": [
+     1,
+     3,
+     7
+    ],
+    "measured": "2026-12-08",
+    "commit": "99af593",
+    "missedPct": [
+     6.6,
+     8.3,
+     6.1
+    ],
+    "missedStockPct": [
+     7.2,
+     6.6,
+     5.7
+    ],
+    "lines": 4.6
+   }
   },
   {
    "name": "nose4webassist",
@@ -376,7 +471,31 @@
    "needs": [
     "nose4webtouch"
    ],
-   "group": "nose4web"
+   "group": "nose4web",
+   "cost": {
+    "lowBytes": -50,
+    "codeBytes": 84,
+    "highBytes": 0,
+    "frames": 18000,
+    "seeds": [
+     1,
+     3,
+     7
+    ],
+    "measured": "2026-12-08",
+    "commit": "99af593",
+    "missedPct": [
+     8,
+     6.5,
+     7.2
+    ],
+    "missedStockPct": [
+     7.2,
+     6.6,
+     5.7
+    ],
+    "lines": 8.6
+   }
   },
   {
    "name": "nose4webawareness",
@@ -384,7 +503,31 @@
    "about": "Computer wingers and centres on offence time their decisions by their Offensive Awareness, as every other offence job does. The cartridge reloads their timer from Defensive Awareness. A small change (the timer runs 7 to 15 frames). In place, no ROM space. With the cpu mod, its decision wait reads Offensive Awareness there too.",
    "credits": "Found by the NHL94 Match Viewer project (github.com/nhl94dotcom/NHL94MatchViewer). Brought to NHL 94 ROMs by NOSE4Web (Tickenest, github.com/nhl94dotcom/NOSE4Web); our own code.",
    "recommended": true,
-   "group": "nose4web"
+   "group": "nose4web",
+   "cost": {
+    "lowBytes": 0,
+    "codeBytes": 18,
+    "highBytes": 0,
+    "frames": 18000,
+    "seeds": [
+     1,
+     3,
+     7
+    ],
+    "measured": "2026-12-08",
+    "commit": "99af593",
+    "missedPct": [
+     6.4,
+     7.8,
+     7
+    ],
+    "missedStockPct": [
+     7.2,
+     6.6,
+     5.7
+    ],
+    "lines": 2.1
+   }
   },
   {
    "name": "nose4webbcheck",
@@ -392,7 +535,31 @@
    "about": "With penalties off, a pad player's B-check (the sweep) trips as it does with penalties on. The cartridge's Penalties Off adds an extra roll that makes most of them do nothing. Nothing changes with penalties on. In place, no ROM space.",
    "credits": "Found by CoachMac (NHL94 forums) and the NHL94 Match Viewer project (github.com/nhl94dotcom/NHL94MatchViewer). Brought to NHL 94 ROMs by NOSE4Web (Tickenest, github.com/nhl94dotcom/NOSE4Web); our own code.",
    "recommended": true,
-   "group": "nose4web"
+   "group": "nose4web",
+   "cost": {
+    "lowBytes": 0,
+    "codeBytes": 16,
+    "highBytes": 0,
+    "frames": 18000,
+    "seeds": [
+     1,
+     3,
+     7
+    ],
+    "measured": "2026-12-08",
+    "commit": "99af593",
+    "missedPct": [
+     6.6,
+     6.6,
+     7.4
+    ],
+    "missedStockPct": [
+     7.2,
+     6.6,
+     5.7
+    ],
+    "lines": 9
+   }
   },
   {
    "name": "nose4webbenchhop",
@@ -400,7 +567,31 @@
    "about": "A penalty called while a player hops the boards for a line change no longer freezes the game. With the team short-handed by then, no one is named to come on (newpnum $FF) and setplayer looked for player $FF far past the roster. Now the skater just stays off. 6 bytes in place.",
    "credits": "Found by the NHL94 Match Viewer project (github.com/nhl94dotcom/NHL94MatchViewer) (2026-12-04). Brought to NHL 94 ROMs by NOSE4Web (Tickenest, github.com/nhl94dotcom/NOSE4Web); our own code.",
    "recommended": true,
-   "group": "nose4web"
+   "group": "nose4web",
+   "cost": {
+    "lowBytes": 10,
+    "codeBytes": 18,
+    "highBytes": 0,
+    "frames": 18000,
+    "seeds": [
+     1,
+     3,
+     7
+    ],
+    "measured": "2026-12-08",
+    "commit": "99af593",
+    "missedPct": [
+     7,
+     6.6,
+     5.8
+    ],
+    "missedStockPct": [
+     7.2,
+     6.6,
+     5.7
+    ],
+    "lines": 0
+   }
   },
   {
    "name": "nose4webcomeback",
@@ -408,6 +599,57 @@
    "about": "A team tied or behind in the third period gets its comeback boost in the second half of the period, as meant. The cartridge tests the clock the wrong way round (bgt for blt), so the boost comes while more than half the period is left and goes for the rest. Overtime is not affected. In place, no ROM space.",
    "credits": "Found by the NHL94 Match Viewer project (github.com/nhl94dotcom/NHL94MatchViewer). Brought to NHL 94 ROMs by NOSE4Web (Tickenest, github.com/nhl94dotcom/NOSE4Web); our own code.",
    "recommended": true,
+   "group": "nose4web",
+   "cost": {
+    "lowBytes": 0,
+    "codeBytes": 18,
+    "highBytes": 0,
+    "frames": 18000,
+    "seeds": [
+     1,
+     3,
+     7
+    ],
+    "measured": "2026-12-08",
+    "commit": "99af593",
+    "missedPct": [
+     7.2,
+     6.6,
+     5.7
+    ],
+    "missedStockPct": [
+     7.2,
+     6.6,
+     5.7
+    ],
+    "lines": 0
+   }
+  },
+  {
+   "name": "nose4webfodots",
+   "title": "Faceoffs on the dots",
+   "about": "Every faceoff on one of the nine dots, as in today's NHL: centre ice after a goal, the penalised team's end after a penalty, and otherwise the nearest of the four neutral zone dots or the four end zone dots (the cartridge drops the puck near where play stopped). A league rule: a league folder's format.ini [rules] faceoff_dots = 1 ticks it.",
+   "credits": "An option in NOSE4Web by Tickenest (github.com/nhl94dotcom/NOSE4Web); our own code.",
+   "recommended": false,
+   "group": "nose4web"
+  },
+  {
+   "name": "nose4webhybridicing",
+   "title": "Hybrid icing",
+   "about": "Icing is decided as the puck crosses the goal line, by who is nearer the end zone dot: a skater of the team that iced it waves it off, the other team (or a tie) gets it called. The cartridge calls it when the other team touches the puck first. A league rule: a league folder's format.ini [rules] icing = hybrid ticks it.",
+   "credits": "An option in NOSE4Web by Tickenest (github.com/nhl94dotcom/NOSE4Web); our own code.",
+   "recommended": false,
+   "group": "nose4web"
+  },
+  {
+   "name": "nose4webinstigator",
+   "title": "Instigator minutes to the fighter",
+   "about": "With the fight mod: the instigator's minor goes to the player who started the fight, as in today's NHL, not to a teammate who serves it (NHLPA 93's way, which the fight mod keeps).",
+   "credits": "An option in NOSE4Web by Tickenest (github.com/nhl94dotcom/NOSE4Web); our own code.",
+   "recommended": false,
+   "needs": [
+    "fight"
+   ],
    "group": "nose4web"
   },
   {
@@ -419,7 +661,31 @@
    "needs": [
     "nose4webtouch"
    ],
-   "group": "nose4web"
+   "group": "nose4web",
+   "cost": {
+    "lowBytes": -50,
+    "codeBytes": 72,
+    "highBytes": 0,
+    "frames": 18000,
+    "seeds": [
+     1,
+     3,
+     7
+    ],
+    "measured": "2026-12-08",
+    "commit": "99af593",
+    "missedPct": [
+     6,
+     7.1,
+     6.5
+    ],
+    "missedStockPct": [
+     7.2,
+     6.6,
+     5.7
+    ],
+    "lines": -4.5
+   }
   },
   {
    "name": "nose4weborgan",
@@ -427,7 +693,31 @@
    "about": "The organ carries on with its song after a pause, from where it was, instead of staying quiet until the next song starts. The pause frees every slot of the music driver and nothing started the song again. 74 bytes of RAM at PALflag+$A00, about 200 bytes after the first MB.",
    "credits": "Found and fixed in NOSE4Web by Tickenest (github.com/nhl94dotcom/NOSE4Web); our own code.",
    "recommended": true,
-   "group": "nose4web"
+   "group": "nose4web",
+   "cost": {
+    "lowBytes": 0,
+    "codeBytes": 218,
+    "highBytes": 0,
+    "frames": 18000,
+    "seeds": [
+     1,
+     3,
+     7
+    ],
+    "measured": "2026-12-08",
+    "commit": "99af593",
+    "missedPct": [
+     7.2,
+     6.6,
+     5.7
+    ],
+    "missedStockPct": [
+     7.2,
+     6.6,
+     5.7
+    ],
+    "lines": 0
+   }
   },
   {
    "name": "nose4webpenaltyshot",
@@ -435,7 +725,31 @@
    "about": "A penalty shot stopped by a whistle that is not its own (the puck over the glass, the net knocked off) is not taken all over again, and the puck can no longer float through the net and the boards (the ghost puck: a puck over the glass after the award whistle kept its no-collision mode). The stock code gets 12 bytes shorter.",
    "credits": "Found by the NHL94 Match Viewer project (github.com/nhl94dotcom/NHL94MatchViewer). Brought to NHL 94 ROMs by NOSE4Web (Tickenest, github.com/nhl94dotcom/NOSE4Web); our own code.",
    "recommended": true,
-   "group": "nose4web"
+   "group": "nose4web",
+   "cost": {
+    "lowBytes": -12,
+    "codeBytes": 20,
+    "highBytes": 0,
+    "frames": 18000,
+    "seeds": [
+     1,
+     3,
+     7
+    ],
+    "measured": "2026-12-08",
+    "commit": "99af593",
+    "missedPct": [
+     7,
+     6.6,
+     5.7
+    ],
+    "missedStockPct": [
+     7.2,
+     6.6,
+     5.7
+    ],
+    "lines": 0.6
+   }
   },
   {
    "name": "nose4webpowerplay",
@@ -443,7 +757,31 @@
    "about": "The cartridge's teams play with the power play and penalty kill ratings EA gave them. setplayer reads the two halves of each team's byte the wrong way round; this swaps the halves of the 28 cartridge teams' bytes so the game reads what was meant. League folders (expansion) keep their pp and pk columns as written. No code changes.",
    "credits": "Found by the NHL94 Match Viewer project (github.com/nhl94dotcom/NHL94MatchViewer) (the disassembly marks it a bug). Brought to NHL 94 ROMs by NOSE4Web (Tickenest, github.com/nhl94dotcom/NOSE4Web); our own code.",
    "recommended": true,
-   "group": "nose4web"
+   "group": "nose4web",
+   "cost": {
+    "lowBytes": 0,
+    "codeBytes": 18,
+    "highBytes": 0,
+    "frames": 18000,
+    "seeds": [
+     1,
+     3,
+     7
+    ],
+    "measured": "2026-12-08",
+    "commit": "99af593",
+    "missedPct": [
+     7.2,
+     6.6,
+     5.7
+    ],
+    "missedStockPct": [
+     7.2,
+     6.6,
+     5.7
+    ],
+    "lines": 0
+   }
   },
   {
    "name": "nose4webpstable",
@@ -451,7 +789,31 @@
    "about": "A penalty shot is named and recorded for the foul that caused it. The cartridge's table sits one entry early, so charging gets slashing's penalty shot, slashing roughing's and so on. Which fouls give a penalty shot does not change. In place, no ROM space.",
    "credits": "Found by the NHL94 Match Viewer project (github.com/nhl94dotcom/NHL94MatchViewer). Brought to NHL 94 ROMs by NOSE4Web (Tickenest, github.com/nhl94dotcom/NOSE4Web); our own code.",
    "recommended": true,
-   "group": "nose4web"
+   "group": "nose4web",
+   "cost": {
+    "lowBytes": 0,
+    "codeBytes": 16,
+    "highBytes": 0,
+    "frames": 18000,
+    "seeds": [
+     1,
+     3,
+     7
+    ],
+    "measured": "2026-12-08",
+    "commit": "99af593",
+    "missedPct": [
+     7.2,
+     6.6,
+     5.7
+    ],
+    "missedStockPct": [
+     7.2,
+     6.6,
+     5.7
+    ],
+    "lines": 0
+   }
   },
   {
    "name": "nose4webregainassist",
@@ -462,7 +824,31 @@
    "needs": [
     "nose4webtouch"
    ],
-   "group": "nose4web"
+   "group": "nose4web",
+   "cost": {
+    "lowBytes": -50,
+    "codeBytes": 90,
+    "highBytes": 0,
+    "frames": 18000,
+    "seeds": [
+     1,
+     3,
+     7
+    ],
+    "measured": "2026-12-08",
+    "commit": "99af593",
+    "missedPct": [
+     6.8,
+     6.2,
+     5.5
+    ],
+    "missedStockPct": [
+     7.2,
+     6.6,
+     5.7
+    ],
+    "lines": 0.9
+   }
   },
   {
    "name": "nose4webrepeatcheck",
@@ -470,7 +856,31 @@
    "about": "A player can knock down the same opponent again once he is back up. The cartridge ignores a checker on the player he last hit until some other pair's check lands, however long that takes. Now only while the man hit is still recovering. 8 bytes in place.",
    "credits": "Found by the NHL94 Match Viewer project (github.com/nhl94dotcom/NHL94MatchViewer). Brought to NHL 94 ROMs by NOSE4Web (Tickenest, github.com/nhl94dotcom/NOSE4Web); our own code.",
    "recommended": true,
-   "group": "nose4web"
+   "group": "nose4web",
+   "cost": {
+    "lowBytes": 8,
+    "codeBytes": 20,
+    "highBytes": 0,
+    "frames": 18000,
+    "seeds": [
+     1,
+     3,
+     7
+    ],
+    "measured": "2026-12-08",
+    "commit": "99af593",
+    "missedPct": [
+     7,
+     6.9,
+     5.7
+    ],
+    "missedStockPct": [
+     7.2,
+     6.6,
+     5.7
+    ],
+    "lines": 0.2
+   }
   },
   {
    "name": "nose4webrocketpass",
@@ -478,7 +888,31 @@
    "about": "Passes travel at their proper speed. The cartridge works out the time to the receiver in whole eighths of a second, cut down, and then sends the puck fast enough to arrive in that time: a pass due in 1.9 eighths was sent at nearly twice its speed (the rocket pass). The time is now worked out in 1/64 s.",
    "credits": "Found by the NHL94 Match Viewer project (github.com/nhl94dotcom/NHL94MatchViewer). Brought to NHL 94 ROMs by NOSE4Web (Tickenest, github.com/nhl94dotcom/NOSE4Web); our own code.",
    "recommended": true,
-   "group": "nose4web"
+   "group": "nose4web",
+   "cost": {
+    "lowBytes": -54,
+    "codeBytes": 94,
+    "highBytes": 0,
+    "frames": 18000,
+    "seeds": [
+     1,
+     3,
+     7
+    ],
+    "measured": "2026-12-08",
+    "commit": "99af593",
+    "missedPct": [
+     6.4,
+     6.7,
+     5.9
+    ],
+    "missedStockPct": [
+     7.2,
+     6.6,
+     5.7
+    ],
+    "lines": -3.2
+   }
   },
   {
    "name": "nose4webrunaway",
@@ -486,7 +920,31 @@
    "about": "A skater no longer shoots off at up to twice top speed. The glide flag (pfdoff) that lets a pass receiver or a falling player slide is left on in three ways: a pad player taking over a pass receiver, getting up from a fall, and a one-timer that misses. Each now clears it. 22 bytes after the first MB.",
    "credits": "Found by the NHL94 Match Viewer project (github.com/nhl94dotcom/NHL94MatchViewer). Brought to NHL 94 ROMs by NOSE4Web (Tickenest, github.com/nhl94dotcom/NOSE4Web); our own code.",
    "recommended": false,
-   "group": "nose4web"
+   "group": "nose4web",
+   "cost": {
+    "lowBytes": 0,
+    "codeBytes": 46,
+    "highBytes": 0,
+    "frames": 18000,
+    "seeds": [
+     1,
+     3,
+     7
+    ],
+    "measured": "2026-12-08",
+    "commit": "99af593",
+    "missedPct": [
+     7.2,
+     6.2,
+     6.8
+    ],
+    "missedStockPct": [
+     7.2,
+     6.6,
+     5.7
+    ],
+    "lines": 4.6
+   }
   },
   {
    "name": "nose4webshorthanded",
@@ -494,7 +952,31 @@
    "about": "A team always keeps at least three skaters, however many of its players go to the box. When no player on the ice was free for a change, setpersonel's search ran on through memory (its count wrapped) and put the player on a random object, and a penalty ending with six already on the ice searched past the team. Both searches now stop where they should.",
    "credits": "Found by the NHL94 Match Viewer project (github.com/nhl94dotcom/NHL94MatchViewer). Brought to NHL 94 ROMs by NOSE4Web (Tickenest, github.com/nhl94dotcom/NOSE4Web); our own code.",
    "recommended": true,
-   "group": "nose4web"
+   "group": "nose4web",
+   "cost": {
+    "lowBytes": 6,
+    "codeBytes": 20,
+    "highBytes": 0,
+    "frames": 18000,
+    "seeds": [
+     1,
+     3,
+     7
+    ],
+    "measured": "2026-12-08",
+    "commit": "99af593",
+    "missedPct": [
+     7,
+     6.6,
+     5.8
+    ],
+    "missedStockPct": [
+     7.2,
+     6.6,
+     5.7
+    ],
+    "lines": 0.6
+   }
   },
   {
    "name": "nose4webstickshots",
@@ -502,7 +984,31 @@
    "about": "A shot the goalie's stick knocks away now counts as a shot on goal (team, shooter and goalie), as one he catches or that hits the post already does. Statistics only: the crowd is left as it was.",
    "credits": "Found by the NHL94 Match Viewer project (github.com/nhl94dotcom/NHL94MatchViewer). Brought to NHL 94 ROMs by NOSE4Web (Tickenest, github.com/nhl94dotcom/NOSE4Web); our own code.",
    "recommended": true,
-   "group": "nose4web"
+   "group": "nose4web",
+   "cost": {
+    "lowBytes": 6,
+    "codeBytes": 66,
+    "highBytes": 0,
+    "frames": 18000,
+    "seeds": [
+     1,
+     3,
+     7
+    ],
+    "measured": "2026-12-08",
+    "commit": "99af593",
+    "missedPct": [
+     6.9,
+     6.7,
+     4.8
+    ],
+    "missedStockPct": [
+     7.2,
+     6.6,
+     5.7
+    ],
+    "lines": -2.4
+   }
   },
   {
    "name": "nose4webtouch",
@@ -518,7 +1024,31 @@
    "about": "Every bodycheck is judged from 120, as the computer's are. The cartridge starts a pad player's check from 240 and works the knockdown in one byte, which wraps when the man checked is 2+ weight steps heavier (light players flatten heavy ones: the weight bug). Pressing C then B just before contact made a pad player count as the computer (120), a much stronger check (C-then-B). From 120 nothing wraps and both are gone. Pad checks land more often than on the cartridge. In place, no ROM space.",
    "credits": "C-then-B found by smozoma; the all-from-120 fix by the NHL94 Match Viewer project (github.com/nhl94dotcom/NHL94MatchViewer). Brought to NHL 94 ROMs by NOSE4Web (Tickenest, github.com/nhl94dotcom/NOSE4Web); our own code.",
    "recommended": true,
-   "group": "nose4web"
+   "group": "nose4web",
+   "cost": {
+    "lowBytes": 0,
+    "codeBytes": 18,
+    "highBytes": 0,
+    "frames": 18000,
+    "seeds": [
+     1,
+     3,
+     7
+    ],
+    "measured": "2026-12-08",
+    "commit": "99af593",
+    "missedPct": [
+     6.7,
+     7.1,
+     6.3
+    ],
+    "missedStockPct": [
+     7.2,
+     6.6,
+     5.7
+    ],
+    "lines": 0.6
+   }
   },
   {
    "name": "organ",
@@ -547,6 +1077,35 @@
      5.7
     ],
     "lines": -5.7
+   }
+  },
+  {
+   "name": "pcsprites",
+   "title": "PC player sprites (experimental)",
+   "about": "EXPERIMENTAL. The players drawn with NHL 95 PC's pictures (and PC-style pictures for the cartridge's own frames, NHLPA 93's fights and bleeding, NHL 95 PC's shot blocks) in shared jersey templates with a 15-colour palette per jersey (1993-94 uniforms) and a crest sprite in each jersey's colours. 7 templates on a 4 MB cartridge; with the SSF2 mapper 12 more, one per 512 KB bank. The build writes both cartridges: the 4 MB ROM and NAME-ssf2.bin (10 MB). With the season mod, the controller setup gets a jersey selector (Home, Away and each team's alternates, with the jersey's name and a skater in it). A boot screen shows what the cartridge check found. Needs the data made by the jersey-templates scripts in output/pcs/ (see docs/README.md).",
+   "cost": {
+    "lowBytes": 30,
+    "codeBytes": 2938,
+    "highBytes": 862930,
+    "frames": 18000,
+    "seeds": [
+     1,
+     3,
+     7
+    ],
+    "measured": "2026-12-08",
+    "commit": "c98b2d6",
+    "missedPct": [
+     8.5,
+     9.5,
+     8.6
+    ],
+    "missedStockPct": [
+     7.2,
+     6.6,
+     5.7
+    ],
+    "lines": 25.6
    }
   },
   {
@@ -813,7 +1372,7 @@
   {
    "name": "segacd-ealogo",
    "title": "Sega CD EA SPORTS logo and voice",
-   "about": "The Sega CD's EA SPORTS screen in place of the cartridge's still splash: the logo goes up a piece at a time with the \"EA SPORTS, it's in the game\" voice, on the disc's timing (about 4 s). The voice plays through the cartridge's own sample player at the disc's rate. Needs STARTER.BIN from your own disc in cdbin/ (or SEGACD_DIR). About 70 KB.",
+   "about": "The Sega CD's EA SPORTS screen in place of the cartridge's still splash: the logo goes up a piece at a time with the \"EA SPORTS, it's in the game\" voice, on the disc's timing (about 4 s); Start on pad 1 or 2 skips it (the disc has no skip). The voice plays through the cartridge's own sample player at the disc's rate. Needs STARTER.BIN from your own disc in cdbin/ (or SEGACD_DIR). About 70 KB.",
    "group": "segacd",
    "cost": {
     "lowBytes": 0,
@@ -1135,6 +1694,15 @@
    "title": "Setup menu extra lines",
    "about": "A part of other mods, ticked with them: the game setup menu's lines after Line Changes, one for each mod that adds one (msu's CD Music, fight's Fighting, cpu's CPU Opponent), with the menu's scrolling, Shootout's skips and the values. Each line names its values' Strings (On / Off lines use User Records').",
    "hidden": true
+  },
+  {
+   "name": "shotblock",
+   "title": "Shot block (NHL 95 PC)",
+   "about": "NHL 95 PC's shot block, ported from the PC code: three blocks (standing for a high shot straight at the blocker, kneeling for a low one, the slide across the shot's path), picked and timed as the PC picks them, with the PC's slide speeds; a computer skater tries it where the PC does (looking for a check with nobody to check, more often short-handed and with a better defence rating); you block with the cartridge's hold button (A) when nobody is in reach to hold and a shot is coming (the PC slides then, as here). The puck bounces off a blocker (never caught, no steal from him), and a sliding blocker isn't knocked over again, as on the PC. Needs pcsprites (the blocks are the PC's pictures) and your NHL 95 PC disc (NHL95_ISO, or NHL95.iso in the repo folder) for the pictures' hot spots: without them the build stops.",
+   "needs": [
+    "moves",
+    "pcsprites"
+   ]
   },
   {
    "name": "speed",
