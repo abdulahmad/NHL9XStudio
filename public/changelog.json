@@ -1,6 +1,16 @@
 {
   "releases": [
     {
+      "version": "1.89.0",
+      "date": "2026-12-08",
+      "changes": [
+        "League jerseys: the anthem skater (PC:369) and the other backported frames now come from the backport's latest pictures (its idx PNGs); Studio had an older copy, with scrambled arm stripes",
+        "League jerseys: PC on cartridge draws the eyes, outlines and skin as the PC sprites ROM mod does (its fixed black, boot and skin slots): the eyes are black",
+        "League jerseys: each preview picture says what it is and where it runs (PC: NHL Classic; PC on cartridge: real cartridge (ROM) and native port with PC sprites on; Genesis: with them off)",
+        "Build ROM and Mods (ROM): a ROM map (where each mod's code and data go, the 2 MB code and 3 MB PC sprites limits, free room) and a missed-frames chart (each mod's change from the stock ROM, as measured); Build ROM's mods in one-line rows, its rink pictures side by side at half the pane"
+      ]
+    },
+    {
       "version": "1.88.0",
       "date": "2026-12-08",
       "changes": [

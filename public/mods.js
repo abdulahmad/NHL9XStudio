@@ -72,7 +72,7 @@
         '<span><b>' + esc(m.title || m.name) + '</b> <span class="muted mono">' + esc(m.name) + '</span>' +
         (m.recommended === true ? ' <span class="md-rec yes">Recommended</span>' : m.recommended === false ? ' <span class="md-rec no">Not recommended</span>' : '') + costChip(m) +
         (via && !on ? ' <span class="why">with ' + esc(via.join(', ')) + '</span>' : '') + (cl.length && !on ? ' <span class="why">not with ' + esc(cl.join(', ')) + '</span>' : '') +
-        '<small>' + esc(m.about || '') + '</small>' + (m.credits ? '<small class="md-credits">Credits: ' + esc(m.credits) + '</small>' : '') + '</span></label>';
+        '</span></label>'; // (what it does: the tooltip, and the box above the pictures while the mouse is on it)
     };
     // (nested as npm run mods' pages: a section's own mods (a family's switch first), then its sections; "X of Y on" counts a
     // section's mods and those below it, a family's switch (parent) not counted)
@@ -87,6 +87,7 @@
     $('md-list').querySelectorAll('details.md-group').forEach((d) => d.addEventListener('toggle', () => {
       groupsOpen[d.dataset.group] = d.open; try { localStorage.setItem('md.groups', JSON.stringify(groupsOpen)); } catch (e) { /* private */ }
     }));
+    if (window.NhlRomMap) $('md-map').innerHTML = NhlRomMap.html(D, built);
     $('md-count').textContent = built.filter((n) => !(D.mods.find((m) => m.name === n) || {}).hidden).length + ' built' + costTotal(built);
     $('md-presets').innerHTML = D.presets.map((p) => '<button type="button" class="ghost-btn" data-preset="' + esc(p.name) + '" aria-pressed="' + (S.preset === p.name) + '" title="' + esc(p.about || '') + '">' + esc(p.title) + '</button>').join('');
     const names = [...S.picks].sort();
@@ -391,7 +392,7 @@
     document.addEventListener('rinkart:ready', () => { S.looks = {}; renderPics(); });
     $('md-list').addEventListener('change', (e) => { const n = e.target.dataset.mod; if (n) tick(n, e.target.checked); });
     // before and after: on hover, and on keyboard focus (Tab through the mods)
-    const hover = (el) => { const l = el && el.closest('.md-mod'); const n = l && l.querySelector('[data-mod]'); showHover(n ? n.dataset.mod : '', l).catch(() => {}); };
+    const hover = (el) => { const l = el && el.closest('.md-mod'); const n = l && l.querySelector('[data-mod]'); if (window.NhlRomMap) NhlRomMap.mark($('md-map'), n ? n.dataset.mod : ''); showHover(n ? n.dataset.mod : '', l).catch(() => {}); };
     $('md-list').addEventListener('mouseover', (e) => hover(e.target));
     $('md-list').addEventListener('mouseleave', () => { if (!$('md-list').contains(document.activeElement)) showHover(''); });
     $('md-list').addEventListener('focusin', (e) => hover(e.target));

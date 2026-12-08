@@ -525,3 +525,46 @@ details.pcs-sec > summary h3 { display: inline; }
 .pcs-group .pcs-mod.sub { margin-left: 28px; }
 .md-rec { font-size: 11px; padding: 0 5px; border-radius: 8px; border: 1px solid var(--good, #3c9); color: var(--good, #3c9); }
 .pcs-group .pcs-group { margin: 4px 6px; }
+
+/* ---- the ROM map (public/rom-map.js): where the mods go in the ROM, and missed frames ---- */
+.rom-map { display: flex; flex-direction: column; gap: 12px; margin: 0 0 12px; }
+.rm-block { border: 1px solid var(--line); border-radius: 8px; padding: 8px 10px; background: var(--raise); }
+.rm-head { margin-bottom: 6px; font-size: 13px; }
+.rm-bad { color: #eb6263; font-weight: 600; }
+.rm-bar { position: relative; height: 34px; margin: 2px 0 22px; background: var(--raise-2); border-radius: 4px; }
+.rm-seg { position: absolute; top: 0; bottom: 0; border-radius: 4px; min-width: 2px; overflow: hidden; cursor: default; }
+.rm-seg i { font-style: normal; font-size: 11px; color: #fff; padding: 0 4px; line-height: 34px; white-space: nowrap; text-shadow: 0 1px 2px #0008; }
+.rm-seg.on, .rf-row.on .rf-bar { outline: 2px solid var(--amber); outline-offset: 1px; z-index: 2; }
+.rm-stock, .rm-sw.rm-stock { background: #5b6b78; }
+.rm-code, .rm-sw.rm-code { background: #338ced; }
+.rm-high, .rm-sw.rm-high { background: #e76624; }
+.rm-sw.rm-free { background: var(--raise-2); border: 1px solid var(--line); }
+.rm-tick { position: absolute; top: 0; bottom: -18px; border-left: 1px dashed var(--muted); font-size: 11px; color: var(--muted); padding-left: 3px; display: flex; align-items: flex-end; white-space: nowrap; pointer-events: none; }
+.rm-tick.over { border-left-color: #eb6263; color: #eb6263; }
+.rm-tick:last-child { transform: translateX(-100%); border-left: none; border-right: 1px dashed var(--muted); padding: 0 3px 0 0; }
+.rm-legend { display: flex; flex-wrap: wrap; gap: 4px 14px; font-size: 12px; color: var(--muted); }
+.rm-key { display: inline-flex; align-items: center; gap: 5px; }
+.rm-sw { display: inline-block; width: 11px; height: 11px; border-radius: 3px; vertical-align: -1px; margin-right: 4px; }
+.rm-note { font-size: 12px; margin: 6px 0 0; }
+.rm-table { margin-top: 6px; font-size: 12px; }
+.rm-table table { border-collapse: collapse; margin-top: 4px; }
+.rm-table td, .rm-table th { padding: 2px 10px 2px 0; text-align: left; }
+.rm-table .num { text-align: right; font-variant-numeric: tabular-nums; }
+.rm-table tr.on td { color: var(--amber); }
+.rf-list { display: flex; flex-direction: column; gap: 3px; margin-bottom: 6px; }
+.rf-row { display: grid; grid-template-columns: minmax(120px, 230px) minmax(200px, 520px) 100px; gap: 8px; align-items: center; font-size: 12px; }
+.rf-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.rf-track { position: relative; height: 12px; }
+.rf-bar { position: absolute; top: 2px; bottom: 2px; border-radius: 4px; background: #338ced; min-width: 2px; }
+.rf-sw { background: #338ced; }
+.rf-bar.worse, .rf-sw.worse { background: #e76624; }
+.rf-bar.better, .rf-sw.better { background: #00a888; }
+.rf-stock { position: absolute; top: -2px; bottom: -2px; left: calc(50% - 1px); width: 2px; background: var(--muted); }
+.rf-axis .rf-track { display: flex; justify-content: space-between; height: auto; color: var(--muted); font-size: 11px; }
+.rf-val { font-variant-numeric: tabular-nums; }
+.rm-guess { color: var(--text); }
+/* each preview picture's name and where it runs (rjed.js bigFrame) */
+.rset-fighead { display: flex; flex-direction: column; align-items: center; justify-content: flex-end; text-align: center; max-width: 230px; min-height: 50px; margin-bottom: 6px; line-height: 1.25; }
+.rset-fighead b { font-size: 14px; color: #111; }
+.rset-fighead span { font-size: 11px; color: #333; }
+.rm-tick b { margin-right: 4px; }

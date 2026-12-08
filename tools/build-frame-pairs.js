@@ -3,8 +3,8 @@
  *   pairs.json    the jersey editors' combined frame list: each NHL 94 Genesis frame once with its NHL 95 PC frame
  *                 (docs/coverage/map_pc_frame_to_genesis.csv, "94G native"), NHL 93's frames 94 does not have
  *                 (map_g93_frame.csv, "[93G-only]": the fights), and the PC frames the cartridge never had (the backport's)
- *   backport.json the backport (pc_to_genesis_backport: the PC's poses redrawn in the cartridge's style), decoded as
- *                 native/genposes.c decode() does: pixels palette line * 16 + colour, 0 clear, base64
+ *   backport.json the backport (pc_to_genesis_backport: the PC's poses redrawn in the cartridge's style): its idx/ PNGs
+ *                 (the latest drawing; pack/ can lag), else pack/ decoded as native/genposes.c decode() does: pixels palette line * 16 + colour, 0 clear, base64
  *   x93g.ppv, x94g.ppv  ppv_banks/X93G.PPV and X94G.PPV: NHL 93's and NHL 94's own frames drawn for the PC (tag: the frame)
  * Usage: node tools/build-frame-pairs.js <EA-NHL-Tools folder> */
 'use strict';
@@ -58,7 +58,33 @@ fs.writeFileSync(path.join(OUT, 'pairs.json'), JSON.stringify({ g94, g93, pc }) 
 const B = path.join(X, 'pc_to_genesis_backport');
 const back = {};
 const s16 = (b, o) => ((b[o] << 8 | b[o + 1]) << 16) >> 16;
+/** an indexed (mode P, 8-bit) PNG's pixel values, or null: the backport's idx/ pictures are its latest drawing */
+function readIndexed(file) {
+  if (!fs.existsSync(file)) return null;
+  const b = fs.readFileSync(file); let o = 8, W = 0, H = 0, depth = 0, type = 0; const idat = [];
+  while (o < b.length) {
+    const n = b.readUInt32BE(o), t = b.toString('latin1', o + 4, o + 8), d = b.subarray(o + 8, o + 8 + n); o += 12 + n;
+    if (t === 'IHDR') { W = d.readUInt32BE(0); H = d.readUInt32BE(4); depth = d[8]; type = d[9]; if (d[12]) return null; } else if (t === 'IDAT') idat.push(d); else if (t === 'IEND') break;
+  }
+  if (type !== 3 || depth !== 8) return null;
+  const raw = require('zlib').inflateSync(Buffer.concat(idat)), px = new Uint8Array(W * H);
+  for (let y = 0, p = 0; y < H; y++) {
+    const f = raw[p++];
+    for (let x = 0; x < W; x++, p++) {
+      const a = x ? px[y * W + x - 1] : 0, u = y ? px[(y - 1) * W + x] : 0, ul = x && y ? px[(y - 1) * W + x - 1] : 0;
+      let v = raw[p];
+      if (f === 1) v += a; else if (f === 2) v += u; else if (f === 3) v += (a + u) >> 1;
+      else if (f === 4) { const q = a + u - ul, pa = Math.abs(q - a), pb = Math.abs(q - u), pc = Math.abs(q - ul); v += pa <= pb && pa <= pc ? a : pb <= pc ? u : ul; }
+      px[y * W + x] = v & 255;
+    }
+  }
+  return { W, H, px };
+}
+let fromIdx = 0;
 for (const r of csv(path.join(B, 'frame_table.csv'))) {
+  // the idx picture first (pixel = palette line * 16 + colour, as here); pack/ can lag behind it (frame 369's arm stripes)
+  const im = readIndexed(path.join(B, 'idx', 'pc_' + r.pc_frame + '_g94idx.png'));
+  if (im) { back[r.pc_frame] = [im.W, im.H, Number(r.origin_x_in_image), Number(r.origin_y_in_image), Buffer.from(im.px).toString('base64')]; fromIdx++; continue; }
   const pcs = fs.readFileSync(path.join(B, r.pieces_file)), tiles = fs.readFileSync(path.join(B, r.tiles_file));
   const n = pcs.length >> 3; if (!n) continue;
   let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9;
@@ -84,4 +110,4 @@ for (const r of csv(path.join(B, 'frame_table.csv'))) {
 }
 fs.writeFileSync(path.join(OUT, 'backport.json'), JSON.stringify(back) + '\n');
 for (const b of ['X93G', 'X94G']) fs.copyFileSync(path.join(X, 'ppv_banks', b + '.PPV'), path.join(OUT, b.toLowerCase() + '.ppv'));
-console.log('frame-pairs: %d 94G rows, %d 93G-only, %d PC-only, %d backport frames', g94.length, g93.length, pcOnly.length, Object.keys(back).length);
+console.log('frame-pairs: %d 94G rows, %d 93G-only, %d PC-only, %d backport frames (%d from idx/)', g94.length, g93.length, pcOnly.length, Object.keys(back).length, fromIdx);
