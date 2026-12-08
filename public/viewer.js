@@ -1899,7 +1899,7 @@ function renderTransport() {
   for (const mode of ['frame', 'spf', 'spa', 'image', 'audio', 'soundtest']) {
     const tab = el('mode-' + mode);
     if (!tab) continue;
-    tab.setAttribute('aria-selected', state.mode === mode ? 'true' : 'false');
+    tab.setAttribute('aria-selected', state.mode === mode && !document.querySelector('.app.is-pcedit') ? 'true' : 'false');
   }
   const noFrames = state.mode === 'audio' || !!soundPanel();
   document.querySelector('.app').classList.toggle('is-sound', !!soundPanel());
@@ -2922,6 +2922,7 @@ async function loadGame(id, keepSelection) {
   state.game = info.id;
   state.imagePackAuto = '';
   gameInfo = info;
+  document.dispatchEvent(new CustomEvent('studio:game', { detail: { id: info.id, kind: info.kind, title: info.title } }));
   NhlAudioEngine.stopAll();
   state.playing = false;
   const audioTab = el('mode-audio');

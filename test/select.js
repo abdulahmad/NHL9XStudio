@@ -19,7 +19,7 @@ const SUITES = [
   'jim-roundtrip', 'genesis-quantize', 'jim-compress', 'sjim', 'sscr', 'indexed-image', 'snes94-pals', 'snes95', 'segacd-disc', 'segacd-rips', 'frame-number', 'league', 'rom-mods', 'romleague-wasm'
 ];
 // Playwright scripts under test/browser/ that test.js runs.
-const BROWSER = ['load-errors', 'audio-list', 'sound-smoke', 'snes93-roll', 'nhl95-sequencer', 'rev-switch', 'revision-picker', 'jed', 'jed-ice', 'jed-server', 'rjed', 'league', 'jim', 'indexed-export', 'frame-numbers', 'mods'];
+const BROWSER = ['load-errors', 'audio-list', 'sound-smoke', 'snes93-roll', 'nhl95-sequencer', 'rev-switch', 'revision-picker', 'jed', 'jed-ice', 'jed-server', 'rjed', 'league', 'jim', 'indexed-export', 'frame-numbers', 'mods', 'pc-tabs'];
 const NON_SOUND = ['fingerprint-site', 'pc-jersey', 'roster-jerseys', 'pc-rink', 'pc-palette', 'pc-crests', 'jim-roundtrip', 'genesis-quantize', 'jim-compress', 'sjim', 'sscr', 'pc94-shape', 'indexed-image', 'snes94-pals', 'snes95', 'segacd-disc', 'segacd-rips', 'frame-number', 'league', 'rom-mods', 'romleague-wasm'];
 const SOUND = SUITES.filter((s) => !NON_SOUND.includes(s));
 const M68K = ['m68k-cpu', 'nhl92-68k-driver', 'nhl92-sound-chain', 'nhl9x-sound-chain', 'nhl95-sound-chain', 'nhl96-sound-chain', 'nhl92-sequencer'];
@@ -73,7 +73,8 @@ const RULES = [
   { re: /^(lib\/rom-mods\.(js|json)|lib\/rink-art\.js|public\/rink-art-loader\.js|public\/mods\.(js|css|html)|tools\/sync-rom-mods\.js|test\/rom-mods\.js|test\/browser\/mods\.js)$/, tests: ['rom-mods', 'browser:mods'], why: 'ROM mods page' },
   { re: /^(lib\/romleague(-run\.js|\.wasm(\.txt)?)|tools\/romleague-wasm\/.*|test\/romleague-wasm\.js)$/, tests: ['romleague-wasm', 'browser:league'], why: 'league maker (WebAssembly)' },
   { re: /^(lib\/league(-rules|-new|-art)?\.js|lib\/photoderive\.js|public\/(league|photo-loader)\.js|test\/photoderive\/|test\/league(-sample)?\.js)$/, tests: ['league', 'browser:league'], why: 'league editor' },
-  { re: /^public\/(jed|jed-gen|jed-tabs)\.(js|css|html)$/, tests: ['browser:jed', 'browser:jed-ice', 'browser:jed-server', 'browser:rjed', 'browser:league'], why: 'jersey editor page' },
+  { re: /^public\/(jed|jed-gen|jed-tabs)\.(js|css|html)$/, tests: ['browser:jed', 'browser:jed-ice', 'browser:jed-server', 'browser:rjed', 'browser:league', 'browser:pc-tabs'], why: 'jersey editor page' },
+  { re: /^(public\/(pc-edit-tabs|button-icons)\.js|test\/browser\/pc-tabs\.js)$/, tests: ['browser:pc-tabs', 'browser:mods', 'browser:load-errors'], why: 'PC editor tabs / button icons' },
   { re: /^(lib\/roster-jerseys\.js|public\/rjed\.js|public\/frame-pairs\/|tools\/build-frame-pairs\.js|test\/fixtures\/roster-set\/)/, tests: ['roster-jerseys', 'browser:rjed', 'browser:league'], why: 'roster set jerseys tab' },
   { re: /^public\/ice\.js$/, tests: ['browser:jed-ice'], why: 'centre ice tab' },
   { re: /^lib\/pc95\.js$/, tests: ['core', 'pc94-shape', 'pc-rink'], why: 'PC QFS/QPP catalog' },

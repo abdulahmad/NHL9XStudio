@@ -22,7 +22,7 @@ const setFiles = (season) => ['teams.csv', 'colours.csv', 'pcjerseys.csv', 'rost
 
 withBrowser('rjed', async ({ url, newPage }) => {
   const page = await newPage(1500);
-  await page.goto(url + 'jed.html');
+  await page.goto(url + 'jed.html#pc');
   await page.setInputFiles('#jed-files', [fix(PJ, 'HOMEPALS95.BIN', 'HOMEPALS.BIN'), fix(PJ, 'AWAYPALS95.BIN', 'AWAYPALS.BIN')]);
   await page.waitForSelector('#jed-team-list .item');
 

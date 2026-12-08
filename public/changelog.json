@@ -1,6 +1,15 @@
 {
   "releases": [
     {
+      "version": "1.74.0",
+      "date": "2026-12-08",
+      "changes": [
+        "NHL 94 (PC) and NHL 95 (PC) have Jerseys and Centre ice tabs (NHL 95 PC also Fight colours) beside Frame, SPF, SPA, Images and Audio: the PC editors open inside the Studio, for the game you picked. The PC jerseys header button is gone",
+        "The League editor page holds only the league tabs (Teams & players, League jerseys)",
+        "Icons on the newer buttons: League editor, ROM mods, the league's tabs (Team, Skaters, Goalies, Lines, Photos, League, Divisions, Schedule, Playoffs), Make, Cup in / out, PC → Genesis, PC / Genesis / Both, Native port / Cartridge, the ROM mods presets and buttons, Fight colours, Dropper and the sound test's Duck / Fade buttons"
+      ]
+    },
+    {
       "version": "1.73.1",
       "date": "2026-12-08",
       "changes": [

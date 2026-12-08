@@ -37,7 +37,7 @@ async function upload(page, button, file) {
 withBrowser('jed-ice', async ({ url, newPage }) => {
   const page = await newPage(1920);
   await page.setViewportSize({ width: 1920, height: 1080 });
-  await page.goto(url + 'jed.html');
+  await page.goto(url + 'jed.html#pc');
   // a server with pc95/ auto-loads it: let that finish before opening the test files
   await page.evaluate(() => window.JedShared.serverReady);
   const t0 = Buffer.alloc(64, 5), t1 = Buffer.alloc(64, 255); t1[9] = 140; // rink colour 5; home colour 140 on clear

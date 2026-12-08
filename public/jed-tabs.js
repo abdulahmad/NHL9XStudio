@@ -22,6 +22,17 @@
     if (from !== id) document.dispatchEvent(new CustomEvent('jed:tab', { detail: { from, to: id } }));
   }
   for (const [id] of TABS) $(id).addEventListener('click', () => show(id));
-  if (location.hash === '#league') $('tab-league').click();
+  // The PC tabs (PC jerseys, Centre ice, Fight colours) live under NHL 94 (PC) / NHL 95 (PC) in the Studio's main page,
+  // which shows this page inside it as jed.html?embed=1#pc&game=nhl94pc&tab=ice: no title or tab row there, its own tabs
+  // pick. Opened on its own this page is the League editor (Teams & players, League jerseys); #pc still shows the PC
+  // tabs (old links).
+  const hash = new URLSearchParams(location.hash.slice(1));
+  const embed = new URLSearchParams(location.search).get('embed') === '1';
+  const pc = embed || hash.has('pc');
+  document.body.classList.toggle('jed-embed', embed);
+  document.body.classList.toggle('jed-league-only', !pc);
+  const pick = { jerseys: 'tab-jerseys', ice: 'tab-ice', fight: 'tab-fight' }[hash.get('tab')];
+  if (pc) $(pick || 'tab-jerseys').click();
   else if (location.hash === '#league-jerseys') $('tab-rset').click();
+  else $('tab-league').click();
 }());
