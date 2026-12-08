@@ -63,6 +63,13 @@ withBrowser('league', async ({ url, newPage }) => {
   // his overall follows his ratings (worked out as the card does)
   const ovr = await page.evaluate(() => NhlLeague.overall(NhlLeague.people(JedLeague.state.L, 'players.csv', 'KRA')[0], false));
   assert.strictEqual(await page.textContent('table[data-file="players.csv"] tbody tr:first-child .lg-ovr'), String(ovr));
+  // a skin tone (skin.csv), shown in its colour
+  await page.selectOption('table[data-file="players.csv"] tbody tr:nth-child(2) select[data-skin]', '3');
+  await page.waitForFunction(() => /,3\n/.test(NhlLeague.files(JedLeague.state.L)['skin.csv'] || ''));
+  await page.selectOption('table[data-file="players.csv"] tbody tr:nth-child(4) select[data-skin]', '4');
+  await page.waitForFunction(() => NhlLeague.skinTones(JedLeague.state.L, 'KRA').length === 2);
+  assert.strictEqual(await page.inputValue('table[data-file="players.csv"] tbody tr:nth-child(2) select[data-skin]'), '3');
+  if (process.env.NHL_SKIN_SHOT) await page.screenshot({ path: process.env.NHL_SKIN_SHOT, clip: { x: 0, y: 0, width: 1500, height: 520 } });
   // Auto: the team rating from its players, then all its ratings, then every team's
   await page.click('[data-lgtab="team"]');
   await page.fill('[data-field="rating"]', '1'); await page.press('[data-field="rating"]', 'Tab');

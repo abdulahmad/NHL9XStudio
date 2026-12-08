@@ -238,6 +238,26 @@ assert.strictEqual(NL.playoffTeams(again), 18);
   assert.strictEqual(NP.FULL, 96);
 }
 
+// skin tones (skin.csv, the full game's Skin tones option): one row per player with a tone, follows renames, goes with the player
+{
+  const T = NL.open(makeLeague()), a = NL.teams(T)[0].abbr, p0 = NL.people(T, 'players.csv', a)[0];
+  assert.strictEqual(NL.toneOf(T, a, p0.name), 0);
+  NL.setTone(T, a, p0.number, p0.name, 3);
+  assert.strictEqual(NL.toneOf(T, a, p0.name), 3);
+  assert.match(NL.files(T)['skin.csv'], new RegExp('^team,number,name,tone\\n' + a + ',' + p0.number + ',' + p0.name + ',3\\n'));
+  assert.throws(() => NL.setTone(T, a, p0.number, p0.name, 9), /tone/);
+  NL.setCell(T, 'players.csv', p0._i, 'name', 'New Name');
+  assert.strictEqual(NL.toneOf(T, a, 'New Name'), 3);
+  assert.strictEqual(NL.toneOf(T, a, p0.name), 0);
+  const again = NL.open(NL.files(T));
+  assert.strictEqual(NL.toneOf(again, a, 'New Name'), 3);
+  assert.strictEqual(errors(again).length, errors(NL.open(makeLeague())).length, 'skin.csv adds no errors');
+  NL.removeRow(T, 'players.csv', p0._i);
+  assert.strictEqual(NL.skinTones(T, a).length, 0);
+  NL.setTone(T, a, '', 'Someone', 1); NL.setTone(T, a, '', 'Someone', 0);
+  assert.strictEqual(NL.skinTones(T, a).length, 0);
+}
+
 // the ROM build's rules: this is its copy (checked when NHL94Genesis is next to this checkout)
 const orig = path.join(__dirname, '..', '..', 'NHL94Genesis', 'tools', 'league', 'rules.js');
 if (fs.existsSync(orig)) {
