@@ -83,6 +83,13 @@ NL.setJersey(L, 'TB', 'home', { gen: Array(16).fill(0x0EEE) });
 NL.setJersey(L, 'TB', 'alt1', { gen: Array(16).fill(0x0222), pc: Array.from({ length: 112 }, () => [255, 0, 0]) });
 assert.strictEqual(NL.palettes(L, 'TB').find((p) => p.palette === 'home').words[3], 0x0EEE);
 assert.ok(NL.palettes(L, 'TB').some((p) => p.palette === 'alt1'));
+// a jersey's name (colours.csv name): at most 23 letters, no commas; a jersey with no colours of its own can't be named
+assert.strictEqual(NL.setJerseyTitle(L, 'TB', 'alt1', 'Hometown Remix, the long one with more'), 'Hometown Remix the long');
+assert.strictEqual(NL.jerseyTitle(L, 'TB', 'ALT1'), 'Hometown Remix the long');
+assert.match(NL.files(L)['colours.csv'], /\nTB,alt1,(0222 ){15}0222,Hometown Remix the long\n/);
+assert.throws(() => NL.setJerseyTitle(L, 'TB', 'alt2', 'x'), /no colours of its own/);
+NL.setJerseyTitle(L, 'TB', 'alt1', '');
+assert.strictEqual(NL.jerseyTitle(L, 'TB', 'alt1'), '');
 assert.match(NL.files(L)['pcjerseys.csv'], /^team,jersey,record,colours\nTB,alt1,home,FF0000 /);
 assert.deepStrictEqual(errors(L), []);
 assert.ok(RU.checkLeague(NL.files(L), { cartridge: true }).some((r) => /alternate jerseys/.test(r.text)), 'the cartridge leaves alt jerseys out');

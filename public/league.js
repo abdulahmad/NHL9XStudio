@@ -323,7 +323,7 @@
   function paneJerseys(a) {
     const pals = NL.palettes(S.L, a), pc = NL.rowsOf(S.L, 'pcjerseys.csv', a).length;
     const rgb = (w) => 'rgb(' + [w & 15, (w >> 4) & 15, (w >> 8) & 15].map((v) => Math.round(v * 255 / 14)).join(',') + ')';
-    const list = pals.map((p) => '<div class="lg-pal"><b>' + esc(p.palette) + (p.name ? ' · ' + esc(p.name) : '') + '</b><span class="lg-sws">' +
+    const list = pals.map((p) => '<div class="lg-pal"><b>' + esc(p.palette) + '</b><input data-palname="' + esc(p.palette) + '" value="' + esc(p.name) + '" maxlength="' + NL.JERSEY_NAME_MAX + '" placeholder="Name (Hometown Remix …)" spellcheck="false" title="The jersey\'s name: the ROM\'s jersey pick and the game\'s menus show it (at most ' + NL.JERSEY_NAME_MAX + ' letters)"><span class="lg-sws">' +
       p.words.map((w) => '<i style="background:' + rgb(w) + '"></i>').join('') + '</span></div>').join('');
     return '<p class="muted">colours.csv: ' + pals.length + ' palettes · pcjerseys.csv: ' + pc + ' PC jerseys. A palette not given is the art team\'s (' + esc(NL.field(S.L, a, 'art') || a) + ').</p>' +
       (list || '<p class="muted">None of its own.</p>') +
@@ -597,14 +597,20 @@
   // the PC-style jersey fallback, on the jersey editor beside the jersey it is for
   document.addEventListener('rset:jersey', (ev) => {
     const { box, team, jersey } = ev.detail;
-    if (!S.L || !/^(home|away)$/i.test(jersey)) { box.innerHTML = ''; return; }
+    if (!S.L) { box.innerHTML = ''; return; }
+    const own = NL.palettes(S.L, team).some((p) => p.palette.toLowerCase() === String(jersey).toLowerCase());
+    const named = '<label class="lg-fb"><b>Name</b><input data-rjname value="' + esc(NL.jerseyTitle(S.L, team, jersey)) + '" maxlength="' + NL.JERSEY_NAME_MAX + '" placeholder="' + (own ? 'Hometown Remix …' : 'its colours first') + '"' + (own ? '' : ' disabled') + ' spellcheck="false"></label>' +
+      '<p class="muted">' + (own ? 'colours.csv\'s name: the ROM\'s jersey pick and the game\'s menus show it (at most ' + NL.JERSEY_NAME_MAX + ' letters).' : 'It wears its art team\'s colours: edit them to give it a name.') + '</p>';
+    const nameWire = () => { const i = box.querySelector('[data-rjname]'); if (i) i.addEventListener('change', guard(async (e) => { const v = NL.setJerseyTitle(S.L, team, jersey, e.target.value); e.target.value = v; changed(false); status(team + ' ' + jersey + ': ' + (v ? 'named ' + v : 'no name')); })); };
+    if (!/^(home|away)$/i.test(jersey)) { box.innerHTML = named; nameWire(); return; }
     const base = NL.baseTemplates(S.L), choices = base.length ? base : allJerseys(), v = NL.fallback(S.L, team, jersey);
     const list = v && !choices.some((c) => c.toLowerCase() === v.toLowerCase()) ? choices.concat([v]) : choices;
-    box.innerHTML = '<b>PC-style jerseys on the cartridge</b><label class="lg-fb"><span class="muted">' + esc(team + ' ' + jersey) + ' falls back to</span>' +
+    box.innerHTML = named + '<b>PC-style jerseys on the cartridge</b><label class="lg-fb"><span class="muted">' + esc(team + ' ' + jersey) + ' falls back to</span>' +
       '<select data-rfallback><option value="">Automatic</option>' + list.map((c) => '<option' + (c.toLowerCase() === v.toLowerCase() ? ' selected' : '') + '>' + esc(c) + '</option>').join('') + '</select></label>' +
       '<p class="muted">The base template it is drawn on without the SSF2 banks (pcsprites.csv). ' + (base.length ? '' : 'No base templates set yet (League tab): every jersey is offered.') + '</p>' +
       (/^home$/i.test(jersey) && S.L.raw.has('art/logos/crest/' + team + '.png') ? '<p class="muted">Its centre ice (Cartridge) is made again in the new home colours from the team logo when you go back or save.</p>' : '');
-    box.querySelector('select').addEventListener('change', (e) => { NL.setFallback(S.L, team, jersey, e.target.value); changed(false); status(team + ' ' + jersey + ': falls back to ' + (e.target.value || 'the automatic pick')); });
+    nameWire();
+    box.querySelector('select[data-rfallback]').addEventListener('change', (e) => { NL.setFallback(S.L, team, jersey, e.target.value); changed(false); status(team + ' ' + jersey + ': falls back to ' + (e.target.value || 'the automatic pick')); });
   });
   function pushJerseys() {
     const RJ = window.JedRosterSets; if (!RJ || !S.L || !RJ.openLeague) return;
@@ -711,6 +717,7 @@
         edit(() => NL.setCell(S.L, file, Number(tr.dataset.i), el.dataset.cell, el.value.trim()), el.dataset.cell === 'number');
       } else if (el.dataset.slot) edit(() => NL.setCell(S.L, 'lines.csv', Number(el.closest('tr').dataset.i), el.dataset.slot, el.value));
       else if (el.hasAttribute('data-skin')) { const tr = el.closest('tr'); edit(() => NL.setTone(S.L, a, tr.querySelector('[data-cell=number]').value, tr.querySelector('[data-cell=name]').value, Number(el.value)), true); }
+      else if (el.dataset.palname) edit(() => { const v = NL.setJerseyTitle(S.L, a, el.dataset.palname, el.value); status(a + ' ' + el.dataset.palname + ': ' + (v ? 'named ' + v : 'no name')); pushJerseys(); });
       else if (el.hasAttribute('data-picname')) edit(() => NL.setPicture(S.L, a, el.closest('tr').dataset.num, el.value));
       else if (el.dataset.fallback) edit(() => { NL.setFallback(S.L, a, el.dataset.fallback, el.value); status(a + ' ' + el.dataset.fallback + ': falls back to ' + (el.value || 'the automatic pick')); });
       else if (el.hasAttribute('data-baseadd')) { if (el.value) edit(() => { NL.setBaseTemplate(S.L, el.value, true); status(el.value + ' is a base template'); }); }

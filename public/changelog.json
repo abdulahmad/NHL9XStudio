@@ -1,6 +1,13 @@
 {
   "releases": [
     {
+      "version": "1.73.0",
+      "date": "2026-12-08",
+      "changes": [
+        "League editor: name each jersey (Hometown Remix, Reverse Retro …): a Name field beside the jersey on League jerseys writes colours.csv's name, at most 23 letters, which the ROM's jersey pick and the game's menus show"
+      ]
+    },
+    {
       "version": "1.72.0",
       "date": "2026-12-08",
       "changes": [
