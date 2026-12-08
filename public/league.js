@@ -275,17 +275,27 @@
       .map(([d, l]) => { const u = art(d + a + '.png'); return u ? '<figure><img src="' + u + '" alt=""><figcaption>' + l + '</figcaption></figure>' : ''; }).join('');
     return '<div class="lg-form">' + rows + '</div><h3>Art <span class="muted">art/: shown where the team has its own, else its art team\'s</span></h3><div class="lg-art">' + (pics || '<p class="muted">None of its own.</p>') + '</div>';
   }
+  function toneCss(t) {
+    const x = NL.TONES.find((y) => y.tone === Number(t)) || NL.TONES[0];
+    const v = (n) => Math.round((n & 15) / 14 * 255);
+    return 'rgb(' + v(x.gen) + ',' + v(x.gen >> 4) + ',' + v(x.gen >> 8) + ')';
+  }
   function panePeople(a, file) {
     const ps = NL.people(S.L, file, a), goalie = file === 'goalies.csv';
     const ratings = goalie ? RU.GOALIE_COLS : RU.SKATER_COLS;
     const shown = ratings.filter((c) => !/^unused/.test(c));
-    const head = (goalie ? [] : ['pos']).concat(['number', 'name'], shown, goalie ? ['start'] : [], ['ovr']);
+    const head = (goalie ? [] : ['pos']).concat(['number', 'name', 'skin'], shown, goalie ? ['start'] : [], ['ovr']);
     const short = (c) => ({ off_awareness: 'OfA', def_awareness: 'DfA', shot_power: 'ShP', shot_accuracy: 'ShA', stick_handling: 'StH', pass_accuracy: 'PsA',
       shoot_or_pass: 'S/P', handed_fighting: 'H/F', aggressiveness: 'Agg', endurance: 'End', checking: 'Chk', puck_control: 'PkC', glove_hand: 'GlH',
-      stick_right: 'StR', stick_left: 'StL', glove_right: 'GlR', glove_left: 'GlL', weight: 'Wgt', agility: 'Agl', speed: 'Spd', number: '#', name: 'Name', pos: 'Pos', start: 'Start', ovr: 'Ovr' }[c] || c);
+      stick_right: 'StR', stick_left: 'StL', glove_right: 'GlR', glove_left: 'GlL', weight: 'Wgt', agility: 'Agl', speed: 'Spd', number: '#', name: 'Name', skin: 'Skin', pos: 'Pos', start: 'Start', ovr: 'Ovr' }[c] || c);
     const cell = (p, c) => {
       if (c === 'pos') return '<select data-cell="pos">' + ['F', 'C', 'LW', 'RW', 'D', 'LD', 'RD'].map((x) => '<option' + (x === p.pos ? ' selected' : '') + '>' + x + '</option>').join('') + '</select>';
       if (c === 'name') return '<input data-cell="name" value="' + esc(p.name) + '" maxlength="24" spellcheck="false">';
+      if (c === 'skin') {
+        const t = NL.toneOf(S.L, a, p.name);
+        return '<select data-skin style="background:' + toneCss(t) + ';color:' + (t === 2 || t === 3 ? '#fff' : '#000') + '" title="Skin tone for the full game\'s Skin tones option (skin.csv). Cartridge = the game\'s own skin.">' +
+          NL.TONES.map((x) => '<option value="' + x.tone + '" style="background:' + toneCss(x.tone) + ';color:' + (x.tone === 2 || x.tone === 3 ? '#fff' : '#000') + '"' + (x.tone === t ? ' selected' : '') + '>' + x.name + '</option>').join('') + '</select>';
+      }
       if (c === 'ovr') return '<output class="lg-ovr" title="His overall, as his card shows it: worked out from his ratings (and his number), as the game does">' + NL.overall(p, goalie) + '</output>';
       const max = c === 'number' ? 99 : 15;
       return '<input data-cell="' + c + '" type="number" min="' + (c === 'start' ? 1 : 0) + '" max="' + max + '" value="' + esc(p[c]) + '">';
@@ -700,6 +710,7 @@
         const tr = el.closest('tr'), file = el.closest('table').dataset.file;
         edit(() => NL.setCell(S.L, file, Number(tr.dataset.i), el.dataset.cell, el.value.trim()), el.dataset.cell === 'number');
       } else if (el.dataset.slot) edit(() => NL.setCell(S.L, 'lines.csv', Number(el.closest('tr').dataset.i), el.dataset.slot, el.value));
+      else if (el.hasAttribute('data-skin')) { const tr = el.closest('tr'); edit(() => NL.setTone(S.L, a, tr.querySelector('[data-cell=number]').value, tr.querySelector('[data-cell=name]').value, Number(el.value)), true); }
       else if (el.hasAttribute('data-picname')) edit(() => NL.setPicture(S.L, a, el.closest('tr').dataset.num, el.value));
       else if (el.dataset.fallback) edit(() => { NL.setFallback(S.L, a, el.dataset.fallback, el.value); status(a + ' ' + el.dataset.fallback + ': falls back to ' + (el.value || 'the automatic pick')); });
       else if (el.hasAttribute('data-baseadd')) { if (el.value) edit(() => { NL.setBaseTemplate(S.L, el.value, true); status(el.value + ' is a base template'); }); }

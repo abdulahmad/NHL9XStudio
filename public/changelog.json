@@ -1,6 +1,13 @@
 {
   "releases": [
     {
+      "version": "1.71.0",
+      "date": "2026-12-08",
+      "changes": [
+        "League editor: a Skin pick for every skater and goalie (Cartridge, Light tan, Medium, Brown, Dark brown, each shown in its colour), saved in skin.csv for the full game's Skin tones option; it follows the player when his name or number changes and goes when he is removed"
+      ]
+    },
+    {
       "version": "1.70.0",
       "date": "2026-12-08",
       "changes": [
