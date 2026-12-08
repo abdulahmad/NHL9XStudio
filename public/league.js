@@ -515,17 +515,66 @@
 
   // ---- the league's season: divisions, schedule, playoff draws ----
   const logoImg = (a) => { const u = art('art/logos/' + a + '.png') || art('art/logos/rgba/' + a + '.png'); return u ? '<img class="lg-mini" src="' + u + '" alt="">' : '<i class="lg-mini"></i>'; };
+  // ---- the league's format (format.ini): how its season and playoffs run ----
+  function firstRound(f) {
+    const P = f.playoffs, ini = (n) => n.replace(/[^A-Za-z]/g, '').slice(0, 1).toUpperCase() || '?';
+    if (P.seeding === 'league') return [['The league', ['1 v 16', '8 v 9', '4 v 13', '5 v 12']], ['', ['2 v 15', '7 v 10', '3 v 14', '6 v 11']]];
+    return f.conferences.map((c) => {
+      if (P.seeding === 'division' && c.divisions.length === 2) {
+        const [a, b] = c.divisions.map((d) => ini(d.name));
+        return [c.name, P.division_spots === 4 ? [a + '1 v ' + a + '4', a + '2 v ' + a + '3', b + '1 v ' + b + '4', b + '2 v ' + b + '3']
+          : [a + '1 v WC2 (or WC1)', a + '2 v ' + a + '3', b + '1 v WC1 (or WC2)', b + '2 v ' + b + '3']];
+      }
+      const w = P.division_winners_first && P.division_spots ? c.divisions.length : 0;
+      return [c.name, ['1 v 8', '2 v 7', '3 v 6', '4 v 5'].map((s, i) => s + (i < w ? ' (' + (i + 1) + ': a division winner)' : ''))];
+    });
+  }
+  function paneFormat() {
+    const L = S.L, f = NL.format(L), P = f.playoffs, R = RU.FORMAT_PRESETS;
+    const has = L.raw.has('format.ini') || NL.files(L)['format.ini'] != null;
+    const opt = (v, cur, label) => '<option value="' + esc(v) + '"' + (String(v) === String(cur) ? ' selected' : '') + '>' + esc(label || v) + '</option>';
+    const row = (label, html, note) => '<div class="lg-frow"><label>' + label + '</label><span>' + html + (note ? ' <span class="muted">' + note + '</span>' : '') + '</span></div>';
+    const confs = f.conferences.map((c, ci) => '<div class="lg-fconf"><div class="lg-fconfhead"><input data-confname="' + ci + '" value="' + esc(c.name) + '" maxlength="20">' +
+      (f.conferences.length > 1 ? '<button type="button" class="ghost-btn" data-delconf="' + ci + '" title="Remove this conference">×</button>' : '') + '</div>' +
+      c.divisions.map((d, di) => '<div class="lg-fdiv"><input data-divname="' + ci + ':' + di + '" value="' + esc(d.name) + '" maxlength="14"><span class="muted">' + d.teams.length + ' team' + (d.teams.length === 1 ? '' : 's') + '</span>' +
+        (c.divisions.length > 1 ? '<button type="button" class="ghost-btn" data-deldiv="' + ci + ':' + di + '" title="Remove this division (its teams are then in none)">×</button>' : '') + '</div>').join('') +
+      (c.divisions.length < RU.FORMAT_LIMITS.divisionsPerConference ? '<button type="button" class="ghost-btn lg-fadd" data-adddiv="' + ci + '">+ division</button>' : '') + '</div>').join('');
+    const fr = firstRound(f);
+    return '<p class="muted">format.ini: how the season and the playoffs run, in the season on the real cartridge (ROM), the native port and online seasons. ' +
+      'Each team\'s division is set on the Divisions tab. ' + (has ? '' : 'This league has no format.ini yet: what is shown is what a season plays without one (today\'s NHL). Any change writes one.') + '</p>' +
+      '<div class="lg-btns"><label>Start from <select data-fmtpreset><option value="">A preset…</option>' + R.map((p) => opt(p.id, '', p.name)).join('') + '</select></label>' +
+      (has ? '<button type="button" class="ghost-btn" data-fmtdrop>Remove format.ini</button>' : '') + '</div>' +
+      '<h3 class="lg-fh">Regular season</h3>' +
+      row('Teams in the season', '<b>' + NL.seasonTeams(L).length + '</b>', 'the cup teams: Cup in / out on the team list') +
+      row('Games per team', '<input type="number" min="1" max="120" data-fmt="games" value="' + (f.games || 82) + '">', 'the schedule maker aims for this') +
+      row('Tied after overtime', '<select data-fmt="overtime" disabled>' + opt('tie', 'tie', 'A tie, a point each') + '</select>', 'the OT loss point and the shootout are a later step') +
+      '<h3 class="lg-fh">Conferences and divisions</h3><div class="lg-fconfs">' + confs +
+      (f.conferences.length < RU.FORMAT_LIMITS.conferences ? '<button type="button" class="ghost-btn lg-fadd" data-addconf>+ conference</button>' : '') + '</div>' +
+      '<h3 class="lg-fh">Playoffs</h3>' +
+      row('Teams in', '<b>16</b>', 'the bracket\'s') +
+      row('Who gets in', '<select data-fmt="seeding">' + opt('conference', P.seeding, 'The top 8 of each conference') + opt('division', P.seeding, 'Each division\'s top teams, wild cards to 8 a conference (division brackets)') + opt('league', P.seeding, 'The top 16 of the league') + '</select>') +
+      (P.seeding === 'league' ? '' : row('Sure places a division', '<input type="number" min="0" max="8" data-fmt="division_spots" value="' + P.division_spots + '">',
+        P.seeding === 'division' ? '3: two wild cards a conference (today); 4: none (1981-93)' : 'its top N are in; the rest of the 8 by points')) +
+      (P.seeding === 'conference' ? row('Seeding', '<label><input type="checkbox" data-fmt="division_winners_first"' + (P.division_winners_first ? ' checked' : '') + '> Division winners take the top seeds</label>') : '') +
+      row('After each round', '<select data-fmt="bracket"' + (P.seeding === 'division' ? ' disabled' : '') + '>' + opt('reseed', P.bracket, 'Re-seed: the best left plays the worst left') + opt('fixed', P.bracket, 'A fixed bracket') + '</select>') +
+      row('Series (rounds 1-4)', P.series.map((n, i) => '<select data-fmtseries="' + i + '">' + [1, 3, 5, 7].map((k) => opt(k, n, 'best of ' + k)).join('') + '</select>').join(' '), 'the season\'s "best of 1" option still plays single games') +
+      '<h3 class="lg-fh">First round, how it is drawn</h3><div class="lg-fbracket">' +
+      fr.map(([c, l]) => '<div><b>' + esc(c) + '</b>' + l.map((x) => '<div class="mono">' + esc(x) + '</div>').join('') + '</div>').join('') + '</div>';
+  }
   function paneDivisions() {
-    const L = S.L, ts = NL.seasonTeams(L), byDiv = new Map(NL.DIVISIONS.map((d) => [d, []])), none = [];
+    const L = S.L, f = NL.format(L), ts = NL.seasonTeams(L), names = NL.divisionNames(L), byDiv = new Map(names.map((d) => [d, []])), none = [];
     for (const t of ts) { const d = NL.division(L, t.abbr); (byDiv.get(d) || none).push(t); }
-    const sel = (a, d) => '<select data-div="' + esc(a) + '"><option value="">—</option>' + NL.DIVISIONS.map((x) => '<option' + (x === d ? ' selected' : '') + '>' + x + '</option>').join('') + '</select>';
-    const box = (d) => { const list = byDiv.get(d); return '<div class="lg-divbox' + (list.length === 8 ? '' : ' off') + '"><h3>' + d + ' <span class="muted">' + list.length + ' of 8</span></h3>' +
+    const sel = (a, d) => '<select data-div="' + esc(a) + '"><option value="">—</option>' + names.map((x) => '<option' + (x === d ? ' selected' : '') + '>' + esc(x) + '</option>').join('') + '</select>';
+    const max = RU.FORMAT_LIMITS.divisionTeams;
+    const box = (d) => { const list = byDiv.get(d) || []; return '<div class="lg-divbox' + (list.length && list.length <= max ? '' : ' off') + '"><h3>' + esc(d) + ' <span class="muted">' + list.length + ' (at most ' + max + ')</span></h3>' +
       list.map((t) => '<div class="lg-divrow">' + logoImg(t.abbr) + '<b class="mono">' + esc(t.abbr) + '</b><span>' + esc(NL.field(L, t.abbr, 'city')) + '</span>' + sel(t.abbr, d) + '</div>').join('') + '</div>'; };
     const has = !NL.table(L, 'divisions.csv').missing || L.raw.has('divisions.csv');
-    return '<p class="muted">divisions.csv: the season\'s standings, for the first 32 teams (the cup teams). Pacific and Central are the West, Atlantic and Metropolitan the East. ' +
+    const confs = f.conferences.map((c) => ({ name: c.name, divs: c.divisions.map((d) => d.name) }));
+    if (!confs.length) confs.push({ name: '', divs: names });
+    return '<p class="muted">divisions.csv: each team\'s division, for the ' + ts.length + ' teams in the season (the cup teams). The conferences and division names are on the Format tab. ' +
       (has ? '' : 'This league has none yet: without it a season uses the game\'s own.') + '</p>' +
       '<div class="lg-btns"><button type="button" class="ghost-btn" data-divfill>Make from the conferences</button>' + (has ? '<button type="button" class="ghost-btn" data-divdrop>Remove divisions.csv</button>' : '') + '</div>' +
-      '<div class="lg-conf"><h3>West</h3><h3>East</h3>' + box('Pacific') + box('Atlantic') + box('Central') + box('Metropolitan') + '</div>' +
+      '<div class="lg-conf" style="grid-template-columns: repeat(' + confs.length + ', 1fr)">' + confs.map((c) => '<div><h3>' + esc(c.name) + '</h3>' + c.divs.map(box).join('') + '</div>').join('') + '</div>' +
       (none.length ? '<h3>In no division <span class="muted">' + none.length + '</span></h3><div class="lg-divbox off">' + none.map((t) => '<div class="lg-divrow">' + logoImg(t.abbr) + '<b class="mono">' + esc(t.abbr) + '</b><span>' + esc(NL.field(L, t.abbr, 'city')) + '</span>' + sel(t.abbr, '') + '</div>').join('') + '</div>' : '');
   }
   function paneSchedule() {
@@ -542,10 +591,10 @@
       return '<tr data-i="' + g._i + '"><td class="mono">' + esc(d) + '</td><td>' + logoImg(g.away) + esc(g.away) + '</td><td class="muted">at</td><td>' + logoImg(g.home) + esc(g.home) + '</td><td><button type="button" class="ghost-btn" data-delgame title="Remove this game">×</button></td></tr>'; }).join('');
     return '<div class="lg-sched-head"><p>' + (st.games ? '<b>' + st.games + ' games</b>, ' + esc(st.first) + ' to ' + esc(st.last) + ' (' + st.span + ' days). A cartridge has room for 255 days and 4096 bytes: this takes ' + st.bytes + '.' : 'No schedule: a season plays the game\'s own.') + '</p>' +
       '<form class="lg-gen" data-genform><b>Make a season</b> <label>from <input type="date" name="start" value="' + year + '-10-07"></label> <label>to <input type="date" name="end" value="' + (+year + 1) + '-04-15"></label>' +
-      ' <label title="Games against each team of its own division">division ×<input type="number" name="div" min="0" max="8" value="4"></label> <label title="Against each team of the conference\'s other division">conference ×<input type="number" name="conf" min="0" max="8" value="3"></label> <label title="Against each team of the other conference">other ×<input type="number" name="other" min="0" max="8" value="2"></label>' +
+      ' <label title="Games each team plays (the Format tab\'s)">games <input type="number" name="games" min="1" max="120" value="' + (NL.format(L).games || 82) + '"></label>' +
       ' <label title="Another number makes another order of the same games">seed <input type="number" name="seed" value="94"></label> <button type="submit" class="ghost-btn">Make</button>' +
       (st.games ? ' <button type="button" class="ghost-btn" data-scheddrop>Remove schedule</button>' : '') + '</form>' +
-      '<p class="muted">Division ×4, conference ×3, other ×2 is today\'s NHL: 84 games each for 32 teams in 4 divisions of 8. Home and away come out even. No team plays two days running where the dates allow.</p></div>' +
+      '<p class="muted">Each team plays its own division most, then its conference, then the rest, to the games asked (' + (() => { const m = NL.meetingsFor(L, NL.format(L).games || 82); return 'about ' + m.div + ' times a division rival, ' + m.conf + ' a conference team, ' + m.other + ' the others'; })() + '; extra games fill the gap). Home and away come out even. No team plays two days running where the dates allow.</p></div>' +
       (st.games ? '<div class="lg-counts">' + counts.map((c) => '<span class="' + (c.n === most ? '' : 'lg-bad2') + '" title="' + c.h + ' home, ' + c.w + ' away">' + esc(c.a) + ' ' + c.n + '</span>').join('') + '</div>' : '') +
       '<div class="lg-btns lg-addgame"><label>Show <select data-schedfilter>' + opts(f, true) + '</select></label>' +
       '<span class="rset-sep"></span><input type="date" data-gdate value="' + esc(S.gdate || st.last || year + '-10-07') + '"><select data-gaway>' + opts(S.gaway || (ts[0] || {}).abbr) + '</select> at <select data-ghome>' + opts(S.ghome || (ts[1] || {}).abbr) + '</select><button type="button" class="ghost-btn" data-addgame>Add game</button></div>' +
@@ -572,12 +621,12 @@
     const box = $('lg-pane');
     if (!S.L) return;
     const a = S.team;
-    const leagueWide = ['league', 'divisions', 'schedule', 'playoffs', 'pcs'].includes(S.sub);
+    const leagueWide = ['league', 'format', 'divisions', 'schedule', 'playoffs', 'pcs'].includes(S.sub);
     if (S.sub === 'pcs') { window.NhlPcsPicker.render(box, pcsCtx); return; }
     if (!a && !leagueWide) { box.innerHTML = '<p class="lg-empty">No team selected.</p>'; return; }
     const head = leagueWide ? '' : '<h2>' + esc(a) + ' <span class="muted">' + esc(NL.field(S.L, a, 'city')) + ' ' + esc(NL.field(S.L, a, 'nickname')) + '</span></h2>';
     box.innerHTML = head + ({ team: paneTeam, players: (x) => panePeople(x, 'players.csv'), goalies: (x) => panePeople(x, 'goalies.csv'),
-      lines: paneLines, jerseys: paneJerseys, photos: panePhotos, ice: paneIce, league: paneLeague, divisions: paneDivisions, schedule: paneSchedule, playoffs: panePlayoffs })[S.sub](a);
+      lines: paneLines, jerseys: paneJerseys, photos: panePhotos, ice: paneIce, league: paneLeague, format: paneFormat, divisions: paneDivisions, schedule: paneSchedule, playoffs: panePlayoffs })[S.sub](a);
   }
 
   // ---- rules ----
@@ -673,6 +722,21 @@
   }
 
   // ---- wiring ----
+  /** a preset's format: its names, games and playoffs; the teams keep their places by division order (the first division's
+   * teams in the new first one ...) when the counts match, else they are made again from the conferences */
+  function fmtPreset(id) {
+    const p = RU.FORMAT_PRESETS.find((x) => x.id === id);
+    if (!window.confirm('Start from ' + p.name + '? ' + p.about + ' Its conference and division names replace this league\'s.')) { renderPane(); return; }
+    edit(() => {
+      const old = NL.format(S.L), f = NL.presetFormat(id);
+      const a = old.conferences.flatMap((c) => c.divisions), b = f.conferences.flatMap((c) => c.divisions), renamed = {};
+      const same = a.length === b.length && old.conferences.length === f.conferences.length && old.conferences.every((c, i) => c.divisions.length === f.conferences[i].divisions.length);
+      if (same) a.forEach((d, i) => { renamed[d.name] = b[i].name; });
+      NL.setFormat(S.L, f, { renamed });
+      if (!same) NL.divisionsFromConferences(S.L);
+      status(p.name + ': ' + p.about + (same ? '' : ' Divisions made again from the conferences: check them on the Divisions tab.'));
+    });
+  }
   function wire() {
     $('lg-open').addEventListener('click', guard(async () => {
       if (S.L && S.dirty && !confirmLeave()) return;
@@ -768,6 +832,22 @@
       else if (el.hasAttribute('data-picname')) edit(() => NL.setPicture(S.L, a, el.closest('tr').dataset.num, el.value));
       else if (el.dataset.fallback) edit(() => { NL.setFallback(S.L, a, el.dataset.fallback, el.value); status(a + ' ' + el.dataset.fallback + ': falls back to ' + (el.value || 'the automatic pick')); });
       else if (el.dataset.div) edit(() => NL.setDivision(S.L, el.dataset.div, el.value));
+      else if (el.hasAttribute('data-fmtpreset')) { if (el.value) fmtPreset(el.value); }
+      else if (el.dataset.fmt || el.dataset.fmtseries != null || el.dataset.confname != null || el.dataset.divname != null) edit(() => {
+        const f = NL.format(S.L), renamed = {};
+        if (el.dataset.fmt === 'games') f.games = Math.max(1, Math.min(120, +el.value || 82));
+        else if (el.dataset.fmt === 'division_spots') f.playoffs.division_spots = Math.max(0, Math.min(8, +el.value || 0));
+        else if (el.dataset.fmt === 'division_winners_first') f.playoffs.division_winners_first = el.checked;
+        else if (el.dataset.fmt === 'seeding') { f.playoffs.seeding = el.value; if (el.value === 'division') { f.playoffs.bracket = 'fixed'; if (f.playoffs.division_spots < 3) f.playoffs.division_spots = 3; } }
+        else if (el.dataset.fmt) f.playoffs[el.dataset.fmt] = el.value;
+        else if (el.dataset.fmtseries != null) f.playoffs.series[+el.dataset.fmtseries] = +el.value;
+        else if (el.dataset.confname != null) { const v = el.value.trim(); if (!v) throw new Error('A conference needs a name'); f.conferences[+el.dataset.confname].name = v; }
+        else { const [ci, di] = el.dataset.divname.split(':').map(Number), d = f.conferences[ci].divisions[di], v = el.value.trim();
+          if (!v) throw new Error('A division needs a name');
+          if (f.conferences.some((c) => c.divisions.some((x) => x !== d && x.name.toLowerCase() === v.toLowerCase()))) throw new Error('There is a ' + v + ' division already');
+          renamed[d.name] = v; d.name = v; }
+        NL.setFormat(S.L, f, { renamed });
+      });
       else if (el.hasAttribute('data-schedfilter')) { S.schedFilter = el.value; S.schedMore = false; renderPane(); }
       else if (el.dataset.draw) edit(() => { const ds = NL.draws(S.L); ds[+el.dataset.draw][+el.dataset.k] = el.value; NL.setDraws(S.L, ds); });
       else if (el.hasAttribute('data-gdate')) S.gdate = el.value;
@@ -811,7 +891,12 @@
         }
         NL.setCell(S.L, 'lines.csv', t.rows.length - 1, 'team', S.team);
       });
-      else if (b.hasAttribute('data-divfill')) edit(() => { NL.divisionsFromConferences(S.L); status('Divisions made: the West\'s teams, then the East\'s, in the teams\' order, cut into four. Move teams with the menus.'); });
+      else if (b.dataset.adddiv != null) edit(() => { const f = NL.format(S.L), c = f.conferences[+b.dataset.adddiv]; let n = c.divisions.length + 1, nm; do nm = 'Division ' + n++; while (f.conferences.some((x) => x.divisions.some((d) => d.name === nm))); c.divisions.push({ name: nm, teams: [] }); NL.setFormat(S.L, f); status(nm + ' added: put teams in it on the Divisions tab'); });
+      else if (b.dataset.deldiv != null) edit(() => { const f = NL.format(S.L), [ci, di] = b.dataset.deldiv.split(':').map(Number), d = f.conferences[ci].divisions.splice(di, 1)[0]; NL.setFormat(S.L, f); status(d.name + ' removed' + (d.teams.length ? ': ' + d.teams.join(' ') + ' in no division now' : '')); });
+      else if (b.hasAttribute('data-addconf')) edit(() => { const f = NL.format(S.L); f.conferences.push({ name: 'Conference ' + (f.conferences.length + 1), divisions: [{ name: 'Division ' + (f.conferences.flatMap((c) => c.divisions).length + 1), teams: [] }] }); NL.setFormat(S.L, f); });
+      else if (b.dataset.delconf != null) edit(() => { const f = NL.format(S.L), c = f.conferences.splice(+b.dataset.delconf, 1)[0]; if (f.conferences.length === 1 && f.playoffs.seeding !== 'league') f.playoffs.seeding = 'league'; NL.setFormat(S.L, f); status(c.name + ' removed'); });
+      else if (b.hasAttribute('data-fmtdrop')) { if (window.confirm('Remove format.ini? A season then plays today\'s NHL playoffs with divisions.csv\'s divisions.')) edit(() => NL.dropFile(S.L, 'format.ini')); }
+      else if (b.hasAttribute('data-divfill')) edit(() => { NL.divisionsFromConferences(S.L); status('Divisions made: each conference\'s teams in the teams\' order, cut into its divisions. Move teams with the menus.'); });
       else if (b.hasAttribute('data-divdrop')) { if (window.confirm('Remove divisions.csv? A season then uses the game\'s own divisions.')) edit(() => NL.dropFile(S.L, 'divisions.csv')); }
       else if (b.hasAttribute('data-scheddrop')) { if (window.confirm('Remove the whole schedule?')) edit(() => NL.dropFile(S.L, 'schedule.csv')); }
       else if (b.hasAttribute('data-delgame')) edit(() => NL.removeRow(S.L, 'schedule.csv', Number(tr.dataset.i)));
@@ -841,7 +926,7 @@
         const day = (s2) => Date.UTC(+s2.slice(0, 4), +s2.slice(5, 7) - 1, +s2.slice(8, 10)) / 864e5;
         const days = day(v('end')) - day(v('start')) + 1;
         if (!(days > 20)) throw new Error('The season needs more days');
-        const r = NL.makeSchedule(S.L, { start: v('start'), days, div: +v('div'), conf: +v('conf'), other: +v('other'), seed: +v('seed') || 94 });
+        const r = NL.makeSchedule(S.L, { start: v('start'), days, games: +v('games') || 82, seed: +v('seed') || 94 });
         status(r.games + ' games over ' + r.days + ' days made into schedule.csv');
       });
     });
