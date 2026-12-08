@@ -41,4 +41,11 @@ assert.deepStrictEqual(cart[0x8B], [0, 0, 0], 'the eyes are black on the cartrid
 assert.deepStrictEqual(cart[0x85], R.genRgb(R.genOf([216, 180, 144])), 'skin rounded half up to the 3-bit levels');
 assert.deepStrictEqual(cart[0x90], R.genRgb(R.genOf([0, 24, 202])), 'a jersey colour: its nearest Genesis colour');
 assert.deepStrictEqual(cart[0x1C], cart[0x08], 'the boot\'s dark blue is the boot slot');
+// a league's saved ROM presets (rosters.ini rom_preset_<id>) and its default set-up (rom_mods / rom_size / rom_settings)
+const ini = 'name = X\nrom_preset = lg:big\nrom_mods = season fight\nrom_size = 10\nrom_settings = FIGHT_STYLE=hybrid\nrom_preset_big = Big one | 10 | season fight organ | FIGHT_STYLE=92\n';
+assert.deepStrictEqual(M.leaguePresets(ini), [{ id: 'big', title: 'Big one', mb: 10, mods: ['season', 'fight', 'organ'], settings: { FIGHT_STYLE: '92' } }]);
+assert.deepStrictEqual(M.leagueDefault(ini), { preset: 'lg:big', mods: ['season', 'fight'], mb: 10, settings: { FIGHT_STYLE: 'hybrid' } });
+assert.strictEqual(M.leaguePreset({ title: 'A|B', mb: 4, mods: ['x'], settings: { K: '' } }), 'A/B | 4 | x | ');
+assert.strictEqual(M.presetId('Option B (10 MB)!'), 'option_b_10_mb');
+assert.strictEqual(M.leagueDefault('name = X\n'), null);
 console.log('rom-map: ok');

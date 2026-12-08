@@ -35,6 +35,12 @@
     const L = CTX && CTX.L(); if (!L) return;
     CTX.NL.setIni(L, 'rom_preset', r.preset); CTX.NL.setIni(L, 'rom_mods', r.mods.join(' ')); CTX.NL.setIni(L, 'rom_size', String(r.mb));
   }
+  /** the league's saved ROM presets (lib/rom-mods.js leaguePresets: rosters.ini rom_preset_<id>) */
+  function leagueSaved(ctx) {
+    const t = ctx && ctx.files ? ctx.files()['rosters.ini'] : '';
+    const text = t == null ? '' : typeof t === 'string' ? t : new TextDecoder('latin1').decode(t);
+    return window.NhlRomMods && window.NhlRomMods.leaguePresets ? window.NhlRomMods.leaguePresets(text) : [];
+  }
   /** the ROM mods list's measured sizes (mod.json cost) for the mods pcs-room.js has no number for */
   const modSizes = () => Object.fromEntries((CTX ? CTX.romMods() : []).filter((m) => m.cost).map((m) => [m.name, { code: (m.cost.lowBytes || 0) + (m.cost.codeBytes || 0), high: m.cost.highBytes || 0 }]));
   // sections and mod groups folded or open, as last left
@@ -155,7 +161,8 @@
     const room = R.room({ mods: r.mods, jerseys: P.js.length, teams, mb: r.mb, sizes: modSizes() });
     if (!P.loaded) loadPlan(ctx, room);
     const presets = [['optionB', 'PC sprites build (option B)', R.OPTION_B], ['pcsonly', 'PC-style jerseys only', ['pcsprites']]]
-      .concat((ctx.romPresets ? ctx.romPresets() : []).map((p) => [p.name, p.title, p.mods.concat(['pcsprites'])])).concat([['custom', 'Custom', null]]);
+      .concat((ctx.romPresets ? ctx.romPresets() : []).map((p) => [p.name, p.title, p.mods.concat(['pcsprites'])]))
+      .concat(leagueSaved(ctx).map((p) => ['lg:' + p.id, 'League: ' + p.title, p.mods, p.mb])).concat([['custom', 'Custom', null]]);
     const listed = ctx.romMods().filter((m) => !m.hidden || R.PCS_MODS.some(([n]) => n === m.name));
     const allMods = listed.concat(R.PCS_MODS.filter(([n]) => !listed.some((m) => m.name === n)).map(([name, title]) => ({ name, title })));
     const G = window.NhlRomMods && window.NhlRomMods.grouped ? window.NhlRomMods.grouped(allMods, ctx.romData ? ctx.romData() : null) : [{ id: 'all', title: 'Mods', mods: allMods }];
@@ -180,6 +187,11 @@
       '<label>ROM size <select data-pcs-mb>' + R.ROM_SIZES.map((s) => '<option value="' + s.mb + '"' + (s.mb === r.mb ? ' selected' : '') + '>' + s.mb + ' MB' + (s.banks ? ' (SSF2, ' + s.banks + ' banks)' : ' (plain cartridge)') + '</option>').join('') + '</select></label>' +
       '<span class="pcs-big"><b>' + room.base + '</b> base + <b>' + room.ssf2 + '</b> SSF2 templates</span></div>' +
       (r.inLeague ? '' : '<p class="muted"><b>Not in the league yet:</b> this is the last ROM set-up used here. <button type="button" class="ghost-btn" data-pcs-roomkeep>Keep it in the league</button></p>') +
+      // (the league's own presets: rosters.ini rom_preset_<id>; the set-up shown is the league's default, rom_mods / rom_size)
+      '<div class="pcs-presets"><span class="muted">' + (leagueSaved(ctx).length ? leagueSaved(ctx).length + ' preset' + (leagueSaved(ctx).length > 1 ? 's' : '') + ' saved in this league; the set-up shown is its default.' : 'Save this set-up as one of the league\'s presets; the set-up shown is the league\'s default.') + '</span>' +
+      '<input type="text" data-pcs-psname placeholder="Preset name" size="18" maxlength="40" value="' + esc(String(r.preset).startsWith('lg:') ? ((leagueSaved(ctx).find((p) => 'lg:' + p.id === r.preset) || {}).title || '') : '') + '">' +
+      '<button type="button" class="ghost-btn" data-pcs-pssave>Save as a league preset</button>' +
+      (String(r.preset).startsWith('lg:') ? '<button type="button" class="ghost-btn" data-pcs-psdel>Delete this preset</button>' : '') + '</div>' +
       romMapHtml(ctx, r.mods) + (room.ssf2 ? '<p class="muted rm-note">Past these 4 MB: ' + room.ssf2 + ' SSF2 banks of 512 KB, one template each (' + r.mb + ' MB in all).</p>' : '') +
       '<div class="pcs-groups">' + groupsHtml + '</div>' +
       '<p class="muted">' + r.mods.length + ' mods: ' + esc(r.mods.join(', ')) + '. Recommended picks: Abdul\'s list is still to come; the marks are the mods\' own.</p>' +
@@ -215,6 +227,7 @@
       '<div class="pcs-list">' + (list.length ? list.map((j) => rowHtml(P.tier, j)).join('') : '<p class="muted">None: every jersey here has its own template or a close one.</p>') + '</div>');
     h += '<div class="lg-btns">' + (P.fromFiles ? '<span class="muted">Saved in the league (pcsprites-templates.csv, pcsprites.csv).</span>' : '<button type="button" class="ghost-btn" data-pcs-keep>Keep this plan in the league</button><span class="muted">Not in the league\'s files yet: this is the automatic plan.</span>') + '</div>';
     box.innerHTML = h;
+    if (window.NhlRomMap) box.querySelectorAll('.pcs-map').forEach((el) => NhlRomMap.fit(el));
     box.querySelectorAll('canvas[data-look]').forEach((cv) => { const [j, t] = cv.dataset.look.split(':'); drawLook(cv, lookOf(Number(j), t === '' ? null : Number(t))); });
     wire(box, ctx, presets);
   }
@@ -242,8 +255,16 @@
     const rk = box.querySelector('[data-pcs-roomkeep]'); if (rk) rk.addEventListener('click', () => { saveRoom(roomSet()); ctx.changed(); again(); });
     const fit = () => { const rm = room(); P.base = P.base.slice(0, rm.base); P.ssf2 = P.ssf2.slice(0, rm.ssf2); if (P.ssf2.length < rm.ssf2) P.ssf2 = P.ssf2.concat(F.greedy(P.E, P.base.concat(P.ssf2), rm.ssf2 - P.ssf2.length, cols())); };
     box.querySelector('[data-pcs-preset]').addEventListener('change', (e) => {
-      const r = roomSet(); r.preset = e.target.value; const p = presets.find((x) => x[0] === r.preset); if (p && p[2]) r.mods = [...new Set(p[2])]; saveRoom(r); fit(); keep();
+      const r = roomSet(); r.preset = e.target.value; const p = presets.find((x) => x[0] === r.preset); if (p && p[2]) r.mods = [...new Set(p[2])]; if (p && p[3]) r.mb = p[3]; saveRoom(r); fit(); keep();
     });
+    box.querySelector('[data-pcs-pssave]').addEventListener('click', () => {
+      const name = box.querySelector('[data-pcs-psname]').value.trim(); if (!name) { box.querySelector('[data-pcs-psname]').focus(); return; }
+      const r = roomSet(), id = window.NhlRomMods.presetId(name);
+      ctx.NL.setIni(ctx.L(), 'rom_preset_' + id, window.NhlRomMods.leaguePreset({ title: name, mb: r.mb, mods: r.mods }));
+      r.preset = 'lg:' + id; saveRoom(r); ctx.changed(); again();
+    });
+    const del = box.querySelector('[data-pcs-psdel]');
+    if (del) del.addEventListener('click', () => { const r = roomSet(); ctx.NL.setIni(ctx.L(), 'rom_preset_' + r.preset.slice(3), ''); r.preset = 'custom'; saveRoom(r); ctx.changed(); again(); });
     box.querySelector('[data-pcs-mb]').addEventListener('change', (e) => { const r = roomSet(); r.mb = Number(e.target.value); saveRoom(r); fit(); keep(); });
     box.querySelectorAll('[data-pcs-mod]').forEach((c) => c.addEventListener('change', () => {
       const r = roomSet(); r.preset = 'custom'; r.mods = [...box.querySelectorAll('[data-pcs-mod]')].filter((x) => x.checked).map((x) => x.dataset.pcsMod); saveRoom(r); fit(); keep();
