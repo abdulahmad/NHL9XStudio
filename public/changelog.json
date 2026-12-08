@@ -1,6 +1,13 @@
 {
   "releases": [
     {
+      "version": "1.70.0",
+      "date": "2026-12-08",
+      "changes": [
+        "League editor: New from, Another ROM… opens a ROM the ROM mods build made with a league as that league again: teams, players, lines, colours, logos, banners, centre ice and photos from the ROM, and the league's own files word for word when the build kept them (on by default). Each part is versioned, so newer tools keep opening older builds"
+      ]
+    },
+    {
       "version": "1.69.0",
       "date": "2026-12-07",
       "changes": [
