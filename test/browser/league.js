@@ -119,6 +119,12 @@ withBrowser('league', async ({ url, newPage }) => {
   await page.evaluate(() => { const T = JedRosterSets.state; T.entry = T.entries.find((x) => /TB away/.test(x.id)).id; document.querySelector('#rset-list [data-id="' + T.entry + '"]').click(); });
   await page.selectOption('#rset-league-extra [data-rfallback]', 'TA home');
   await page.waitForFunction(() => /TB,away,TA home/.test(NhlLeague.files(JedLeague.state.L)['pcsprites.csv'] || ''));
+  // the jersey's name (colours.csv name: the ROM's jersey pick shows it), at most 23 letters
+  await page.fill('#rset-league-extra [data-rjname]', 'Hometown Remix, Reverse Retro');
+  await page.press('#rset-league-extra [data-rjname]', 'Tab');
+  await page.waitForFunction(() => /\nTB,away,[0-9A-F ]+,Hometown Remix Reverse\n/.test(NhlLeague.files(JedLeague.state.L)['colours.csv']));
+  assert.match(await page.textContent('#jed-status'), /TB away: named Hometown Remix Reverse/);
+  if (process.env.NHL_LEAGUE_SHOT3) await page.screenshot({ path: process.env.NHL_LEAGUE_SHOT3 });
   // PC -> Genesis for every jersey: one click, then back to the league
   await page.click('#rset-pc2gen-all');
   assert.match(await page.textContent('#jed-status'), /jerseys: Genesis colours made from the PC ones|No jersey has both/);

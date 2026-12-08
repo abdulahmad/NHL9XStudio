@@ -238,6 +238,7 @@
 .lg-rowbtns .ghost-btn { padding: 0 6px; font-size: 12px; }
 .lg-pal { display: flex; align-items: center; gap: 8px; margin: 3px 0; font-size: 12px; }
 .lg-pal b { width: 9em; font-weight: 600; }
+.lg-pal input { width: 15em; background: var(--raise-2); border: 1px solid var(--line); border-radius: 6px; padding: 2px 6px; color: inherit; font: inherit; }
 .lg-sws { display: inline-grid; grid-template-columns: repeat(16, 16px); gap: 1px; }
 .lg-sws i { width: 16px; height: 16px; border: 1px solid #000; }
 .lg-report { flex: 1 1 auto !important; min-height: 0; overflow: auto; font-size: 12px; }
@@ -309,3 +310,4 @@ i.lg-mini { background: var(--raise-2); }
 .rset-league-extra { border: 1px solid var(--line, #333); border-radius: 8px; padding: 8px 10px; margin: 8px 0; }
 .rset-league-extra p { margin: 4px 0; }
 .rset-league-extra select { background: var(--raise-2); border: 1px solid var(--line); border-radius: 6px; padding: 2px 4px; font-size: 13px; color: inherit; max-width: 14em; }
+#rset-league-extra [data-rjname] { width: 100%; box-sizing: border-box; background: var(--raise-2); border: 1px solid var(--line); border-radius: 6px; padding: 3px 6px; color: inherit; font: inherit; }
