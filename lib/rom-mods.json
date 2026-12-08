@@ -10,7 +10,31 @@
    ],
    "conflicts": [
     "expansion"
-   ]
+   ],
+   "cost": {
+    "lowBytes": 0,
+    "codeBytes": 50848,
+    "highBytes": 0,
+    "frames": 18000,
+    "seeds": [
+     1,
+     3,
+     7
+    ],
+    "measured": "2026-12-08",
+    "commit": "cf1786a",
+    "missedPct": [
+     9.2,
+     10.9,
+     9.8
+    ],
+    "missedStockPct": [
+     6.7,
+     6.7,
+     5.7
+    ],
+    "lines": 16.4
+   }
   },
   {
    "name": "bench-floor",
@@ -18,7 +42,31 @@
    "about": "The floors of the benches, the gap between them, the penalty boxes and the timekeeper's stall in a near-black grey instead of clear (the cartridge lets the ice colour show there). One colour, the dark grey every team palette has, so it holds for every team. The bench tiles keep their numbers. No ROM space; a few VRAM tiles at most.",
    "needs": [
     "rink-art"
-   ]
+   ],
+   "cost": {
+    "lowBytes": 512,
+    "codeBytes": 0,
+    "highBytes": 0,
+    "frames": 18000,
+    "seeds": [
+     1,
+     3,
+     7
+    ],
+    "measured": "2026-12-08",
+    "commit": "cf1786a",
+    "missedPct": [
+     7.9,
+     6.2,
+     7.3
+    ],
+    "missedStockPct": [
+     6.7,
+     6.7,
+     5.7
+    ],
+    "lines": 5.2
+   }
   },
   {
    "name": "bootinfo",
@@ -29,7 +77,31 @@
   {
    "name": "colourcards",
    "title": "Colour player photos",
-   "about": "The cartridge's 144 grey player photos in colour (15 colours each), on the game setup screen, the matchups and the player cards. Made at build from the faces in EA-NHL-Tools' NHL94-colored-faces (COLORED_FACES_DIR, or that folder beside this repo). A player with no photo keeps the grey generic picture. About 170 KB, laid after every other mod."
+   "about": "The cartridge's 144 grey player photos in colour (15 colours each), on the game setup screen, the matchups and the player cards. Made at build from the faces in EA-NHL-Tools' NHL94-colored-faces (COLORED_FACES_DIR, or that folder beside this repo). A player with no photo keeps the grey generic picture. About 170 KB, laid after every other mod.",
+   "cost": {
+    "lowBytes": -32,
+    "codeBytes": 1500,
+    "highBytes": 170496,
+    "frames": 18000,
+    "seeds": [
+     1,
+     3,
+     7
+    ],
+    "measured": "2026-12-08",
+    "commit": "cf1786a",
+    "missedPct": [
+     6.7,
+     5.4,
+     7.7
+    ],
+    "missedStockPct": [
+     6.7,
+     6.7,
+     5.7
+    ],
+    "lines": -5.4
+   }
   },
   {
    "name": "cpu",
@@ -37,7 +109,31 @@
    "about": "A CPU Opponent line on the game setup menu: Original (the cartridge's computer) or Human-like. Human-like thinks at a human's pace (2 to 4 frames), steers every 3 frames, takes the good shots at once (the open side, a goalie down or moving across), never jumps a face off and aims it back to a defenceman, pulls its goalie 1 down late, leans its defence toward the side you shoot from most, and plays its puck carrier and goalie by the pad player's rule values. Skating, shots, hits, saves and ratings stay the cartridge's; a team with a pad on it keeps the cartridge's computer for its team-mates. The faster thinking only runs in frames with time to spare, and Original costs nothing measurable; mods/cpu/docs/cpu.md has the measurements and the bench.",
    "needs": [
     "setuplines"
-   ]
+   ],
+   "cost": {
+    "lowBytes": 44,
+    "codeBytes": 2340,
+    "highBytes": 0,
+    "frames": 18000,
+    "seeds": [
+     1,
+     3,
+     7
+    ],
+    "measured": "2026-12-08",
+    "commit": "cf1786a",
+    "missedPct": [
+     6.7,
+     7.1,
+     7.4
+    ],
+    "missedStockPct": [
+     6.7,
+     6.7,
+     5.7
+    ],
+    "lines": 8
+   }
   },
   {
    "name": "expansion",
@@ -82,7 +178,31 @@
       }
      ]
     }
-   ]
+   ],
+   "cost": {
+    "lowBytes": 4,
+    "codeBytes": 811388,
+    "highBytes": 22,
+    "frames": 18000,
+    "seeds": [
+     1,
+     3,
+     7
+    ],
+    "measured": "2026-12-08",
+    "commit": "cf1786a",
+    "missedPct": [
+     5.6,
+     5.9,
+     6.6
+    ],
+    "missedStockPct": [
+     6.7,
+     6.7,
+     5.7
+    ],
+    "lines": 1.2
+   }
   },
   {
    "name": "fight",
@@ -90,7 +210,31 @@
    "about": "NHLPA Hockey '93's fights in NHL 94: a hard check can drop the gloves, both players fight with the pad (high / low punches, grab), the loser falls (or is hurt) and both go to the box, the other skaters watch. Fighting ratings on NHLPA 93's scale (matched by name), and a player out for the game lies bleeding with 93's frames. A Fighting line on the game setup menu turns all of it on or off for each game (and the season setup's, with the season mod). Needs your NHLPA 93 cartridge (NHLPA93_ROM, or ../NHLPA93Genesis): its fight and injury frames and ratings.",
    "needs": [
     "setuplines"
-   ]
+   ],
+   "cost": {
+    "lowBytes": 30,
+    "codeBytes": 15624,
+    "highBytes": 0,
+    "frames": 18000,
+    "seeds": [
+     1,
+     3,
+     7
+    ],
+    "measured": "2026-12-08",
+    "commit": "cf1786a",
+    "missedPct": [
+     8.9,
+     6,
+     6.5
+    ],
+    "missedStockPct": [
+     6.7,
+     6.7,
+     5.7
+    ],
+    "lines": -1.3
+   }
   },
   {
    "name": "fourlines",
@@ -98,7 +242,31 @@
    "about": "NHL 95 PC's lines, on a Lines line of the game setup menu (3 lines, the cartridge's, or 4 lines): with Line Changes On or Auto a team has four forward lines and three defence pairs, and each forward line change brings the next pair on, so the pairs turn over on their own. The line change box offers the three forward lines not just on (Ln1-Ln4) and names the pair that comes next (D1-D3); the computer changes lines by NHL 95 PC's coach tables. The fourth line is the league's F4 row (lines.csv, with expansion), else the three best forwards left off lines 1-3. The line editor shows the forward lines, the pairs, the power play and the penalty kill units apart. The same as the native port's Lines row.",
    "needs": [
     "setuplines"
-   ]
+   ],
+   "cost": {
+    "lowBytes": 70,
+    "codeBytes": 4028,
+    "highBytes": 0,
+    "frames": 18000,
+    "seeds": [
+     1,
+     3,
+     7
+    ],
+    "measured": "2026-12-08",
+    "commit": "f55ba4b",
+    "missedPct": [
+     8,
+     6.6,
+     5.6
+    ],
+    "missedStockPct": [
+     7.2,
+     6.6,
+     5.7
+    ],
+    "lines": 2.9
+   }
   },
   {
    "name": "ice-white",
@@ -106,7 +274,31 @@
    "about": "The ice near white instead of the cartridge's pale blue, with white glimmer streaks and starbursts. The Genesis has one step between its pale ice blue and pure white, so the ice takes that step and the sparkles stay visible as white on it. Two palette words of the rink picture: no ROM space, no extra VRAM, and the same in every rink mod.",
    "needs": [
     "rink-art"
-   ]
+   ],
+   "cost": {
+    "lowBytes": 0,
+    "codeBytes": 0,
+    "highBytes": 0,
+    "frames": 18000,
+    "seeds": [
+     1,
+     3,
+     7
+    ],
+    "measured": "2026-12-08",
+    "commit": "cf1786a",
+    "missedPct": [
+     6.6,
+     8.4,
+     6.3
+    ],
+    "missedStockPct": [
+     6.7,
+     6.7,
+     5.7
+    ],
+    "lines": 6.6
+   }
   },
   {
    "name": "msu",
@@ -114,12 +306,60 @@
    "about": "Plays the Sega CD's audio tracks through MSU-MD (MegaSD and others) in place of the FM songs: in-game organ, title, intermission, scouting, and the crowd bed. A CD Music line on the options screen switches between CD and FM. Needs the NHL '94 Sega CD disc image set up as the MSU cue. Driver: krikzz's msu-md (MIT).",
    "needs": [
     "setuplines"
-   ]
+   ],
+   "cost": {
+    "lowBytes": 112,
+    "codeBytes": 3762,
+    "highBytes": 0,
+    "frames": 18000,
+    "seeds": [
+     1,
+     3,
+     7
+    ],
+    "measured": "2026-12-08",
+    "commit": "cf1786a",
+    "missedPct": [
+     7.2,
+     7,
+     6.7
+    ],
+    "missedStockPct": [
+     6.7,
+     6.7,
+     5.7
+    ],
+    "lines": -0.8
+   }
   },
   {
    "name": "organ",
    "title": "Realistic organ",
-   "about": "In-game organ tunes on a Hammond-style FM patch with a hardware FM echo (each note again 18 frames later at 45% velocity, only on a free FM voice). About 66 KB of new sound data. The streams go after every other mod and may pass 2 MB (up to 4 MB, through the Sega mapper)."
+   "about": "In-game organ tunes on a Hammond-style FM patch with a hardware FM echo (each note again 18 frames later at 45% velocity, only on a free FM voice). About 66 KB of new sound data. The streams go after every other mod and may pass 2 MB (up to 4 MB, through the Sega mapper).",
+   "cost": {
+    "lowBytes": 4,
+    "codeBytes": 86,
+    "highBytes": 192246,
+    "frames": 18000,
+    "seeds": [
+     1,
+     3,
+     7
+    ],
+    "measured": "2026-12-08",
+    "commit": "cf1786a",
+    "missedPct": [
+     6.7,
+     6.7,
+     5.8
+    ],
+    "missedStockPct": [
+     6.7,
+     6.7,
+     5.7
+    ],
+    "lines": -5.7
+   }
   },
   {
    "name": "perf",
@@ -127,7 +367,21 @@
    "about": "Three lines of frame stats on the window plane at the top of the screen during play (CPU scanline percent, scanlines per loop and the period's maximum, FPS, sprite words, queued DMA, lag, stack depth). The overlay itself costs about 45 scanlines a frame. docs/perf.md in the mod has the fields.",
    "conflicts": [
     "perfprobe"
-   ]
+   ],
+   "cost": {
+    "lowBytes": -6,
+    "codeBytes": 870,
+    "highBytes": 0,
+    "frames": 18000,
+    "seeds": [
+     1,
+     3,
+     7
+    ],
+    "measured": "2026-12-08",
+    "commit": "cf1786a",
+    "note": "its overlay cannot be measured with perfprobe: speed not measured"
+   }
   },
   {
    "name": "perfprobe",
@@ -149,7 +403,31 @@
    "about": "The rink painted as it is today, for current rosters: the goal crease cut off straight beside the posts, the trapezoid behind each net, the L marks round each end zone face-off dot, and every line solid (as rink-solid). The rink's size, the circles, the lines' places and the rules stay the cartridge's. Ten more VRAM tiles than the cartridge's rink.",
    "needs": [
     "rink-art"
-   ]
+   ],
+   "cost": {
+    "lowBytes": 320,
+    "codeBytes": 0,
+    "highBytes": 0,
+    "frames": 18000,
+    "seeds": [
+     1,
+     3,
+     7
+    ],
+    "measured": "2026-12-08",
+    "commit": "cf1786a",
+    "missedPct": [
+     7.2,
+     7.5,
+     6.7
+    ],
+    "missedStockPct": [
+     6.7,
+     6.7,
+     5.7
+    ],
+    "lines": 5.3
+   }
   },
   {
    "name": "rink-solid",
@@ -157,17 +435,89 @@
    "about": "The cartridge's rink with its dithered markings drawn in solid colours: red line (its windows and shape kept), blue lines, goal lines, face-off circles, the referee's crease, and one blue for the goal crease. Nothing moves, so the game plays the same. For the 1993 rosters. No ROM space, no extra VRAM.",
    "needs": [
     "rink-art"
-   ]
+   ],
+   "cost": {
+    "lowBytes": 0,
+    "codeBytes": 0,
+    "highBytes": 0,
+    "frames": 18000,
+    "seeds": [
+     1,
+     3,
+     7
+    ],
+    "measured": "2026-12-08",
+    "commit": "cf1786a",
+    "missedPct": [
+     6.7,
+     6.7,
+     5.7
+    ],
+    "missedStockPct": [
+     6.7,
+     6.7,
+     5.7
+    ],
+    "lines": 0
+   }
   },
   {
    "name": "scorebox92",
    "title": "NHL 92 score box",
-   "about": "NHL 92's score box: the cartridge's squared frame with the two teams' logos in place of their names, each team's score under its logo (visitors left, home right). Each logo is 16 x 16 in the cartridge's colours, made at build: for the cartridge's teams from the NHL's 1993-94 logos (mods/scorebox92/logos, the all-star teams from the cartridge's own), with the expansion mod from each league folder's logos (art/logos/score, else its full-colour logo). 8 VRAM tiles and about 8 KB of ROM."
+   "about": "NHL 92's score box: the cartridge's squared frame with the two teams' logos in place of their names, each team's score under its logo (visitors left, home right). Each logo is 16 x 16 in the cartridge's colours, made at build: for the cartridge's teams from the NHL's 1993-94 logos (mods/scorebox92/logos, the all-star teams from the cartridge's own), with the expansion mod from each league folder's logos (art/logos/score, else its full-colour logo). 8 VRAM tiles and about 8 KB of ROM.",
+   "cost": {
+    "lowBytes": -28,
+    "codeBytes": 7862,
+    "highBytes": 0,
+    "frames": 18000,
+    "seeds": [
+     1,
+     3,
+     7
+    ],
+    "measured": "2026-12-08",
+    "commit": "cf1786a",
+    "missedPct": [
+     6.4,
+     7.1,
+     6.9
+    ],
+    "missedStockPct": [
+     6.7,
+     6.7,
+     5.7
+    ],
+    "lines": 7.5
+   }
   },
   {
    "name": "season",
    "title": "Season mode",
-   "about": "NHL 95's season mode in NHL 94: New Season and Continue Season, a saved campaign in battery RAM, schedule, standings, stats, playoffs, awards, trades, create and sign players, in the 94 look. Needs an NHL 95 Genesis ROM for its art: in the repo folder under any file name (or NHL95_ROM, or ../NHL95Genesis/lst/nhl95.bin). LEAGUE=32 makes the league build (up to 32 teams; the league's format.ini sets its conferences, divisions, games and playoffs)."
+   "about": "NHL 95's season mode in NHL 94: New Season and Continue Season, a saved campaign in battery RAM, schedule, standings, stats, playoffs, awards, trades, create and sign players, in the 94 look. Needs an NHL 95 Genesis ROM for its art: in the repo folder under any file name (or NHL95_ROM, or ../NHL95Genesis/lst/nhl95.bin). LEAGUE=32 makes the league build (up to 32 teams; the league's format.ini sets its conferences, divisions, games and playoffs).",
+   "cost": {
+    "lowBytes": 922,
+    "codeBytes": 205252,
+    "highBytes": 0,
+    "frames": 18000,
+    "seeds": [
+     1,
+     3,
+     7
+    ],
+    "measured": "2026-12-08",
+    "commit": "cf1786a",
+    "missedPct": [
+     6.9,
+     6.9,
+     7.3
+    ],
+    "missedStockPct": [
+     6.7,
+     6.7,
+     5.7
+    ],
+    "lines": 3.3
+   }
   },
   {
    "name": "segacd",
@@ -186,49 +536,241 @@
     "segacd-settings-fix",
     "segacd-skating"
    ],
-   "parent": true
+   "parent": true,
+   "cost": {
+    "lowBytes": -928,
+    "codeBytes": 185040,
+    "highBytes": 0,
+    "frames": 18000,
+    "seeds": [
+     1,
+     3,
+     7
+    ],
+    "measured": "2026-12-08",
+    "commit": "cf1786a",
+    "missedPct": [
+     7.8,
+     7.8,
+     7
+    ],
+    "missedStockPct": [
+     6.7,
+     6.7,
+     5.7
+    ],
+    "lines": 12.8
+   }
   },
   {
    "name": "segacd-colours",
    "title": "Sega CD team colours",
    "about": "Hartford's home uniform and Ottawa's away uniform in the Sega CD's colours: lighter green stripes for HFD, black with dark-blue pants for OTW (the cartridge's grey with dark-red pants). No ROM space.",
-   "group": "segacd"
+   "group": "segacd",
+   "cost": {
+    "lowBytes": 0,
+    "codeBytes": 0,
+    "highBytes": 0,
+    "frames": 18000,
+    "seeds": [
+     1,
+     3,
+     7
+    ],
+    "measured": "2026-12-08",
+    "commit": "cf1786a",
+    "missedPct": [
+     6.7,
+     6.7,
+     5.7
+    ],
+    "missedStockPct": [
+     6.7,
+     6.7,
+     5.7
+    ],
+    "lines": 0
+   }
   },
   {
    "name": "segacd-corners",
    "title": "Sega CD corner bounces",
    "about": "checkcornercoll's corner radius squared is $42 as on the Sega CD (the cartridge's $1000): a body-checked player near the boards gets the corner bounce almost anywhere in a corner zone. No ROM space.",
-   "group": "segacd"
+   "group": "segacd",
+   "cost": {
+    "lowBytes": 0,
+    "codeBytes": 0,
+    "highBytes": 0,
+    "frames": 18000,
+    "seeds": [
+     1,
+     3,
+     7
+    ],
+    "measured": "2026-12-08",
+    "commit": "cf1786a",
+    "missedPct": [
+     6.4,
+     7.1,
+     6.7
+    ],
+    "missedStockPct": [
+     6.7,
+     6.7,
+     5.7
+    ],
+    "lines": 0.2
+   }
   },
   {
    "name": "segacd-ealogo",
    "title": "Sega CD EA SPORTS logo and voice",
    "about": "The Sega CD's EA SPORTS screen in place of the cartridge's still splash: the logo goes up a piece at a time with the \"EA SPORTS, it's in the game\" voice, on the disc's timing (about 4 s). The voice plays through the cartridge's own sample player at the disc's rate. Needs STARTER.BIN from your own disc in cdbin/ (or SEGACD_DIR). About 70 KB.",
-   "group": "segacd"
+   "group": "segacd",
+   "cost": {
+    "lowBytes": 0,
+    "codeBytes": 69932,
+    "highBytes": 0,
+    "frames": 18000,
+    "seeds": [
+     1,
+     3,
+     7
+    ],
+    "measured": "2026-12-08",
+    "commit": "cf1786a",
+    "missedPct": [
+     6.9,
+     7.9,
+     6.8
+    ],
+    "missedStockPct": [
+     6.7,
+     6.7,
+     5.7
+    ],
+    "lines": 5
+   }
   },
   {
    "name": "segacd-fourway-play-fix",
    "title": "4-way play bug fix",
    "about": "Fixes how a playoff password brings back which pads control which teams when you play without the 4-way adaptor: the cartridge turns pad layout 1 or 2 into layout 4, so a continued playoff can hand the pads to the wrong teams. Read the way the Sega CD reads it (ReadPassBits remaps layouts only with the adaptor: 1 to 3, 2 to 4; ContinuePlayoffs subtracts 2 only above layout 2). With the adaptor nothing changes. The stock code gets 28 bytes shorter; 44 bytes after the first MB.",
-   "group": "segacd"
+   "group": "segacd",
+   "cost": {
+    "lowBytes": -28,
+    "codeBytes": 38,
+    "highBytes": 0,
+    "frames": 18000,
+    "seeds": [
+     1,
+     3,
+     7
+    ],
+    "measured": "2026-12-08",
+    "commit": "cf1786a",
+    "missedPct": [
+     6.7,
+     6.7,
+     5.7
+    ],
+    "missedStockPct": [
+     6.7,
+     6.7,
+     5.7
+    ],
+    "lines": 0
+   }
   },
   {
    "name": "segacd-periodend",
    "title": "Sega CD period end",
    "about": "PeriodOver_sp goes straight to the end-of-period song, as on the Sega CD: no two vblank waits and no p_turnoff between them. On the cartridge this can leave a sound effect playing into the intermission, so it is not in the Sega CD set by default.",
-   "group": "segacd"
+   "group": "segacd",
+   "cost": {
+    "lowBytes": -32,
+    "codeBytes": 0,
+    "highBytes": 0,
+    "frames": 18000,
+    "seeds": [
+     1,
+     3,
+     7
+    ],
+    "measured": "2026-12-08",
+    "commit": "cf1786a",
+    "missedPct": [
+     6.8,
+     6.6,
+     6.3
+    ],
+    "missedStockPct": [
+     6.7,
+     6.7,
+     5.7
+    ],
+    "lines": 2.4
+   }
   },
   {
    "name": "segacd-photos",
    "title": "Sega CD player photos",
    "about": "The Sega CD's photos for players the cartridge shows a generic picture for: Rick Tocchet (PIT, ASE) and Jari Kurri (LA, ASW), in the cartridge's portrait style. The disc has photos for every featured player, but the rest are the cartridge's own pictures or the disc's generic action shots, so those stay as they are. Needs GRAPH2.BIN and GTABLE.BIN from your own disc in cdbin/ (or SEGACD_DIR). About 2 KB.",
-   "group": "segacd"
+   "group": "segacd",
+   "cost": {
+    "lowBytes": 0,
+    "codeBytes": 1748,
+    "highBytes": 0,
+    "frames": 18000,
+    "seeds": [
+     1,
+     3,
+     7
+    ],
+    "measured": "2026-12-08",
+    "commit": "cf1786a",
+    "missedPct": [
+     6.7,
+     6.7,
+     5.7
+    ],
+    "missedStockPct": [
+     6.7,
+     6.7,
+     5.7
+    ],
+    "lines": 0
+   }
   },
   {
    "name": "segacd-psbox",
    "title": "Sega CD penalty-shot box",
    "about": "While the PENALTY SHOT (or shootout) box is up, A is ignored and a d-pad press only shortens the box, as on the Sega CD; the cartridge passes the pad on to the player. A few bytes.",
-   "group": "segacd"
+   "group": "segacd",
+   "cost": {
+    "lowBytes": -18,
+    "codeBytes": 46,
+    "highBytes": 0,
+    "frames": 18000,
+    "seeds": [
+     1,
+     3,
+     7
+    ],
+    "measured": "2026-12-08",
+    "commit": "cf1786a",
+    "missedPct": [
+     6.5,
+     6.2,
+     8.1
+    ],
+    "missedStockPct": [
+     6.7,
+     6.7,
+     5.7
+    ],
+    "lines": -1.8
+   }
   },
   {
    "name": "segacd-rosters",
@@ -237,13 +779,61 @@
    "conflicts": [
     "expansion"
    ],
-   "group": "segacd"
+   "group": "segacd",
+   "cost": {
+    "lowBytes": -702,
+    "codeBytes": 0,
+    "highBytes": 0,
+    "frames": 18000,
+    "seeds": [
+     1,
+     3,
+     7
+    ],
+    "measured": "2026-12-08",
+    "commit": "cf1786a",
+    "missedPct": [
+     7.9,
+     7.9,
+     5.2
+    ],
+    "missedStockPct": [
+     6.7,
+     6.7,
+     5.7
+    ],
+    "lines": 6.9
+   }
   },
   {
    "name": "segacd-screens",
    "title": "Sega CD opening pages",
    "about": "The Sega CD's opening pages in place of the cartridge's: the High Score Productions page, the title page with the disc's credits rolling up under it (its own timing and font), then the license page over the goalie before the menus (10 s or a button). The title song is the cartridge's. Needs STARTER.BIN and GRAPH2.BIN from your own disc in cdbin/ (or SEGACD_DIR). About 47 KB.",
-   "group": "segacd"
+   "group": "segacd",
+   "cost": {
+    "lowBytes": -84,
+    "codeBytes": 53342,
+    "highBytes": 0,
+    "frames": 18000,
+    "seeds": [
+     1,
+     3,
+     7
+    ],
+    "measured": "2026-12-08",
+    "commit": "cf1786a",
+    "missedPct": [
+     6.3,
+     6.6,
+     7.3
+    ],
+    "missedStockPct": [
+     6.7,
+     6.7,
+     5.7
+    ],
+    "lines": 3.9
+   }
   },
   {
    "name": "segacd-script",
@@ -252,19 +842,91 @@
    "needs": [
     "segacd-rosters"
    ],
-   "group": "segacd"
+   "group": "segacd",
+   "cost": {
+    "lowBytes": -798,
+    "codeBytes": 59934,
+    "highBytes": 0,
+    "frames": 18000,
+    "seeds": [
+     1,
+     3,
+     7
+    ],
+    "measured": "2026-12-08",
+    "commit": "cf1786a",
+    "missedPct": [
+     7.5,
+     6.1,
+     6.6
+    ],
+    "missedStockPct": [
+     6.7,
+     6.7,
+     5.7
+    ],
+    "lines": 2.6
+   }
   },
   {
    "name": "segacd-settings-fix",
    "title": "Settings bug fix",
    "about": "A playoff or season game's start clears the shot chart with ClearShotData, which on the cartridge clears 228 words instead of its own 114, running on into the temporary password bits (tpassbits) and the FM driver's channel tables. This clears only its own buffer, as the Sega CD does. No ROM space.",
-   "group": "segacd"
+   "group": "segacd",
+   "cost": {
+    "lowBytes": 0,
+    "codeBytes": 0,
+    "highBytes": 0,
+    "frames": 18000,
+    "seeds": [
+     1,
+     3,
+     7
+    ],
+    "measured": "2026-12-08",
+    "commit": "cf1786a",
+    "missedPct": [
+     6.7,
+     6.7,
+     5.7
+    ],
+    "missedStockPct": [
+     6.7,
+     6.7,
+     5.7
+    ],
+    "lines": 0
+   }
   },
   {
    "name": "segacd-skating",
    "title": "Sega CD skating",
    "about": "playeracc adds the crowd meter boost twice, as the Sega CD does (+4, not +2): every skater and goalie accelerates a little faster (about 2-6%). No ROM space.",
-   "group": "segacd"
+   "group": "segacd",
+   "cost": {
+    "lowBytes": 0,
+    "codeBytes": 0,
+    "highBytes": 0,
+    "frames": 18000,
+    "seeds": [
+     1,
+     3,
+     7
+    ],
+    "measured": "2026-12-08",
+    "commit": "cf1786a",
+    "missedPct": [
+     6.2,
+     6.1,
+     6.8
+    ],
+    "missedStockPct": [
+     6.7,
+     6.7,
+     5.7
+    ],
+    "lines": 4.3
+   }
   },
   {
    "name": "setuplines",
@@ -275,12 +937,60 @@
   {
    "name": "speed",
    "title": "Speed-ups (same game, fewer slowdowns)",
-   "about": "Faster versions of the game's busiest routines (addframe2's sprite loop, updateplayers, updatereplay, the collision checks), so fewer frames run long on real hardware. Each one gives the same result as the original, register for register and byte for byte (tools/speedrig replays real calls recorded in Genesis Plus GX through the fast copy). The hooks are put in by speedHooks.js after the other mods: a routine another mod changed keeps that mod's code (updateplayers' fast copy is written from it), and the build says which."
+   "about": "Faster versions of the game's busiest routines (addframe2's sprite loop, updateplayers, updatereplay, the collision checks), so fewer frames run long on real hardware. Each one gives the same result as the original, register for register and byte for byte (tools/speedrig replays real calls recorded in Genesis Plus GX through the fast copy). The hooks are put in by speedHooks.js after the other mods: a routine another mod changed keeps that mod's code (updateplayers' fast copy is written from it), and the build says which.",
+   "cost": {
+    "lowBytes": 0,
+    "codeBytes": 2784,
+    "highBytes": 0,
+    "frames": 18000,
+    "seeds": [
+     1,
+     3,
+     7
+    ],
+    "measured": "2026-12-08",
+    "commit": "cf1786a",
+    "missedPct": [
+     1.7,
+     2.1,
+     2
+    ],
+    "missedStockPct": [
+     6.7,
+     6.7,
+     5.7
+    ],
+    "lines": -15.9
+   }
   },
   {
    "name": "teamblock",
    "title": "Team banner VRAM",
-   "about": "Loads only the two playing teams' banner tiles instead of copying all 501 to a VRAM scratch area that overruns plane B, the sprite table and plane A. Lifts the 33-40 team limit for adding teams. Costs about 35 KB of ROM for 28 teams. Check: node mods/teamblock/test.js after the build."
+   "about": "Loads only the two playing teams' banner tiles instead of copying all 501 to a VRAM scratch area that overruns plane B, the sprite table and plane A. Lifts the 33-40 team limit for adding teams. Costs about 35 KB of ROM for 28 teams. Check: node mods/teamblock/test.js after the build.",
+   "cost": {
+    "lowBytes": -22,
+    "codeBytes": 36402,
+    "highBytes": 0,
+    "frames": 18000,
+    "seeds": [
+     1,
+     3,
+     7
+    ],
+    "measured": "2026-12-08",
+    "commit": "cf1786a",
+    "missedPct": [
+     6.9,
+     6.9,
+     7.1
+    ],
+    "missedStockPct": [
+     6.7,
+     6.7,
+     5.7
+    ],
+    "lines": 6.3
+   }
   }
  ],
  "presets": [
