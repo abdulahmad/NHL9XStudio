@@ -1,6 +1,13 @@
 {
   "releases": [
     {
+      "version": "1.72.0",
+      "date": "2026-12-08",
+      "changes": [
+        "ROM mods: the NHL 92 score box mod, with a picture of the box as the build makes it (the visitors' and the home team's logos in the cartridge's colours, from the opened league folder or the cartridge's league), drawn by the mod's own code (lib/score-box92.js)"
+      ]
+    },
+    {
       "version": "1.71.0",
       "date": "2026-12-08",
       "changes": [

@@ -51,6 +51,22 @@
        "about": "The roster set's art/ice/turned crest: the logo turned the way the team's arena paints it (falls back to art/ice where a team has none)."
       }
      ]
+    },
+    {
+     "env": "LEAGUE_FILES",
+     "title": "League files in the ROM",
+     "choices": [
+      {
+       "value": "",
+       "title": "Kept",
+       "about": "The league folder's own text files (rosters.ini and its .csv files, about 50 KB zipped) go in the ROM past the game's data, so the native port's romleague --export and NHL9XStudio's League editor can open the ROM again as this league."
+      },
+      {
+       "value": "none",
+       "title": "Left out",
+       "about": "Only the game's tables and pictures: a tool reading the ROM gets the league back from them, without what they don't keep (positions, conferences, PC jerseys, the schedule's dates)."
+      }
+     ]
     }
    ]
   },
@@ -109,6 +125,11 @@
    "needs": [
     "rink-art"
    ]
+  },
+  {
+   "name": "scorebox92",
+   "title": "NHL 92 score box",
+   "about": "NHL 92's score box: the cartridge's squared frame with the two teams' logos in place of their names, each team's score under its logo (visitors left, home right). Each logo is 16 x 16 in the cartridge's colours, made at build: for the cartridge's teams from the NHL's 1993-94 logos (mods/scorebox92/logos, the all-star teams from the cartridge's own), with the expansion mod from each league folder's logos (art/logos/score, else its full-colour logo). 8 VRAM tiles and about 8 KB of ROM."
   },
   {
    "name": "season",
@@ -242,7 +263,8 @@
     "msu",
     "organ",
     "fight",
-    "teamblock"
+    "teamblock",
+    "scorebox92"
    ]
   },
   {

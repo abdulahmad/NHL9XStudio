@@ -35,7 +35,7 @@ withBrowser('mods', async ({ url, newPage }) => {
   await page.click('[data-preset="all-mods"]');
   assert.strictEqual(await page.getAttribute('[data-preset="all-mods"]', 'aria-pressed'), 'true');
   const cmd = await page.textContent('#md-cmd');
-  assert.strictEqual(cmd.split('\n')[0], 'npm run build -- --mods colourcards,fight,msu,organ,season,segacd,teamblock');
+  assert.strictEqual(cmd.split('\n')[0], 'npm run build -- --mods colourcards,fight,msu,organ,scorebox92,season,segacd,teamblock');
   assert.match(cmd, /npm run mods -- --preset all-mods/);
   assert.strictEqual(await page.isChecked('[data-mod="teamblock"]'), true);
   assert.strictEqual(await page.isChecked('[data-mod="segacd-photos"]'), true, 'segacd pulls in its parts');
@@ -111,6 +111,16 @@ withBrowser('mods', async ({ url, newPage }) => {
     assert.strictEqual(await page.evaluate(() => window.ModsPage.state.useLeague), false);
     await page.selectOption('#md-leaguepick', '1');
     assert.strictEqual(await page.isChecked('[data-mod="expansion"]'), true);
+    // the NHL 92 score box: its two logos made by the build's own code (lib/score-box92.js), the league's and the cartridge's
+    await page.check('[data-mod="scorebox92"]');
+    await page.waitForFunction(() => /NHL 92 score box/.test(document.getElementById('md-pics').textContent));
+    const box = await page.evaluate(async () => {
+      const MP = window.ModsPage, S = MP.state, lit = (p) => { let n = 0; for (let y = 8; y < 24; y++) for (let x = 8; x < 56; x++) { const o = (y * 64 + x) * 4; if (p.rgba[o] || p.rgba[o + 1] || p.rgba[o + 2]) n++; } return n; };
+      const a = await MP.scoreBox(); S.useLeague = false; const b = await MP.scoreBox(); S.useLeague = true;
+      return [a && lit(a), b && lit(b), b && b.away + '@' + b.home];
+    });
+    assert.ok(box[0] > 100 && box[1] > 100, 'the score box logos are drawn ' + box);
+    assert.strictEqual(box[2], 'LA@MTL');
     console.log('mods: rink + centre ice ok');
   } else console.log('mods: rink skipped (no NHL 94 ROM in roms/)');
   if (process.env.NHL_MODS_SHOT) await page.screenshot({ path: process.env.NHL_MODS_SHOT, fullPage: true });

@@ -76,6 +76,81 @@
     renderList(); renderPics();
   }
 
+  // ---- the NHL 92 score box (mods/scorebox92): its logos made as the build makes them (lib/score-box92.js = the mod's
+  // scoreBox92.js, copied whole: crestShrink, then each 8 x 8 tile in the team's, the crowd's or the rink's palette line) ----
+  // where the cartridge keeps each team's home palette (its away palette follows: + 32) and the all-star teams' logos
+  const SB92 = {
+    pal: { ANH: 21308, BOS: 2418, BUF: 3160, CGY: 3910, CHI: 4672, DAL: 8538, DET: 5434, EDM: 6228, FLA: 20722, HFD: 6992, LA: 7774, MTL: 9290, NJ: 10060, NYI: 10852,
+      NYR: 11624, OTW: 12384, PHI: 13140, PIT: 13906, QUE: 14664, SJ: 15438, STL: 16188, TB: 16930, TOR: 17700, VAN: 18472, WSH: 19976, WPG: 19222, ASE: 906, ASW: 906 },
+    logo: { ASE: 810060, ASW: 811042 }, logoLen: 982, allStarPal: 1020532,
+  };
+  let sbMod = null, sbTried = false;
+  async function sbModule() {
+    if (sbMod || sbTried) return sbMod;
+    sbTried = true;
+    try { const r = await fetch('lib/score-box92.js'); if (r.ok && window.NhlRinkArtLoad) sbMod = window.NhlRinkArtLoad(await r.text()); } catch (e) { /* (not drawn) */ }
+    return sbMod;
+  }
+  /** a PNG's pixels in the browser: { width, height, rgba } */
+  async function pngRgba(bytes) {
+    const bmp = await createImageBitmap(new Blob([bytes], { type: 'image/png' }));
+    const c = document.createElement('canvas'); c.width = bmp.width; c.height = bmp.height;
+    const g = c.getContext('2d'); g.drawImage(bmp, 0, 0);
+    return { width: bmp.width, height: bmp.height, rgba: new Uint8Array(g.getImageData(0, 0, bmp.width, bmp.height).data.buffer) };
+  }
+  const overBlack = (p) => { const o = new Uint8Array(p.width * p.height * 3); for (let i = 0; i < p.width * p.height; i++) for (let c = 0; c < 3; c++) o[i * 3 + c] = Math.round(p.rgba[i * 4 + c] * p.rgba[i * 4 + 3] / 255); return o; };
+  const romWords = (o, n) => { const b = S.rom, w = []; for (let i = 0; i < n; i++) w.push((b[o + 2 * i] << 8) | b[o + 2 * i + 1]); return w; };
+  /** a cartridge team's 16 x 16 logo (RGB over black): the mod's 1993-94 logo, the all-star teams' from the ROM */
+  async function sbCartCrest(SB, abbr) {
+    if (SB92.logo[abbr]) {
+      const j = M.parseJim(S.rom.subarray(SB92.logo[abbr], SB92.logo[abbr] + SB92.logoLen)), pal = romWords(SB92.allStarPal, 16).map(M.genesisRgb);
+      const w = j.w * 8, h = j.h * 8, rgba = new Uint8Array(w * h * 4);
+      j.map.forEach((c, n) => {
+        const t = j.tiles[c & 0x7ff], cx = (n % j.w) * 8, cy = Math.floor(n / j.w) * 8;
+        for (let i = 0; i < 64; i++) {
+          const v = t[i]; if (!v) continue;
+          const x = c & 0x800 ? 7 - (i & 7) : i & 7, y = c & 0x1000 ? 7 - (i >> 3) : i >> 3, o = ((cy + y) * w + cx + x) * 4;
+          rgba[o] = pal[v][0]; rgba[o + 1] = pal[v][1]; rgba[o + 2] = pal[v][2]; rgba[o + 3] = 255;
+        }
+      });
+      return SB.crestShrink(rgba, w, h);
+    }
+    const r = await fetch('lib/score-box92-logos/' + abbr + '.png');
+    return r.ok ? overBlack(await pngRgba(new Uint8Array(await r.arrayBuffer()))) : null;
+  }
+  /** a team's 16 x 16 logo for the box, as scoreBox92.js picks it: { rgb, home, away } */
+  async function sbTeam(SB, abbr) {
+    const L = lg(), CART = Object.keys(SB92.pal);
+    if (!L) return { rgb: await sbCartCrest(SB, abbr), home: romWords(SB92.pal[abbr], 16), away: romWords(SB92.pal[abbr] + 32, 16) };
+    const art = CART.includes(L.arts[abbr]) ? L.arts[abbr] : 'BOS', f = L.files, file = (sub) => f['art/' + sub + '/' + abbr + '.png'];
+    let rgb, b;
+    if ((b = file('logos/score'))) { const p = await pngRgba(b); rgb = p.width === 16 && p.height === 16 ? overBlack(p) : SB.crestShrink(p.rgba, p.width, p.height); }
+    else if ((b = file('logos/dark') || file('logos/rgba'))) { const p = await pngRgba(b); rgb = SB.crestShrink(p.rgba, p.width, p.height); }
+    else if (abbr === L.arts[abbr] && CART.includes(abbr)) rgb = await sbCartCrest(SB, abbr);
+    else if ((b = file('logos'))) { const p = await pngRgba(b); rgb = SB.crestShrink(p.rgba, p.width, p.height); }
+    else rgb = await sbCartCrest(SB, art);
+    return { rgb, home: teamPal(abbr, 'home') || romWords(SB92.pal[art], 16), away: teamPal(abbr, 'away') || romWords(SB92.pal[art] + 32, 16) };
+  }
+  /** the score box's inside (48 x 24): the visitors' away logo left, the home team's home logo right, as the ROM draws them */
+  async function scoreBox() {
+    const SB = await sbModule();
+    if (!SB || !S.rom) return null;
+    const teams = lg() ? lg().teams : ['LA', 'MTL'], home = lg() ? S.home : 'MTL', away = teams.find((t) => t !== home);
+    const rink = S.jims.forward.pal, line = (k) => rink.slice(16 * k, 16 * k + 16);
+    const H = await sbTeam(SB, home), A = await sbTeam(SB, away);
+    const out = new Uint8Array(64 * 40 * 4);
+    for (let i = 0; i < 64 * 40; i++) {   // (a grey frame round a black inside, as the cartridge's Framer draws it)
+      const x = i % 64, y = Math.floor(i / 64), edge = x < 3 || y < 3 || x > 60 || y > 36, v = edge ? (x < 1 || y < 1 || x > 62 || y > 38 ? 87 : 172) : 0;
+      out[i * 4] = out[i * 4 + 1] = out[i * 4 + 2] = v; out[i * 4 + 3] = 255;
+    }
+    const put = (T, pal, teamLine, ox) => {
+      if (!T.rgb) return;
+      const s = SB.snapTiles(T.rgb, pal, line(0), line(1), teamLine);
+      for (let y = 0; y < 16; y++) for (let x = 0; x < 16; x++) { const o = ((8 + y) * 64 + ox + x) * 4, k = (y * 16 + x) * 3; out[o] = s.rgb[k]; out[o + 1] = s.rgb[k + 1]; out[o + 2] = s.rgb[k + 2]; }
+    };
+    put(A, A.away, 3, 8); put(H, H.home, 2, 40);
+    return { width: 64, height: 40, rgba: out, away, home };
+  }
   // ---- the pictures ----
   function teamPal(abbr, which) {
     if (!lg() || !abbr) return null;
@@ -154,6 +229,7 @@
     let err = '';
     try {
       if ($('md-compare').checked) pics.push(['Cartridge', await picture(rink, []), 1.5]);
+      if (built.includes('scorebox92')) { const b = await scoreBox(); if (b) pics.push(['NHL 92 score box: ' + b.away + ' at ' + b.home + ' (scores left out)', b, 4]); }
       pics.push([looks.length ? 'With ' + looks.join(', ') : 'With these mods (no look mods ticked: the rink as the cartridge shows it)', await picture(rink, built), pics.length ? 1.5 : 2]);
       // the arena rinks: the whole rink beside Boston Garden, Buffalo's Aud and Chicago Stadium (each its home team's)
       if (built.includes('arenas') && art()) {
@@ -179,6 +255,7 @@
     if (bytes.length === 0x100200) bytes = bytes.subarray(0x200);
     const title = String.fromCharCode(...bytes.subarray(0x120, 0x140));
     if (!/NHL.*94/i.test(title)) throw new Error('Not an NHL 94 ROM (' + title.trim() + ')');
+    S.rom = bytes;
     S.raw = { forward: bytes.slice(...RINKS.forward), reverse: bytes.slice(...RINKS.reverse) };
     S.jims = { forward: M.parseJim(S.raw.forward), reverse: M.parseJim(S.raw.reverse) }; S.looks = {};
     status('NHL 94 ROM ' + from + '. Pick a preset or tick mods.');
@@ -193,7 +270,8 @@
     const teams = rows('teams.csv').map((r) => r.team.toUpperCase());
     const colours = rows('colours.csv').map((r) => ({ team: (r.team || '').toUpperCase(), palette: r.palette, words: (r.colours || '').split(/\s+/).filter(Boolean).map((w) => parseInt(w, 16)) }));
     const ini = /^\s*name\s*=\s*(.+?)\s*$/m.exec(text('rosters.ini'));
-    S.league = { name: root, title: ini ? ini[1] : root, files, teams, colours };
+    const arts = Object.fromEntries(rows('teams.csv').map((r) => [r.team.toUpperCase(), (r.art || r.team).toUpperCase()]));
+    S.league = { name: root, title: ini ? ini[1] : root, files, teams, colours, arts };
     $('md-home').innerHTML = teams.map((t) => '<option>' + esc(t) + '</option>').join('');
     S.home = teams.find((t) => files['art/ice/' + t + '.png']) || teams[0];
     $('md-home').value = S.home;
@@ -236,6 +314,6 @@
     });
     try { const r = await fetch('api/games/nhl94/rom'); if (r.ok) useRom(new Uint8Array(await r.arrayBuffer()), 'from the server'); else renderPics(); } catch (e) { renderPics(); }
   }
-  window.ModsPage = { state: S, LOOKS, openLeague, useRom, picture, configText };
+  window.ModsPage = { state: S, LOOKS, openLeague, useRom, picture, configText, scoreBox };
   start().catch((e) => status(e.message));
 }());
