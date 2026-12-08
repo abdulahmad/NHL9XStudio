@@ -1,7 +1,7 @@
 {
   "releases": [
     {
-      "version": "1.80.0",
+      "version": "1.82.0",
       "date": "2026-12-08",
       "changes": [
         "League editor: one Open menu: a ROM (the original NHL 94 cartridge opens its league at once; a ROM made on Build ROM gives back the league it was built with), a league folder or a league .zip, and NHL 94's other rosters (Sega CD, 1993-94). A ROM the editor cannot read says why. The original ROM is kept in this browser, so it is asked for only once",
@@ -16,10 +16,25 @@
       ]
     },
     {
+      "version": "1.81.0",
+      "date": "2026-12-08",
+      "changes": [
+        "ROM mods list brought up to the ROM build's: ticker (the score ticker's highlights from the pregame, as the native port's Ticker highlights row), and the Sega CD sound choices and song timing mods back",
+        "The Sega CD sound choices and song timing mods carry the Not recommended badge (mod.json recommended: false); list synced with NHL94Genesis main (NOSE4Web fixes included)"
+      ]
+    },
+    {
       "version": "1.79.0",
       "date": "2026-12-08",
       "changes": [
-        "League editor Lines tab: Forward lines Ln1 to Ln4 and Defence pairs D1 to D3 edited on their own (Ln4 is lines.csv's F4 row, played with 4 lines: the native port's and NHL Classic's Lines row, the ROM's fourlines mod), then every line set with readable names (Line changes off, SC1 scoring ... PK2 penalty kill)",
+        "League editor Format tab: Game rules. Faceoffs on the nine dots (centre after a goal, the offending team's end after a penalty) and Icing touch or hybrid, written to format.ini's [rules]; the 2013-today preset has hybrid icing. A ROM build ticks the matching mods from the league"
+      ]
+    },
+    {
+      "version": "1.79.0",
+      "date": "2026-12-08",
+      "changes": [
+        "League editor Lines tab: Forward lines Ln1 to Ln4 and Defence pairs D1 to D3 edited on their own (Ln4 is lines.csv's F4 row, played with 4 lines: the native port's Lines row, the ROM's fourlines mod), then every line set with readable names (Line changes off, SC1 scoring ... PK2 penalty kill)",
         "lines.csv's names as the native port reads them: OFF is the line with line changes off; an older file (no OFF row, SC1 ... PK2 L8) is shown under today's names, with a button to rename its rows. Write lines out writes OFF SC1 ... PK2 and a fourth line",
         "ROM mods list brought up to the ROM build's (fourlines, bootinfo)"
       ]

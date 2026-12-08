@@ -34,3 +34,7 @@
 .md-ba figcaption { color: var(--muted); font-size: 12px; margin-top: 4px; }
 .md-hover-about { color: var(--muted); font-size: 12px; margin: 8px 0 0; max-width: 72ch; }
 .md-hover-shot { font-size: 12px; margin: 8px 0 0; max-width: 72ch; }
+.md-rec { font-size: 11px; padding: 0 6px; border-radius: 8px; border: 1px solid currentColor; white-space: nowrap; }
+.md-rec.yes { color: var(--green, #3a9d5d); }
+.md-rec.no { color: var(--amber); }
+.md-mod small.md-credits { -webkit-line-clamp: 1; font-style: italic; }

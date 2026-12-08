@@ -384,6 +384,8 @@
    "name": "nose4web",
    "title": "NOSE4Web fixes",
    "about": "Ticks every fix NOSE4Web's \"recommended fixes\" button turns on that is built here: bugs in the cartridge's own code, mostly found by the NHL94 Match Viewer project. Each one is also a mod of its own (nose4web...), so you can pick only some. NOSE4Web's options that are not recommended are separate mods marked \"not recommended\" and are never ticked by this. Our own code, written from the bug descriptions; credit to Tickenest (NOSE4Web) and each fix's finders (docs/NOSE4WEB.md).",
+   "credits": "NOSE4Web by Tickenest; fixes found by the NHL94 Match Viewer project (github.com/nhl94dotcom/NHL94MatchViewer), smozoma, CoachMac and others (docs/NOSE4WEB.md).",
+   "recommended": true,
    "needs": [
     "nose4webaggression",
     "nose4webassist",
@@ -432,6 +434,8 @@
    "name": "nose4webaggression",
    "title": "Aggression bug fix",
    "about": "Penalties rise with the Aggression rating, 6 taking the most and 0 the fewest. The cartridge keeps only the low 4 bits of the working value, so it wraps round and some low ratings take the most penalties. Clamped to 0-$1E and halved instead (0-15). In place, no ROM space.",
+   "credits": "Found by the NHL94 Match Viewer project (github.com/nhl94dotcom/NHL94MatchViewer). Brought to NHL 94 ROMs by NOSE4Web (Tickenest, github.com/nhl94dotcom/NOSE4Web); our own code.",
+   "recommended": true,
    "group": "nose4web",
    "cost": {
     "lowBytes": 0,
@@ -462,6 +466,8 @@
    "name": "nose4webassist",
    "title": "Second assist fix",
    "about": "A give and go no longer loses the second assist. When the first assist takes the puck back from the scorer, the cartridge moved him down to second assist, found him there again as the scorer's teammate, and cleared it: C to B to A to B to A, goal by A, gave B one assist and no one the second. Now C keeps it.",
+   "credits": "Found by the NHL94 Match Viewer project (github.com/nhl94dotcom/NHL94MatchViewer). Brought to NHL 94 ROMs by NOSE4Web (Tickenest, github.com/nhl94dotcom/NOSE4Web); our own code.",
+   "recommended": true,
    "needs": [
     "nose4webtouch"
    ],
@@ -495,6 +501,8 @@
    "name": "nose4webawareness",
    "title": "Computer forwards' awareness fix",
    "about": "Computer wingers and centres on offence time their decisions by their Offensive Awareness, as every other offence job does. The cartridge reloads their timer from Defensive Awareness. A small change (the timer runs 7 to 15 frames). In place, no ROM space. With the cpu mod, its decision wait reads Offensive Awareness there too.",
+   "credits": "Found by the NHL94 Match Viewer project (github.com/nhl94dotcom/NHL94MatchViewer). Brought to NHL 94 ROMs by NOSE4Web (Tickenest, github.com/nhl94dotcom/NOSE4Web); our own code.",
+   "recommended": true,
    "group": "nose4web",
    "cost": {
     "lowBytes": 0,
@@ -525,6 +533,8 @@
    "name": "nose4webbcheck",
    "title": "B-checks with penalties off",
    "about": "With penalties off, a pad player's B-check (the sweep) trips as it does with penalties on. The cartridge's Penalties Off adds an extra roll that makes most of them do nothing. Nothing changes with penalties on. In place, no ROM space.",
+   "credits": "Found by CoachMac (NHL94 forums) and the NHL94 Match Viewer project (github.com/nhl94dotcom/NHL94MatchViewer). Brought to NHL 94 ROMs by NOSE4Web (Tickenest, github.com/nhl94dotcom/NOSE4Web); our own code.",
+   "recommended": true,
    "group": "nose4web",
    "cost": {
     "lowBytes": 0,
@@ -555,6 +565,8 @@
    "name": "nose4webbenchhop",
    "title": "Line change freeze fix",
    "about": "A penalty called while a player hops the boards for a line change no longer freezes the game. With the team short-handed by then, no one is named to come on (newpnum $FF) and setplayer looked for player $FF far past the roster. Now the skater just stays off. 6 bytes in place.",
+   "credits": "Found by the NHL94 Match Viewer project (github.com/nhl94dotcom/NHL94MatchViewer) (2026-12-04). Brought to NHL 94 ROMs by NOSE4Web (Tickenest, github.com/nhl94dotcom/NOSE4Web); our own code.",
+   "recommended": true,
    "group": "nose4web",
    "cost": {
     "lowBytes": 10,
@@ -585,6 +597,8 @@
    "name": "nose4webcomeback",
    "title": "Comeback bonus fix",
    "about": "A team tied or behind in the third period gets its comeback boost in the second half of the period, as meant. The cartridge tests the clock the wrong way round (bgt for blt), so the boost comes while more than half the period is left and goes for the rest. Overtime is not affected. In place, no ROM space.",
+   "credits": "Found by the NHL94 Match Viewer project (github.com/nhl94dotcom/NHL94MatchViewer). Brought to NHL 94 ROMs by NOSE4Web (Tickenest, github.com/nhl94dotcom/NOSE4Web); our own code.",
+   "recommended": true,
    "group": "nose4web",
    "cost": {
     "lowBytes": 0,
@@ -615,18 +629,24 @@
    "name": "nose4webfodots",
    "title": "Faceoffs on the dots",
    "about": "Every faceoff on one of the nine dots, as in today's NHL: centre ice after a goal, the penalised team's end after a penalty, and otherwise the nearest of the four neutral zone dots or the four end zone dots (the cartridge drops the puck near where play stopped). A league rule: a league folder's format.ini [rules] faceoff_dots = 1 ticks it.",
+   "credits": "An option in NOSE4Web by Tickenest (github.com/nhl94dotcom/NOSE4Web); our own code.",
+   "recommended": false,
    "group": "nose4web"
   },
   {
    "name": "nose4webhybridicing",
    "title": "Hybrid icing",
    "about": "Icing is decided as the puck crosses the goal line, by who is nearer the end zone dot: a skater of the team that iced it waves it off, the other team (or a tie) gets it called. The cartridge calls it when the other team touches the puck first. A league rule: a league folder's format.ini [rules] icing = hybrid ticks it.",
+   "credits": "An option in NOSE4Web by Tickenest (github.com/nhl94dotcom/NOSE4Web); our own code.",
+   "recommended": false,
    "group": "nose4web"
   },
   {
    "name": "nose4webinstigator",
    "title": "Instigator minutes to the fighter",
    "about": "With the fight mod: the instigator's minor goes to the player who started the fight, as in today's NHL, not to a teammate who serves it (NHLPA 93's way, which the fight mod keeps).",
+   "credits": "An option in NOSE4Web by Tickenest (github.com/nhl94dotcom/NOSE4Web); our own code.",
+   "recommended": false,
    "needs": [
     "fight"
    ],
@@ -636,6 +656,8 @@
    "name": "nose4webonetimerassist",
    "title": "One-timer assist fix",
    "about": "A one-timer goal keeps its assists when the shooter's stick touched the pass first. The one-timer moved the touch list down without looking, so the shooter, already the last touch, became his own first assist (dropped) and pushed the real passer out. Now it uses the same list rules as every other touch.",
+   "credits": "Found by the NHL94 Match Viewer project (github.com/nhl94dotcom/NHL94MatchViewer). Brought to NHL 94 ROMs by NOSE4Web (Tickenest, github.com/nhl94dotcom/NOSE4Web); our own code.",
+   "recommended": true,
    "needs": [
     "nose4webtouch"
    ],
@@ -669,6 +691,8 @@
    "name": "nose4weborgan",
    "title": "Organ music after a pause",
    "about": "The organ carries on with its song after a pause, from where it was, instead of staying quiet until the next song starts. The pause frees every slot of the music driver and nothing started the song again. 74 bytes of RAM at PALflag+$A00, about 200 bytes after the first MB.",
+   "credits": "Found and fixed in NOSE4Web by Tickenest (github.com/nhl94dotcom/NOSE4Web); our own code.",
+   "recommended": true,
    "group": "nose4web",
    "cost": {
     "lowBytes": 0,
@@ -699,6 +723,8 @@
    "name": "nose4webpenaltyshot",
    "title": "Penalty shot fixes",
    "about": "A penalty shot stopped by a whistle that is not its own (the puck over the glass, the net knocked off) is not taken all over again, and the puck can no longer float through the net and the boards (the ghost puck: a puck over the glass after the award whistle kept its no-collision mode). The stock code gets 12 bytes shorter.",
+   "credits": "Found by the NHL94 Match Viewer project (github.com/nhl94dotcom/NHL94MatchViewer). Brought to NHL 94 ROMs by NOSE4Web (Tickenest, github.com/nhl94dotcom/NOSE4Web); our own code.",
+   "recommended": true,
    "group": "nose4web",
    "cost": {
     "lowBytes": -12,
@@ -729,6 +755,8 @@
    "name": "nose4webpowerplay",
    "title": "Power play and penalty kill fix",
    "about": "The cartridge's teams play with the power play and penalty kill ratings EA gave them. setplayer reads the two halves of each team's byte the wrong way round; this swaps the halves of the 28 cartridge teams' bytes so the game reads what was meant. League folders (expansion) keep their pp and pk columns as written. No code changes.",
+   "credits": "Found by the NHL94 Match Viewer project (github.com/nhl94dotcom/NHL94MatchViewer) (the disassembly marks it a bug). Brought to NHL 94 ROMs by NOSE4Web (Tickenest, github.com/nhl94dotcom/NOSE4Web); our own code.",
+   "recommended": true,
    "group": "nose4web",
    "cost": {
     "lowBytes": 0,
@@ -759,6 +787,8 @@
    "name": "nose4webpstable",
    "title": "Penalty shot table fix",
    "about": "A penalty shot is named and recorded for the foul that caused it. The cartridge's table sits one entry early, so charging gets slashing's penalty shot, slashing roughing's and so on. Which fouls give a penalty shot does not change. In place, no ROM space.",
+   "credits": "Found by the NHL94 Match Viewer project (github.com/nhl94dotcom/NHL94MatchViewer). Brought to NHL 94 ROMs by NOSE4Web (Tickenest, github.com/nhl94dotcom/NOSE4Web); our own code.",
+   "recommended": true,
    "group": "nose4web",
    "cost": {
     "lowBytes": 0,
@@ -789,6 +819,8 @@
    "name": "nose4webregainassist",
    "title": "Regained puck assist fix",
    "about": "A player who wins the puck back himself and then passes to the scorer gets his assist. Winning the puck starts a new list in which the next touch only replaces the last one; when the player who won it was already the last touch, that state was never cleared, so his own pass wiped him off the list.",
+   "credits": "Found by the NHL94 Match Viewer project (github.com/nhl94dotcom/NHL94MatchViewer). Brought to NHL 94 ROMs by NOSE4Web (Tickenest, github.com/nhl94dotcom/NOSE4Web); our own code.",
+   "recommended": true,
    "needs": [
     "nose4webtouch"
    ],
@@ -822,6 +854,8 @@
    "name": "nose4webrepeatcheck",
    "title": "Repeated checks fix",
    "about": "A player can knock down the same opponent again once he is back up. The cartridge ignores a checker on the player he last hit until some other pair's check lands, however long that takes. Now only while the man hit is still recovering. 8 bytes in place.",
+   "credits": "Found by the NHL94 Match Viewer project (github.com/nhl94dotcom/NHL94MatchViewer). Brought to NHL 94 ROMs by NOSE4Web (Tickenest, github.com/nhl94dotcom/NOSE4Web); our own code.",
+   "recommended": true,
    "group": "nose4web",
    "cost": {
     "lowBytes": 8,
@@ -852,6 +886,8 @@
    "name": "nose4webrocketpass",
    "title": "Rocket pass fix",
    "about": "Passes travel at their proper speed. The cartridge works out the time to the receiver in whole eighths of a second, cut down, and then sends the puck fast enough to arrive in that time: a pass due in 1.9 eighths was sent at nearly twice its speed (the rocket pass). The time is now worked out in 1/64 s.",
+   "credits": "Found by the NHL94 Match Viewer project (github.com/nhl94dotcom/NHL94MatchViewer). Brought to NHL 94 ROMs by NOSE4Web (Tickenest, github.com/nhl94dotcom/NOSE4Web); our own code.",
+   "recommended": true,
    "group": "nose4web",
    "cost": {
     "lowBytes": -54,
@@ -882,6 +918,8 @@
    "name": "nose4webrunaway",
    "title": "Runaway speed fix",
    "about": "A skater no longer shoots off at up to twice top speed. The glide flag (pfdoff) that lets a pass receiver or a falling player slide is left on in three ways: a pad player taking over a pass receiver, getting up from a fall, and a one-timer that misses. Each now clears it. 22 bytes after the first MB.",
+   "credits": "Found by the NHL94 Match Viewer project (github.com/nhl94dotcom/NHL94MatchViewer). Brought to NHL 94 ROMs by NOSE4Web (Tickenest, github.com/nhl94dotcom/NOSE4Web); our own code.",
+   "recommended": false,
    "group": "nose4web",
    "cost": {
     "lowBytes": 0,
@@ -912,6 +950,8 @@
    "name": "nose4webshorthanded",
    "title": "Short-handed lineup fix",
    "about": "A team always keeps at least three skaters, however many of its players go to the box. When no player on the ice was free for a change, setpersonel's search ran on through memory (its count wrapped) and put the player on a random object, and a penalty ending with six already on the ice searched past the team. Both searches now stop where they should.",
+   "credits": "Found by the NHL94 Match Viewer project (github.com/nhl94dotcom/NHL94MatchViewer). Brought to NHL 94 ROMs by NOSE4Web (Tickenest, github.com/nhl94dotcom/NOSE4Web); our own code.",
+   "recommended": true,
    "group": "nose4web",
    "cost": {
     "lowBytes": 6,
@@ -942,6 +982,8 @@
    "name": "nose4webstickshots",
    "title": "Stick saves count as shots",
    "about": "A shot the goalie's stick knocks away now counts as a shot on goal (team, shooter and goalie), as one he catches or that hits the post already does. Statistics only: the crowd is left as it was.",
+   "credits": "Found by the NHL94 Match Viewer project (github.com/nhl94dotcom/NHL94MatchViewer). Brought to NHL 94 ROMs by NOSE4Web (Tickenest, github.com/nhl94dotcom/NOSE4Web); our own code.",
+   "recommended": true,
    "group": "nose4web",
    "cost": {
     "lowBytes": 6,
@@ -972,6 +1014,7 @@
    "name": "nose4webtouch",
    "title": "NOSE4Web assist fixes: the touch list",
    "about": "A part of the nose4web assist fixes: a2touchpuck's and onetimershot's touch lists go through one routine (N4WTouchList) that each assist fix switches a piece of. Alone it does what the cartridge does.",
+   "credits": "Brought to NHL 94 ROMs by NOSE4Web (Tickenest, github.com/nhl94dotcom/NOSE4Web); our own code.",
    "group": "nose4web",
    "hidden": true
   },
@@ -979,6 +1022,8 @@
    "name": "nose4webweightfix",
    "title": "Weight bug and C-then-B fix",
    "about": "Every bodycheck is judged from 120, as the computer's are. The cartridge starts a pad player's check from 240 and works the knockdown in one byte, which wraps when the man checked is 2+ weight steps heavier (light players flatten heavy ones: the weight bug). Pressing C then B just before contact made a pad player count as the computer (120), a much stronger check (C-then-B). From 120 nothing wraps and both are gone. Pad checks land more often than on the cartridge. In place, no ROM space.",
+   "credits": "C-then-B found by smozoma; the all-from-120 fix by the NHL94 Match Viewer project (github.com/nhl94dotcom/NHL94MatchViewer). Brought to NHL 94 ROMs by NOSE4Web (Tickenest, github.com/nhl94dotcom/NOSE4Web); our own code.",
+   "recommended": true,
    "group": "nose4web",
    "cost": {
     "lowBytes": 0,
@@ -1634,12 +1679,14 @@
    "name": "segacd-songs",
    "title": "Sega CD song timing",
    "about": "Songs start at once as on the Sega CD: the home goal song right away (the cartridge waits 120 frames) and the second-half faceoff song when the faceoff is set up (the cartridge queues it for the puck drop). The stock code gets 4 bytes shorter; 16 bytes after the first MB. Not recommended (Abdul 2026-12-07: a Sega CD-only difference); kept for completeness, off unless you pick it, and not ticked by the segacd mod.",
+   "recommended": false,
    "group": "segacd"
   },
   {
    "name": "segacd-sounds",
    "title": "Sega CD sound choices",
    "about": "The disc's sound ids: the breakaway \"ding\" is SFXbeep2 (not SFXbeep1) in breakaway, asspuckc and assnearest, and a pass always plays SFXpass (not one of four by the puck's height). No ROM space. Not recommended (Abdul 2026-12-07: the disc's sound choices are inferior to the cartridge's); kept for completeness, off unless you pick it, and not ticked by the segacd mod.",
+   "recommended": false,
    "group": "segacd"
   },
   {
