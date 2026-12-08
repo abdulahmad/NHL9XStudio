@@ -268,6 +268,69 @@
     $('md-looknote').textContent = (err ? 'Not drawn: ' + err + '. ' : '') + (pending.length ? 'Not drawn here (no lib/rink-art.js): ' + pending.join(', ') + '. ' : '') + (lg() ? 'Team colours and centre ice: ' + lg().title + '.' : 'The cartridge\'s league: pick or open a league folder to build yours in and see its team colours and centre ice here.');
   }
 
+  // ---- before and after, for the mod under the mouse or the keyboard ----
+  // A look mod's pictures are drawn here from the user's ROM, with only that mod (lib/rink-art.js, as the build draws
+  // them). Any mod can also have screenshots the NHL 94 source makes in an emulator (npm run mods:shots there:
+  // output/shots/MOD/before.png and after.png), served by node server.js beside it; the static site has none.
+  const shots = new Map();   // mod -> { before, after } URLs, or null
+  async function shotsOf(name) {
+    if (!shots.has(name)) {
+      let v = null;
+      try {
+        const r = await fetch('api/mods/shots/' + encodeURIComponent(name));
+        if (r.ok) { const j = await r.json(); if (j.before && j.after) v = j; }
+      } catch (e) { /* the static site */ }
+      shots.set(name, v);
+    }
+    return shots.get(name);
+  }
+  /** [[caption, canvas or img], ...] for one mod: what it changes, before and after */
+  async function beforeAfter(name) {
+    const sh = await shotsOf(name);
+    const img = (u) => { const i = new Image(); i.src = u; i.className = 'md-shot'; return i; };
+    if (sh) return [['Before (the cartridge)', img(sh.before)], ['After (' + name + ')', img(sh.after)]];
+    if (!S.jims) return null;
+    const rink = $('md-reverse').checked ? 'reverse' : 'forward';
+    let mods = [name];
+    try { mods = M.resolve(S.data, [name]).map((m) => m.name); } catch (e) { /* */ }
+    if (LOOKS.includes(name) && art()) return [['Before (the cartridge)', canvasOf(await picture(rink, []), 1)], ['After', canvasOf(await picture(rink, mods), 1)]];
+    if (name === 'arenas' && art()) {
+      const drawn = { forward: drawnJim('forward', mods) || S.raw.forward, reverse: drawnJim('reverse', mods) || S.raw.reverse };
+      const maps = art().arenaMaps({ IceRink94: drawn.forward, IceRink94Reverse: drawn.reverse }).files;
+      const b = maps['ArenaBOS' + (rink === 'reverse' ? 'Rev' : '') + '.map'], u16 = (o) => (b[o] << 8) | b[o + 1];
+      const w = u16(0), h = u16(2), cells = []; for (let i = 0; i < w * h; i++) cells.push(u16(4 + 2 * i));
+      return [['Before: the whole rink', canvasOf(await picture(rink, [], { whole: true }), 0.42)], ['After: Boston Garden', canvasOf(await picture(rink, mods, { whole: true, map: { w, h, cells } }), 0.42)]];
+    }
+    if (name === 'scorebox92') { const b = await scoreBox(); if (b) return [['After: the NHL 92 score box', canvasOf(b, 3)]]; }
+    return null;
+  }
+  let hoverFor = '', hoverN = 0;
+  async function showHover(name, anchor) {
+    const box = $('md-hover');
+    if (!name) { hoverFor = ''; box.hidden = true; return; }
+    if (name === hoverFor && !box.hidden) return;
+    hoverFor = name; const me = ++hoverN;
+    const m = S.data.mods.find((x) => x.name === name) || { name };
+    let pics = null, err = '';
+    try { pics = await beforeAfter(name); } catch (e) { err = e.message; }
+    if (me !== hoverN) return;
+    box.innerHTML = '<h3>' + esc(m.title || name) + '</h3>';
+    if (pics) {
+      const row = document.createElement('div'); row.className = 'md-ba';
+      for (const [cap, el] of pics) { const f = document.createElement('figure'); f.appendChild(el); const c = document.createElement('figcaption'); c.textContent = cap; f.appendChild(c); row.appendChild(f); }
+      box.appendChild(row);
+    } else {
+      box.insertAdjacentHTML('beforeend', '<p class="muted">' + (err ? 'Not drawn: ' + esc(err) : !S.jims && (LOOKS.includes(name) || name === 'arenas' || name === 'scorebox92')
+        ? 'Open your NHL 94 ROM to see it before and after.'
+        : 'No pictures of this mod here: it changes how the game plays or sounds, or what it shows in places this page cannot draw. With node server.js next to the NHL 94 source, its screenshots (npm run mods:shots there) show here.') + '</p>');
+    }
+    box.insertAdjacentHTML('beforeend', '<p class="md-hover-about">' + esc(m.about || '') + '</p>');
+    const r = anchor.getBoundingClientRect(), list = $('md-list').getBoundingClientRect();
+    box.hidden = false;
+    box.style.left = Math.round(list.right + 12) + 'px';
+    box.style.top = Math.round(Math.max(8, Math.min(r.top, window.innerHeight - box.offsetHeight - 8))) + 'px';
+  }
+
   // ---- the ROM and a league ----
   function useRom(bytes, from) {
     if (bytes.length === 0x100200) bytes = bytes.subarray(0x200);
@@ -311,6 +374,13 @@
     renderList();
     document.addEventListener('rinkart:ready', () => { S.looks = {}; renderPics(); });
     $('md-list').addEventListener('change', (e) => { const n = e.target.dataset.mod; if (n) tick(n, e.target.checked); });
+    // before and after: on hover, and on keyboard focus (Tab through the mods)
+    const hover = (el) => { const l = el && el.closest('.md-mod'); const n = l && l.querySelector('[data-mod]'); showHover(n ? n.dataset.mod : '', l).catch(() => {}); };
+    $('md-list').addEventListener('mouseover', (e) => hover(e.target));
+    $('md-list').addEventListener('mouseleave', () => { if (!$('md-list').contains(document.activeElement)) showHover(''); });
+    $('md-list').addEventListener('focusin', (e) => hover(e.target));
+    $('md-list').addEventListener('focusout', (e) => { if (!$('md-list').contains(e.relatedTarget)) showHover(''); });
+    document.addEventListener('keydown', (e) => { if (e.key === 'Escape') showHover(''); });
     $('md-presets').addEventListener('click', (e) => {
       const b = e.target.closest('[data-preset]'); if (!b) return;
       const p = S.data.presets.find((x) => x.name === b.dataset.preset); S.preset = p.name; S.picks = new Set(p.mods); S.settings = { ...(p.settings || {}) }; S.useLeague = false; renderLeaguePick(); renderList(); renderPics();
@@ -332,6 +402,6 @@
     });
     try { const r = await fetch('api/games/nhl94/rom'); if (r.ok) useRom(new Uint8Array(await r.arrayBuffer()), 'from the server'); else renderPics(); } catch (e) { renderPics(); }
   }
-  window.ModsPage = { state: S, LOOKS, openLeague, useRom, picture, configText, scoreBox };
+  window.ModsPage = { state: S, showHover, LOOKS, openLeague, useRom, picture, configText, scoreBox };
   start().catch((e) => status(e.message));
 }());
