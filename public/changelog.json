@@ -11,7 +11,8 @@
         "Art and photos say where they show (Cartridge (ROM), Native port); the Team tab shows every picture the team has (score box crests, turned and big centre ice ...); photos are twice the size, and the cartridge's own photos show in a league made from a ROM",
         "The quality note is clearer, and a Full-colour art / Cartridge art only badge sits in the toolbar",
         "Jerseys: the PC-style fallback pick is gone from the jersey editor; fallbacks are picked on Cartridge jerseys, where the ROM's template count is known",
-        "Build ROM page: hover a mod (or Tab to it) to see it before and after beside it: the look mods drawn from your ROM, the arena rinks, the NHL 92 score box"
+        "Build ROM page: hover a mod (or Tab to it) to see it before and after beside it: the look mods drawn from your ROM, the arena rinks, the NHL 92 score box",
+        "Build ROM: with PC sprites ticked the build gives two ROMs, the 4 MB cartridge and a 10 MB SSF2 one (-ssf2.bin); the page and the command say so"
       ]
     },
     {

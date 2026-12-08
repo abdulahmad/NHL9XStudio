@@ -80,7 +80,8 @@
       st.choices.map((c) => '<option value="' + esc(c.value) + '"' + (c.value === st.value ? ' selected' : '') + ' title="' + esc(c.about || '') + '">' + esc(c.title) + '</option>').join('') + '</select></label>').join('');
     const picked = Object.fromEntries(sets.map((st) => [st.env, st.value]));
     $('md-cmd').textContent = err ? err : M.command(names, picked, leagueArg()) + (S.preset && !Object.values(picked).some(Boolean) && !leagueArg() ? '\n# or: npm run mods -- --preset ' + S.preset : '') +
-      (names.includes('expansion') && !leagueArg() ? '\n# the League from a roster set mod needs a league: pick one above (or --league NAME)' : '');
+      (names.includes('expansion') && !leagueArg() ? '\n# the League from a roster set mod needs a league: pick one above (or --league NAME)' : '') +
+      (names.includes('pcsprites') ? '\n# PC sprites: two ROMs come out, the 4 MB cartridge and the same name with -ssf2 (10 MB, SSF2 mapper: more templates)' : '');
   }
   function tick(name, on) {
     // a pick that can't be built with this one, itself or through the mods it pulls in (segacd's segacd-rosters and
