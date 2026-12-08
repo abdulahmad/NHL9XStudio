@@ -338,3 +338,52 @@ body[data-tab="league"] #jed-status { display: none; } /* the PC folder line bel
 .lg-quality[data-q="full"] .lg-q-now { color: #6fd39a; font-weight: 600; }
 body[data-tab="rset"] #jed-export-all { display: none; } /* League jerseys saves into the league, not the PC game files */
 body.jed-rset #jed-game, body.jed-rset #jed-open-files, body.jed-rset #jed-export-all { display: none !important; }
+
+/* Cartridge jerseys tab (pcs-picker.js) */
+.pcs-sec { margin: 0 0 18px; }
+.pcs-sec h3 { margin: 6px 0 8px; }
+.pcs-room { display: flex; gap: 16px; align-items: center; flex-wrap: wrap; }
+.pcs-room select, .pcs-sec select { background: var(--raise-2); border: 1px solid var(--line); border-radius: 6px; padding: 2px 4px; color: inherit; font-size: 13px; }
+.pcs-big { font-size: 15px; }
+.pcs-big b { font-size: 20px; }
+.pcs-mods { margin: 6px 0; font-size: 12px; }
+.pcs-mods label { display: inline-flex; gap: 4px; margin: 2px 12px 2px 0; }
+.pcs-chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 4px 0 8px; }
+.pcs-chip { background: var(--raise-2); border: 1px solid var(--line); border-radius: 6px; padding: 4px 9px; color: inherit; cursor: pointer; font-size: 13px; }
+.pcs-chip.on { background: #b3261e; border-color: #b3261e; color: #fff; }
+.pcs-chip.on .muted { color: #f3d0cd; }
+.pcs-sets { max-width: 760px; }
+.pcs-sets tbody tr { cursor: pointer; }
+.pcs-sets tbody tr:hover { background: var(--raise-2); }
+.pcs-sets tbody tr.on { outline: 2px solid #b3261e; outline-offset: -2px; }
+.pcs-tiers { margin: 6px 0; flex-wrap: wrap; }
+.pcs-list { display: flex; flex-direction: column; gap: 8px; margin-top: 8px; }
+.pcs-row { display: flex; gap: 8px; align-items: stretch; flex-wrap: wrap; border: 1px solid var(--line); border-radius: 8px; padding: 6px; }
+.pcs-own, .pcs-opt { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 6px; border-radius: 6px; background: #415066; min-width: 120px; font-size: 12px; }
+.pcs-own { background: #2c3644; }
+.pcs-opt { border: 2px solid transparent; cursor: pointer; color: inherit; }
+.pcs-opt.on { border-color: #e5483d; }
+.pcs-opt i { color: #9fd49f; font-style: normal; }
+.pcs-row canvas { image-rendering: pixelated; }
+.pcs-plus { justify-content: center; min-width: 90px; background: var(--raise-2); }
+.pcs-plus b { font-size: 22px; }
+
+/* League editor rules: what a Fix button mends (lib/league-fix.js), and the report by cause */
+.lg-fixes { border: 1px solid #4caf7a; border-radius: 6px; padding: 6px 8px; margin: 0 0 8px; background: rgba(76, 175, 122, .08); }
+.lg-fixhead { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin-bottom: 4px; }
+.lg-fixhead b { color: #6fd39a; }
+.lg-fixhead button { margin-left: auto; }
+.lg-fix summary { display: flex; gap: 6px; align-items: center; cursor: pointer; padding: 3px 0; }
+.lg-fix summary button { margin-left: auto; padding: 1px 10px; }
+.lg-fix p { margin: 2px 0 4px; }
+.lg-fix ul { margin: 0 0 6px; padding-left: 18px; }
+.lg-fix li { font-size: 11px; }
+.lg-group { margin: 3px 0; }
+.lg-group > summary { list-style: none; cursor: pointer; padding: 4px 6px; border-left: 3px solid var(--line); background: var(--raise-2); border-radius: 0 4px 4px 0; }
+.lg-group.error > summary { border-left-color: var(--red); }
+.lg-group.warning > summary { border-left-color: var(--amber); }
+.lg-group.error > summary b { color: var(--red); }
+.lg-group.warning > summary b { color: var(--amber); }
+.lg-group > summary::-webkit-details-marker { display: none; }
+.lg-group .lg-more { color: var(--muted); white-space: nowrap; }
+.lg-group > .lg-msg { margin-left: 12px; }

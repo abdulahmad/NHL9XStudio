@@ -22,6 +22,7 @@
   // ---- opening ----
   function load(files, label, dir) {
     const L = NL.open(files);
+    if (window.NhlPcsPicker) window.NhlPcsPicker.reset();
     S.L = L; S.dir = dir || null; S.original = new Set(L.raw.keys());
     for (const u of S.urls.values()) URL.revokeObjectURL(u);
     S.urls.clear();
@@ -507,14 +508,9 @@
   }
 
   function paneBaseTemplates() {
-    const ts = NL.templates(S.L), base = ts.filter((x) => x.bank === '0');
-    const left = allJerseys().filter((j) => !base.some((b) => b.template.toLowerCase() === j.toLowerCase()));
-    return '<h3>PC-style jerseys on the cartridge: base templates <span class="muted">pcsprites-templates.csv</span></h3>' +
-      '<p class="muted">The templates every cartridge carries (bank 0); a jersey falls back to one of them without the SSF2 banks. How many fit depends on the mods in the ROM: the build says. ' +
-      (ts.length - base.length ? (ts.length - base.length) + ' more templates go in the SSF2 banks (picked by the build). ' : '') + '</p>' +
-      base.map((b) => '<div class="lg-fb"><b>' + esc(b.template) + '</b>' + pcSwatches(b.template) + (b.jerseys.length > 1 ? '<span class="muted">made from ' + b.jerseys.map(esc).join(', ') + '</span>' : '') +
-        '<button type="button" class="ghost-btn" data-basedrop="' + esc(b.template) + '" title="No longer a base template">×</button></div>').join('') +
-      '<div class="lg-btns"><select data-baseadd><option value="">Add a base template…</option>' + left.map((j) => '<option>' + esc(j) + '</option>').join('') + '</select></div>';
+    const base = NL.baseTemplates(S.L);
+    return '<h3>PC-style jerseys on the cartridge</h3><p class="muted">' + (base.length ? 'Base templates: ' + base.map(esc).join(', ') + '. ' : '') +
+      'The templates the ROM carries and every jersey\'s fallback: the <b>Cartridge jerseys</b> tab.</p>';
   }
 
   // ---- the league's season: divisions, schedule, playoff draws ----
@@ -616,12 +612,17 @@
         [0, 8].map((o) => '<div class="lg-side"><span class="muted">' + (o ? 'Side 2' : 'Side 1') + '</span>' + d.slice(o, o + 8).map((v, k) => sel(r, o + k, v)).join('') + '</div>').join('') + '</div>').join('') +
       '<div class="lg-btns"><button type="button" class="ghost-btn" data-adddraw>Add a draw (West, then East)</button>' + (ds.length ? '<button type="button" class="ghost-btn" data-dropdraws>Remove playoffs.csv</button>' : '') + '</div>';
   }
+  // the Cartridge jerseys tab (public/pcs-picker.js): the PC-style jerseys mod's templates and fallbacks
+  let romMods = [];
+  fetch('lib/rom-mods.json').then((r) => r.json()).then((d) => { romMods = d.mods || []; }).catch(() => {});
+  const pcsCtx = { L: () => S.L, NL, files: () => NL.files(S.L), changed: () => changed(false), romMods: () => romMods };
   function renderPane() {
     document.querySelectorAll('[data-lgtab]').forEach((b) => b.setAttribute('aria-selected', String(b.dataset.lgtab === S.sub)));
     const box = $('lg-pane');
     if (!S.L) return;
     const a = S.team;
-    const leagueWide = ['league', 'format', 'divisions', 'schedule', 'playoffs'].includes(S.sub);
+    const leagueWide = ['league', 'format', 'divisions', 'schedule', 'playoffs', 'pcs'].includes(S.sub);
+    if (S.sub === 'pcs') { window.NhlPcsPicker.render(box, pcsCtx); return; }
     if (!a && !leagueWide) { box.innerHTML = '<p class="lg-empty">No team selected.</p>'; return; }
     const head = leagueWide ? '' : '<h2>' + esc(a) + ' <span class="muted">' + esc(NL.field(S.L, a, 'city')) + ' ' + esc(NL.field(S.L, a, 'nickname')) + '</span></h2>';
     box.innerHTML = head + ({ team: paneTeam, players: (x) => panePeople(x, 'players.csv'), goalies: (x) => panePeople(x, 'goalies.csv'),
@@ -632,16 +633,47 @@
   function runRules() {
     if (!S.L) return;
     const opts = { cartridge: S.check !== 'port', season: S.check === 'season' };
-    S.report = RU.checkLeague(NL.files(S.L), opts);
+    const files = NL.files(S.L);
+    S.report = RU.checkLeague(files, opts);
+    S.fixes = window.LeagueFix ? window.LeagueFix.findFixes(files) : [];
     const errs = S.report.filter((r) => r.level === 'error').length, warns = S.report.length - errs;
-    $('lg-rules-sum').textContent = errs ? errs + ' broken · ' + warns + ' notes' : 'all kept' + (warns ? ' · ' + warns + ' notes' : '');
+    $('lg-rules-sum').textContent = (errs ? errs + ' broken · ' + warns + ' notes' : 'all kept' + (warns ? ' · ' + warns + ' notes' : '')) + (S.fixes.length ? ' · ' + S.fixes.length + ' to fix' : '');
     $('lg-rules-sum').className = errs ? 'lg-err' : 'muted';
     const what = S.check === 'port' ? 'the Genesis native port' : S.check === 'cart' ? 'a cartridge (the NHL 94 source\'s ROM build, expansion mod)' : 'a cartridge with the season mod';
-    $('lg-report').innerHTML = '<p class="muted">Checked for ' + what + '. The ROM build and the port check again what only a build shows (each picture\'s colours, the ROM\'s size).</p>' +
-      (S.report.length ? S.report.map((r) => '<div class="lg-msg ' + r.level + '"' + (/^([A-Z0-9]{1,3})\b/.test(r.text) ? ' data-abbr="' + /^([A-Z0-9]{1,3})\b/.exec(r.text)[1] + '"' : '') + '><b>' +
-        (r.level === 'error' ? 'Broken' : 'Note') + '</b> <span class="mono">' + esc(r.file) + (r.line ? ':' + r.line : '') + '</span> ' + esc(r.text) + '</div>').join('')
-        : '<p class="lg-ok">Every rule kept.</p>');
+    // what a button mends (lib/league-fix.js, the ROM build's league:check --fix): the cause, how many places, a few of them
+    const fixes = S.fixes.length ? '<div class="lg-fixes"><div class="lg-fixhead"><b>Can be fixed</b> <span class="muted">what spreadsheets and hand edits do to the files; nothing you meant is lost</span>' +
+      (S.fixes.length > 1 ? '<button type="button" class="ghost-btn" data-fixall>Fix all ' + S.fixes.length + '</button>' : '') + '</div>' +
+      S.fixes.map((f) => '<details class="lg-fix"><summary><b>' + esc(f.title) + '</b> <span class="muted">' + f.count + '</span><button type="button" class="ghost-btn" data-fix="' + f.id + '">Fix</button></summary>' +
+        '<p class="muted">' + esc(f.about) + '</p><ul>' + f.examples.map((e) => '<li class="mono">' + esc(e) + '</li>').join('') + (f.count > f.examples.length ? '<li class="muted">and ' + (f.count - f.examples.length) + ' more</li>' : '') + '</ul></details>').join('') + '</div>' : '';
+    // the report by cause: one heading a kind of message (its values masked), its places under it
+    const groups = new Map();
+    for (const r of S.report) {
+      const tail = r.text.replace(/^.*: (?=[^:]*$)/, '').replace(/\d+/g, '#').replace(/\b[A-Z][A-Z0-9]{0,2}\b/g, '…');
+      const k = r.level + '|' + r.file + '|' + tail;
+      if (!groups.has(k)) groups.set(k, []);
+      groups.get(k).push(r);
+    }
+    const msg = (r) => '<div class="lg-msg ' + r.level + '"' + (/^([A-Z0-9]{1,3})\b/.test(r.text) ? ' data-abbr="' + /^([A-Z0-9]{1,3})\b/.exec(r.text)[1] + '"' : '') + '><b>' +
+      (r.level === 'error' ? 'Broken' : 'Note') + '</b> <span class="mono">' + esc(r.file) + (r.line ? ':' + r.line : '') + '</span> ' + esc(r.text) + '</div>';
+    const report = [...groups.values()].map((g) => g.length < 3 ? g.map(msg).join('')
+      : '<details class="lg-group ' + g[0].level + '"><summary>' + msg(g[0]).replace(/^<div[^>]*>/, '').replace(/<\/div>$/, '') + ' <span class="lg-more">and ' + (g.length - 1) + ' more like it</span></summary>' + g.slice(1).map(msg).join('') + '</details>').join('');
+    $('lg-report').innerHTML = fixes + '<p class="muted">Checked for ' + what + '. The ROM build and the port check again what only a build shows (each picture\'s colours, the ROM\'s size).</p>' +
+      (S.report.length ? report : '<p class="lg-ok">Every rule kept.</p>');
     renderList();
+  }
+  /** make fixes (ids; none: all found) in the open league: it opens again from the mended files, the editor's place kept */
+  function fixFiles(ids) {
+    const { files, done } = window.LeagueFix.fixLeague(NL.files(S.L), ids);
+    if (!done.length) return;
+    const team = S.team, sub = S.sub, root = S.L.root, original = S.original;
+    const L = NL.open(files); if (root && !L.root) L.root = root;
+    S.L = L; S.original = original;
+    if (window.NhlPcsPicker) window.NhlPcsPicker.reset();
+    const all = NL.teams(L);
+    S.team = all.some((t) => t.abbr === team) ? team : all.length ? all[0].abbr : null; S.sub = sub;
+    changed(true); renderPane();
+    if (window.JedRosterSets && window.JedRosterSets.openLeague) window.JedRosterSets.openLeague(NL.files(L), NL.name(L), S.team, true);
+    status('Fixed: ' + done.map((d) => d.title.toLowerCase() + ' (' + d.count + ')').join(', ') + '. Save the league to keep it.');
   }
 
   // ---- jerseys (League jerseys tab, rjed.js) ----
@@ -738,6 +770,10 @@
       const vis = [...$('lg-list').querySelectorAll('.lg-item')].map((d) => d.dataset.abbr);
       const i = vis.indexOf(S.team); select(vis[Math.max(0, Math.min(vis.length - 1, i + (e.key === 'ArrowDown' ? 1 : -1)))]); e.preventDefault();
     });
+    $('lg-report').addEventListener('click', (e) => {   // (a Fix button: lib/league-fix.js)
+      const b = e.target.closest('[data-fix], [data-fixall]');
+      if (b) { e.preventDefault(); guard(() => fixFiles(b.dataset.fix ? [b.dataset.fix] : null))(); }
+    });
     $('lg-report').addEventListener('click', (e) => { const m = e.target.closest('.lg-msg[data-abbr]'); if (m && NL.teams(S.L).some((t) => t.abbr === m.dataset.abbr)) select(m.dataset.abbr); });
     // add, remove, move
     const openAdd = (allStar) => {
@@ -795,7 +831,6 @@
       else if (el.dataset.palname) edit(() => { const v = NL.setJerseyTitle(S.L, a, el.dataset.palname, el.value); status(a + ' ' + el.dataset.palname + ': ' + (v ? 'named ' + v : 'no name')); pushJerseys(); });
       else if (el.hasAttribute('data-picname')) edit(() => NL.setPicture(S.L, a, el.closest('tr').dataset.num, el.value));
       else if (el.dataset.fallback) edit(() => { NL.setFallback(S.L, a, el.dataset.fallback, el.value); status(a + ' ' + el.dataset.fallback + ': falls back to ' + (el.value || 'the automatic pick')); });
-      else if (el.hasAttribute('data-baseadd')) { if (el.value) edit(() => { NL.setBaseTemplate(S.L, el.value, true); status(el.value + ' is a base template'); }); }
       else if (el.dataset.div) edit(() => NL.setDivision(S.L, el.dataset.div, el.value));
       else if (el.hasAttribute('data-fmtpreset')) { if (el.value) fmtPreset(el.value); }
       else if (el.dataset.fmt || el.dataset.fmtseries != null || el.dataset.confname != null || el.dataset.divname != null) edit(() => {
@@ -839,7 +874,6 @@
       else if (b.dataset.icefile) edit(() => iceReplace(b.dataset.icefile), true);
       else if (b.dataset.icedrop) { if (window.confirm('Remove ' + b.dataset.icedrop + '?')) edit(() => { NL.setArt(S.L, b.dataset.icedrop, null); status(b.dataset.icedrop + ' removed'); }, true); }
       else if (b.hasAttribute('data-iceremake')) edit(async () => { await crestPixels(S.team); status(remakeCart(S.team) ? S.team + ': Cartridge made again from the team logo in today\'s home colours' : 'No home palette in colours.csv'); }, true);
-      else if (b.dataset.basedrop) edit(() => { NL.setBaseTemplate(S.L, b.dataset.basedrop, false); status(b.dataset.basedrop + ' is no longer a base template (jerseys that fell back to it are automatic again)'); });
       else if (b.hasAttribute('data-addperson')) edit(() => NL.addPerson(S.L, S.sub === 'goalies' ? 'goalies.csv' : 'players.csv', S.team, null), true);
       else if (b.hasAttribute('data-makelines')) edit(() => {
         const ps = NL.people(S.L, 'players.csv', S.team), gs = NL.people(S.L, 'goalies.csv', S.team);

@@ -89,6 +89,14 @@ withBrowser('league', async ({ url, newPage }) => {
   assert.match(await page.textContent('#lg-report'), /playoff_teams: 17/);
   await page.click('.lg-item[data-abbr="TA"]'); await page.click('#lg-cup');
   await page.waitForFunction(() => /all kept/.test(document.getElementById('lg-rules-sum').textContent));
+  // a spreadsheet's harm: a rating of 16 and a city in curly quotes; Fix all mends both, the rules then pass
+  await page.evaluate(() => { const L = JedLeague.state.L; NhlLeague.setCell(L, 'players.csv', 0, 'speed', '16'); NhlLeague.setField(L, 'TB', 'city', 'City \u2019Two'); JedLeague.runRules(); });
+  await page.waitForSelector('.lg-fixes [data-fix="ratings"]');
+  assert.match(await page.textContent('.lg-fixes'), /Letters the games can't show[\s\S]*Ratings out of range/);
+  await page.click('[data-fixall]');
+  await page.waitForFunction(() => !document.querySelector('.lg-fixes') && /all kept/.test(document.getElementById('lg-rules-sum').textContent));
+  assert.match(await page.textContent('#jed-status'), /Fixed: /);
+  assert.strictEqual(await page.evaluate(() => NhlLeague.field(JedLeague.state.L, 'TB', 'city')), "City 'Two");
   // the cartridge's rules: the All-Star teams right after the cup teams are fine; the season is not
   await page.click('[data-lgcheck="season"]');
   assert.match(await page.textContent('#lg-report'), /divisions\.csv/);
@@ -110,15 +118,37 @@ withBrowser('league', async ({ url, newPage }) => {
   await page.waitForFunction(() => /TB,home,0E00 0E00/.test(NhlLeague.files(JedLeague.state.L)['colours.csv']));
   assert.match(await page.textContent('#jed-status'), /1 jersey/);
 
-  // PC-style jerseys on the cartridge: a base template (League), then TB's away falls back to it (Jerseys)
-  await page.click('[data-lgtab="league"]');
-  await page.selectOption('[data-baseadd]', 'TA home');
-  await page.waitForFunction(() => NhlLeague.baseTemplates(JedLeague.state.L).join() === 'TA home');
+  // PC-style jerseys on the cartridge: the Cartridge jerseys tab picks the ROM's templates (option B's mods: 2 base templates,
+  // 12 in the SSF2 banks) and keeps the plan; then a jersey without a base template of its own falls back to one (Jerseys)
+  // the sample league has no PC jerseys: give its teams the fit test's made-up ones (24 jerseys, team by team)
+  const pcRows = fs.readFileSync(path.join(__dirname, '..', 'fixtures', 'pcs-fit', 'pcjerseys.csv'), 'utf8').trim().split('\n').slice(1)
+    .map((l) => l.split(',')).map(([, jersey, , colours]) => ({ jersey, pc: colours.split(' ').map((h) => [0, 2, 4].map((k) => parseInt(h.slice(k, k + 2), 16))) }));
+  await page.evaluate((rows) => {
+    const L = JedLeague.state.L, teams = NhlLeague.teams(L);
+    rows.forEach((r, i) => { const t = teams[Math.floor(i / 2)]; if (t) NhlLeague.setJersey(L, t.abbr, r.jersey, { pc: r.pc }); });
+  }, pcRows);
+  await page.click('[data-lgtab="pcs"]');
+  await page.waitForSelector('[data-pcs-keep]', { timeout: 60000 });
+  assert.match(await page.textContent('#lg-pane'), /2 base \+ 12 SSF2 templates/);
+  await page.click('[data-pcs-keep]');
+  await page.waitForFunction(() => NhlLeague.baseTemplates(JedLeague.state.L).length === 2);
+  const plan = await page.evaluate(() => ({ tpl: NhlLeague.files(JedLeague.state.L)['pcsprites-templates.csv'], picks: NhlLeague.files(JedLeague.state.L)['pcsprites.csv'] || '' }));
+  assert.match(plan.tpl, /^template,bank,jerseys\n/);
+  assert.match(plan.tpl, /,8,/, 'an SSF2 template in bank 8');
+  // a fallback picked on the tab: the first row's other option
+  await page.click('[data-pcs-tier="base"]');
+  if (await page.isChecked('[data-pcs-far]')) await page.uncheck('[data-pcs-far]');   // every fallback, not only the far ones
+  await page.locator('.pcs-row').first().locator('.pcs-opt:not(.on)').first().click();
+  await page.waitForSelector('[data-pcs-unpick]');
+  const base = await page.evaluate(() => NhlLeague.baseTemplates(JedLeague.state.L));
+  const tb = await page.evaluate((base) => (base.some((b) => /^TB away$/i.test(b)) ? null : 'TB away'), base);
   await page.click('.lg-item[data-abbr="TB"]');
   await page.click('[data-lgtab="jerseys"]');
   await page.evaluate(() => { const T = JedRosterSets.state; T.entry = T.entries.find((x) => /TB away/.test(x.id)).id; document.querySelector('#rset-list [data-id="' + T.entry + '"]').click(); });
-  await page.selectOption('#rset-league-extra [data-rfallback]', 'TA home');
-  await page.waitForFunction(() => /TB,away,TA home/.test(NhlLeague.files(JedLeague.state.L)['pcsprites.csv'] || ''));
+  if (tb) {
+    await page.selectOption('#rset-league-extra [data-rfallback]', base[1]);
+    await page.waitForFunction((b) => new RegExp('TB,away,' + b).test(NhlLeague.files(JedLeague.state.L)['pcsprites.csv'] || ''), base[1]);
+  }
   // the jersey's name (colours.csv name: the ROM's jersey pick shows it), at most 23 letters
   await page.fill('#rset-league-extra [data-rjname]', 'Hometown Remix, Reverse Retro');
   await page.press('#rset-league-extra [data-rjname]', 'Tab');

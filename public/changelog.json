@@ -1,6 +1,48 @@
 {
   "releases": [
     {
+      "version": "1.78.0",
+      "date": "2026-12-08",
+      "changes": [
+        "League editor: a Format tab writes the league's format.ini: games a season, overtime, conferences and their divisions (names, standings order), and the playoffs (16 teams, places a division, seeding by conference, division or league, division winners first, fixed or reseeded bracket, best of 1, 3, 5 or 7 a round). Start from the NHL's own formats (1981-93, 1993-98, 1998-2013, 2013 on) or a top-16 league",
+        "Divisions follow the format: any number of divisions (up to 3 a conference), each team picked into one; the schedule maker aims for the format's games a team",
+        "Rules: format.ini is checked (limits, division places against the conferences, what each seeding needs); a team with no games in schedule.csv is an error only for a season build"
+      ]
+    },
+    {
+      "version": "1.77.0",
+      "date": "2026-12-08",
+      "changes": [
+        "League editor rules: a Can be fixed box lists what spreadsheets and hand edits do to the league's files, by cause, with a Fix button each and Fix all: semicolons or tabs between cells, Excel's byte order mark, accents and curly quotes, empty rows, a row pasted twice, a team in small letters or renamed in teams.csv alone, rows for teams the league doesn't have, colours that lost their leading zeros, odd Genesis digits, a spreadsheet's dates, ratings out of range, names too long, lines naming players a team no longer has, photos of nobody, PC-style jersey fallbacks to a template the ROM doesn't have. The ROM build's npm run league:check -- FOLDER --fix makes the same fixes (lib/league-fix.js is its copy)",
+        "The report groups messages of one kind (1344 dates: one line and 'and 1343 more like it')",
+        "New rules: pcjerseys.csv is checked (team, jersey, 112 colours), one row a jersey, a JPEG picture is reported as lossy (league art stays PNG, never converted), file names in the wrong case and letters outside plain ASCII are noted"
+      ]
+    },
+    {
+      "version": "1.76.2",
+      "date": "2026-12-08",
+      "changes": [
+        "Cartridge jerseys fallbacks: every jersey that falls back is listed, worst first (a small miss such as a lost waist or arm stripe can ruin a jersey); Hide the close ones (dE 6 or under) is now off unless you tick it"
+      ]
+    },
+    {
+      "version": "1.76.1",
+      "date": "2026-12-08",
+      "changes": [
+        "Cartridge jerseys: the sprites show each jersey's crest, on its own look and on every template (as the ROM draws it: the template's colours plus its spare slots)",
+        "Cartridge jerseys fallbacks: a + tile after the closest three opens every template as pictures (− closes it), in place of the More list"
+      ]
+    },
+    {
+      "version": "1.76.0",
+      "date": "2026-12-08",
+      "changes": [
+        "League editor: new Cartridge jerseys tab for the PC-style jerseys ROM mod. Pick the mods and the ROM size: it says how many templates fit (base templates in every cartridge's 4 MB, one more per SSF2 bank). Base templates: the best sets first, or pick them yourself. SSF2 templates: filled in automatically, add or drop any. Fallbacks: only the jerseys without a template of their own, worst first, each starting on its closest template, for a plain 4 MB cartridge and with the SSF2 banks, drawn on NHL 95 PC's sprites. Written to pcsprites-templates.csv (bank 0 and 8 to 63) and pcsprites.csv (base_template, ssf2_template)",
+        "How a jersey looks on a template (dE) is the mod's own maths, now in Studio (lib/pcs-fit.js), checked against its Python (test/pcs-fit.js)",
+        "League rules: pcsprites templates and picks may name alternates (BUF alt1), SSF2 banks 8 to 63, one template a bank, ssf2_template must have a bank"
+      ]
+    },
+    {
       "version": "1.75.1",
       "date": "2026-12-08",
       "changes": [
