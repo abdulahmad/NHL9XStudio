@@ -728,7 +728,8 @@
       '<h3 class="lg-fh">Regular season</h3>' +
       row('Teams in the season', '<b>' + NL.seasonTeams(L).length + '</b>', 'the cup teams: Cup in / out on the team list') +
       row('Games per team', '<input type="number" min="1" max="120" data-fmt="games" value="' + (f.games || 82) + '">', 'the schedule maker aims for this') +
-      row('Tied after overtime', '<select data-fmt="overtime" disabled>' + opt('tie', 'tie', 'A tie, a point each') + '</select>', 'the OT loss point and the shootout are a later step') +
+      row('Tied after regulation', '<select data-fmt="overtime">' + opt('tie', f.overtime, 'A 10:00 overtime, then a tie: a point each (the cartridge\'s)') + opt('shootout', f.overtime, 'A 5:00 overtime, then a shootout: a loss in either is a point') + '</select>',
+        'shootouts from 2005-06; the standings then say W L OT') +
       '<h3 class="lg-fh">Conferences and divisions</h3><div class="lg-fconfs">' + confs +
       (f.conferences.length < RU.FORMAT_LIMITS.conferences ? '<button type="button" class="ghost-btn lg-fadd" data-addconf>+ conference</button>' : '') + '</div>' +
       '<h3 class="lg-fh">Playoffs</h3>' +
@@ -1079,6 +1080,7 @@
         else if (el.dataset.fmt === 'division_winners_first') f.playoffs.division_winners_first = el.checked;
         else if (el.dataset.fmt === 'faceoff_dots') f.rules.faceoff_dots = el.checked ? 1 : 0;
         else if (el.dataset.fmt === 'icing') f.rules.icing = el.value;
+        else if (el.dataset.fmt === 'overtime') f.overtime = el.value;
         else if (el.dataset.fmt === 'seeding') { f.playoffs.seeding = el.value; if (el.value === 'division') { f.playoffs.bracket = 'fixed'; if (f.playoffs.division_spots < 3) f.playoffs.division_spots = 3; } }
         else if (el.dataset.fmt) f.playoffs[el.dataset.fmt] = el.value;
         else if (el.dataset.fmtseries != null) f.playoffs.series[+el.dataset.fmtseries] = +el.value;
