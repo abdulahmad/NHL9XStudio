@@ -108,6 +108,7 @@
     [/^sega cd/, 'disc', 'The Sega CD'],
     [/^all mods$/, 'layers', 'Every mod'],
     [/^copy (build )?command/, 'terminal', 'Copy the command'],
+    [/^nhl 95 pc sprites/, 'open', 'Open your NHL 95 PC folder for the preview'],
     [/^build (a |an )?(nhl 94 )?rom/, 'cart', 'Build a ROM'],
     [/^cup in/, 'trophy', 'Plays for the cup, or not'],
     [/^team$/, 'shield', 'The team'],

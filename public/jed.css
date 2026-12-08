@@ -326,3 +326,4 @@ body[data-tab="league"] #jed-status { display: none; } /* the PC folder line bel
 .lg-quality[data-q="full"] { border-left-color: #4caf7a; }
 .lg-quality[data-q="full"] .lg-q-now { color: #6fd39a; font-weight: 600; }
 body[data-tab="rset"] #jed-export-all { display: none; } /* League jerseys saves into the league, not the PC game files */
+body.jed-rset #jed-game, body.jed-rset #jed-open-files, body.jed-rset #jed-export-all { display: none !important; }
