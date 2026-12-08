@@ -288,7 +288,7 @@
   async function beforeAfter(name) {
     const sh = await shotsOf(name);
     const img = (u) => { const i = new Image(); i.src = u; i.className = 'md-shot'; return i; };
-    if (sh) return [['Before (the cartridge)' + (sh.about ? ': ' + sh.about : ''), img(sh.before)], ['After', img(sh.after)]];
+    if (sh) return { about: sh.about, pics: [['Before (the cartridge)', img(sh.before)], ['After', img(sh.after)]] };
     if (!S.jims) return null;
     const rink = $('md-reverse').checked ? 'reverse' : 'forward';
     let mods = [name];
@@ -312,7 +312,8 @@
     hoverFor = name; const me = ++hoverN;
     const m = S.data.mods.find((x) => x.name === name) || { name };
     let pics = null, err = '';
-    try { pics = await beforeAfter(name); } catch (e) { err = e.message; }
+    let shotAbout = '';
+    try { pics = await beforeAfter(name); if (pics && pics.pics) { shotAbout = pics.about || ''; pics = pics.pics; } } catch (e) { err = e.message; }
     if (me !== hoverN) return;
     box.innerHTML = '<h3>' + esc(m.title || name) + '</h3>';
     if (pics) {
@@ -324,6 +325,7 @@
         ? 'Open your NHL 94 ROM to see it before and after.'
         : 'No pictures of this mod here: it changes how the game plays or sounds, or what it shows in places this page cannot draw. With node server.js next to the NHL 94 source, its screenshots (npm run mods:shots there) show here.') + '</p>');
     }
+    if (shotAbout) box.insertAdjacentHTML('beforeend', '<p class="md-hover-shot">' + esc(shotAbout) + '</p>');
     box.insertAdjacentHTML('beforeend', '<p class="md-hover-about">' + esc(m.about || '') + '</p>');
     const r = anchor.getBoundingClientRect(), list = $('md-list').getBoundingClientRect();
     box.hidden = false;
