@@ -74,12 +74,16 @@
         (via && !on ? ' <span class="why">with ' + esc(via.join(', ')) + '</span>' : '') + (cl.length && !on ? ' <span class="why">not with ' + esc(cl.join(', ')) + '</span>' : '') +
         '<small>' + esc(m.about || '') + '</small>' + (m.credits ? '<small class="md-credits">Credits: ' + esc(m.credits) + '</small>' : '') + '</span></label>';
     };
-    $('md-list').innerHTML = M.grouped(vis, D).map((g) => {
-      const on = g.mods.filter((m) => S.picks.has(m.name) || by.get(m.name)).length, rec = g.mods.filter((m) => m.recommended === true).length;
+    // (nested as npm run mods' pages: a section's own mods (a family's switch first), then its sections; "X of Y on" counts a
+    // section's mods and those below it, a family's switch (parent) not counted)
+    const fold = (g) => {
+      const counted = g.mods.filter((m) => !m.parent);
+      const on = counted.filter((m) => S.picks.has(m.name) || by.get(m.name)).length, rec = counted.filter((m) => m.recommended === true).length;
       const open = g.id in groupsOpen ? groupsOpen[g.id] : on > 0;
-      return '<details class="md-group" data-group="' + g.id + '"' + (open ? ' open' : '') + '><summary><b>' + esc(g.title) + '</b> <span class="muted">' + on + ' of ' + g.mods.length + ' on' +
-        (rec ? ' · ' + rec + ' recommended' : '') + '</span></summary>' + g.mods.map(row).join('') + '</details>';
-    }).join('');
+      return '<details class="md-group" data-group="' + g.id + '"' + (open ? ' open' : '') + '><summary><b>' + esc(g.title) + '</b> <span class="muted">' + on + ' of ' + counted.length + ' on' +
+        (rec ? ' · ' + rec + ' recommended' : '') + '</span></summary>' + (g.own || g.mods).map(row).join('') + (g.sub || []).map(fold).join('') + '</details>';
+    };
+    $('md-list').innerHTML = M.grouped(vis, D).map(fold).join('');
     $('md-list').querySelectorAll('details.md-group').forEach((d) => d.addEventListener('toggle', () => {
       groupsOpen[d.dataset.group] = d.open; try { localStorage.setItem('md.groups', JSON.stringify(groupsOpen)); } catch (e) { /* private */ }
     }));

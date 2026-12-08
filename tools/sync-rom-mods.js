@@ -2,7 +2,7 @@
 // sync-rom-mods.js: lib/rom-mods.json from the NHL 94 source's mods (NHL94Genesis next to this checkout, or NHL94G_DIR):
 // each mods/NAME/mod.json's name, title, about, what it costs (cost: tools/modcost.py's speed and ROM space numbers)
 // and how it goes with the others (needs, conflicts, group, parent, hidden),
-// and mods/presets.json. The ROM mods page (public/mods.html) reads it; test/rom-mods.js says when it is out of date.
+// mods/presets.json and mods/sections.json (the menu's tree, each mod's section). The ROM mods page (public/mods.html) reads it; test/rom-mods.js says when it is out of date.
 // Also lib/score-box92.js + lib/score-box92-logos/ (mods/scorebox92: the ROM build's score box logos, for its preview).
 // Also lib/rink-art.js: mods/rink-art/rinkArt.js copied whole, the code the ROM build draws the look mods' rinks with
 // (public/rink-art-loader.js runs it in the browser), so the page's pictures are the build's.
@@ -21,7 +21,7 @@ const SBLOGOS = path.join(__dirname, '..', 'lib', 'score-box92-logos');
 const sbOf = (src) => fs.readFileSync(path.join(src, 'mods', 'scorebox92', 'scoreBox92.js'), 'utf8');
 const sbLogos = (src) => { const d = path.join(src, 'mods', 'scorebox92', 'logos'); return fs.readdirSync(d).filter((f) => f.endsWith('.png')).sort().map((f) => [f, fs.readFileSync(path.join(d, f))]); };
 const sbSame = (src) => fs.existsSync(SB) && fs.readFileSync(SB, 'utf8') === sbOf(src) && sbLogos(src).every(([f, b]) => fs.existsSync(path.join(SBLOGOS, f)) && fs.readFileSync(path.join(SBLOGOS, f)).equals(b));
-const KEYS = ['title', 'about', 'credits', 'recommended', 'needs', 'conflicts', 'group', 'parent', 'hidden', 'needsEnv', 'settings', 'cost'];
+const KEYS = ['title', 'about', 'credits', 'recommended', 'needs', 'conflicts', 'group', 'parent', 'hidden', 'needsEnv', 'settings', 'cost', 'section'];
 
 function build(src) {
   const dir = path.join(src, 'mods');
@@ -30,7 +30,9 @@ function build(src) {
     .sort((a, b) => a.name.localeCompare(b.name));
   const pf = path.join(dir, 'presets.json');
   const presets = fs.existsSync(pf) ? JSON.parse(fs.readFileSync(pf, 'utf8')).presets || [] : [];
-  return JSON.stringify({ from: 'NHL94Genesis mods/ (tools/sync-rom-mods.js)', mods, presets }, null, 1) + '\n';
+  const sf = path.join(dir, 'sections.json');
+  const sections = fs.existsSync(sf) ? JSON.parse(fs.readFileSync(sf, 'utf8')).sections || [] : [];
+  return JSON.stringify({ from: 'NHL94Genesis mods/ (tools/sync-rom-mods.js)', mods, presets, sections }, null, 1) + '\n';
 }
 
 if (require.main === module) {

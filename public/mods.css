@@ -44,3 +44,6 @@
 .md-group > summary { padding: 5px 8px; cursor: pointer; position: sticky; top: 0; background: var(--raise); z-index: 1; border-radius: 6px; }
 .md-group[open] > summary { border-bottom: 1px solid var(--line); border-radius: 6px 6px 0 0; }
 .md-group > .md-mod { margin: 2px 4px; }
+/* a section inside a section (mods/sections.json's tree, as npm run mods' pages) */
+.md-group .md-group { margin: 4px 6px; }
+.md-group .md-group > summary { position: static; background: none; }

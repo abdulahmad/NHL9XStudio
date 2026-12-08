@@ -1,6 +1,13 @@
 {
   "releases": [
     {
+      "version": "1.88.0",
+      "date": "2026-12-08",
+      "changes": [
+        "Build ROM and the League editor's Mods (ROM) tab: the mods in the same tree as npm run mods and the native port's Game page (NHL94Genesis mods/sections.json): sections inside sections (Fixes > NOSE4Web > Scoring and assists...), each saying how many of its mods are on; a family's switch (NOSE4Web fixes, Sega CD) first and not counted"
+      ]
+    },
+    {
       "version": "1.87.0",
       "date": "2026-12-08",
       "changes": [
