@@ -320,18 +320,31 @@
       '</tbody></table></div><div class="lg-btns"><button type="button" class="ghost-btn" data-addperson>Add ' + (goalie ? 'goalie' : 'skater') + '</button></div>';
   }
   function paneLines(a) {
-    const t = NL.table(S.L, 'lines.csv'), rows = NL.rowsOf(S.L, 'lines.csv', a);
+    const t = NL.table(S.L, 'lines.csv'), { old, byName } = NL.linesOf(S.L, a);
     const ki = (c) => t.header.findIndex((h) => h.toLowerCase() === c.toLowerCase());
     const players = NL.people(S.L, 'players.csv', a), goalies = NL.people(S.L, 'goalies.csv', a);
     const optsFor = (slot, v) => {
-      const list = slot === 'G' ? goalies : players;
-      return '<option value=""' + (v ? '' : ' selected') + '>—</option>' + list.map((p) => '<option value="' + esc(p.number) + '"' + (String(p.number) === String(v) ? ' selected' : '') + '>' + esc(p.number) + ' ' + esc(p.name) + '</option>').join('');
+      const list = slot === 'G' ? goalies : slot === 'LD' || slot === 'RD' ? players.filter((p) => /D$/i.test(p.pos)).concat(players.filter((p) => !/D$/i.test(p.pos)))
+        : players.filter((p) => !/D$/i.test(p.pos)).concat(players.filter((p) => /D$/i.test(p.pos)));
+      return '<option value=""' + (v ? '' : ' selected') + '>—</option>' + list.map((p) => '<option value="' + esc(p.number) + '"' + (String(p.number) === String(v) ? ' selected' : '') + '>' + esc(p.number) + ' ' + esc(p.name) + (p.pos ? ' (' + esc(p.pos) + ')' : '') + '</option>').join('');
     };
-    if (!rows.length) return '<p class="muted">No lines: the game makes them from the roster\'s order.</p><div class="lg-btns"><button type="button" class="ghost-btn" data-makelines>Write lines out to edit</button></div>';
-    return '<div class="lg-tablewrap"><table class="lg-table lg-lines"><thead><tr><th>Line</th>' + RU.SLOTS.map((s) => '<th>' + s + '</th>').join('') + '</tr></thead><tbody>' +
-      rows.map(({ i, row }) => '<tr data-i="' + i + '"><th>' + esc(row[ki('line')]) + '</th>' + RU.SLOTS.map((s) => '<td><select data-slot="' + s + '">' + optsFor(s, row[ki(s)] || '') + '</select></td>').join('') + '</tr>').join('') +
-      '</tbody></table></div><p class="muted">SC1 SC2 scoring, CHK checking, PP power play, PK penalty kill, L8 the eighth; X the extra attacker.</p>';
+    if (!Object.keys(byName).length) return '<p class="muted">No lines: the game makes them from the roster\'s order.</p><div class="lg-btns"><button type="button" class="ghost-btn" data-makelines>Write lines out to edit</button></div>';
+    const get = (name, slot) => { const r = byName[name]; return r ? r.row[ki(slot)] || '' : ''; };
+    const sel = (name, slot) => '<td><select data-line="' + name + '" data-lslot="' + slot + '">' + optsFor(slot, get(name, slot)) + '</select></td>';
+    const grid = (title, heads, rows) => '<h4 class="lg-sub">' + title + '</h4><div class="lg-tablewrap"><table class="lg-table lg-lines"><thead><tr><th></th>' + heads.map((h) => '<th>' + h + '</th>').join('') +
+      '</tr></thead><tbody>' + rows.map(([label, name, slots, note]) => '<tr><th title="' + esc(note || name) + '">' + label + '</th>' + slots.map((s) => sel(name, s)).join('') + '</tr>').join('') + '</tbody></table></div>';
+    const LABEL = { OFF: 'Line changes off', SC1: 'SC1 scoring', SC2: 'SC2 scoring', CHK: 'CHK checking', PP1: 'PP1 power play', PP2: 'PP2 power play', PK1: 'PK1 penalty kill', PK2: 'PK2 penalty kill' };
+    return (old ? '<p class="lg-warn">This file names its lines the older way (no OFF row): its SC1 is the line with line changes off, its SC2 the first scoring line ... its L8 the second penalty kill, as the game reads them (shown here under today\'s names). ' +
+        '<button type="button" class="ghost-btn" data-renamelines>Name them OFF SC1 ... PK2</button></p>' : '') +
+      grid('Forward lines', ['LW', 'C', 'RW'], [['Ln1', 'SC1', ['LW', 'C', 'RW'], 'SC1\'s forwards'], ['Ln2', 'SC2', ['LW', 'C', 'RW'], 'SC2\'s forwards'], ['Ln3', 'CHK', ['LW', 'C', 'RW'], 'CHK\'s forwards'],
+        ['Ln4', 'F4', ['LW', 'C', 'RW'], 'the F4 row: plays only with 4 lines']]) +
+      grid('Defence pairs', ['LD', 'RD'], [['D1', 'SC1', ['LD', 'RD'], 'SC1\'s pair'], ['D2', 'SC2', ['LD', 'RD'], 'SC2\'s pair'], ['D3', 'CHK', ['LD', 'RD'], 'CHK\'s pair']]) +
+      '<p class="muted">With 4 lines (the native port\'s and NHL Classic\'s Lines row, the ROM\'s fourlines mod) the forward lines roll Ln1 to Ln4 and the three pairs rotate under them, a new pair with each new forward line. ' +
+      'With 3 lines (the cartridge) Ln1 to Ln3 and D1 to D3 are SC1, SC2 and CHK, each forward line with its own pair. Leave Ln4 empty and the game makes one from the best forwards left.</p>' +
+      grid('Every line set (as lines.csv holds them)', RU.SLOTS, LINE_SETS_UI.map((n) => [LABEL[n] || n, n, RU.SLOTS])) +
+      '<p class="muted">The goalie (G) and extra attacker (X) of each set; PP and PK are the special teams, edited on their own in the game too.</p>';
   }
+  const LINE_SETS_UI = ['OFF', 'SC1', 'SC2', 'CHK', 'PP1', 'PP2', 'PK1', 'PK2'];
   function paneJerseys(a) {
     const pals = NL.palettes(S.L, a), pc = NL.rowsOf(S.L, 'pcjerseys.csv', a).length;
     const rgb = (w) => 'rgb(' + [w & 15, (w >> 4) & 15, (w >> 8) & 15].map((v) => Math.round(v * 255 / 14)).join(',') + ')';
@@ -826,7 +839,7 @@
       else if (el.dataset.cell) {
         const tr = el.closest('tr'), file = el.closest('table').dataset.file;
         edit(() => NL.setCell(S.L, file, Number(tr.dataset.i), el.dataset.cell, el.value.trim()), el.dataset.cell === 'number');
-      } else if (el.dataset.slot) edit(() => NL.setCell(S.L, 'lines.csv', Number(el.closest('tr').dataset.i), el.dataset.slot, el.value));
+      } else if (el.dataset.lslot) edit(() => NL.setLine(S.L, a, el.dataset.line, el.dataset.lslot, el.value), true);
       else if (el.hasAttribute('data-skin')) { const tr = el.closest('tr'); edit(() => NL.setTone(S.L, a, tr.querySelector('[data-cell=number]').value, tr.querySelector('[data-cell=name]').value, Number(el.value)), true); }
       else if (el.dataset.palname) edit(() => { const v = NL.setJerseyTitle(S.L, a, el.dataset.palname, el.value); status(a + ' ' + el.dataset.palname + ': ' + (v ? 'named ' + v : 'no name')); pushJerseys(); });
       else if (el.hasAttribute('data-picname')) edit(() => NL.setPicture(S.L, a, el.closest('tr').dataset.num, el.value));
@@ -875,22 +888,8 @@
       else if (b.dataset.icedrop) { if (window.confirm('Remove ' + b.dataset.icedrop + '?')) edit(() => { NL.setArt(S.L, b.dataset.icedrop, null); status(b.dataset.icedrop + ' removed'); }, true); }
       else if (b.hasAttribute('data-iceremake')) edit(async () => { await crestPixels(S.team); status(remakeCart(S.team) ? S.team + ': Cartridge made again from the team logo in today\'s home colours' : 'No home palette in colours.csv'); }, true);
       else if (b.hasAttribute('data-addperson')) edit(() => NL.addPerson(S.L, S.sub === 'goalies' ? 'goalies.csv' : 'players.csv', S.team, null), true);
-      else if (b.hasAttribute('data-makelines')) edit(() => {
-        const ps = NL.people(S.L, 'players.csv', S.team), gs = NL.people(S.L, 'goalies.csv', S.team);
-        const fw = ps.filter((p) => !/D$/i.test(p.pos)), df = ps.filter((p) => /D$/i.test(p.pos));
-        const n = (l, k) => (l[k] || l[k % Math.max(1, l.length)] || {}).number || '';
-        const t = NL.table(S.L, 'lines.csv');
-        const ki = (c) => t.header.findIndex((h) => h.toLowerCase() === c.toLowerCase());
-        const spec = { SC1: [0, 0, 0], SC2: [1, 3, 2], CHK: [2, 6, 0], PP1: [0, 0, 0], PP2: [1, 3, 2], PK1: [0, 6, 1], PK2: [1, 3, 2], L8: [2, 6, 1] };
-        for (const [line, [d, f, g]] of Object.entries(spec)) {
-          const row = t.header.map(() => '');
-          row[ki('team')] = S.team; row[ki('line')] = line; row[ki('G')] = n(gs, g === 2 ? 1 : 0);
-          row[ki('LD')] = n(df, 2 * d); row[ki('RD')] = n(df, 2 * d + 1);
-          row[ki('LW')] = n(fw, f); row[ki('C')] = n(fw, f + 1); row[ki('RW')] = n(fw, f + 2); row[ki('X')] = n(fw, f + 3);
-          t.rows.push(row);
-        }
-        NL.setCell(S.L, 'lines.csv', t.rows.length - 1, 'team', S.team);
-      });
+      else if (b.hasAttribute('data-makelines')) edit(() => NL.makeLines(S.L, S.team), true);
+      else if (b.hasAttribute('data-renamelines')) edit(() => { NL.renameLines(S.L); status('lines.csv: every team\'s lines named OFF SC1 ... PK2 (the same lines in the game)'); }, true);
       else if (b.dataset.adddiv != null) edit(() => { const f = NL.format(S.L), c = f.conferences[+b.dataset.adddiv]; let n = c.divisions.length + 1, nm; do nm = 'Division ' + n++; while (f.conferences.some((x) => x.divisions.some((d) => d.name === nm))); c.divisions.push({ name: nm, teams: [] }); NL.setFormat(S.L, f); status(nm + ' added: put teams in it on the Divisions tab'); });
       else if (b.dataset.deldiv != null) edit(() => { const f = NL.format(S.L), [ci, di] = b.dataset.deldiv.split(':').map(Number), d = f.conferences[ci].divisions.splice(di, 1)[0]; NL.setFormat(S.L, f); status(d.name + ' removed' + (d.teams.length ? ': ' + d.teams.join(' ') + ' in no division now' : '')); });
       else if (b.hasAttribute('data-addconf')) edit(() => { const f = NL.format(S.L); f.conferences.push({ name: 'Conference ' + (f.conferences.length + 1), divisions: [{ name: 'Division ' + (f.conferences.flatMap((c) => c.divisions).length + 1), teams: [] }] }); NL.setFormat(S.L, f); });
