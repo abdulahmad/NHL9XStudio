@@ -245,35 +245,35 @@
     </section>
   </main>
   <main class="league-main" id="league-main" hidden>
-    <div class="rset-toolbar" role="toolbar" aria-label="League">
-      <span class="rset-lbl lg-step" title="Start editing: make a new league from a game, or open one you have">1 · League</span>
-      <label class="lg-field" title="Make a league folder from a ROM's rosters (cartridge-quality art: for the best quality open a league folder made from the original files) (the native port's league maker: on the ROMs in roms/ with node server.js, else in this page on your ROM)">New from
-        <select id="lg-from"></select></label>
-      <button type="button" id="lg-rom" class="ghost-btn" hidden title="Your NHL 94 Genesis ROM: the league maker reads the cartridge's rosters and art from it. It stays in this page.">NHL 94 ROM…</button>
-      <button type="button" id="lg-new" class="ghost-btn" disabled>Make league</button>
-      <span class="rset-sep" aria-hidden="true"></span>
-      <button type="button" id="lg-open" class="ghost-btn" title="A league folder: teams.csv, goalies.csv, players.csv ... and art/">Open league folder…</button>
+    <div class="rset-toolbar lg-toolbar" role="toolbar" aria-label="League">
+      <span class="rset-lbl lg-step" title="Open a league to edit: from a ROM, a league folder or a league .zip">1 · Open</span>
+      <div class="lg-menu">
+        <button type="button" id="lg-open-btn" class="ghost-btn" aria-haspopup="menu" aria-expanded="false" title="Open a ROM, a league folder or a league .zip">Open ▾</button>
+        <div id="lg-open-menu" class="lg-menu-list" role="menu" hidden>
+          <button type="button" role="menuitem" id="lg-open-rom" title="Your original NHL 94 Genesis ROM, or a ROM made on the Build ROM page with a league: the league in it opens at once (it stays in this page)">ROM… <small>the original NHL 94 cartridge, or one made on Build ROM</small></button>
+          <button type="button" role="menuitem" id="lg-open" title="A league folder: teams.csv, goalies.csv, players.csv ... and art/">League folder… <small>teams.csv, players.csv … and art/</small></button>
+          <button type="button" role="menuitem" id="lg-open-zip" title="A league as a .zip (Download league (.zip) or nhl94 --pack-rosters makes one)">League .zip…</button>
+          <div class="lg-menu-sep" role="presentation">NHL 94's other rosters <small>(read from your NHL 94 ROM)</small></div>
+          <button type="button" role="menuitem" data-lgfrom="sega-cd">NHL 94 Sega CD</button>
+          <button type="button" role="menuitem" data-lgfrom="1993-94-opening">1993-94, opening night</button>
+          <button type="button" role="menuitem" data-lgfrom="1993-94-deadline">1993-94, trade deadline</button>
+        </div>
+      </div>
       <input type="file" id="lg-folder" hidden multiple webkitdirectory>
-      <button type="button" id="lg-open-zip" class="ghost-btn" title="A league as a .zip (Download league (.zip) or nhl94 --pack-rosters makes one)">Open league .zip…</button>
       <input type="file" id="lg-zip" hidden accept=".zip">
       <span class="rset-sep" aria-hidden="true"></span>
-      <span class="rset-lbl">Check for</span>
-      <div class="pin-options" role="group" aria-label="Rules to check">
-        <button type="button" data-lgcheck="port" aria-pressed="true" title="The Genesis native port's rules (docs/ROSTERS.md)">Native port</button>
-        <button type="button" data-lgcheck="cart" aria-pressed="false" title="The NHL 94 source's ROM build too (its expansion mod): what a cartridge can hold, and what it leaves out">Cartridge</button>
-        <button type="button" data-lgcheck="season" aria-pressed="false" title="The ROM build with the season mod: 32 cup teams, 4 divisions of 8, a schedule">Cartridge + season</button>
-      </div>
-      <span class="rset-sep" aria-hidden="true"></span>
-      <span class="rset-lbl lg-step" title="Saving keeps the league (its CSV files and art). It does not make a ROM: that is Build ROM, with this league picked there">2 · Save the league</span>
-      <button type="button" id="lg-save" class="ghost-btn" disabled title="Write the league (CSV files and art) back into the folder it came from (asks for a folder the first time). This saves the league only, not a ROM.">Save league to folder…</button>
+      <span class="rset-lbl lg-step" title="Saving keeps the league (its CSV files and art). It does not make a ROM: that is Build ROM, with this league picked there">2 · Save</span>
+      <button type="button" id="lg-save" class="ghost-btn" disabled title="Write every changed file of the league (CSV files and art) back into the folder it came from (asks for a folder the first time). This saves the league only, not a ROM.">Save all</button>
       <button type="button" id="lg-zipout" class="ghost-btn" disabled title="The whole league (CSV files and art) as one .zip, a folder inside: to keep, share or open later. Not a ROM.">Download league (.zip)</button>
       <span class="rset-sep" aria-hidden="true"></span>
       <span class="rset-lbl lg-step">3 · ROM</span>
       <a href="mods.html" class="ghost-btn" id="lg-tomods" title="Build a cartridge ROM with this league: the Build ROM page (pick the saved league folder there)">Build a ROM with it…</a>
+      <span id="lg-artstate" class="lg-artstate" hidden></span>
     </div>
-    <p id="lg-quality" class="lg-quality" data-q="none"><b>Best quality:</b> start from a league folder made from the original files (the NHL 94 source's art, the native port's roster sets) with <b>Open league folder…</b>. Those keep full-colour logos, centre ice, photos and PC jerseys, so the native port shows them at their best and the ROM build makes its cartridge art from them. <b>New from</b> reads a ROM: that works for editing and building a ROM, but a ROM holds only cartridge art (16 colours, the game's size), so the native port cannot show it any better. <span class="lg-q-now"></span></p>
-    <section class="jed-col lg-teams" aria-label="Teams">
-      <h2><span id="lg-name">No league open</span> <span class="muted" id="lg-count"></span></h2>
+    <p id="lg-quality" class="lg-quality" data-q="none"><span class="lg-q-about"></span> <span class="lg-q-now"></span></p>
+    <section class="jed-col lg-teams" id="lg-left" aria-label="Teams">
+      <button type="button" class="lg-rail" data-fold="left" title="Show the teams (hover to peek, click to keep it open)"><span>Teams</span></button>
+      <h2><span id="lg-name">No league open</span> <span class="muted" id="lg-count"></span><button type="button" class="lg-fold" data-fold="left" title="Hide the teams (hover the left edge to peek)" aria-label="Hide the teams">«</button></h2>
       <div id="lg-list" class="jed-team-list lg-list" role="listbox" aria-label="Teams" tabindex="0"></div>
       <div class="lg-btns">
         <button type="button" id="lg-add" class="ghost-btn" disabled title="A new team, copied from the selected one (its players, lines, jerseys and art), to change">Add team</button>
@@ -310,10 +310,11 @@
         <button type="button" role="tab" data-lgtab="schedule" aria-selected="false" title="schedule.csv: the regular season's games">Schedule</button>
         <button type="button" role="tab" data-lgtab="playoffs" aria-selected="false" title="playoffs.csv: the playoff draws">Playoffs</button>
       </nav>
-      <div id="lg-pane" class="lg-pane"><p class="lg-empty">Open a league folder, or make one from a game (New from … Make), to edit its teams.</p></div>
+      <div id="lg-pane" class="lg-pane"><p class="lg-empty"><b>Open</b> a ROM, a league folder or a league .zip to edit its teams.</p></div>
     </section>
-    <section class="jed-col lg-rules" aria-label="Rules">
-      <h2>Rules <span class="muted" id="lg-rules-sum"></span></h2>
+    <section class="jed-col lg-rules" id="lg-right" aria-label="Rules">
+      <button type="button" class="lg-rail" data-fold="right" title="Show the rules (hover to peek, click to keep it open)"><span>Rules</span><em id="lg-rail-sum"></em></button>
+      <h2>Rules <span class="muted" id="lg-rules-sum"></span><button type="button" class="lg-fold" data-fold="right" title="Hide the rules (hover the right edge to peek)" aria-label="Hide the rules">»</button></h2>
       <div id="lg-report" class="lg-report"></div>
     </section>
   </main>

@@ -22,6 +22,18 @@
 .md-settings select { background: var(--raise-2); border: 1px solid var(--line); border-radius: 6px; padding: 2px 4px; color: inherit; }
 .md-cmd { background: var(--raise-2); padding: 8px 10px; border-radius: 6px; white-space: pre-wrap; }
 .md-buildnote { margin: 0 0 8px; max-width: 72ch; }
+/* before and after, beside the mod under the mouse or the keyboard (mods.js showHover) */
+.md-hover { position: fixed; z-index: 60; max-width: min(760px, calc(100vw - 460px)); background: var(--raise); border: 1px solid var(--amber); border-radius: 10px;
+  padding: 10px 12px; box-shadow: 0 12px 32px rgba(0,0,0,.5); pointer-events: none; }
+.md-hover[hidden] { display: none; }
+.md-hover h3 { margin: 0 0 8px; font-size: 14px; }
+.md-ba { display: flex; gap: 12px; flex-wrap: wrap; align-items: flex-start; }
+.md-ba figure { margin: 0; }
+.md-ba canvas, .md-ba img { image-rendering: pixelated; border-radius: 6px; display: block; max-width: 360px; }
+.md-ba img.md-shot { width: 320px; }
+.md-ba figcaption { color: var(--muted); font-size: 12px; margin-top: 4px; }
+.md-hover-about { color: var(--muted); font-size: 12px; margin: 8px 0 0; max-width: 72ch; }
+.md-hover-shot { font-size: 12px; margin: 8px 0 0; max-width: 72ch; }
 .md-rec { font-size: 11px; padding: 0 6px; border-radius: 8px; border: 1px solid currentColor; white-space: nowrap; }
 .md-rec.yes { color: var(--green, #3a9d5d); }
 .md-rec.no { color: var(--amber); }

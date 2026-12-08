@@ -121,6 +121,16 @@ withBrowser('mods', async ({ url, newPage }) => {
     });
     assert.ok(box[0] > 100 && box[1] > 100, 'the score box logos are drawn ' + box);
     assert.strictEqual(box[2], 'LA@MTL');
+    // before and after beside the mod under the mouse, and under the keyboard (Tab)
+    await page.hover('.md-mod:has([data-mod="rink-solid"])');
+    await page.waitForFunction(() => !document.getElementById('md-hover').hidden && document.querySelectorAll('#md-hover canvas').length === 2);
+    assert.match(await page.textContent('#md-hover'), /Solid rink lines[\s\S]*Before \(the cartridge\)[\s\S]*After/);
+    await page.mouse.move(5, 5);
+    await page.focus('[data-mod="season"]');
+    await page.waitForFunction(() => /Season mode/.test(document.getElementById('md-hover').textContent));
+    assert.match(await page.textContent('#md-hover'), /No pictures of this mod here/);
+    await page.keyboard.press('Escape');
+    assert.strictEqual(await page.isHidden('#md-hover'), true);
     console.log('mods: rink + centre ice ok');
   } else console.log('mods: rink skipped (no NHL 94 ROM in roms/)');
   if (process.env.NHL_MODS_SHOT) await page.screenshot({ path: process.env.NHL_MODS_SHOT, fullPage: true });
