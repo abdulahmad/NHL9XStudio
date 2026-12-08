@@ -66,10 +66,11 @@
     try { built = M.resolve(D, [...S.picks]).map((m) => m.name); } catch (e) { err = e.message; }
     $('md-list').innerHTML = vis.map((m) => {
       const on = S.picks.has(m.name), via = by.get(m.name), cl = (m.conflicts || []).filter((c) => S.picks.has(c)).concat(D.mods.filter((x) => (x.conflicts || []).includes(m.name) && S.picks.has(x.name)).map((x) => x.name));
-      return '<label class="md-mod' + (m.group ? ' sub' : '') + (cl.length && !on ? ' off' : '') + '" title="' + esc(m.about || '') + '"><input type="checkbox" data-mod="' + esc(m.name) + '"' + (on || via ? ' checked' : '') + (via && !on ? ' disabled' : '') + '>' +
-        '<span><b>' + esc(m.title || m.name) + '</b> <span class="muted mono">' + esc(m.name) + '</span>' + (m.recommended === false ? ' <span class="why">not recommended</span>' : '') + costChip(m) +
+      return '<label class="md-mod' + (m.group ? ' sub' : '') + (cl.length && !on ? ' off' : '') + '" title="' + esc((m.about || '') + (m.credits ? '\n\nCredits: ' + m.credits : '')) + '"><input type="checkbox" data-mod="' + esc(m.name) + '"' + (on || via ? ' checked' : '') + (via && !on ? ' disabled' : '') + '>' +
+        '<span><b>' + esc(m.title || m.name) + '</b> <span class="muted mono">' + esc(m.name) + '</span>' +
+        (m.recommended === true ? ' <span class="md-rec yes">Recommended</span>' : m.recommended === false ? ' <span class="md-rec no">Not recommended</span>' : '') + costChip(m) +
         (via && !on ? ' <span class="why">with ' + esc(via.join(', ')) + '</span>' : '') + (cl.length && !on ? ' <span class="why">not with ' + esc(cl.join(', ')) + '</span>' : '') +
-        '<small>' + esc(m.about || '') + '</small></span></label>';
+        '<small>' + esc(m.about || '') + '</small>' + (m.credits ? '<small class="md-credits">Credits: ' + esc(m.credits) + '</small>' : '') + '</span></label>';
     }).join('');
     $('md-count').textContent = built.filter((n) => !(D.mods.find((m) => m.name === n) || {}).hidden).length + ' built' + costTotal(built);
     $('md-presets').innerHTML = D.presets.map((p) => '<button type="button" class="ghost-btn" data-preset="' + esc(p.name) + '" aria-pressed="' + (S.preset === p.name) + '" title="' + esc(p.about || '') + '">' + esc(p.title) + '</button>').join('');

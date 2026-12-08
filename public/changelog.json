@@ -1,11 +1,18 @@
 {
   "releases": [
     {
-      "version": "1.80.0",
+      "version": "1.81.0",
       "date": "2026-12-08",
       "changes": [
         "ROM mods list brought up to the ROM build's: ticker (the score ticker's highlights from the pregame, as the native port's Ticker highlights row), and the Sega CD sound choices and song timing mods back",
-        "A mod the ROM build marks not recommended (mod.json recommended: false) says so beside its name"
+        "The Sega CD sound choices and song timing mods carry the Not recommended badge (mod.json recommended: false); list synced with NHL94Genesis main (NOSE4Web fixes included)"
+      ]
+    },
+    {
+      "version": "1.79.0",
+      "date": "2026-12-08",
+      "changes": [
+        "League editor Format tab: Game rules. Faceoffs on the nine dots (centre after a goal, the offending team's end after a penalty) and Icing touch or hybrid, written to format.ini's [rules]; the 2013-today preset has hybrid icing. A ROM build ticks the matching mods from the league"
       ]
     },
     {
