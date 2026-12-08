@@ -505,30 +505,140 @@
         '<td class="lg-rowbtns"><button type="button" class="ghost-btn" data-dup title="Copy this player">+</button><button type="button" class="ghost-btn" data-del title="Remove this player">×</button></td></tr>').join('') +
       '</tbody></table></div><div class="lg-btns"><button type="button" class="ghost-btn" data-addperson>Add ' + (goalie ? 'goalie' : 'skater') + '</button></div>';
   }
+  // ---- lines: NHL 95 PC's line editor (one page: forward lines, defence pairs, special teams, goaltender, extra attackers;
+  // the roster beside it). A jersey takes a player: click it then a name, a name then it, or drag a name onto it; right-click
+  // empties it. The jerseys are 95's own line editor jersey (LINEDITP.QFS 'shrt', 60 x 45) in the team's PC sprite colours
+  // (pcjerseys.csv, else the art team's HOMEPALS / AWAYPALS record) with the number in HOCKEY.EXE's font and colour, as
+  // DrawGameLineJerseys draws them. Retail art: read from the NHL 95 PC disc in roms/ (or pc95/); without it a plain jersey in
+  // the same colours.
+  const LN = { state: '', shirt: null, digits: null, numIdx: null, recs: { home: null, away: null }, urls: new Map(), sel: null, pick: '', hover: '', jersey: 'home' };
+  const LN_EXE = 1179067, LN_DIGITS = 1148620, LN_NUMCOL = 1147920;   // (HOCKEY.EXE: jerseydigits, TeamJerseyBase)
+  async function loadLineArt() {
+    if (LN.state) return; LN.state = 'loading';
+    const get = async (p) => { try { const r = await fetch('api/games/nhl95pc/file?path=' + p); return r.ok ? new Uint8Array(await r.arrayBuffer()) : null; } catch (e) { return null; } };
+    const [q, home, away, exe] = await Promise.all([get('LINEDITP.QFS'), get('HOMEPALS.BIN'), get('AWAYPALS.BIN'), get('HOCKEY.EXE')]);
+    try { const b = q && window.Nhl95Pc && Nhl95Pc.openBytes(q); LN.shirt = (b && b.shapes.find((sh) => sh.tag === 'shrt' && sh.width === 60)) || null; } catch (e) { LN.shirt = null; }
+    if (exe && exe.length === LN_EXE) { LN.digits = exe.slice(LN_DIGITS, LN_DIGITS + 120); LN.numIdx = Array.from({ length: 28 }, (_, t) => exe[LN_NUMCOL + t * 4]); }
+    LN.recs = { home: home && home.length === 448 * 28 ? home : null, away: away && away.length === 448 * 28 ? away : null };
+    LN.state = 'ready'; LN.urls.clear();
+    if (S.sub === 'lines') renderPane();
+  }
+  const hexRgb = (h) => [parseInt(h.slice(0, 2), 16) || 0, parseInt(h.slice(2, 4), 16) || 0, parseInt(h.slice(4, 6), 16) || 0];
+  /** the team's PC sprite colours 0x90..0xFF for a jersey ([r,g,b] x 112, or null) and its number colour (a sprite colour) */
+  function lineColours(a, jersey) {
+    const art = String(NL.field(S.L, a, 'art') || a).toUpperCase(), R = window.NhlRosterJerseys;
+    const t = R ? R.PCN.indexOf(art === 'ANA' ? 'ANH' : art) : -1;
+    const own = NL.people(S.L, 'pcjerseys.csv', a).find((r) => r.jersey === jersey);
+    let cols = own ? own.colours.split(/\s+/).filter(Boolean).map(hexRgb) : null;
+    const rec = LN.recs[jersey === 'away' ? 'away' : 'home'];
+    if ((!cols || cols.length < 112) && rec && t >= 0) {
+      const o = t * 448;
+      cols = Array.from({ length: 112 }, (_, k) => { const m = rec[o + 320 + 0x90 + k - 128]; const c = m >= 128 && m < 192 ? (m - 128) * 3 + o : -1; return c < 0 ? [128, 128, 128] : [0, 1, 2].map((j) => (rec[c + j] << 2) | (rec[c + j] >> 4)); });
+    }
+    return { cols: cols && cols.length >= 112 ? cols : null, num: (LN.numIdx && t >= 0 && LN.numIdx[t] >= 0x90) ? LN.numIdx[t] : 0xAD };
+  }
+  /** a jersey picture (data URL): 95's shirt with the number, 3x its pixels */
+  function shirtUrl(look, num) {
+    const key = (look.cols ? look.cols.map((c) => c.join(',')).join(' ') : '-') + '|' + look.num + '|' + num + '|' + (LN.shirt ? 1 : 0);
+    if (LN.urls.has(key)) return LN.urls.get(key);
+    const W = 58, H = 33, X0 = 1, Y0 = 7, K = 3, col = (i) => (look.cols ? look.cols[i - 0x90] : null) || [150, 160, 170];
+    const cv = document.createElement('canvas'); cv.width = W * K; cv.height = H * K;
+    const c = cv.getContext('2d');
+    const dot = (x, y, rgb) => { c.fillStyle = 'rgb(' + rgb.join(',') + ')'; c.fillRect(x * K, y * K, K, K); };
+    if (LN.shirt) {
+      // MakeJerseyShape: the number box's pixels (0-8Fh, C0h-EFh, 12 rows a column) take the body colour (A6h) or the digits' colour
+      const box = new Map(); for (let i = 0; i <= 0x8F; i++) box.set(i, 0xA6); for (let i = 0xC0; i <= 0xEF; i++) box.set(i, 0xA6);
+      const n = num === '' || num == null ? -1 : Number(num);
+      if (n >= 0 && n <= 99 && LN.digits) {
+        const blit = (base, d, right) => { let bits = 0; for (let i = 0; i < 84; i++) { if (i % 32 === 0) { const k = d * 12 + (i >> 5) * 4; bits = LN.digits[k] | LN.digits[k + 1] << 8 | LN.digits[k + 2] << 16 | LN.digits[k + 3] << 24; } if (bits & 1) box.set(base + i + (right && i > 35 ? 48 : 0), -1); bits >>>= 1; } };
+        if (n < 10) blit(0x30, n, 0); else { blit(0, Math.floor(n / 10), 0); blit(0x6C, n % 10, 1); }
+      }
+      const px = LN.shirt.pixels;
+      for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+        let p = px[(y + Y0) * 60 + x + X0]; if (p === 255) continue;
+        if (box.has(p)) p = box.get(p);
+        dot(x, y, p < 0 ? col(look.num) : col(p));
+      }
+      if (n >= 0 && n <= 99 && !LN.digits) { c.fillStyle = 'rgb(' + col(look.num).join(',') + ')'; c.font = 'bold ' + (13 * K) + 'px Arial'; c.textAlign = 'center'; c.fillText(String(n), 29 * K, 22 * K); }
+    } else {
+      // (no disc: a plain jersey in the same colour numbers: sleeves 9Ch, cuffs 92h, yoke A2h, body A5h, waist A8h / ABh / AEh)
+      const rect = (x, y, w, h, i) => { for (let yy = y; yy < y + h; yy++) for (let xx = x; xx < x + w; xx++) dot(xx, yy, col(i)); };
+      for (let y = 3; y < 24; y++) { const x = Math.max(0, 12 - y); rect(x, y, 6, 1, y > 18 ? 0x92 : 0x9C); rect(W - 6 - x, y, 6, 1, y > 18 ? 0x92 : 0x9C); }
+      rect(14, 0, 30, 3, 0xA2); rect(16, 3, 26, 22, 0xA5); rect(16, 25, 26, 2, 0xA8); rect(16, 27, 26, 2, 0xAB); rect(16, 29, 26, 2, 0xAE);
+      if (num !== '' && num != null) { c.fillStyle = 'rgb(' + col(look.num).join(',') + ')'; c.font = 'bold ' + (12 * K) + 'px Arial'; c.textAlign = 'center'; c.fillText(String(num), 29 * K, 19 * K); }
+    }
+    const u = cv.toDataURL(); LN.urls.set(key, u); return u;
+  }
+  const LN_ROWS = { F1: 'Line 1', F2: 'Line 2', F3: 'Line 3', F4: 'Line 4', D1: 'Pair 1', D2: 'Pair 2', D3: 'Pair 3', OFF: 'No changes', PP1: 'PP1', PP2: 'PP2', PK1: 'PK1', PK2: 'PK2' };
+  const LN_G = ['F1', 'F2', 'F3', 'OFF', 'PP1', 'PP2', 'PK1', 'PK2'];
+  function lineRoster(a) {
+    return NL.people(S.L, 'players.csv', a).map((p) => Object.assign(p, { ovr: NL.overall(p, false) }))
+      .concat(NL.people(S.L, 'goalies.csv', a).map((p) => Object.assign(p, { pos: 'G', ovr: NL.overall(p, true) })));
+  }
   function paneLines(a) {
     const { form, rows } = NL.linesOf(S.L, a);
-    const players = NL.people(S.L, 'players.csv', a), goalies = NL.people(S.L, 'goalies.csv', a);
-    const optsFor = (slot, v) => {
-      const list = slot === 'G' ? goalies : slot === 'LD' || slot === 'RD' ? players.filter((p) => /D$/i.test(p.pos)).concat(players.filter((p) => !/D$/i.test(p.pos)))
-        : players.filter((p) => !/D$/i.test(p.pos)).concat(players.filter((p) => /D$/i.test(p.pos)));
-      return '<option value=""' + (v ? '' : ' selected') + '>—</option>' + list.map((p) => '<option value="' + esc(p.number) + '"' + (String(p.number) === String(v) ? ' selected' : '') + '>' + esc(p.number) + ' ' + esc(p.name) + (p.pos ? ' (' + esc(p.pos) + ')' : '') + '</option>').join('');
-    };
     if (!Object.keys(rows).length) return '<p class="muted">No lines: the game makes them from the roster\'s order.</p><div class="lg-btns"><button type="button" class="ghost-btn" data-makelines>Write lines out to edit</button></div>';
-    const HEAD = { G: 'Goalie', LD: 'LD', RD: 'RD', LW: 'LW', C: 'C', RW: 'RW', X: 'Extra attacker' };
-    const cell = (name, slot) => NL.LINE_SLOTS[name] && !NL.LINE_SLOTS[name].includes(slot) ? '<td></td>'
-      : '<td><select data-line="' + name + '" data-lslot="' + slot + '">' + optsFor(slot, (rows[name] || {})[slot] || '') + '</select></td>';
-    const grid = (title, slots, list) => '<h4 class="lg-sub">' + title + '</h4><div class="lg-tablewrap"><table class="lg-table lg-lines"><thead><tr><th></th>' +
-      slots.map((h) => '<th>' + HEAD[h] + '</th>').join('') + '</tr></thead><tbody>' +
-      list.map(([label, name]) => '<tr><th>' + label + '</th>' + slots.map((sl) => cell(name, sl)).join('') + '</tr>').join('') + '</tbody></table></div>';
-    const ALL = ['G', 'LD', 'RD', 'LW', 'C', 'RW', 'X'];
+    loadLineArt();
+    const roster = lineRoster(a), by = new Map(roster.map((p) => [String(p.number), p]));
+    const jerseys = [...new Set(NL.palettes(S.L, a).map((p) => p.palette).filter(Boolean))];
+    if (!jerseys.length) jerseys.push('home', 'away');
+    if (!jerseys.includes(LN.jersey)) LN.jersey = jerseys[0];
+    const look = lineColours(a, LN.jersey);
+    const v = (ln, ls) => String((rows[ln] || {})[ls] || '');
+    const last = (n) => { const p = by.get(n); return p ? String(p.name).split(' ').slice(1).join(' ') || p.name : n ? '#' + n : '—'; };
+    const isSel = (ln, ls) => LN.sel && LN.sel.ln === ln && LN.sel.ls === ls;
+    const slot = (ln, ls, label) => { const n = ln === 'G*' ? v('F1', 'G') : v(ln, ls);
+      return '<div class="ln95-j' + (isSel(ln, ls) ? ' sel' : '') + (n ? '' : ' empty') + '" data-ln="' + ln + '" data-ls="' + ls + '" data-pnum="' + esc(n) + '"' + (n ? ' draggable="true"' : '') +
+        ' title="' + esc((LN_ROWS[ln] || 'Goaltender') + ' ' + ls + (n ? ': ' + (by.get(n) || {}).name : ': empty') + ' · right-click to empty') + '">' +
+        '<img src="' + shirtUrl(look, n) + '" alt="" draggable="false"><b>' + esc(last(n)) + '</b><i>' + esc(label || ls) + '</i></div>'; };
+    const lab = (a1, b1) => '<div class="ln95-lab"><b>' + a1 + '</b><span>' + b1 + '</span></div>';
+    const row = (l, cells) => '<div class="ln95-row">' + l + cells + '</div>';
+    const F = ['LW', 'C', 'RW'], D = ['LD', 'RD'], SP = ['LW', 'C', 'RW', 'LD', 'RD'];
+    const fwd = [1, 2, 3, 4].map((i) => row(lab('Forward', 'Line ' + i), F.map((s) => slot('F' + i, s)).join(''))).join('');
+    const def = [1, 2, 3].map((i) => row(lab('Defence', 'Pair ' + i), D.map((s) => slot('D' + i, s)).join(''))).join('') +
+      '<p class="ln95-note">With 3 lines (the cartridge) line 1 plays with pair 1 and so on. With 4 lines (the native port\'s Lines row, the ROM\'s fourlines mod) lines 1 to 4 roll and the pairs rotate under them; line 4 plays only then (left empty, the game makes one from the best forwards left).</p>';
+    const spec = [['Power play', 'PP1', 'Unit 1'], ['Power play', 'PP2', 'Unit 2'], ['Penalty kill', 'PK1', 'Unit 1'], ['Penalty kill', 'PK2', 'Unit 2'], ['No line', 'OFF', 'changes']]
+      .map(([t, ln, u]) => row(lab(t, u), SP.map((s) => slot(ln, s)).join(''))).join('');
+    const gs = LN_G.map((ln) => v(ln, 'G')).filter((n, i) => rows[LN_G[i]] || i < 3);
+    const side = '<div class="ln95-box"><div class="ln95-head">Goaltender</div>' + slot('G*', 'G', 'every line') +
+      (new Set(gs).size > 1 ? '<p class="ln95-note">Not every line has the same goalie: a pick here sets all of them.</p>' : '') + '</div>' +
+      '<div class="ln95-box"><div class="ln95-head">Extra attackers</div><div class="ln95-row">' + [1, 2, 3].map((i) => slot('F' + i, 'X', 'Line ' + i)).join('') + '</div></div>';
+    const used = new Set(); for (const r of Object.values(rows)) for (const k of ['G', 'LD', 'RD', 'LW', 'C', 'RW', 'X']) if (r[k]) used.add(String(r[k]));
+    const ord = { LW: 0, C: 1, RW: 2, F: 2, D: 3, LD: 3, RD: 3, G: 4 };
+    const list = roster.slice().sort((p, q) => ((ord[p.pos] ?? 3) - (ord[q.pos] ?? 3)) || (q.ovr - p.ovr)).map((p) =>
+      '<div class="ln95-p' + (LN.pick === String(p.number) ? ' sel' : '') + '" data-pnum="' + esc(p.number) + '" draggable="true"><span class="dot' + (used.has(String(p.number)) ? ' on' : '') + '" title="' + (used.has(String(p.number)) ? 'on a line' : 'on no line') + '"></span>' +
+      '<span class="pp">' + esc(p.pos) + '</span><span class="num">' + esc(p.number) + '</span><span class="nm">' + esc(p.name) + '</span><span class="ov' + (p.ovr >= 80 ? ' hi' : p.ovr < 60 ? ' lo' : '') + '">' + p.ovr + '</span></div>').join('');
+    const target = LN.sel ? '<b>' + esc(LN.sel.ln === 'G*' ? 'Goaltender' : LN.sel.ls + ', ' + (LN_ROWS[LN.sel.ln] || LN.sel.ln)) + '</b>: click a player' : LN.pick ? '<b>' + esc((by.get(LN.pick) || {}).name || LN.pick) + '</b>: click a jersey' : 'Click a jersey, then a player, or drag a player onto a jersey';
     return (form !== 'rows' ? '<p class="muted">This file keeps its lines the older way (' + (form === 'old' ? 'SC1 ... PK2, L8' : 'SC1, SC2, CHK') + '): shown here as the game plays them. Your first change writes the whole file as F1-F4, D1-D3, OFF, PP and PK rows.</p>' : '') +
-      grid('Forward lines', ['LW', 'C', 'RW', 'X', 'G'], [['Line 1', 'F1'], ['Line 2', 'F2'], ['Line 3', 'F3'], ['Line 4', 'F4']]) +
-      grid('Defence pairs', ['LD', 'RD'], [['Pair 1', 'D1'], ['Pair 2', 'D2'], ['Pair 3', 'D3']]) +
-      '<p class="muted">With 3 lines (the cartridge) each forward line plays with its pair: line 1 with pair 1 and so on. With 4 lines (the native port\'s Lines row, the ROM\'s fourlines mod) and Line Changes On, lines 1 to 4 roll and the three pairs rotate under them. ' +
-      'Line 4 plays only with 4 lines; left empty, the game makes one from the best forwards left.</p>' +
-      grid('No line changes', ALL, [['Line', 'OFF']]) +
-      grid('Power play', ALL, [['PP1', 'PP1'], ['PP2', 'PP2']]) +
-      grid('Penalty kill', ALL, [['PK1', 'PK1'], ['PK2', 'PK2']]);
+      '<div class="ln95-bar"><label class="lg-field">Jersey <select data-lnjersey>' + jerseys.map((j) => '<option' + (j === LN.jersey ? ' selected' : '') + '>' + esc(j) + '</option>').join('') + '</select></label>' +
+      '<span class="muted">' + (LN.state !== 'ready' ? 'Loading NHL 95 PC\'s jersey…' : LN.shirt ? 'NHL 95 PC\'s line editor jersey in the team\'s PC colours' + (look.cols ? '' : ' (no PC colours for this jersey)') : 'A plain jersey: NHL 95 PC\'s own needs its disc in roms/') + '</span></div>' +
+      '<div class="ln95c"><div class="ln95"><div class="ln95-board"><div class="ln95-top"><div class="ln95-fwd">' + fwd + '</div><div class="ln95-def">' + def + '</div><div class="ln95-cardwrap"><div class="ln95-card">' + lineCard(a, LN.hover) + '</div></div></div>' +
+      '<div class="ln95-bot"><div class="ln95-spec">' + spec + '</div><div class="ln95-side">' + side + '</div></div></div>' +
+      '<div class="ln95-right"><div class="ln95-card ln95-card2">' + lineCard(a, LN.hover) + '</div><div class="ln95-roster"><div class="ln95-rh">' + target + '</div><div class="ln95-cols"><span class="dot"></span><span class="pp">Pos</span><span class="num">#</span><span class="nm">Name</span><span class="ov" title="Overall, as the player card works it out">Ovr</span></div>' + list + '</div></div></div></div>';
+  }
+  /** the player card the line editor shows for the player under the pointer */
+  function lineCard(a, num) {
+    const p = num && lineRoster(a).find((x) => String(x.number) === String(num));
+    if (!p) return '<p class="muted">Point at a player, on a jersey or in the list, for his card.</p>';
+    const pic = NL.pictureOf(S.L, a, p.number);
+    const src = pic && (art('art/photos/full/' + pic + '.png') || art('art/photos/colour/' + pic + '.png') || art('art/photos/' + pic + '.png'));
+    const goalie = p.pos === 'G';
+    const R = goalie ? [['Agility', 'agility'], ['Speed', 'speed'], ['Off. awareness', 'off_awareness'], ['Def. awareness', 'def_awareness'], ['Puck control', 'puck_control'], ['Glove left', 'glove_left'], ['Glove right', 'glove_right'], ['Stick left', 'stick_left'], ['Stick right', 'stick_right']]
+      : [['Speed', 'speed'], ['Agility', 'agility'], ['Shot power', 'shot_power'], ['Shot accuracy', 'shot_accuracy'], ['Stick handling', 'stick_handling'], ['Passing', 'pass_accuracy'], ['Off. awareness', 'off_awareness'], ['Def. awareness', 'def_awareness'], ['Checking', 'checking'], ['Endurance', 'endurance'], ['Aggression', 'aggressiveness']];
+    const { rows } = NL.linesOf(S.L, a), on = [];
+    for (const [ln, r] of Object.entries(rows)) for (const k of ['G', 'LD', 'RD', 'LW', 'C', 'RW', 'X']) if (String(r[k] || '') === String(p.number)) on.push((LN_ROWS[ln] || ln) + ' ' + (k === 'X' ? 'extra' : k));
+    const POS = { C: 'Centre', LW: 'Left wing', RW: 'Right wing', D: 'Defence', LD: 'Defence', RD: 'Defence', G: 'Goaltender' };
+    return '<div class="hd">' + (src ? '<img src="' + src + '" alt="">' : '<span class="nophoto"></span>') + '<div><div class="nm">' + esc(p.name) + '</div><div class="sub">#' + esc(p.number) + ' · ' + esc(POS[p.pos] || p.pos) + '</div></div>' +
+      '<div class="ovr"><b>' + p.ovr + '</b><span>OVR</span></div></div><div class="bars">' +
+      R.map(([n, k]) => { const x = Number(p[k]) || 0; return '<span>' + n + '</span><i><u style="width:' + Math.min(100, x / 6 * 100).toFixed(0) + '%"></u></i><em>' + x + '</em>'; }).join('') + '</div>' +
+      '<div class="on">' + (on.length ? 'Plays on: ' + on.map((w) => '<span class="chip">' + esc(w) + '</span>').join('') : 'On no line') + '</div>';
+  }
+  function lineAssign(ln, ls, num) {
+    const a = S.team; LN.pick = '';
+    edit(() => {
+      if (ln === 'G*') { const { rows } = NL.linesOf(S.L, a); for (const r of LN_G) if (rows[r]) NL.setLine(S.L, a, r, 'G', num); }
+      else NL.setLine(S.L, a, ln, ls, num);
+    }, true);
   }
   function paneJerseys(a) {
     const pals = NL.palettes(S.L, a), pc = NL.rowsOf(S.L, 'pcjerseys.csv', a).length;
@@ -802,6 +912,9 @@
   let romMods = [], romData = null;
   fetch('lib/rom-mods.json').then((r) => r.json()).then((d) => { romData = d; romMods = d.mods || []; if (S.sub === 'pcs') renderPane(); }).catch(() => {});
   const pcsCtx = { L: () => S.L, NL, files: () => NL.files(S.L), changed: () => changed(false), romMods: () => romMods, romData: () => romData, romPresets: () => (romData && romData.presets) || [] };
+  // the Lines page needs room: below LN_WIDE pixels for the page, the rules panel folds to its rail (not kept: it comes back on other tabs)
+  let autoFold = () => {};
+  const LN_WIDE = 1300;
   function renderPane() {
     document.querySelectorAll('[data-lgtab]').forEach((b) => b.setAttribute('aria-selected', String(b.dataset.lgtab === S.sub)));
     const box = $('lg-pane');
@@ -811,6 +924,7 @@
     if (S.sub === 'pcs') { window.NhlPcsPicker.render(box, pcsCtx); box.insertAdjacentHTML('afterbegin', paneSaveBar('pcs')); return; }
     if (!a && !leagueWide) { box.innerHTML = '<p class="lg-empty">No team selected.</p>'; return; }
     const head = leagueWide ? '' : '<h2>' + esc(a) + ' <span class="muted">' + esc(NL.field(S.L, a, 'city')) + ' ' + esc(NL.field(S.L, a, 'nickname')) + '</span></h2>';
+    autoFold();
     box.innerHTML = paneSaveBar(S.sub) + head + ({ team: paneTeam, players: (x) => panePeople(x, 'players.csv'), goalies: (x) => panePeople(x, 'goalies.csv'),
       lines: paneLines, jerseys: paneJerseys, photos: panePhotos, ice: paneIce, league: paneLeague, format: paneFormat, divisions: paneDivisions, schedule: paneSchedule, playoffs: panePlayoffs })[S.sub](a);
   }
@@ -958,8 +1072,9 @@
       { pane: $('lg-right'), side: 'left', prop: '--lg-c3', min: 220, max: 760 }
     ]);
     const folds = (() => { try { return JSON.parse(localStorage.getItem(FOLD)) || {}; } catch (e) { return {}; } })();
+    let autoRight = false, openRight = 380;
     const applyFold = () => {
-      main.classList.toggle('lg-fold-left', !!folds.left); main.classList.toggle('lg-fold-right', !!folds.right);
+      main.classList.toggle('lg-fold-left', !!folds.left); main.classList.toggle('lg-fold-right', !!folds.right || autoRight);
       for (const [side, what, hide, keep] of [['left', 'teams', '«', '»'], ['right', 'rules', '»', '«']]) {
         const b = main.querySelector('.lg-fold[data-fold="' + side + '"]');
         b.textContent = folds[side] ? keep : hide;
@@ -967,6 +1082,16 @@
         b.setAttribute('aria-label', b.title);
       }
     };
+    autoFold = () => {
+      let want = false;
+      if (S.sub === 'lines' && !folds.right) {
+        const pane = $('lg-pane');
+        if (!autoRight) openRight = $('lg-right').getBoundingClientRect().width;
+        want = pane.clientWidth - (autoRight ? openRight - 28 : 0) < LN_WIDE;   // (the room it has with the rules open)
+      }
+      if (want !== autoRight) { autoRight = want; applyFold(); }
+    };
+    window.addEventListener('resize', () => { const was = autoRight; autoFold(); if (was !== autoRight && S.sub === 'lines') renderPane(); });
     applyFold();
     main.addEventListener('click', (e) => {
       const b = e.target.closest('[data-fold]'); if (!b) return;
@@ -1066,6 +1191,30 @@
     }, true));
     // the pane's fields
     const pane = $('lg-pane');
+    // the line editor (paneLines): pick a jersey and a player in either order, drag a player onto a jersey, right-click empties
+    const lnSlot = (e) => e.target.closest && e.target.closest('.ln95-j');
+    pane.addEventListener('click', (e) => {
+      if (S.sub !== 'lines') return;
+      const j = lnSlot(e), p = e.target.closest && e.target.closest('.ln95-p');
+      if (j) {
+        if (LN.pick) { lineAssign(j.dataset.ln, j.dataset.ls, LN.pick); return; }
+        LN.sel = LN.sel && LN.sel.ln === j.dataset.ln && LN.sel.ls === j.dataset.ls ? null : { ln: j.dataset.ln, ls: j.dataset.ls }; renderPane();
+      } else if (p) {
+        if (LN.sel) { const t = LN.sel; LN.sel = null; lineAssign(t.ln, t.ls, p.dataset.pnum); return; }
+        LN.pick = LN.pick === p.dataset.pnum ? '' : p.dataset.pnum; renderPane();
+      }
+    });
+    pane.addEventListener('contextmenu', (e) => { const j = S.sub === 'lines' && lnSlot(e); if (!j) return; e.preventDefault(); LN.sel = null; lineAssign(j.dataset.ln, j.dataset.ls, ''); });
+    pane.addEventListener('dragstart', (e) => { const d = S.sub === 'lines' && e.target.closest && e.target.closest('[data-pnum]'); if (d && d.dataset.pnum) { e.dataTransfer.setData('text/x-nhl-player', d.dataset.pnum); e.dataTransfer.effectAllowed = 'copy'; } });
+    pane.addEventListener('dragover', (e) => { const j = S.sub === 'lines' && lnSlot(e); if (j && e.dataTransfer.types.includes('text/x-nhl-player')) { e.preventDefault(); j.classList.add('drop'); } });
+    pane.addEventListener('dragleave', (e) => { const j = lnSlot(e); if (j) j.classList.remove('drop'); });
+    pane.addEventListener('drop', (e) => { const j = S.sub === 'lines' && lnSlot(e), n = e.dataTransfer.getData('text/x-nhl-player'); if (!j || !n) return; e.preventDefault(); LN.sel = null; lineAssign(j.dataset.ln, j.dataset.ls, n); });
+    pane.addEventListener('mouseover', (e) => {
+      if (S.sub !== 'lines') return;
+      const d = e.target.closest && e.target.closest('.ln95-j, .ln95-p'), n = d ? d.dataset.pnum : '';
+      if (!n || n === LN.hover) return;
+      LN.hover = n; const html = lineCard(S.team, n); pane.querySelectorAll('.ln95-card').forEach((c) => { c.innerHTML = html; });
+    });
     pane.addEventListener('change', (e) => {
       const el = e.target, a = S.team;
       if (el.dataset.field) edit(() => { NL.setField(S.L, a, el.dataset.field, el.value.trim()); if (el.dataset.field === 'team') S.team = el.value.trim().toUpperCase(); }, true);
@@ -1073,7 +1222,7 @@
       else if (el.dataset.cell) {
         const tr = el.closest('tr'), file = el.closest('table').dataset.file;
         edit(() => NL.setCell(S.L, file, Number(tr.dataset.i), el.dataset.cell, el.value.trim()), el.dataset.cell === 'number');
-      } else if (el.dataset.lslot) edit(() => NL.setLine(S.L, a, el.dataset.line, el.dataset.lslot, el.value), true);
+      } else if (el.hasAttribute('data-lnjersey')) { LN.jersey = el.value; renderPane(); }
       else if (el.hasAttribute('data-skin')) { const tr = el.closest('tr'); edit(() => NL.setTone(S.L, a, tr.querySelector('[data-cell=number]').value, tr.querySelector('[data-cell=name]').value, Number(el.value)), true); }
       else if (el.dataset.palname) edit(() => { const v = NL.setJerseyTitle(S.L, a, el.dataset.palname, el.value); status(a + ' ' + el.dataset.palname + ': ' + (v ? 'named ' + v : 'no name')); pushJerseys(); });
       else if (el.hasAttribute('data-picname')) edit(() => NL.setPicture(S.L, a, el.closest('tr').dataset.num, el.value));
