@@ -1,6 +1,15 @@
 {
   "releases": [
     {
+      "version": "1.77.0",
+      "date": "2026-12-08",
+      "changes": [
+        "League editor rules: a Can be fixed box lists what spreadsheets and hand edits do to the league's files, by cause, with a Fix button each and Fix all: semicolons or tabs between cells, Excel's byte order mark, accents and curly quotes, empty rows, a row pasted twice, a team in small letters or renamed in teams.csv alone, rows for teams the league doesn't have, colours that lost their leading zeros, odd Genesis digits, a spreadsheet's dates, ratings out of range, names too long, lines naming players a team no longer has, photos of nobody, PC-style jersey fallbacks to a template the ROM doesn't have. The ROM build's npm run league:check -- FOLDER --fix makes the same fixes (lib/league-fix.js is its copy)",
+        "The report groups messages of one kind (1344 dates: one line and 'and 1343 more like it')",
+        "New rules: pcjerseys.csv is checked (team, jersey, 112 colours), one row a jersey, a JPEG picture is reported as lossy (league art stays PNG, never converted), file names in the wrong case and letters outside plain ASCII are noted"
+      ]
+    },
+    {
       "version": "1.76.2",
       "date": "2026-12-08",
       "changes": [

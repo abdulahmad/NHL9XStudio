@@ -356,3 +356,23 @@ body.jed-rset #jed-game, body.jed-rset #jed-open-files, body.jed-rset #jed-expor
 .pcs-row canvas { image-rendering: pixelated; }
 .pcs-plus { justify-content: center; min-width: 90px; background: var(--raise-2); }
 .pcs-plus b { font-size: 22px; }
+
+/* League editor rules: what a Fix button mends (lib/league-fix.js), and the report by cause */
+.lg-fixes { border: 1px solid #4caf7a; border-radius: 6px; padding: 6px 8px; margin: 0 0 8px; background: rgba(76, 175, 122, .08); }
+.lg-fixhead { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin-bottom: 4px; }
+.lg-fixhead b { color: #6fd39a; }
+.lg-fixhead button { margin-left: auto; }
+.lg-fix summary { display: flex; gap: 6px; align-items: center; cursor: pointer; padding: 3px 0; }
+.lg-fix summary button { margin-left: auto; padding: 1px 10px; }
+.lg-fix p { margin: 2px 0 4px; }
+.lg-fix ul { margin: 0 0 6px; padding-left: 18px; }
+.lg-fix li { font-size: 11px; }
+.lg-group { margin: 3px 0; }
+.lg-group > summary { list-style: none; cursor: pointer; padding: 4px 6px; border-left: 3px solid var(--line); background: var(--raise-2); border-radius: 0 4px 4px 0; }
+.lg-group.error > summary { border-left-color: var(--red); }
+.lg-group.warning > summary { border-left-color: var(--amber); }
+.lg-group.error > summary b { color: var(--red); }
+.lg-group.warning > summary b { color: var(--amber); }
+.lg-group > summary::-webkit-details-marker { display: none; }
+.lg-group .lg-more { color: var(--muted); white-space: nowrap; }
+.lg-group > .lg-msg { margin-left: 12px; }
