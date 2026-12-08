@@ -89,6 +89,14 @@ withBrowser('league', async ({ url, newPage }) => {
   assert.match(await page.textContent('#lg-report'), /playoff_teams: 17/);
   await page.click('.lg-item[data-abbr="TA"]'); await page.click('#lg-cup');
   await page.waitForFunction(() => /all kept/.test(document.getElementById('lg-rules-sum').textContent));
+  // a spreadsheet's harm: a rating of 16 and a city in curly quotes; Fix all mends both, the rules then pass
+  await page.evaluate(() => { const L = JedLeague.state.L; NhlLeague.setCell(L, 'players.csv', 0, 'speed', '16'); NhlLeague.setField(L, 'TB', 'city', 'City \u2019Two'); JedLeague.runRules(); });
+  await page.waitForSelector('.lg-fixes [data-fix="ratings"]');
+  assert.match(await page.textContent('.lg-fixes'), /Letters the games can't show[\s\S]*Ratings out of range/);
+  await page.click('[data-fixall]');
+  await page.waitForFunction(() => !document.querySelector('.lg-fixes') && /all kept/.test(document.getElementById('lg-rules-sum').textContent));
+  assert.match(await page.textContent('#jed-status'), /Fixed: /);
+  assert.strictEqual(await page.evaluate(() => NhlLeague.field(JedLeague.state.L, 'TB', 'city')), "City 'Two");
   // the cartridge's rules: the All-Star teams right after the cup teams are fine; the season is not
   await page.click('[data-lgcheck="season"]');
   assert.match(await page.textContent('#lg-report'), /divisions\.csv/);
