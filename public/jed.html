@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>League &amp; jersey editor — NHL9X Studio</title>
+  <title>League editor — NHL9X Studio</title>
   <link rel="stylesheet" href="viewer.css">
   <link rel="stylesheet" href="jed.css">
 </head>
@@ -13,16 +13,16 @@
       <h1 class="product-name studio-title">
         <a id="jed-exit" class="studio-back" href="index.html" title="Back to NHL9X Studio">← NHL9X Studio</a>
         <span class="studio-title-sep" aria-hidden="true">|</span>
-        League &amp; jersey editor
+        <span class="jed-title-league">League editor</span>
       </h1>
       <nav class="jed-tabs" role="tablist" aria-label="Editor">
-        <span class="jed-tabgroup" title="A league folder: what the Genesis native port and the NHL 94 source's ROM build read (teams.csv, players.csv, colours.csv ...)">League</span>
-        <button type="button" role="tab" id="tab-league" aria-selected="false" title="Teams, All-Star teams, players, goalies and lines of a league, with its rules checked as you go">Teams &amp; players</button>
-        <button type="button" role="tab" id="tab-rset" aria-selected="false" title="A league's jerseys: its Genesis palettes (colours.csv) and NHL 95 PC sprite colours (pcjerseys.csv), on the sprites">League jerseys</button>
-        <span class="jed-tabgroup" title="NHL 94 PC and NHL 95 PC's own files">PC game files</span>
-        <button type="button" role="tab" id="tab-jerseys" aria-selected="true">PC jerseys</button>
-        <button type="button" role="tab" id="tab-ice" aria-selected="false">Centre ice</button>
-        <button type="button" role="tab" id="tab-fight" aria-selected="false" title="NHL 95 PC port: NHL 94 team colours on NHLPA 93's fight frames">Fight colours</button>
+        <span class="jed-tabgroup jed-league-tab" title="A league folder: what the Genesis native port and the NHL 94 source's ROM build read (teams.csv, players.csv, colours.csv ...)">League</span>
+        <button type="button" role="tab" class="jed-league-tab" id="tab-league" aria-selected="false" title="Teams, All-Star teams, players, goalies and lines of a league, with its rules checked as you go">Teams &amp; players</button>
+        <button type="button" role="tab" class="jed-league-tab" id="tab-rset" aria-selected="false" title="A league's jerseys: its Genesis palettes (colours.csv) and NHL 95 PC sprite colours (pcjerseys.csv), on the sprites">League jerseys</button>
+        <span class="jed-tabgroup jed-pc-tab" title="NHL 94 PC and NHL 95 PC's own files (in the Studio these are tabs of NHL 94 (PC) and NHL 95 (PC))">PC game files</span>
+        <button type="button" role="tab" class="jed-pc-tab" id="tab-jerseys" aria-selected="true">PC jerseys</button>
+        <button type="button" role="tab" class="jed-pc-tab" id="tab-ice" aria-selected="false">Centre ice</button>
+        <button type="button" role="tab" class="jed-pc-tab" id="tab-fight" aria-selected="false" title="NHL 95 PC port: NHL 94 team colours on NHLPA 93's fight frames">Fight colours</button>
       </nav>
       <p id="jed-status" class="jed-status">Open an NHL 94 PC or NHL 95 PC folder, or its HOMEPALS.BIN / AWAYPALS.BIN.</p>
     </div>

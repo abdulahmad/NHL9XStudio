@@ -12,7 +12,7 @@ const OPTIONAL = /Failed to load resource.*\/api\//;
 withBrowser('jed-server', async ({ url, newPage }) => {
   const page = await newPage(1920);
   await page.setViewportSize({ width: 1920, height: 1080 });
-  await page.goto(url + 'jed.html');
+  await page.goto(url + 'jed.html#pc');
   assert.strictEqual(await page.locator('#jed-server, select[aria-label="Game on this server"]').count(), 0, 'no server menu');
   assert.ok(await page.isVisible('#jed-open-folder') && await page.isVisible('#jed-open-files'));
   await page.click('#tab-fight');

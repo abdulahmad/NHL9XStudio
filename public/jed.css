@@ -311,3 +311,9 @@ i.lg-mini { background: var(--raise-2); }
 .rset-league-extra p { margin: 4px 0; }
 .rset-league-extra select { background: var(--raise-2); border: 1px solid var(--line); border-radius: 6px; padding: 2px 4px; font-size: 13px; color: inherit; max-width: 14em; }
 #rset-league-extra [data-rjname] { width: 100%; box-sizing: border-box; background: var(--raise-2); border: 1px solid var(--line); border-radius: 6px; padding: 3px 6px; color: inherit; font: inherit; }
+
+/* jed-tabs.js: on its own this page is the League editor; the PC tabs show inside the Studio's NHL 94 / 95 PC tabs. */
+body.jed-league-only .jed-pc-tab { display: none; }
+body.jed-embed .jed-head h1, body.jed-embed .jed-head .jed-tabs, body.jed-embed #jed-game { display: none; }
+body.jed-embed .jed-head { padding-top: 8px; }
+body[data-tab="league"] #jed-status { display: none; } /* the PC folder line belongs to the PC tabs and League jerseys */

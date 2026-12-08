@@ -26,7 +26,6 @@
           <a href="jim.html" class="ghost-btn" title="Genesis .map.jim and SNES .map.sjim editor">Image Editor</a>
           <a href="jed.html#league" class="ghost-btn" title="Leagues (teams, All-Star teams, players, lines, jerseys) for the Genesis native port and the NHL 94 source's ROM build">League editor</a>
           <a href="mods.html" class="ghost-btn" title="The NHL 94 source's ROM mods: presets, what goes together, and a picture of what the look mods change">ROM mods</a>
-          <a href="jed.html" class="ghost-btn" title="NHL 94 PC and NHL 95 PC jerseys (HOMEPALS / AWAYPALS), centre ice and fight colours">PC jerseys</a>
           <button type="button" id="open-rom" class="ghost-btn" title="Load a Genesis or SNES ROM, or a single ANIM/JIM/PPV file">Open file…</button>
           <button type="button" id="open-folder" class="ghost-btn" title="Load a folder of ROMs, or an NHL 94/95/96 PC install folder (PPV, QFS, QPP, FSH, VIV, ASF)">Open folder…</button>
           <input type="file" id="file-open" class="sr" hidden accept=".bin,.md,.gen,.sfc,.smc,.anim,.jim,.map.jim,.sjim,.map.sjim,.ppv,.qfs,.qpp,.fsh,.vsh,.qvs,.asf,.viv,.bnk,.iso,.img">
@@ -66,6 +65,9 @@
         <button type="button" id="mode-image" role="tab" aria-selected="false">Images</button>
         <button type="button" id="mode-audio" role="tab" aria-selected="false" hidden>Audio</button>
         <button type="button" id="mode-soundtest" role="tab" aria-selected="false" hidden>Audio</button>
+        <button type="button" id="mode-pcjerseys" class="pcedit-tab" role="tab" aria-selected="false" hidden data-pctab="jerseys" title="This game's team jerseys (HOMEPALS / AWAYPALS) on its sprites, and the NHL 94 Genesis jersey beside them">Jerseys</button>
+        <button type="button" id="mode-pcice" class="pcedit-tab" role="tab" aria-selected="false" hidden data-pctab="ice" title="This game's centre ice logos (.MAP / .TIL) on the rink">Centre ice</button>
+        <button type="button" id="mode-pcfight" class="pcedit-tab" role="tab" aria-selected="false" hidden data-pctab="fight" title="NHL 95 PC port: NHL 94 team colours on NHLPA 93's fight frames">Fight colours</button>
       </div>
       <div class="order sprite-only">
         <span>Order</span>
@@ -161,6 +163,7 @@
         <p>The dashed box is the frame's canvas. <b>Pin</b> chooses the point held in the middle of the stage. <b>0, 0</b> is the player's position, at the skates, and <b>Hotspot</b> is where the puck sits. The amber mark is 0, 0. The red cross is the hotspot.</p>
       </section>
     </aside>
+    <section id="pcedit-panel" class="pcedit-panel" hidden aria-label="PC game editor"></section>
     <button type="button" id="scrim" class="scrim" aria-label="Close panels"></button>
   </div>
   <script src="button-icons.js"></script>
@@ -269,5 +272,6 @@
   <script src="audio-engine.js"></script>
   <script src="viewer.js"></script>
   <script src="about.js"></script>
+  <script src="pc-edit-tabs.js"></script>
 </body>
 </html>

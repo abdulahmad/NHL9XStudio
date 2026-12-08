@@ -30,10 +30,10 @@ async function upload(page, button, file) {
 
 withBrowser('jed', async ({ url, newPage }) => {
   const page = await newPage(1400);
-  await page.goto(url + 'jed.html');
+  await page.goto(url + 'jed.html#pc');
   assert.ok(await page.locator('#jed-exit.studio-back').count());
   assert.match(await page.locator('#jed-exit').textContent(), /←\s*NHL9X Studio/);
-  assert.match(await page.locator('h1.studio-title').textContent(), /←\s*NHL9X Studio\s*\|\s*League & jersey editor/);
+  assert.match(await page.locator('h1.studio-title').textContent(), /←\s*NHL9X Studio\s*\|\s*League editor/);
   const jedBack = await page.locator('#jed-exit').boundingBox();
   const jedTitle = await page.locator('h1.studio-title').boundingBox();
   const jedOpen = await page.locator('#jed-open-files').boundingBox();
