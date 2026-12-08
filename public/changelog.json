@@ -1,6 +1,13 @@
 {
   "releases": [
     {
+      "version": "1.90.0",
+      "date": "2026-12-08",
+      "changes": [
+        "Player photos: Photo… also makes the full-colour photo at the game's size (art/photos/full48, 48 x 48, every colour kept), with the native port's photo maker; the Photos tab shows Grey, 15 colours, Reduced colours, Full colour (game size) and the Master side by side"
+      ]
+    },
+    {
       "version": "1.89.0",
       "date": "2026-12-08",
       "changes": [
