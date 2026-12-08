@@ -1,8 +1,9 @@
-.md-main { display: grid; grid-template-columns: 420px 1fr; gap: 14px; padding: 0 18px 18px; }
+.md-main { display: grid; grid-template-columns: minmax(420px, 520px) 1fr; gap: 14px; padding: 0 18px 18px; }
 .md-presets { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
 .md-presets button[aria-pressed="true"] { color: var(--amber); border-color: var(--amber); }
 .md-list { display: flex; flex-direction: column; gap: 2px; max-height: calc(100vh - 290px); overflow: auto; }
-.md-mod { display: grid; grid-template-columns: 22px 1fr; gap: 6px; padding: 4px 6px; border-radius: 6px; cursor: pointer; }
+.md-mod { display: grid; grid-template-columns: 22px 1fr; gap: 6px; align-items: center; padding: 6px 8px; border: 1px solid var(--line); border-radius: 6px; cursor: pointer; background: var(--raise); }
+.md-mod > span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .md-mod:hover { background: var(--raise-2); }
 .md-mod.sub { margin-left: 22px; }
 .md-mod.off { opacity: .45; }
@@ -43,7 +44,10 @@
 .md-group { border: 1px solid var(--line); border-radius: 6px; margin: 0 0 4px; }
 .md-group > summary { padding: 5px 8px; cursor: pointer; position: sticky; top: 0; background: var(--raise); z-index: 1; border-radius: 6px; }
 .md-group[open] > summary { border-bottom: 1px solid var(--line); border-radius: 6px 6px 0 0; }
-.md-group > .md-mod { margin: 2px 4px; }
+.md-group > .md-mod { margin: 4px 8px; }
 /* a section inside a section (mods/sections.json's tree, as npm run mods' pages) */
 .md-group .md-group { margin: 4px 6px; }
 .md-group .md-group > summary { position: static; background: none; }
+/* the rink pictures side by side, each at most half the pane (Abdul 2026-12-08: "why is this zoomed in?") */
+.md-pics figure { flex: 1 1 280px; max-width: calc(50% - 7px); }
+.md-pics canvas { width: 100% !important; height: auto; }
