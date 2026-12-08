@@ -15,7 +15,7 @@
   const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
   const KEY = 'pcsPicker.room';
   const POSES = [369, 605];
-  const P = { key: '', js: [], ts: [], E: null, base: [], ssf2: [], picks: { base: new Map(), ssf2: new Map() }, tier: 'base', onlyFar: true, loaded: false, open: new Set() };
+  const P = { key: '', js: [], ts: [], E: null, base: [], ssf2: [], picks: { base: new Map(), ssf2: new Map() }, tier: 'base', onlyFar: false, loaded: false, open: new Set() };
   const roomSet = () => { try { return Object.assign({ preset: 'optionB', mods: R.OPTION_B.slice(), mb: 10 }, JSON.parse(localStorage.getItem(KEY) || '{}')); } catch (e) { return { preset: 'optionB', mods: R.OPTION_B.slice(), mb: 10 }; } };
   const saveRoom = (r) => localStorage.setItem(KEY, JSON.stringify(r));
   const fmt = (x) => (x === Infinity ? '—' : x.toFixed(1));
@@ -163,7 +163,7 @@
     const list = need(P.tier).filter((j) => !P.onlyFar || pickOf(P.tier, j).dE > 6).sort((a, b) => pickOf(P.tier, b).dE - pickOf(P.tier, a).dE);
     h += '<section class="pcs-sec"><h3>' + (room.ssf2 ? 4 : 3) + '. Fallbacks <span class="muted">only the jerseys without a template of their own</span></h3>' +
       '<nav class="jed-tabs pcs-tiers">' + tiers.map(([k, t]) => '<button type="button" role="tab" data-pcs-tier="' + k + '" aria-selected="' + (k === P.tier) + '">' + t + ' <span class="muted">' + exactAll(k) + ' exact · ' + need(k).length + ' fall back · ' + far(k) + ' look different</span></button>').join('') + '</nav>' +
-      '<label class="check"><input type="checkbox" data-pcs-far' + (P.onlyFar ? ' checked' : '') + '> Only the ones that look different (dE over 6)</label>' +
+      '<label class="check"><input type="checkbox" data-pcs-far' + (P.onlyFar ? ' checked' : '') + '> Hide the close ones (dE 6 or under)</label>' +
       '<div class="pcs-list">' + (list.length ? list.map((j) => rowHtml(P.tier, j)).join('') : '<p class="muted">None: every jersey here has its own template or a close one.</p>') + '</div></section>';
     h += '<div class="lg-btns">' + (P.fromFiles ? '<span class="muted">Saved in the league (pcsprites-templates.csv, pcsprites.csv).</span>' : '<button type="button" class="ghost-btn" data-pcs-keep>Keep this plan in the league</button><span class="muted">Not in the league\'s files yet: this is the automatic plan.</span>') + '</div>';
     box.innerHTML = h;
