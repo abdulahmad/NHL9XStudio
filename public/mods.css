@@ -22,3 +22,7 @@
 .md-settings select { background: var(--raise-2); border: 1px solid var(--line); border-radius: 6px; padding: 2px 4px; color: inherit; }
 .md-cmd { background: var(--raise-2); padding: 8px 10px; border-radius: 6px; white-space: pre-wrap; }
 .md-buildnote { margin: 0 0 8px; max-width: 72ch; }
+.md-rec { font-size: 11px; padding: 0 6px; border-radius: 8px; border: 1px solid currentColor; white-space: nowrap; }
+.md-rec.yes { color: var(--green, #3a9d5d); }
+.md-rec.no { color: var(--amber); }
+.md-mod small.md-credits { -webkit-line-clamp: 1; font-style: italic; }
