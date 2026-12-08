@@ -1,6 +1,13 @@
 {
   "releases": [
     {
+      "version": "1.76.2",
+      "date": "2026-12-08",
+      "changes": [
+        "Cartridge jerseys fallbacks: every jersey that falls back is listed, worst first (a small miss such as a lost waist or arm stripe can ruin a jersey); Hide the close ones (dE 6 or under) is now off unless you tick it"
+      ]
+    },
+    {
       "version": "1.76.1",
       "date": "2026-12-08",
       "changes": [
