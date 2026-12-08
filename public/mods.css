@@ -40,3 +40,7 @@
 .md-rec.no { color: var(--amber); }
 .md-mod small.md-credits { -webkit-line-clamp: 1; font-style: italic; }
 .md-pics[hidden], #md-looknote[hidden] { display: none; }
+.md-group { border: 1px solid var(--line); border-radius: 6px; margin: 0 0 4px; }
+.md-group > summary { padding: 5px 8px; cursor: pointer; position: sticky; top: 0; background: var(--raise); z-index: 1; border-radius: 6px; }
+.md-group[open] > summary { border-bottom: 1px solid var(--line); border-radius: 6px 6px 0 0; }
+.md-group > .md-mod { margin: 2px 4px; }

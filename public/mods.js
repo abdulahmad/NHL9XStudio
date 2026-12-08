@@ -64,14 +64,25 @@
     const vis = D.mods.filter((m) => !m.hidden);
     let built = []; let err = '';
     try { built = M.resolve(D, [...S.picks]).map((m) => m.name); } catch (e) { err = e.message; }
-    $('md-list').innerHTML = vis.map((m) => {
+    // (folding groups, lib/rom-mods.js grouped: open as last left, else open when one of its mods is ticked)
+    const groupsOpen = (() => { try { return JSON.parse(localStorage.getItem('md.groups')) || {}; } catch (e) { return {}; } })();
+    const row = (m) => {
       const on = S.picks.has(m.name), via = by.get(m.name), cl = (m.conflicts || []).filter((c) => S.picks.has(c)).concat(D.mods.filter((x) => (x.conflicts || []).includes(m.name) && S.picks.has(x.name)).map((x) => x.name));
       return '<label class="md-mod' + (m.group ? ' sub' : '') + (cl.length && !on ? ' off' : '') + '" title="' + esc((m.about || '') + (m.credits ? '\n\nCredits: ' + m.credits : '')) + '"><input type="checkbox" data-mod="' + esc(m.name) + '"' + (on || via ? ' checked' : '') + (via && !on ? ' disabled' : '') + '>' +
         '<span><b>' + esc(m.title || m.name) + '</b> <span class="muted mono">' + esc(m.name) + '</span>' +
         (m.recommended === true ? ' <span class="md-rec yes">Recommended</span>' : m.recommended === false ? ' <span class="md-rec no">Not recommended</span>' : '') + costChip(m) +
         (via && !on ? ' <span class="why">with ' + esc(via.join(', ')) + '</span>' : '') + (cl.length && !on ? ' <span class="why">not with ' + esc(cl.join(', ')) + '</span>' : '') +
         '<small>' + esc(m.about || '') + '</small>' + (m.credits ? '<small class="md-credits">Credits: ' + esc(m.credits) + '</small>' : '') + '</span></label>';
+    };
+    $('md-list').innerHTML = M.grouped(vis, D).map((g) => {
+      const on = g.mods.filter((m) => S.picks.has(m.name) || by.get(m.name)).length, rec = g.mods.filter((m) => m.recommended === true).length;
+      const open = g.id in groupsOpen ? groupsOpen[g.id] : on > 0;
+      return '<details class="md-group" data-group="' + g.id + '"' + (open ? ' open' : '') + '><summary><b>' + esc(g.title) + '</b> <span class="muted">' + on + ' of ' + g.mods.length + ' on' +
+        (rec ? ' · ' + rec + ' recommended' : '') + '</span></summary>' + g.mods.map(row).join('') + '</details>';
     }).join('');
+    $('md-list').querySelectorAll('details.md-group').forEach((d) => d.addEventListener('toggle', () => {
+      groupsOpen[d.dataset.group] = d.open; try { localStorage.setItem('md.groups', JSON.stringify(groupsOpen)); } catch (e) { /* private */ }
+    }));
     $('md-count').textContent = built.filter((n) => !(D.mods.find((m) => m.name === n) || {}).hidden).length + ' built' + costTotal(built);
     $('md-presets').innerHTML = D.presets.map((p) => '<button type="button" class="ghost-btn" data-preset="' + esc(p.name) + '" aria-pressed="' + (S.preset === p.name) + '" title="' + esc(p.about || '') + '">' + esc(p.title) + '</button>').join('');
     const names = [...S.picks].sort();
