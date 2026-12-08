@@ -41,6 +41,24 @@
   }
 
   // ---- the mods list ----
+  // what a mod costs (mod.json "cost", measured by the NHL94Genesis repo's tools/modcost.py: the mod alone against
+  // the stock game in Genesis Plus GX): raster lines of work a game loop (262 = a frame) and ROM bytes
+  const kb = (b) => (Math.abs(b) >= 1024 ? (b / 1024).toFixed(Math.abs(b) >= 10240 ? 0 : 1) + ' KB' : b + ' B');
+  const ln = (v) => (v > 0 ? '+' : '') + v.toFixed(1);
+  function costChip(m) {
+    const k = m.cost;
+    if (!k) return '';
+    const bytes = k.lowBytes + k.codeBytes + k.highBytes;
+    const tip = (k.lines == null ? 'Speed not measured. ' : ln(k.lines) + ' raster lines of 68000 work a game tick (262 = a frame; under 6 is within the noise between games); missed frames ' + k.missedPct.join(' / ') + '% (stock ' + k.missedStockPct.join(' / ') + '%). ') +
+      'ROM: ' + kb(k.codeBytes) + ' code and data' + (k.lowBytes ? ', ' + kb(k.lowBytes) + ' in the first MB' : '') + (k.highBytes ? ', ' + kb(k.highBytes) + ' data past the code' : '') + '. Measured ' + k.measured + ', the mod alone.';
+    const cls = k.lines == null ? '' : k.lines < -6 ? ' good' : k.lines > 6 ? ' heavy' : '';
+    return ' <span class="md-cost' + cls + '" title="' + esc(tip) + '">' + (k.lines == null ? '' : esc(ln(k.lines)) + ' lines · ') + esc(kb(bytes)) + '</span>';
+  }
+  function costTotal(built) {
+    let l = 0, b = 0, n = 0;
+    for (const name of built) { const m = S.data.mods.find((x) => x.name === name); if (!m || m.hidden) continue; if (!m.cost) { n++; continue; } l += m.cost.lines || 0; b += m.cost.lowBytes + m.cost.codeBytes + m.cost.highBytes; }
+    return built.length ? ' · about ' + ln(l) + ' raster lines a game tick, ' + kb(b) + (n ? ' (' + n + ' not measured)' : '') : '';
+  }
   function renderList() {
     const D = S.data, by = M.pulled(D, [...S.picks]);
     const vis = D.mods.filter((m) => !m.hidden);
@@ -49,11 +67,11 @@
     $('md-list').innerHTML = vis.map((m) => {
       const on = S.picks.has(m.name), via = by.get(m.name), cl = (m.conflicts || []).filter((c) => S.picks.has(c)).concat(D.mods.filter((x) => (x.conflicts || []).includes(m.name) && S.picks.has(x.name)).map((x) => x.name));
       return '<label class="md-mod' + (m.group ? ' sub' : '') + (cl.length && !on ? ' off' : '') + '" title="' + esc(m.about || '') + '"><input type="checkbox" data-mod="' + esc(m.name) + '"' + (on || via ? ' checked' : '') + (via && !on ? ' disabled' : '') + '>' +
-        '<span><b>' + esc(m.title || m.name) + '</b> <span class="muted mono">' + esc(m.name) + '</span>' +
+        '<span><b>' + esc(m.title || m.name) + '</b> <span class="muted mono">' + esc(m.name) + '</span>' + costChip(m) +
         (via && !on ? ' <span class="why">with ' + esc(via.join(', ')) + '</span>' : '') + (cl.length && !on ? ' <span class="why">not with ' + esc(cl.join(', ')) + '</span>' : '') +
         '<small>' + esc(m.about || '') + '</small></span></label>';
     }).join('');
-    $('md-count').textContent = built.filter((n) => !(D.mods.find((m) => m.name === n) || {}).hidden).length + ' built';
+    $('md-count').textContent = built.filter((n) => !(D.mods.find((m) => m.name === n) || {}).hidden).length + ' built' + costTotal(built);
     $('md-presets').innerHTML = D.presets.map((p) => '<button type="button" class="ghost-btn" data-preset="' + esc(p.name) + '" aria-pressed="' + (S.preset === p.name) + '" title="' + esc(p.about || '') + '">' + esc(p.title) + '</button>').join('');
     const names = [...S.picks].sort();
     // the built mods' settings (mod.json "settings", such as the expansion mod's Centre ice crest): a select each
