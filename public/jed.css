@@ -196,7 +196,7 @@
 .jed-actions[hidden] { display: none; }
 
 /* League tab (league.js) */
-.league-main { display: grid; grid-template-columns: 260px minmax(420px, 1fr) minmax(280px, 380px); grid-template-rows: auto 1fr; gap: 10px 12px; padding: 10px 16px 12px; flex: 1 1 auto; min-height: 0; }
+.league-main { display: grid; grid-template-columns: 260px minmax(420px, 1fr) minmax(280px, 380px); grid-template-rows: auto auto 1fr; gap: 10px 12px; padding: 10px 16px 12px; flex: 1 1 auto; min-height: 0; }
 .league-main[hidden] { display: none; }
 .lg-field { display: inline-flex; gap: 6px; align-items: center; }
 .lg-field select { background: var(--raise-2); border: 1px solid var(--line); border-radius: 6px; padding: 2px 4px; max-width: 260px; }
@@ -317,3 +317,12 @@ body.jed-league-only .jed-pc-tab { display: none; }
 body.jed-embed .jed-head h1, body.jed-embed .jed-head .jed-tabs, body.jed-embed #jed-game { display: none; }
 body.jed-embed .jed-head { padding-top: 8px; }
 body[data-tab="league"] #jed-status { display: none; } /* the PC folder line belongs to the PC tabs and League jerseys */
+.lg-step { color: var(--amber); font-weight: 600; text-transform: uppercase; font-size: 11px; letter-spacing: .05em; } /* League editor toolbar: 1 League, 2 Save the league, 3 ROM */
+/* League editor: which source gives the best quality (league.js quality()) */
+.lg-quality { grid-column: 1 / -1; margin: 0; padding: 6px 10px; border-left: 3px solid var(--line); background: var(--raise); border-radius: 6px; font-size: 12px; color: var(--muted); line-height: 1.4; }
+.lg-quality b { color: var(--text); }
+.lg-quality[data-q="cart"] { border-left-color: var(--amber); }
+.lg-quality[data-q="cart"] .lg-q-now { color: var(--amber); font-weight: 600; }
+.lg-quality[data-q="full"] { border-left-color: #4caf7a; }
+.lg-quality[data-q="full"] .lg-q-now { color: #6fd39a; font-weight: 600; }
+body[data-tab="rset"] #jed-export-all { display: none; } /* League jerseys saves into the league, not the PC game files */

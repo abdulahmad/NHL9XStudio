@@ -17,7 +17,7 @@ withBrowser('pc-tabs', async ({ url, newPage }) => {
   await page.evaluate(() => { const d = document.querySelector('.about-scrim'); if (d) d.remove(); });
   assert.strictEqual(await page.locator('.open-files a[href="jed.html"]').count(), 0, 'no PC jerseys header button');
   assert.ok(await page.isHidden('#mode-pcjerseys'), 'no PC tabs on NHL 92');
-  for (const [id, ico] of [['League editor', 'team'], ['ROM mods', 'cart']]) {
+  for (const [id, ico] of [['League editor', 'team'], ['Build ROM', 'cart']]) {
     assert.strictEqual(await page.getAttribute(`.open-files a:has-text("${id}")`, 'data-ico'), ico, id + ' has its icon');
   }
 
