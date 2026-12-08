@@ -288,7 +288,7 @@
   async function beforeAfter(name) {
     const sh = await shotsOf(name);
     const img = (u) => { const i = new Image(); i.src = u; i.className = 'md-shot'; return i; };
-    if (sh) return [['Before (the cartridge)', img(sh.before)], ['After (' + name + ')', img(sh.after)]];
+    if (sh) return [['Before (the cartridge)' + (sh.about ? ': ' + sh.about : ''), img(sh.before)], ['After', img(sh.after)]];
     if (!S.jims) return null;
     const rink = $('md-reverse').checked ? 'reverse' : 'forward';
     let mods = [name];
