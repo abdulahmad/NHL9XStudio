@@ -76,7 +76,7 @@
   // "New from": the server's generator when it is ready (node server.js with the native port built), else the same
   // generator built as WebAssembly (lib/romleague.wasm via lib/romleague-run.js), run here on the user's own ROM.
   const IN_PAGE = [['cartridge', 'NHL 94 (the cartridge)'], ['sega-cd', 'NHL 94 Sega CD'], ['1993-94-opening', '1993-94, opening night'],
-    ['1993-94-deadline', '1993-94, trade deadline'], ['other', 'Another game\'s ROM (NHLPA 93, NHL 95, an NHL 94 hack)…']];
+    ['1993-94-deadline', '1993-94, trade deadline'], ['other', 'Another ROM (a mod-built league, NHLPA 93, NHL 95, an NHL 94 hack)…']];
   function showRom() {
     const b = $('lg-rom');
     b.hidden = S.fromServer;
@@ -121,7 +121,7 @@
     if (!S.rom94 && !(await pickRom94())) return null;
     let other = null, otherName = '';
     if (what === 'other') {
-      status('Pick the other game\'s ROM (NHLPA 93, NHL 95, or an NHL 94 hack)');
+      status('Pick the ROM: one built with a league (the ROM mods\' League), NHLPA 93, NHL 95, or an NHL 94 hack');
       const f = await pickFile(ROM_ACCEPT); if (!f) { status(''); return null; }
       other = new Uint8Array(await f.arrayBuffer()); otherName = f.name; label = f.name;
     }
@@ -134,7 +134,8 @@
     const files = {};
     for (const [k, v] of Object.entries(r.files)) files[k] = /\.(csv|ini|txt|md)$/i.test(k) ? new TextDecoder('latin1').decode(v) : v;
     const ini = files['rosters.ini'] || '';
-    return { name: (/^\s*name\s*=\s*(.+?)\s*$/m.exec(ini) || [])[1] || label, files, root: what === 'other' ? otherName : what };
+    const note = (/^\s*(the ROM keeps no league files[^\n(]*|its league files are a newer version[^\n]*)/m.exec(msg) || [])[1] || '';
+    return { name: (/^\s*name\s*=\s*(.+?)\s*$/m.exec(ini) || [])[1] || label, files, root: what === 'other' ? otherName : what, note };
   }
   async function makeNew() {
     const from = $('lg-from').value; if (!from) return;
@@ -158,7 +159,7 @@
     }
     load(made.files, made.name);
     S.L.root = made.root.replace(/\.[^.]+$/, '').replace(/[^A-Za-z0-9 _-]+/g, '-');
-    status(made.name + ': made. Its files are yours to change; save them to a folder (or a .zip) to keep them.');
+    status(made.name + ': made. Its files are yours to change; save them to a folder (or a .zip) to keep them.' + (made.note ? ' Note: ' + made.note.trim() + '.' : ''));
   }
   const confirmLeave = () => window.confirm('The league open now has changes that are not saved. Open another anyway?');
 

@@ -242,6 +242,14 @@ withBrowser('league', async ({ url, newPage }) => {
         await c3.setFiles(r95);
         await p2.waitForFunction(() => /nhl95\.bin: made/.test(document.getElementById('jed-status').textContent) || /made/.test(document.getElementById('jed-status').textContent) && JedLeague.state.L.root === 'nhl95', null, { timeout: 60000 });
       }
+      // a ROM built with a league (NHL_LEAGUE_ROM=<file>, e.g. one the ROM mods build made): opened again as that league
+      if (process.env.NHL_LEAGUE_ROM) {
+        await p2.selectOption('#lg-from', 'page:other');
+        const [c4] = await Promise.all([p2.waitForEvent('filechooser'), p2.click('#lg-new')]);
+        await c4.setFiles(process.env.NHL_LEAGUE_ROM);
+        await p2.waitForFunction((n) => JedLeague.state.L && JedLeague.state.L.root === n, path.basename(process.env.NHL_LEAGUE_ROM).replace(/\.[^.]+$/, '').replace(/[^A-Za-z0-9 _-]+/g, '-'), { timeout: 60000 });
+        console.log('league: a mod-built ROM opened again: ' + await p2.textContent('#lg-name') + ' (' + await p2.locator('.lg-item').count() + ' teams)');
+      }
       console.log('league: New from in the page (WebAssembly) ok');
     } else console.log('league: New from in the page: refusal checked (no roms/nhl94.bin to make one)');
     if (process.env.NHL_LEAGUE_SHOT2) await p2.screenshot({ path: process.env.NHL_LEAGUE_SHOT2 });
