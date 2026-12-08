@@ -442,8 +442,9 @@
     return R.pcPalette(J.spritePalette(f.file, t, S.base, j.record), J.getMap(f.file, t), c.pc);
   }
   const genPal = (c) => (T.gen && c.gen ? R.genPalette(T.gen.combined, c.gen) : null);
-  /** the PC sprite on a real cartridge (the PC-style jerseys mod, the jersey its own template): every colour a Genesis one */
-  const cartPal = (c) => { const p = pcPal(c); return p && p.map((x) => (x ? R.genRgb(R.genOf(x)) : x)); };
+  /** the PC sprite on a real cartridge (the PC-style jerseys mod, the jersey its own template): Genesis colours, the mod's fixed
+   *  slots for the rest (eyes and outlines black, skin rounded as the mod rounds it) */
+  const cartPal = (c) => R.cartPcPalette(pcPal(c));
   /** a pair's picture for a view (the cartridge's PC sprite is the PC's picture) */
   const picOf = (x, g) => x[g === 'cart' ? 'pc' : g]();
   const pcFrameOf = (n) => { const S = st(); return S.sprites && n >= 1 && n <= S.sprites.numFrames ? S.sprites.renderFrame(n) : null; };
@@ -570,7 +571,11 @@
       cv.addEventListener('contextmenu', (ev) => { ev.preventDefault(); const t = target(at(ev)); if (t) pickFrom(t); });
     }
     cap.textContent = (caption ? caption + ' · ' : '') + x.label + ' · ' + (g === 'cart' ? 'PC on cartridge (Genesis colours)' : g === 'pc' ? 'PC' + (x.key[0] === 'h' || /^g\d+$/.test(x.key) ? ' (Abdul\'s drawing)' : '') : 'Genesis' + (x.key[0] === 'p' ? ' (backport)' : x.key[0] === 'h' ? ' (NHLPA 93)' : ''));
-    fig.append(wrap, cap);
+    // (what each picture is and where it runs, above it: Abdul 2026-12-08 "there's 3 sprites, what are each of them?")
+    const head = document.createElement('div'); head.className = 'rset-fighead';
+    const WHERE = { pc: ['PC', 'NHL Classic: the PC sprites, full colour'], cart: ['PC on cartridge', 'real cartridge (ROM) and native port with PC sprites on: Genesis colours'], gen: ['Genesis', 'real cartridge (ROM) and native port with PC sprites off: the cartridge\'s own sprites'] };
+    head.innerHTML = '<b>' + WHERE[g][0] + '</b><span>' + WHERE[g][1] + '</span>';
+    fig.append(head, wrap, cap);
     return fig;
   }
   /** outline, on the big frames, the pixels of the hovered colour (a PC number, or 32 + a Genesis colour) */

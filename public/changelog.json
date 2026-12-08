@@ -1,12 +1,22 @@
 {
   "releases": [
     {
-      "version": "1.89.0",
+      "version": "1.90.0",
       "date": "2026-12-08",
       "changes": [
         "League editor, Lines: one page laid out as NHL 95 PC's line editor: forward lines 1-4, defence pairs 1-3, power play and penalty kill units, no line changes, goaltender and extra attackers, with the roster beside them. Click a jersey then a player (or a player then a jersey), drag a player onto a jersey, right-click a jersey to empty it",
         "Lines: the jerseys are NHL 95 PC's own line editor jersey in the team's PC sprite colours (pick home, away or an alternate), its number in the game's font; read from the NHL 95 PC disc in roms/ (without it, a plain jersey in the same colours)",
         "Lines: each player's overall beside his name, and his card (photo, overall, ratings, the lines he plays on) when you point at him on a jersey or in the list"
+      ]
+    },
+    {
+      "version": "1.89.0",
+      "date": "2026-12-08",
+      "changes": [
+        "League jerseys: the anthem skater (PC:369) and the other backported frames now come from the backport's latest pictures (its idx PNGs); Studio had an older copy, with scrambled arm stripes",
+        "League jerseys: PC on cartridge draws the eyes, outlines and skin as the PC sprites ROM mod does (its fixed black, boot and skin slots): the eyes are black",
+        "League jerseys: each preview picture says what it is and where it runs (PC: NHL Classic; PC on cartridge: real cartridge (ROM) and native port with PC sprites on; Genesis: with them off)",
+        "Build ROM and Mods (ROM): a ROM map (where each mod's code and data go, the 2 MB code and 3 MB PC sprites limits, free room) and a missed-frames chart (each mod's change from the stock ROM, as measured); Build ROM's mods in one-line rows, its rink pictures side by side at half the pane"
       ]
     },
     {

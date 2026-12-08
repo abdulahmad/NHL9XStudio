@@ -134,6 +134,16 @@
   }
   const lookOf = (j, t) => { const look = t == null ? F.own(P.js[j]) : F.onTemplate(P.js[j], P.ts[t].P).got; return Object.assign({}, look, { crest: t == null ? Object.fromEntries(P.js[j].crest.map((c, i) => [0xC0 + i, c])) : F.crestOn(P.js[j], look) }); };
 
+  /** the ROM map (public/rom-map.js): where these mods go in the ROM, and missed frames; nothing without the mods list */
+  function romMapHtml(ctx, mods) {
+    const D = ctx.romData ? ctx.romData() : null;
+    if (!D || !window.NhlRomMap || !window.NhlRomMods) return '';
+    const known = new Set(D.mods.map((m) => m.name));
+    let built = [];
+    try { built = window.NhlRomMods.resolve(D, mods.filter((n) => known.has(n))).map((m) => m.name); } catch (e) { return '<p class="muted">' + esc(e.message) + '</p>'; }
+    return '<div class="rom-map pcs-map">' + window.NhlRomMap.html(D, built) + '</div>';
+  }
+
   // ---- the pane ----
   function render(box, ctx) {
     CTX = ctx;
@@ -170,6 +180,7 @@
       '<label>ROM size <select data-pcs-mb>' + R.ROM_SIZES.map((s) => '<option value="' + s.mb + '"' + (s.mb === r.mb ? ' selected' : '') + '>' + s.mb + ' MB' + (s.banks ? ' (SSF2, ' + s.banks + ' banks)' : ' (plain cartridge)') + '</option>').join('') + '</select></label>' +
       '<span class="pcs-big"><b>' + room.base + '</b> base + <b>' + room.ssf2 + '</b> SSF2 templates</span></div>' +
       (r.inLeague ? '' : '<p class="muted"><b>Not in the league yet:</b> this is the last ROM set-up used here. <button type="button" class="ghost-btn" data-pcs-roomkeep>Keep it in the league</button></p>') +
+      romMapHtml(ctx, r.mods) + (room.ssf2 ? '<p class="muted rm-note">Past these 4 MB: ' + room.ssf2 + ' SSF2 banks of 512 KB, one template each (' + r.mb + ' MB in all).</p>' : '') +
       '<div class="pcs-groups">' + groupsHtml + '</div>' +
       '<p class="muted">' + r.mods.length + ' mods: ' + esc(r.mods.join(', ')) + '. Recommended picks: Abdul\'s list is still to come; the marks are the mods\' own.</p>' +
       '<p class="muted">Base templates live in every cartridge\'s 4 MB: after the mods (code ends at $' + room.codeEnd.toString(16).toUpperCase() + ', the templates start at $' + room.poolAt.toString(16).toUpperCase() + '), ' + Math.round(room.free / 1024) + ' KB left. ' +
