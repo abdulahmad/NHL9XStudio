@@ -1,4 +1,5 @@
-/* League editor, "Cartridge jerseys" tab: the PC-style jerseys ROM mod's templates and fallbacks for the open league.
+/* League editor, "Mods (ROM)" tab (was Cartridge jerseys): the league's cartridge set-up (mods, size: rosters.ini rom_*), then
+ * the PC-style jerseys ROM mod's templates and fallbacks for the open league.
  *
  * 1. The ROM: which mods are in it and how big it is say how many templates fit (lib/pcs-room.js): base templates in every
  *    cartridge's 4 MB, one more for each SSF2 bank.
@@ -16,8 +17,30 @@
   const KEY = 'pcsPicker.room';
   const POSES = [369, 605];
   const P = { key: '', js: [], ts: [], E: null, base: [], ssf2: [], picks: { base: new Map(), ssf2: new Map() }, tier: 'base', onlyFar: false, loaded: false, open: new Set() };
-  const roomSet = () => { try { return Object.assign({ preset: 'optionB', mods: R.OPTION_B.slice(), mb: 10 }, JSON.parse(localStorage.getItem(KEY) || '{}')); } catch (e) { return { preset: 'optionB', mods: R.OPTION_B.slice(), mb: 10 }; } };
-  const saveRoom = (r) => localStorage.setItem(KEY, JSON.stringify(r));
+  // The ROM's set-up is the league's own (Abdul 2026-12-08: the league's configuration says what the ROM is): rosters.ini
+  // rom_preset, rom_mods (names, space between) and rom_size (MB). The port reads rosters.ini key by key and skips these.
+  // A league without them starts from the last set-up used here (localStorage), not saved in it until something is picked.
+  let CTX = null;
+  const lastRoom = () => { try { return Object.assign({ preset: 'optionB', mods: R.OPTION_B.slice(), mb: 10 }, JSON.parse(localStorage.getItem(KEY) || '{}')); } catch (e) { return { preset: 'optionB', mods: R.OPTION_B.slice(), mb: 10 }; } };
+  function roomSet() {
+    const L = CTX && CTX.L(), NL = CTX && CTX.NL;
+    if (L && NL.getIni(L, 'rom_mods') !== '') {
+      return { preset: NL.getIni(L, 'rom_preset') || 'custom', mods: NL.getIni(L, 'rom_mods').split(/[\s,]+/).filter(Boolean), mb: Number(NL.getIni(L, 'rom_size')) || 4, inLeague: true };
+    }
+    return Object.assign(lastRoom(), { inLeague: false });
+  }
+  function saveRoom(r) {
+    const keep = { preset: r.preset, mods: r.mods, mb: r.mb };
+    localStorage.setItem(KEY, JSON.stringify(keep));
+    const L = CTX && CTX.L(); if (!L) return;
+    CTX.NL.setIni(L, 'rom_preset', r.preset); CTX.NL.setIni(L, 'rom_mods', r.mods.join(' ')); CTX.NL.setIni(L, 'rom_size', String(r.mb));
+  }
+  /** the ROM mods list's measured sizes (mod.json cost) for the mods pcs-room.js has no number for */
+  const modSizes = () => Object.fromEntries((CTX ? CTX.romMods() : []).filter((m) => m.cost).map((m) => [m.name, { code: (m.cost.lowBytes || 0) + (m.cost.codeBytes || 0), high: m.cost.highBytes || 0 }]));
+  // sections and mod groups folded or open, as last left
+  const FOLDS = 'pcsPicker.folds';
+  const folds = (() => { try { return JSON.parse(localStorage.getItem(FOLDS)) || {}; } catch (e) { return {}; } })();
+  const isOpen = (k, d) => (k in folds ? folds[k] : d);
   const fmt = (x) => (x === Infinity ? '—' : x.toFixed(1));
   const hjOnly = (cols) => cols.filter((j) => /^(home|away)$/.test(P.js[j].jersey));
 
@@ -113,15 +136,26 @@
 
   // ---- the pane ----
   function render(box, ctx) {
+    CTX = ctx;
     const L = ctx.L(); if (!L) { box.innerHTML = ''; return; }
     if (!ctx.files()['pcjerseys.csv']) { box.innerHTML = '<p class="lg-empty">This league has no pcjerseys.csv: the PC-style jerseys mod draws a league\'s PC jerseys.</p>'; return; }
     const r = roomSet(), teams = ctx.NL.teams(L).length;
     if (!P.E) { box.innerHTML = '<p class="muted">Working out how every jersey looks on every template…</p>'; setTimeout(() => { compute(ctx); render(box, ctx); }, 20); return; }
     compute(ctx);
-    const room = R.room({ mods: r.mods, jerseys: P.js.length, teams, mb: r.mb });
+    const room = R.room({ mods: r.mods, jerseys: P.js.length, teams, mb: r.mb, sizes: modSizes() });
     if (!P.loaded) loadPlan(ctx, room);
-    const presets = [['optionB', 'PC sprites build (option B)', R.OPTION_B], ['pcsonly', 'PC-style jerseys only', ['pcsprites']], ['custom', 'Custom', null]];
-    const allMods = ctx.romMods().map((m) => [m.name, m.title]).concat(R.PCS_MODS);
+    const presets = [['optionB', 'PC sprites build (option B)', R.OPTION_B], ['pcsonly', 'PC-style jerseys only', ['pcsprites']]]
+      .concat((ctx.romPresets ? ctx.romPresets() : []).map((p) => [p.name, p.title, p.mods.concat(['pcsprites'])])).concat([['custom', 'Custom', null]]);
+    const listed = ctx.romMods().filter((m) => !m.hidden || R.PCS_MODS.some(([n]) => n === m.name));
+    const allMods = listed.concat(R.PCS_MODS.filter(([n]) => !listed.some((m) => m.name === n)).map(([name, title]) => ({ name, title })));
+    const G = window.NhlRomMods && window.NhlRomMods.grouped ? window.NhlRomMods.grouped(allMods, ctx.romData ? ctx.romData() : null) : [{ id: 'all', title: 'Mods', mods: allMods }];
+    const modRow = (m) => '<label class="check pcs-mod' + (m.group ? ' sub' : '') + '" title="' + esc(m.about || '') + '"><input type="checkbox" data-pcs-mod="' + esc(m.name) + '"' + (r.mods.includes(m.name) ? ' checked' : '') + (m.name === 'pcsprites' ? ' disabled checked' : '') + '> ' + esc(m.title || m.name) +
+      (m.recommended === true ? ' <span class="md-rec yes">Recommended</span>' : '') + ' <span class="muted mono">' + esc(m.name) + (R.SIZES[m.name] ? ' ' + ((R.SIZES[m.name].code || 0) + (R.SIZES[m.name].high || 0)).toLocaleString() + ' B' : m.cost ? ' ' + ((m.cost.lowBytes || 0) + (m.cost.codeBytes || 0) + (m.cost.highBytes || 0)).toLocaleString() + ' B' : ' (not measured)') + '</span></label>';
+    const groupsHtml = G.map((g) => {
+      const on = g.mods.filter((m) => r.mods.includes(m.name)).length, rec = g.mods.filter((m) => m.recommended === true).length;
+      return '<details class="pcs-group" data-pcs-fold="mods.' + g.id + '"' + (isOpen('mods.' + g.id, false) ? ' open' : '') + '><summary><b>' + esc(g.title) + '</b> <span class="muted">' + on + ' of ' + g.mods.length + ' on' + (rec ? ' · ' + rec + ' recommended' : '') + '</span></summary>' + g.mods.map(modRow).join('') + '</details>';
+    }).join('');
+    const sec = (key, title, note, body) => '<details class="pcs-sec" data-pcs-fold="' + key + '"' + (isOpen(key, true) ? ' open' : '') + '><summary><h3>' + title + ' <span class="muted">' + note + '</span></h3></summary>' + body + '</details>';
     const exactAll = (tier) => P.js.filter((_, j) => pickOf(tier, j).exact).length;
     const need = (tier) => P.js.map((_, j) => j).filter((j) => !pickOf(tier, j).exact);
     const far = (tier) => need(tier).filter((j) => pickOf(tier, j).dE > 6).length;
@@ -129,46 +163,47 @@
     const bsc = sc(P.base), asc = sc(P.base.concat(P.ssf2));
     let h = '';
     // 1. the ROM
-    h += '<section class="pcs-sec"><h3>1. The ROM <span class="muted">which mods, how big: how many templates fit</span></h3><div class="pcs-room">' +
+    h += sec('rom', '1. The ROM', 'this league\'s ROM: which mods, how big (saved in the league: rosters.ini)', '<div class="pcs-room">' +
       '<label>Mods <select data-pcs-preset>' + presets.map(([k, t]) => '<option value="' + k + '"' + (r.preset === k ? ' selected' : '') + '>' + esc(t) + '</option>').join('') + '</select></label>' +
       '<label>ROM size <select data-pcs-mb>' + R.ROM_SIZES.map((s) => '<option value="' + s.mb + '"' + (s.mb === r.mb ? ' selected' : '') + '>' + s.mb + ' MB' + (s.banks ? ' (SSF2, ' + s.banks + ' banks)' : ' (plain cartridge)') + '</option>').join('') + '</select></label>' +
       '<span class="pcs-big"><b>' + room.base + '</b> base + <b>' + room.ssf2 + '</b> SSF2 templates</span></div>' +
-      '<details class="pcs-mods"' + (r.preset === 'custom' ? ' open' : '') + '><summary>' + r.mods.length + ' mods: ' + esc(r.mods.join(', ')) + '</summary>' +
-      allMods.map(([n, t]) => '<label class="check"><input type="checkbox" data-pcs-mod="' + esc(n) + '"' + (r.mods.includes(n) ? ' checked' : '') + (n === 'pcsprites' ? ' disabled checked' : '') + '> ' + esc(t) + ' <span class="muted mono">' + esc(n) + (R.SIZES[n] ? ' ' + ((R.SIZES[n].code || 0) + (R.SIZES[n].high || 0)).toLocaleString() + ' B' : ' (not measured)') + '</span></label>').join('') + '</details>' +
+      (r.inLeague ? '' : '<p class="muted"><b>Not in the league yet:</b> this is the last ROM set-up used here. <button type="button" class="ghost-btn" data-pcs-roomkeep>Keep it in the league</button></p>') +
+      '<div class="pcs-groups">' + groupsHtml + '</div>' +
+      '<p class="muted">' + r.mods.length + ' mods: ' + esc(r.mods.join(', ')) + '. Recommended picks: Abdul\'s list is still to come; the marks are the mods\' own.</p>' +
       '<p class="muted">Base templates live in every cartridge\'s 4 MB: after the mods (code ends at $' + room.codeEnd.toString(16).toUpperCase() + ', the templates start at $' + room.poolAt.toString(16).toUpperCase() + '), ' + Math.round(room.free / 1024) + ' KB left. ' +
       (room.ssf2 ? r.mb + ' MB runs on ' + esc(room.runs) + '.' : 'Without SSF2 banks every jersey that is not a template falls back to a base template.') +
       (room.unmeasured.length ? ' <b>Not measured yet</b> (counted as 0): ' + esc(room.unmeasured.join(', ')) + '; the build says the real room.' : '') + (room.over ? ' <b>Too much code:</b> the mods end past $200000.' : '') + '</p>' +
-      '<p class="muted">This league: ' + P.js.length + ' PC jerseys, ' + P.ts.length + ' templates would give every one its own look.</p></section>';
+      '<p class="muted">This league: ' + P.js.length + ' PC jerseys, ' + P.ts.length + ' templates would give every one its own look.</p>');
     // 2. base templates
     const gen = generic(), sets = F.bestSets(P.E, gen, room.base, cols(), 12);
     const others = gen.filter((t) => !P.base.includes(t)).sort((a, b) => P.ts[b].members.length - P.ts[a].members.length);
-    h += '<section class="pcs-sec"><h3>2. Base templates <span class="muted">' + P.base.length + ' of ' + room.base + ' · worst dE ' + fmt(bsc[0]) + ', average ' + fmt(bsc[1]) + ' (home and away)</span></h3>' +
+    h += sec('base', '2. Base templates', P.base.length + ' of ' + room.base + ' · worst dE ' + fmt(bsc[0]) + ', average ' + fmt(bsc[1]) + ' (home and away)', '' +
       '<div class="pcs-chips">' + P.base.map((t) => chip(t, true, 'base')).join('') + others.slice(0, 14).map((t) => chip(t, false, 'base')).join('') +
       (others.length > 14 ? '<select data-pcs-addbase><option value="">More templates…</option>' + others.slice(14).map((t) => '<option value="' + t + '">' + esc(P.ts[t].name) + ' (' + P.ts[t].members.length + ')</option>').join('') + '</select>' : '') + '</div>' +
       (sets.length > 1 ? '<table class="lg-table pcs-sets"><thead><tr><th>Best sets</th><th>Worst dE</th><th>Worst jersey</th><th>Average</th></tr></thead><tbody>' +
         sets.map((s) => { const b = F.bestOf(P.E, s.set, P.js.length), wj = cols().reduce((a, j) => (b[j].dE > b[a].dE ? j : a), cols()[0]);
           return '<tr data-pcs-set="' + s.set.join(',') + '"' + (s.set.slice().sort().join() === P.base.slice().sort().join() ? ' class="on"' : '') + '><td>' + s.set.map((t) => esc(P.ts[t].name)).join(' + ') + '</td><td>' + fmt(s.s[0]) + '</td><td>' + esc(P.js[wj].name) + '</td><td>' + fmt(s.s[1]) + '</td></tr>'; }).join('') + '</tbody></table>' : '') +
-      '<p class="muted">dE: how far a jersey lands from its own look; under about 5 is close, over about 12 looks off. Only templates made from plain jerseys (no special sleeves) can be base templates.</p></section>';
+      '<p class="muted">dE: how far a jersey lands from its own look; under about 5 is close, over about 12 looks off. Only templates made from plain jerseys (no special sleeves) can be base templates.</p>');
     // 3. SSF2
     if (room.ssf2) {
       const left = P.ts.map((_, i) => i).filter((i) => !P.base.includes(i) && !P.ssf2.includes(i));
-      h += '<section class="pcs-sec"><h3>3. SSF2 templates <span class="muted">' + P.ssf2.length + ' of ' + room.ssf2 + ' · worst dE ' + fmt(asc[0]) + ', average ' + fmt(asc[1]) + '</span></h3>' +
+      h += sec('ssf2', '3. SSF2 templates', P.ssf2.length + ' of ' + room.ssf2 + ' · worst dE ' + fmt(asc[0]) + ', average ' + fmt(asc[1]), '' +
         '<div class="pcs-chips">' + P.ssf2.map((t) => chip(t, true, 'ssf2')).join('') + '</div>' +
         '<div class="lg-btns"><button type="button" class="ghost-btn" data-pcs-autossf2>Automatic (each one helps the worst jersey most)</button>' +
-        (P.ssf2.length < room.ssf2 ? '<select data-pcs-addssf2><option value="">Add a template…</option>' + left.map((t) => '<option value="' + t + '">' + esc(P.ts[t].name) + ' (' + P.ts[t].members.length + ' jerseys)</option>').join('') + '</select>' : '') + '</div></section>';
+        (P.ssf2.length < room.ssf2 ? '<select data-pcs-addssf2><option value="">Add a template…</option>' + left.map((t) => '<option value="' + t + '">' + esc(P.ts[t].name) + ' (' + P.ts[t].members.length + ' jerseys)</option>').join('') + '</select>' : '') + '</div>');
     }
     // 4. fallbacks
     const tiers = room.ssf2 ? [['base', 'Plain 4 MB cartridge'], ['ssf2', 'With the SSF2 banks']] : [['base', 'Plain 4 MB cartridge']];
     if (!tiers.some(([k]) => k === P.tier)) P.tier = 'base';
     const list = need(P.tier).filter((j) => !P.onlyFar || pickOf(P.tier, j).dE > 6).sort((a, b) => pickOf(P.tier, b).dE - pickOf(P.tier, a).dE);
-    h += '<section class="pcs-sec"><h3>' + (room.ssf2 ? 4 : 3) + '. Fallbacks <span class="muted">only the jerseys without a template of their own</span></h3>' +
+    h += sec('fallbacks', (room.ssf2 ? 4 : 3) + '. Fallbacks', 'only the jerseys without a template of their own', '' +
       '<nav class="jed-tabs pcs-tiers">' + tiers.map(([k, t]) => '<button type="button" role="tab" data-pcs-tier="' + k + '" aria-selected="' + (k === P.tier) + '">' + t + ' <span class="muted">' + exactAll(k) + ' exact · ' + need(k).length + ' fall back · ' + far(k) + ' look different</span></button>').join('') + '</nav>' +
       '<label class="check"><input type="checkbox" data-pcs-far' + (P.onlyFar ? ' checked' : '') + '> Hide the close ones (dE 6 or under)</label>' +
-      '<div class="pcs-list">' + (list.length ? list.map((j) => rowHtml(P.tier, j)).join('') : '<p class="muted">None: every jersey here has its own template or a close one.</p>') + '</div></section>';
+      '<div class="pcs-list">' + (list.length ? list.map((j) => rowHtml(P.tier, j)).join('') : '<p class="muted">None: every jersey here has its own template or a close one.</p>') + '</div>');
     h += '<div class="lg-btns">' + (P.fromFiles ? '<span class="muted">Saved in the league (pcsprites-templates.csv, pcsprites.csv).</span>' : '<button type="button" class="ghost-btn" data-pcs-keep>Keep this plan in the league</button><span class="muted">Not in the league\'s files yet: this is the automatic plan.</span>') + '</div>';
     box.innerHTML = h;
     box.querySelectorAll('canvas[data-look]').forEach((cv) => { const [j, t] = cv.dataset.look.split(':'); drawLook(cv, lookOf(Number(j), t === '' ? null : Number(t))); });
-    wire(box, ctx);
+    wire(box, ctx, presets);
   }
   function chip(t, on, kind) {
     return '<button type="button" class="pcs-chip' + (on ? ' on' : '') + '" data-pcs-chip="' + kind + ':' + t + '" title="' + esc(P.ts[t].members.join(', ')) + '">' + esc(P.ts[t].name) +
@@ -184,13 +219,17 @@
       (set.length > show.length ? '<button type="button" class="pcs-opt pcs-plus" data-pcs-open="' + key + '" title="Show every template"><b>+' + (set.length - show.length) + '</b><span>more templates</span></button>'
         : open && set.length > 3 ? '<button type="button" class="pcs-opt pcs-plus" data-pcs-open="' + key + '" title="Back to the closest 3"><b>−</b><span>fewer</span></button>' : '') + '</div>';
   }
-  function wire(box, ctx) {
+  function wire(box, ctx, presets) {
     const again = () => render(box, ctx);
     const keep = () => { write(ctx); again(); };
-    const room = () => { const r = roomSet(); return R.room({ mods: r.mods, jerseys: P.js.length, teams: ctx.NL.teams(ctx.L()).length, mb: r.mb }); };
+    const room = () => { const r = roomSet(); return R.room({ mods: r.mods, jerseys: P.js.length, teams: ctx.NL.teams(ctx.L()).length, mb: r.mb, sizes: modSizes() }); };
+    box.querySelectorAll('details[data-pcs-fold]').forEach((d) => d.addEventListener('toggle', () => {
+      folds[d.dataset.pcsFold] = d.open; try { localStorage.setItem(FOLDS, JSON.stringify(folds)); } catch (e) { /* private */ }
+    }));
+    const rk = box.querySelector('[data-pcs-roomkeep]'); if (rk) rk.addEventListener('click', () => { saveRoom(roomSet()); ctx.changed(); again(); });
     const fit = () => { const rm = room(); P.base = P.base.slice(0, rm.base); P.ssf2 = P.ssf2.slice(0, rm.ssf2); if (P.ssf2.length < rm.ssf2) P.ssf2 = P.ssf2.concat(F.greedy(P.E, P.base.concat(P.ssf2), rm.ssf2 - P.ssf2.length, cols())); };
     box.querySelector('[data-pcs-preset]').addEventListener('change', (e) => {
-      const r = roomSet(); r.preset = e.target.value; const p = { optionB: R.OPTION_B, pcsonly: ['pcsprites'] }[r.preset]; if (p) r.mods = p.slice(); saveRoom(r); fit(); keep();
+      const r = roomSet(); r.preset = e.target.value; const p = presets.find((x) => x[0] === r.preset); if (p && p[2]) r.mods = [...new Set(p[2])]; saveRoom(r); fit(); keep();
     });
     box.querySelector('[data-pcs-mb]').addEventListener('change', (e) => { const r = roomSet(); r.mb = Number(e.target.value); saveRoom(r); fit(); keep(); });
     box.querySelectorAll('[data-pcs-mod]').forEach((c) => c.addEventListener('change', () => {

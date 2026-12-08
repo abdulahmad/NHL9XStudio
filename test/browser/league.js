@@ -129,12 +129,14 @@ withBrowser('league', async ({ url, newPage }) => {
   assert.strictEqual(entry[0], 44, 'the league\'s jerseys alone: 22 teams x home and away');
   assert.match(entry[1], /TB home/);
   assert.strictEqual(entry[2], 0, 'no built-in seasons mixed in');
+  assert.strictEqual(await page.isVisible('#rset-save'), true, 'the jersey editor has its own Save');
+  assert.strictEqual(await page.isVisible('#rset-outbox'), false, 'no jersey fixes import / export for a league');
   await page.evaluate(() => { const T = JedRosterSets.state, e = T.entries.find((x) => x.id === T.entry); T.edits.set(e.id, { pc: null, gen: Array(16).fill(0x0E00) }); });
   await page.click('#rset-back');
   await page.waitForFunction(() => /TB,home,0E00 0E00/.test(NhlLeague.files(JedLeague.state.L)['colours.csv']));
   assert.match(await page.textContent('#jed-status'), /1 jersey/);
 
-  // PC-style jerseys on the cartridge: the Cartridge jerseys tab picks the ROM's templates (option B's mods: 2 base templates,
+  // PC-style jerseys on the cartridge: the Mods (ROM) tab picks the ROM's templates (option B's mods: 2 base templates,
   // 12 in the SSF2 banks) and keeps the plan; then a jersey without a base template of its own falls back to one (Jerseys)
   // the sample league has no PC jerseys: give its teams the fit test's made-up ones (24 jerseys, team by team)
   const pcRows = fs.readFileSync(path.join(__dirname, '..', 'fixtures', 'pcs-fit', 'pcjerseys.csv'), 'utf8').trim().split('\n').slice(1)
@@ -148,6 +150,12 @@ withBrowser('league', async ({ url, newPage }) => {
   assert.match(await page.textContent('#lg-pane'), /2 base \+ 12 SSF2 templates/);
   await page.click('[data-pcs-keep]');
   await page.waitForFunction(() => NhlLeague.baseTemplates(JedLeague.state.L).length === 2);
+  // the ROM's set-up is the league's: rosters.ini rom_* once kept; picking a base set leaves the mod groups as they were
+  await page.click('[data-pcs-roomkeep]');
+  await page.waitForFunction(() => /rom_mods = .*pcsprites/.test(NhlLeague.files(JedLeague.state.L)['rosters.ini']) && /rom_size = 10/.test(NhlLeague.files(JedLeague.state.L)['rosters.ini']));
+  assert.strictEqual(await page.locator('details.pcs-group[open]').count(), 0);
+  if (await page.locator('[data-pcs-set]').count() > 1) await page.locator('[data-pcs-set]').nth(1).click();
+  assert.strictEqual(await page.locator('details.pcs-group[open]').count(), 0, 'Base sets does not open the mods');
   const plan = await page.evaluate(() => ({ tpl: NhlLeague.files(JedLeague.state.L)['pcsprites-templates.csv'], picks: NhlLeague.files(JedLeague.state.L)['pcsprites.csv'] || '' }));
   assert.match(plan.tpl, /^template,bank,jerseys\n/);
   assert.match(plan.tpl, /,8,/, 'an SSF2 template in bank 8');
@@ -162,7 +170,7 @@ withBrowser('league', async ({ url, newPage }) => {
   await page.click('[data-lgtab="jerseys"]');
   await page.evaluate(() => { const T = JedRosterSets.state; T.entry = T.entries.find((x) => /TB away/.test(x.id)).id; document.querySelector('#rset-list [data-id="' + T.entry + '"]').click(); });
   assert.ok(tb === null || tb, 'TB away');
-  assert.strictEqual(await page.locator('#rset-league-extra [data-rfallback]').count(), 0, 'the fallback is picked on Cartridge jerseys, not here');
+  assert.strictEqual(await page.locator('#rset-league-extra [data-rfallback]').count(), 0, 'the fallback is picked on Mods (ROM), not here');
   // the jersey's name (colours.csv name: the ROM's jersey pick shows it), at most 23 letters
   await page.fill('#rset-league-extra [data-rjname]', 'Hometown Remix, Reverse Retro');
   await page.press('#rset-league-extra [data-rjname]', 'Tab');

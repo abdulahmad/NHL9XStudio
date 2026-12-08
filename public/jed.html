@@ -304,7 +304,7 @@
         <button type="button" role="tab" data-lgtab="ice" aria-selected="false" title="The team's centre ice, every look the game has">Centre ice</button>
         <span class="lg-tabsep" aria-hidden="true"></span>
         <button type="button" role="tab" data-lgtab="league" aria-selected="false" title="The league's name and power-on teams">League</button>
-        <button type="button" role="tab" data-lgtab="pcs" aria-selected="false" title="The PC-style jerseys mod on a real cartridge (ROM): which templates the ROM carries and what each jersey falls back to">Cartridge jerseys</button>
+        <button type="button" role="tab" data-lgtab="pcs" aria-selected="false" title="The league's cartridge (ROM): its mods and size, then the PC-style jerseys mod's templates and what each jersey falls back to">Mods (ROM)</button>
         <button type="button" role="tab" data-lgtab="format" aria-selected="false" title="format.ini: how the season and playoffs run (conferences, divisions, games, playoff format)">Format</button>
         <button type="button" role="tab" data-lgtab="divisions" aria-selected="false" title="divisions.csv: each team's division">Divisions</button>
         <button type="button" role="tab" data-lgtab="schedule" aria-selected="false" title="schedule.csv: the regular season's games">Schedule</button>
@@ -321,6 +321,7 @@
   <main class="rset-main" id="rset-main" hidden>
     <div class="rset-toolbar" role="toolbar" aria-label="Roster set jerseys">
       <button type="button" id="rset-back" class="ghost-btn" hidden title="Back to the league's teams and players (what you changed here goes with you)">← Teams &amp; players</button>
+      <button type="button" id="rset-save" class="ghost-btn" hidden title="Save the league: the jerseys you changed go into its colours.csv and pcjerseys.csv (Ctrl+S)">Save</button>
       <button type="button" id="rset-open" class="ghost-btn" title="League folders (teams.csv, colours.csv, pcjerseys.csv, rosters.ini), or a folder of them to load them all. A league open on Teams &amp; players is here already.">Open leagues…</button>
       <input type="file" id="rset-folder" hidden multiple webkitdirectory>
       <button type="button" id="rset-open-rom94" class="ghost-btn" title="Your NHL Hockey 94 Genesis ROM (retail, any file name) for the Genesis sprites. A 1 MB ROM in the opened game folder is found by itself.">Open NHL 94 ROM…</button>
@@ -333,37 +334,40 @@
       </div>
       <span class="rset-lbl">View</span>
       <div class="pin-options" role="group" aria-label="Sprites to show">
-        <button type="button" data-rview="pc" aria-pressed="false">PC</button>
-        <button type="button" data-rview="gen" aria-pressed="false">Genesis</button>
-        <button type="button" data-rview="both" aria-pressed="true" title="PC and Genesis side by side">Both</button>
+        <button type="button" data-rview="pc" aria-pressed="false" title="NHL 95 PC's sprite: the native port and NHL 95 PC">PC</button>
+        <button type="button" data-rview="cart" aria-pressed="false" title="The PC sprite on a real cartridge (the PC-style jerseys ROM mod, this jersey as its own template): every colour a Genesis colour">PC on cartridge</button>
+        <button type="button" data-rview="gen" aria-pressed="false" title="NHL 94's own sprite with the colours.csv row">Genesis</button>
+        <button type="button" data-rview="both" aria-pressed="true" title="All three side by side">All</button>
       </div>
       <span class="rset-sep" aria-hidden="true"></span>
       <button type="button" id="rset-pc2gen" class="ghost-btn" title="Make this jersey's Genesis colours from its PC colours: body to 11-13, sleeve stripe A to 8-9, stripe B to 10, pants to 3-5 (as the rosters scripts make a palette row)">PC → Genesis</button>
       <button type="button" id="rset-pc2gen-all" class="ghost-btn" hidden title="Every jersey of the open league: its Genesis colours made from its PC colours (the same mapping as PC → Genesis). Undo takes it back.">PC → Genesis, all jerseys</button>
+      <label class="check" title="On: every PC edit makes this jersey's Genesis colours again from the PC ones (as PC → Genesis does). Off: the Genesis row is edited on its own."><input type="checkbox" id="rset-follow"> Genesis follows PC</label>
       <button type="button" id="rset-gen2pc" class="ghost-btn" title="Make this jersey's PC parts from its Genesis colours, in the PC's shades: body, yoke, sleeves, socks and helmet the jersey colour, outer stripes stripe 1, middle stripes stripe 2, pants the pants. The crest is kept.">Genesis → PC</button>
       <span class="rset-sep" aria-hidden="true"></span>
       <button type="button" id="rset-undo" class="ghost-btn" title="Undo (Ctrl+Z)" disabled>Undo</button>
       <button type="button" id="rset-redo" class="ghost-btn" title="Redo (Ctrl+Shift+Z or Ctrl+Y)" disabled>Redo</button>
       <button type="button" id="rset-sega" class="ghost-btn" hidden>Sega CD differs</button>
       <button type="button" id="rset-revert" class="ghost-btn" title="Drop every edit to this jersey">Revert jersey</button>
-      <span class="rset-sep" aria-hidden="true"></span>
-      <button type="button" id="rset-import" class="ghost-btn" title="Load a jerseyfixes .txt exported here earlier to keep working on it">Import jersey fixes…</button>
-      <input type="file" id="rset-import-file" hidden accept=".txt">
-      <button type="button" id="rset-export" class="ghost-btn" title="Every edited jersey as jerseyfixes.txt lines (only what you changed), a line for each season and jersey name it is used under. The jerseys of the league open on Teams &amp; players are saved with the league instead (Save the league).">Export jersey fixes (.txt)</button>
     </div>
-    <section class="jed-col" aria-label="Jerseys">
-      <h2>Jerseys <span class="muted" id="rset-season"></span></h2>
+    <section class="jed-col rset-list-col" id="rset-left" aria-label="Jerseys">
+      <button type="button" class="lg-rail" data-rfold aria-label="Show the jerseys"><span>Jerseys</span></button>
+      <h2>Jerseys <span class="muted" id="rset-season"></span><button type="button" class="lg-fold" data-rfold title="Hide the jerseys list" aria-label="Hide the jerseys list">«</button></h2>
       <input type="search" id="rset-filter" class="rset-filter" placeholder="Filter (team, slot, name, season)" aria-label="Filter jerseys">
       <div id="rset-list" class="jed-team-list" role="listbox" aria-label="Jerseys" tabindex="0"></div>
       <p class="keys">↑ ↓ jersey · Tab PC / Genesis · PgUp PgDn frame</p>
       <div id="rset-league-extra" class="rset-league-extra" hidden></div>
       <p class="muted" id="rset-pc-note"></p>
       <p class="muted">NHL 94 ROM: <span id="rset-rom94-note">not open</span></p>
-      <details class="rset-outbox"><summary>Export <span class="muted" id="rset-count"></span></summary>
+      <details class="rset-outbox" id="rset-outbox"><summary>Jersey fixes (.txt) <span class="muted" id="rset-count"></span></summary>
+        <p class="muted">For roster sets opened here (not a league): the edits as jerseyfixes.txt lines, which the sets' scripts apply.</p>
+        <div class="lg-btns"><button type="button" id="rset-import" class="ghost-btn" title="Load a jerseyfixes .txt exported here earlier to keep working on it">Import…</button>
+        <input type="file" id="rset-import-file" hidden accept=".txt">
+        <button type="button" id="rset-export" class="ghost-btn" title="Every edited jersey as jerseyfixes.txt lines (only what you changed), a line for each season and jersey name it is used under">Export (.txt)</button></div>
         <textarea id="rset-out" class="rset-out mono" readonly spellcheck="false" aria-label="Exported lines"></textarea>
       </details>
     </section>
-    <section class="jed-col rset-edit" aria-label="Palette">
+    <section class="jed-col rset-edit" id="rset-mid" aria-label="Palette">
       <h2 id="rset-pal-title">PC palette</h2>
       <div class="jed-color">
         <div class="jed-big" id="rset-big"></div>
@@ -379,6 +383,17 @@
       <label class="check" title="On: clicking the sprite, a crest cell or a part gives it the selected colour. Off (or Alt / right-click): clicking selects it."><input type="checkbox" id="rset-paint" checked> Click paints with the selected colour</label>
       <label class="check"><input type="checkbox" id="rset-hover-outline" checked> Outline on sprite when hovering a colour</label>
       <div id="rset-pcpane">
+        <h2>Palette <span class="muted">the colours this jersey is painted with: pick one, then click parts to give it them; change it and every place it is used changes</span></h2>
+        <div id="rset-pal" class="rset-pal" role="listbox" aria-label="Jersey palette"></div>
+        <h2>Shading <span class="muted" id="rset-shade-note"></span></h2>
+        <div class="rset-shading">
+          <div class="pin-options" role="group" aria-label="Shading" id="rset-styles">
+            <button type="button" data-rstyle="flat" title="Every shade of a part its own colour: colour the jersey flat, add shading after">Flat</button>
+            <button type="button" data-rstyle="pc" title="NHL 95 PC's shading: medium 87% and dark 70% of the part's colour (the medians of the game's own jerseys; some artists went darker or lighter: Depth)">95 PC</button>
+            <button type="button" data-rstyle="gen" title="Whole Genesis steps (36 of 255 a channel): the PC's medium is about one step, its dark two. Every colour becomes a Genesis colour.">Genesis steps</button>
+          </div>
+          <label title="How far the shades go: 100% is NHL 95 PC's own step (NJ and Quebec's artist used about 150%, Dallas and Anaheim's about 60%)">Depth <input type="range" id="rset-depth" min="50" max="150" step="10" value="100"> <output id="rset-depth-val" class="mono">100%</output></label>
+        </div>
         <h2>Crest <span class="muted">chest crest, 5 × 4, drawn slanted on the sprites</span></h2>
         <div class="rset-crestrow">
           <div id="rset-crest" class="rset-crest" role="grid" aria-label="Crest"></div>
@@ -490,6 +505,7 @@
   <script src="lib/anim.js"></script>
   <script src="lib/sheet.js"></script>
   <script src="lib/roster-jerseys.js"></script>
+  <script src="pane-resize.js"></script>
   <script src="rjed.js"></script>
   <script src="jed-gen.js"></script>
   <script src="lib/league-rules.js"></script>
@@ -501,6 +517,7 @@
   <script src="lib/pcs-fit-data.js"></script>
   <script src="lib/pcs-fit.js"></script>
   <script src="lib/pcs-room.js"></script>
+  <script src="lib/rom-mods.js"></script>
   <script src="pcs-picker.js"></script>
   <script src="league.js"></script>
   <script src="jed-tabs.js"></script>

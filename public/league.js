@@ -258,7 +258,7 @@
     if (['format.ini', 'divisions.csv', 'schedule.csv', 'playoffs.csv'].includes(p)) return p.replace(/\..*/, '');
     return 'league';
   }
-  const TAB_TITLE = { team: 'Team', players: 'Skaters', goalies: 'Goalies', lines: 'Lines', jerseys: 'Jerseys', photos: 'Photos', ice: 'Centre ice', league: 'League', pcs: 'Cartridge jerseys', format: 'Format', divisions: 'Divisions', schedule: 'Schedule', playoffs: 'Playoffs' };
+  const TAB_TITLE = { team: 'Team', players: 'Skaters', goalies: 'Goalies', lines: 'Lines', jerseys: 'Jerseys', photos: 'Photos', ice: 'Centre ice', league: 'League', pcs: 'Mods (ROM)', format: 'Format', divisions: 'Divisions', schedule: 'Schedule', playoffs: 'Playoffs' };
   const sameBytes = (a, b) => a === b || (typeof a !== 'string' && typeof b !== 'string' && a.length === b.length && a.every((x, i) => x === b[i]));
   /** the paths changed since the league was last saved or opened */
   function unsaved() {
@@ -287,7 +287,8 @@
     sv.innerHTML = 'Save all' + (n ? ' <span class="lg-count">' + n + '</span>' : '');
     sv.classList.toggle('lg-dirty', n > 0);
     $('tab-league').classList.toggle('lg-dirty', S.dirty);
-    $('tab-rset').classList.toggle('lg-dirty', jer > 0);
+    $('tab-rset').classList.toggle('lg-dirty', jer > 0 || list.some((p) => tabOf(p) === 'jerseys'));
+    document.dispatchEvent(new Event('league:dirty'));
   }
   /** the Save bar on top of a pane whose tab has changed files */
   function paneSaveBar(tab) {
@@ -540,7 +541,7 @@
       (list || '<p class="muted">None of its own.</p>') +
       '<div class="lg-btns"><button type="button" class="ghost-btn" data-editjerseys>Edit jerseys on the sprites…</button></div>' +
       '<p class="muted">Opens League jerseys with this league: PC and Genesis colours, the crest, on NHL 95 PC\'s and NHL 94\'s sprites. What you change there comes back here.</p>' +
-      '<p class="muted">PC-style jerseys on a real cartridge (which templates the ROM carries, what each jersey falls back to): the <b>Cartridge jerseys</b> tab. It knows how many templates fit once the ROM\'s mods and size are picked there.</p>';
+      '<p class="muted">PC-style jerseys on a real cartridge (which templates the ROM carries, what each jersey falls back to): the <b>Mods (ROM)</b> tab. It knows how many templates fit once the ROM\'s mods and size are picked there.</p>';
   }
   // ---- player photos: one full-colour picture in, the cartridge's grey, the Genesis colour and the full colour out ----
   function panePhotos(a) {
@@ -691,7 +692,7 @@
   function paneBaseTemplates() {
     const base = NL.baseTemplates(S.L);
     return '<h3>PC-style jerseys on the cartridge</h3><p class="muted">' + (base.length ? 'Base templates: ' + base.map(esc).join(', ') + '. ' : '') +
-      'The templates the ROM carries and every jersey\'s fallback: the <b>Cartridge jerseys</b> tab.</p>';
+      'The templates the ROM carries and every jersey\'s fallback: the <b>Mods (ROM)</b> tab.</p>';
   }
 
   // ---- the league's season: divisions, schedule, playoff draws ----
@@ -797,10 +798,10 @@
         [0, 8].map((o) => '<div class="lg-side"><span class="muted">' + (o ? 'Side 2' : 'Side 1') + '</span>' + d.slice(o, o + 8).map((v, k) => sel(r, o + k, v)).join('') + '</div>').join('') + '</div>').join('') +
       '<div class="lg-btns"><button type="button" class="ghost-btn" data-adddraw>Add a draw (West, then East)</button>' + (ds.length ? '<button type="button" class="ghost-btn" data-dropdraws>Remove playoffs.csv</button>' : '') + '</div>';
   }
-  // the Cartridge jerseys tab (public/pcs-picker.js): the PC-style jerseys mod's templates and fallbacks
-  let romMods = [];
-  fetch('lib/rom-mods.json').then((r) => r.json()).then((d) => { romMods = d.mods || []; }).catch(() => {});
-  const pcsCtx = { L: () => S.L, NL, files: () => NL.files(S.L), changed: () => changed(false), romMods: () => romMods };
+  // the Mods (ROM) tab (public/pcs-picker.js): the league's cartridge set-up,: the PC-style jerseys mod's templates and fallbacks
+  let romMods = [], romData = null;
+  fetch('lib/rom-mods.json').then((r) => r.json()).then((d) => { romData = d; romMods = d.mods || []; if (S.sub === 'pcs') renderPane(); }).catch(() => {});
+  const pcsCtx = { L: () => S.L, NL, files: () => NL.files(S.L), changed: () => changed(false), romMods: () => romMods, romData: () => romData, romPresets: () => (romData && romData.presets) || [] };
   function renderPane() {
     document.querySelectorAll('[data-lgtab]').forEach((b) => b.setAttribute('aria-selected', String(b.dataset.lgtab === S.sub)));
     const box = $('lg-pane');
@@ -890,7 +891,7 @@
     return list;
   }
   document.addEventListener('photoderive:ready', () => { if (S.L && S.sub === 'photos') renderPane(); });
-  // the jersey's name, on the jersey editor beside the jersey it is for (its PC-style fallback is on Cartridge jerseys)
+  // the jersey's name, on the jersey editor beside the jersey it is for (its PC-style fallback is on Mods (ROM))
   document.addEventListener('rset:jersey', (ev) => {
     const { box, team, jersey } = ev.detail;
     if (!S.L) { box.innerHTML = ''; return; }
@@ -951,6 +952,11 @@
     }));
     // the side panels: hidden to a rail at the page's edge, open again on hover (a peek) or kept open with a click
     const main = $('league-main'), FOLD = 'nhl9x-league-fold';
+    // (and wider or narrower: a drag on their inner edge, pane-resize.js)
+    if (window.PaneResize) window.PaneResize.attach(main, 'nhl9x-league-cols', [
+      { pane: $('lg-left'), side: 'right', prop: '--lg-c1', min: 180, max: 560 },
+      { pane: $('lg-right'), side: 'left', prop: '--lg-c3', min: 220, max: 760 }
+    ]);
     const folds = (() => { try { return JSON.parse(localStorage.getItem(FOLD)) || {}; } catch (e) { return {}; } })();
     const applyFold = () => {
       main.classList.toggle('lg-fold-left', !!folds.left); main.classList.toggle('lg-fold-right', !!folds.right);
@@ -1167,5 +1173,14 @@
     window.addEventListener('beforeunload', (e) => { if (S.L && S.dirty) { e.preventDefault(); e.returnValue = ''; } });
   }
   wire();
-  window.JedLeague = { state: S, load, pushJerseys, pullJerseys, runRules, select, unzip };
+  /** League jerseys' Save: its edits into colours.csv / pcjerseys.csv, then the Jerseys tab's files written (save) */
+  async function saveJerseys() {
+    if (!S.L) throw new Error('No league open');
+    pullJerseys();
+    await save('jerseys');
+    status('Saved: ' + NL.name(S.L) + '\'s jerseys (colours.csv, pcjerseys.csv)');
+  }
+  /** how many jersey files are changed and not saved yet (the edits already taken back from League jerseys) */
+  const unsavedJerseys = () => (S.L ? unsaved().filter((p) => tabOf(p) === 'jerseys').length : 0);
+  window.JedLeague = { state: S, load, pushJerseys, pullJerseys, runRules, select, unzip, saveJerseys, unsavedJerseys };
 }());

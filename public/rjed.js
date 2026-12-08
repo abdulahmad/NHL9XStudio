@@ -20,7 +20,7 @@
   const T = {
     sets: [], classic: [], segaOwn: new Set(), entries: [], entry: null, edits: new Map(), edit: 'pc', view: 'both',
     sel: { kind: 'part', part: 'body' }, hover: null, rom94: null, gen: null,
-    frame: 'p369', undo: [], redo: [], cell: 0
+    frame: 'p369', undo: [], redo: [], cell: 0, style: new Map(), extra: new Map(), design: new Map()
   };
   const rgb = (c) => 'rgb(' + c.map((v) => Math.round(v)).join(',') + ')';
   const hex = (c) => '#' + R.hex6(c).toLowerCase();
@@ -32,6 +32,32 @@
   const orig = (e = cur()) => R.cloneColours(first(e));
   const edited = (e) => T.edits.has(e.id) && R.diffFields(orig(e), T.edits.get(e.id)) !== '';
   const paints = (e) => $('rset-paint').checked && !(e && (e.altKey || e.button === 2));
+  // ---- the palette and the shading (lib/roster-jerseys.js shading, palette, recolour, restyle) ----
+  const infoCache = new Map();
+  /** how the entry's uniform is shaded and the colour each zone is painted from (worked out again when its colours change) */
+  function infoOf(e = cur()) {
+    const c = e && now(e); if (!c || !c.pc) return null;
+    // (a jersey styled here keeps the colours it was painted from: reading them back from dark shades is not exact)
+    const d = T.design.get(e.id);
+    if (d && R.ZONES.every((z) => z.members.every(([v, k]) => R.hex6(R.shadeAs(d.flats.get(z.id), k, d.style)) === R.hex6(c.pc[v - R.FIRST])))) return { style: d.style, hand: false, flats: d.flats };
+    if (d) T.design.delete(e.id);
+    const k = c.pc.map(R.hex6).join('');
+    let x = infoCache.get(e.id); if (!x || x.k !== k) { x = { k, info: R.shading(c.pc) }; infoCache.set(e.id, x); }
+    return x.info;
+  }
+  /** the style the jersey is in: the one picked here, else the one it was made with (hand: an artist's own shades) */
+  function styleOf(e = cur()) {
+    if (T.style.has(e.id)) return T.style.get(e.id);
+    const i = infoOf(e); return i ? Object.assign({}, i.style, { hand: i.hand }) : { mode: 'pc', depth: 1 };
+  }
+  /** the style edits are shaded in: the jersey's, but darks stay dark (never the scripts' lit-up darks) */
+  const editStyle = (e = cur()) => { const x = styleOf(e); return { mode: x.mode, depth: x.depth || 1 }; };
+  /** after a palette edit or a style: the jersey's colours are its zones' colours in one style (kept, see infoOf) */
+  function keepDesign(e, info, style) { T.design.set(e.id, { flats: new Map([...info.flats].map(([k, v]) => [k, v.slice()])), style }); }
+  const cloneDesign = (d) => d && { flats: new Map([...d.flats].map(([k, v]) => [k, v.slice()])), style: d.style };
+  const paletteOf = (e = cur()) => { const i = infoOf(e); return i ? R.palette(now(e).pc, i) : []; };
+  /** the PC colours changed: the Genesis row made again from them when Genesis follows PC is on */
+  function follow(col) { if ($('rset-follow').checked && col.pc && col.gen) col.gen = R.pcToGen(col.pc, col.gen); }
 
   // ---- loading ----
   async function openFolder(list) {
@@ -133,19 +159,23 @@
     const t = Date.now();
     if (key && key === lastKey && t - lastAt < 1500) { lastAt = t; return; }
     lastKey = key || null; lastAt = t;
-    T.undo.push({ id: e.id, c: R.cloneColours(now(e)) }); T.redo = [];
+    T.undo.push({ id: e.id, c: R.cloneColours(now(e)), d: cloneDesign(T.design.get(e.id)), s: T.style.get(e.id) }); T.redo = [];
     if (T.undo.length > 300) T.undo.shift();
   }
   function swap(from, to) {
     const u = from.pop(); if (!u) return;
     const e = T.entries.find((x) => x.id === u.id); if (!e) return;
-    to.push({ id: u.id, c: R.cloneColours(now(e)) });
-    T.edits.set(u.id, u.c); T.entry = u.id; lastKey = null; renderAll();
+    to.push({ id: u.id, c: R.cloneColours(now(e)), d: cloneDesign(T.design.get(u.id)), s: T.style.get(u.id) });
+    T.edits.set(u.id, u.c); T.entry = u.id; lastKey = null;
+    if (u.d) T.design.set(u.id, u.d); else T.design.delete(u.id);
+    if (u.s) T.style.set(u.id, u.s); else T.style.delete(u.id);
+    renderAll();
   }
   /** the selected colour */
   function selColour() {
     const e = cur(); if (!e) return [0, 0, 0]; const c = now(e);
     if (T.sel.kind === 'gen') return c.gen ? R.genRgb(c.gen[T.sel.n]) : [0, 0, 0];
+    if (T.sel.kind === 'pal') return T.sel.rgb;
     if (!c.pc) return [0, 0, 0];
     if (T.sel.kind === 'pc') return c.pc[T.sel.v - R.FIRST];
     return R.partColour(c.pc, T.sel.part) || [0, 0, 0];
@@ -153,6 +183,7 @@
   function selName() {
     const s = T.sel;
     if (s.kind === 'gen') return 'Genesis colour ' + s.n + ' · ' + R.GEN_NAMES[s.n];
+    if (s.kind === 'pal') return s.extra != null ? 'Palette colour (not used yet)' : 'Palette colour · ' + palUse(s);
     if (s.kind === 'pc') return 'PC colour ' + s.v.toString(16).toUpperCase() + ' · ' + (partOf(s.v) || 'not a uniform colour');
     return 'PC part · ' + partLabel(s.part) + ' (all its shades)';
   }
@@ -161,20 +192,47 @@
     const e = cur(); if (!e) return; const col = now(e);
     if (t.kind === 'gen' && !col.gen) return; if (t.kind !== 'gen' && !col.pc) return;
     remember(key);
+    const r = c.map((x) => Math.round(x));
     if (t.kind === 'gen') col.gen[t.n] = R.genOf(c);
-    else if (t.kind === 'pc') col.pc[t.v - R.FIRST] = c.map((x) => Math.round(x));
-    else R.paintPart(col.pc, t.part, c.map((x) => Math.round(x)));
+    else if (t.kind === 'pal' && t.extra != null) { const xs = T.extra.get(e.id) || []; xs[t.extra] = r; T.extra.set(e.id, xs); t.rgb = r; t.hex = R.hex6(r); }
+    else if (t.kind === 'pal') { const had = T.design.has(e.id), i = infoOf(e); R.recolour(col.pc, i, t, r, editStyle(e)); if (had) keepDesign(e, i, editStyle(e)); t.rgb = r; t.hex = R.hex6(r); }
+    else if (t.kind === 'zone') {
+      const had = T.design.has(e.id), i = infoOf(e), z = R.ZONES.find((x) => x.id === t.id);
+      for (const [v, k] of z.members) col.pc[v - R.FIRST] = R.shadeAs(r, k, editStyle(e));
+      if (had) { i.flats.set(z.id, r.slice()); keepDesign(e, i, editStyle(e)); }
+    }
+    else if (t.kind === 'pc') col.pc[t.v - R.FIRST] = r;
+    else R.paintPartAs(col.pc, t.part, r, editStyle(e));
+    if (t.kind !== 'gen') follow(col);
     renderEdited();
   }
   function select(t) { T.sel = t; if (t.kind === 'gen' && T.edit !== 'gen') setEdit('gen'); else if (t.kind !== 'gen' && T.edit !== 'pc') setEdit('pc'); else renderPalette(); }
   /** a click on a part, crest cell, Genesis colour or sprite pixel: paint it with the selected colour, or select it */
   function clickTarget(t, ev) {
+    // (a palette colour paints a whole spot: every shade of the zone a sprite pixel is in, as JED paints)
+    if (paints(ev) && T.sel.kind === 'pal' && t.kind === 'pc') { const z = R.zoneOf(t.v); if (z) t = { kind: 'zone', id: z.id }; }
+    if (paints(ev) && t.kind === 'pal') { select(t); return; }
     if (paints(ev) && !(t.kind === T.sel.kind && (t.v === T.sel.v && t.part === T.sel.part && t.n === T.sel.n))) {
       setTarget(t, selColour());
       X.status(targetName(t) + ' painted ' + R.hex6(selColour()));
     } else select(t);
   }
-  function targetName(t) { return t.kind === 'gen' ? 'Genesis colour ' + t.n : t.kind === 'pc' ? 'PC colour ' + t.v.toString(16).toUpperCase() : partLabel(t.part); }
+  function targetName(t) { return t.kind === 'gen' ? 'Genesis colour ' + t.n : t.kind === 'pc' ? 'PC colour ' + t.v.toString(16).toUpperCase() : t.kind === 'zone' ? zoneLabel(t.id) : t.kind === 'pal' ? 'palette colour' : partLabel(t.part); }
+  /** right-click (JED's pick): the palette colour of what was clicked, else the thing itself */
+  function pickFrom(t) {
+    if (t.kind === 'gen') { select(t); return; }
+    const z = t.kind === 'pc' ? R.zoneOf(t.v) : null, cell = t.kind === 'pc' && R.CREST.flat().includes(t.v) ? t.v : null;
+    const zid = z ? z.id : t.kind === 'part' ? (R.ZONES.find((x) => R.partNumbers(t.part).some(([v]) => x.members.some((m) => m[0] === v))) || {}).id : null;
+    const p = paletteOf().find((x) => (zid && x.zones.includes(zid)) || (cell != null && x.crest.includes(cell)));
+    if (p) { select(Object.assign({ kind: 'pal' }, p)); X.status('Picked ' + p.hex + ': ' + palUse(p)); } else select(t);
+  }
+  const ZONE_NAMES = { 'yoke.9F': 'Shoulder patch (line 3)', 'yoke.A0': 'Shoulder patch (line 2)', 'yoke.A1': 'Yoke line 3', 'yoke.A2': 'Yoke line 1 (collar)', 'yoke.A3': 'Yoke line 2' };
+  const zoneLabel = (id) => ZONE_NAMES[id] || partLabel(id);
+  /** what a palette entry paints, in words */
+  function palUse(p) {
+    const parts = p.zones.map(zoneLabel), n = p.crest ? p.crest.length : 0;
+    return (parts.length ? parts.slice(0, 6).join(', ') + (parts.length > 6 ? ' and ' + (parts.length - 6) + ' more' : '') : '') + (n ? (parts.length ? '; ' : '') + n + ' crest cell' + (n > 1 ? 's' : '') : '') || 'nothing';
+  }
   const partLabel = (p) => (R.PART_LIST.find((x) => x[0] === p) || [p, p])[1];
   function partOf(v) {
     const k = R.CREST.flat().indexOf(v);
@@ -186,13 +244,29 @@
   function renderAll() { renderList(); renderPalette(); renderPreview(true); renderUndo(); renderOut(); renderNotes(); renderLeague(); }
   /** with a league open from Teams & players: its buttons, and what the league adds for this jersey (league.js draws it) */
   function renderLeague() {
-    const on = !!T.leagueOnly; $('rset-back').hidden = !on; $('rset-pc2gen-all').hidden = !on;
+    const on = !!T.leagueOnly; $('rset-back').hidden = !on; $('rset-pc2gen-all').hidden = !on; $('rset-outbox').hidden = on;
+    renderSave();
     const box = $('rset-league-extra'), e = cur(); box.hidden = !on || !e;
     if (!on || !e) return;
     const m = e.members.find((x) => x.set.league);
     document.dispatchEvent(new CustomEvent('rset:jersey', { detail: { box, team: m ? m.jersey.team : e.team, jersey: m ? m.jersey.jersey : e.label } }));
   }
-  function renderEdited() { renderPalette(); renderPreview(true); renderUndo(); renderOut(); markListItem(); }
+  function renderEdited() { renderPalette(); renderPreview(true); renderUndo(); renderOut(); markListItem(); renderSave(); }
+  /** Save (a league open from Teams & players): how many jerseys are changed and not saved */
+  function renderSave() {
+    const b = $('rset-save'), on = !!T.leagueOnly && !!(window.JedLeague && window.JedLeague.saveJerseys); b.hidden = !on; if (!on) return;
+    const n = leagueEdits().length || (window.JedLeague.unsavedJerseys ? window.JedLeague.unsavedJerseys() : 0);
+    b.innerHTML = 'Save' + (n ? ' <span class="lg-count">' + n + '</span>' : ''); b.classList.toggle('lg-dirty', n > 0);
+    b.dataset.tip = n ? n + ' change(s) to save into the league (colours.csv, pcjerseys.csv) · Ctrl+S' : 'Nothing to save: every jersey is as the league has it';
+  }
+  /** pick a style for the whole jersey (Flat, 95 PC, Genesis steps): every part shaded again from its colour */
+  function setStyle(mode, depth, key) {
+    const e = cur(); if (!e || !now(e).pc) return;
+    const style = { mode, depth: mode === 'flat' ? 1 : depth }, i = infoOf(e);
+    remember(key); T.style.set(e.id, style); R.restyle(now(e).pc, i, style); keepDesign(e, i, style); follow(now(e));
+    renderEdited();
+    X.status(e.team + ' ' + e.label + ': ' + (mode === 'flat' ? 'flat (each part one colour)' : mode === 'gen' ? 'shaded in whole Genesis steps' : 'shaded like NHL 95 PC') + (mode !== 'flat' && depth !== 1 ? ', depth ' + Math.round(depth * 100) + '%' : '') + ' (Undo takes it back)');
+  }
   function renderUndo() {
     $('rset-undo').disabled = !T.undo.length; $('rset-redo').disabled = !T.redo.length;
     const e = cur(), sega = e && e.members.some((m) => m.set.season === '1992-93-segacd'), b = $('rset-sega');
@@ -230,7 +304,57 @@
     $('rset-pcpane').hidden = T.edit !== 'pc'; $('rset-genpane').hidden = T.edit !== 'gen';
     document.querySelectorAll('[data-redit]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.redit === T.edit)));
     document.querySelectorAll('[data-rview]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.rview === T.view)));
-    renderColor(); if (T.edit === 'pc') { renderCrest(); renderParts(); } else renderGen();
+    renderColor(); if (T.edit === 'pc') { renderPal(); renderShading(); renderCrest(); renderParts(); } else renderGen();
+  }
+  /** the jersey's palette: the uniform's colours (the count: how many parts each paints), the crest's own, the added ones, + */
+  function renderPal() {
+    const box = $('rset-pal'); box.innerHTML = ''; const e = cur();
+    if (Array.isArray(T.hover)) { T.hover = null; drawOverlays(); }   // (the swatch under the pointer is drawn again: no mouseleave)
+    if (!e || !now(e).pc) return;
+    const list = paletteOf(e), extra = (T.extra.get(e.id) || []).filter((c) => c && !list.some((p) => p.hex === R.hex6(c)));
+    const s = T.sel, isSel = (p) => s.kind === 'pal' && s.extra == null && (s.hex === p.hex || (s.zones && s.zones.length && p.zones.includes(s.zones[0])) || (!(s.zones || []).length && s.crest && s.crest.length && p.crest.includes(s.crest[0])));
+    let crestStarted = false;
+    const sw = (p, cls, i) => {
+      const b = document.createElement('button'); b.type = 'button'; b.className = cls || ''; b.style.background = rgb(p.rgb);
+      b.setAttribute('role', 'option');
+      b.setAttribute('aria-selected', String(i != null ? s.kind === 'pal' && s.extra === i : isSel(p)));
+      if (p.zones && p.zones.length) { const n = document.createElement('small'); n.textContent = p.zones.length; b.appendChild(n); }
+      b.dataset.tip = '#' + p.hex + ' · ' + (i != null ? 'added, not used yet: pick it, then click parts' : palUse(p)) + '\nClick: pick it (then click parts or the sprite to paint them) · the sliders change it everywhere it is used';
+      b.addEventListener('click', () => select(i != null ? { kind: 'pal', hex: p.hex, rgb: p.rgb.slice(), zones: [], crest: [], extra: i } : Object.assign({ kind: 'pal' }, p, { rgb: p.rgb.slice() })));
+      if (p.zones || p.crest) {
+        const nums = (p.zones || []).flatMap((id) => R.ZONES.find((z) => z.id === id).members.map((m) => m[0])).concat(p.crest || []);
+        b.addEventListener('mouseenter', () => hoverOn(nums)); b.addEventListener('mouseleave', () => hoverOff(nums));
+      }
+      return b;
+    };
+    for (const p of list) {
+      if (!p.zones.length && !crestStarted) { crestStarted = true; const d = document.createElement('span'); d.className = 'rset-pal-sep'; d.title = 'The crest\'s own colours'; box.appendChild(d); }
+      box.appendChild(sw(p, p.zones.length ? '' : 'crest-only'));
+    }
+    const all = T.extra.get(e.id) || [];
+    all.forEach((c, i) => { if (c && extra.includes(c)) box.appendChild(sw({ hex: R.hex6(c), rgb: c }, 'extra', i)); });
+    const add = document.createElement('button'); add.type = 'button'; add.className = 'rset-pal-add'; add.textContent = '+';
+    add.dataset.tip = 'Add a colour to the palette (a copy of the selected one, to change with the sliders), then click parts to paint them with it';
+    add.addEventListener('click', () => {
+      const xs = T.extra.get(e.id) || []; const c = selColour().slice(); xs.push(c); T.extra.set(e.id, xs);
+      select({ kind: 'pal', hex: R.hex6(c), rgb: c.slice(), zones: [], crest: [], extra: xs.length - 1 });
+      X.status('Colour added: change it with the sliders, then click parts or the sprite to paint them with it');
+    });
+    box.appendChild(add);
+  }
+  /** Flat / 95 PC / Genesis steps and the depth: the style edits are shaded in, and the one the jersey is in */
+  function renderShading() {
+    const e = cur(); if (!e || !now(e).pc) return;
+    const st0 = styleOf(e), i = infoOf(e), picked = T.style.has(e.id);
+    document.querySelectorAll('[data-rstyle]').forEach((b) => {
+      b.setAttribute('aria-pressed', String(b.dataset.rstyle === st0.mode && !(st0.hand && !picked)));
+      b.classList.toggle('hand', !!(st0.hand && !picked && b.dataset.rstyle === 'pc'));
+    });
+    const d = Math.round((st0.depth || 1) * 100);
+    if (document.activeElement !== $('rset-depth')) $('rset-depth').value = String(d);
+    $('rset-depth-val').textContent = d + '%'; $('rset-depth').disabled = st0.mode === 'flat';
+    $('rset-shade-note').textContent = i && i.hand && !picked ? 'as made: shaded by hand (edits shade like 95 PC; pick a style to shade it all again)'
+      : (st0.mode === 'flat' ? 'flat: one colour a part' : st0.mode === 'gen' ? 'whole Genesis steps' : '95 PC\'s steps') + (st0.mode !== 'flat' && d !== 100 ? ', ' + d + '%' : '');
   }
   function renderColor() {
     const c = selColour(), gen = T.sel.kind === 'gen';
@@ -259,7 +383,7 @@
       if (!same(c[v - R.FIRST], o[v - R.FIRST])) b.classList.add('changed');
       b.dataset.tip = 'Crest row ' + (r + 1) + ', cell ' + (k + 1) + ' · PC colour ' + v.toString(16).toUpperCase() + ' · ' + R.hex6(c[v - R.FIRST]);
       b.addEventListener('click', (ev) => { T.cell = i; clickTarget({ kind: 'pc', v }, ev); });
-      b.addEventListener('contextmenu', (ev) => { ev.preventDefault(); T.cell = i; select({ kind: 'pc', v }); });
+      b.addEventListener('contextmenu', (ev) => { ev.preventDefault(); T.cell = i; pickFrom({ kind: 'pc', v }); });
       b.addEventListener('mouseenter', () => hoverOn(v)); b.addEventListener('mouseleave', () => hoverOff(v));
       box.appendChild(b);
     }));
@@ -318,6 +442,10 @@
     return R.pcPalette(J.spritePalette(f.file, t, S.base, j.record), J.getMap(f.file, t), c.pc);
   }
   const genPal = (c) => (T.gen && c.gen ? R.genPalette(T.gen.combined, c.gen) : null);
+  /** the PC sprite on a real cartridge (the PC-style jerseys mod, the jersey its own template): every colour a Genesis one */
+  const cartPal = (c) => { const p = pcPal(c); return p && p.map((x) => (x ? R.genRgb(R.genOf(x)) : x)); };
+  /** a pair's picture for a view (the cartridge's PC sprite is the PC's picture) */
+  const picOf = (x, g) => x[g === 'cart' ? 'pc' : g]();
   const pcFrameOf = (n) => { const S = st(); return S.sprites && n >= 1 && n <= S.sprites.numFrames ? S.sprites.renderFrame(n) : null; };
   const genFrameOf = (n) => { try { return T.gen && n >= 1 && n <= T.gen.numFrames ? Nhl92Anim.renderFrame(T.gen, n) : null; } catch (err) { return null; } };
 
@@ -387,7 +515,7 @@
     const S = st(), key = [Boolean(FP.pairs), S.sprites ? S.sprites.numFrames : 0, T.gen ? T.gen.numFrames : 0, Boolean(FP.rom93), T.view, $('rset-skip-empty').checked].join();
     if (framesCache.key !== key) {
       const games = T.view === 'both' ? ['pc', 'gen'] : [T.view];
-      framesCache = { key, list: allPairs().filter((x) => !$('rset-skip-empty').checked || games.some((g) => has(x[g]()))) };
+      framesCache = { key, list: allPairs().filter((x) => !$('rset-skip-empty').checked || games.some((g) => has(picOf(x, g)))) };
     }
     return framesCache.list;
   }
@@ -407,16 +535,16 @@
   const genColour = (pal) => (v) => (v ? pal[v] : null);
   /** one big frame: g 'pc' or 'gen', colours c; live: it takes clicks and hover */
   function bigFrame(g, c, scale, live, caption) {
-    const x = pairOf(), f = x ? x[g]() : null;
-    const pal = g === 'pc' ? pcPal(c) : genPal(c);
+    const x = pairOf(), f = x ? picOf(x, g) : null;
+    const pal = g === 'pc' ? pcPal(c) : g === 'cart' ? cartPal(c) : genPal(c);
     const fig = document.createElement('figure'), cap = document.createElement('figcaption');
     if (!f || !f.width || !pal) {
-      cap.textContent = (x ? x.label + ' · ' : '') + (g === 'pc' ? 'PC: ' + (st().game === '95' && st().sprites ? 'no picture' : 'open your NHL 95 PC game folder')
+      cap.textContent = (x ? x.label + ' · ' : '') + (g !== 'gen' ? (g === 'cart' ? 'PC on cartridge: ' : 'PC: ') + (st().game === '95' && st().sprites ? 'no picture' : 'open your NHL 95 PC game folder')
         : 'Genesis: ' + (x && x.key[0] === 'h' && !FP.rom93 ? 'open your NHLPA 93 ROM (in the game folder, or on the Fight colours tab)' : T.gen ? 'no picture' : 'open your NHL 94 ROM'));
       fig.appendChild(cap); return fig;
     }
     const wrap = document.createElement('div'); wrap.className = 'rset-wrap' + (live ? ' main' : ''); wrap._oy = originY(f) * scale;
-    const cv = document.createElement('canvas'); cv.className = 'pix'; paint(cv, f, g === 'pc' ? pcColour(pal) : genColour(pal), scale);
+    const cv = document.createElement('canvas'); cv.className = 'pix'; paint(cv, f, g !== 'gen' ? pcColour(pal) : genColour(pal), scale);
     wrap.appendChild(cv);
     if (live) {
       const ov = document.createElement('canvas'); ov.className = 'ov'; ov.dataset.game = g; wrap.appendChild(ov);
@@ -439,9 +567,9 @@
       });
       cv.addEventListener('mouseleave', () => { T.hover = null; drawOverlays(); });
       cv.addEventListener('click', (ev) => { const t = target(at(ev)); if (t) clickTarget(t, ev); });
-      cv.addEventListener('contextmenu', (ev) => { ev.preventDefault(); const t = target(at(ev)); if (t) select(t); });
+      cv.addEventListener('contextmenu', (ev) => { ev.preventDefault(); const t = target(at(ev)); if (t) pickFrom(t); });
     }
-    cap.textContent = (caption ? caption + ' · ' : '') + x.label + ' · ' + (g === 'pc' ? 'PC' + (x.key[0] === 'h' || /^g\d+$/.test(x.key) ? ' (Abdul\'s drawing)' : '') : 'Genesis' + (x.key[0] === 'p' ? ' (backport)' : x.key[0] === 'h' ? ' (NHLPA 93)' : ''));
+    cap.textContent = (caption ? caption + ' · ' : '') + x.label + ' · ' + (g === 'cart' ? 'PC on cartridge (Genesis colours)' : g === 'pc' ? 'PC' + (x.key[0] === 'h' || /^g\d+$/.test(x.key) ? ' (Abdul\'s drawing)' : '') : 'Genesis' + (x.key[0] === 'p' ? ' (backport)' : x.key[0] === 'h' ? ' (NHLPA 93)' : ''));
     fig.append(wrap, cap);
     return fig;
   }
@@ -451,8 +579,9 @@
       const f = o._f, s = o._scale; o.width = f.width * s; o.height = f.height * s; o.style.width = o.width + 'px'; o.style.height = o.height + 'px';
       const ctx = o.getContext('2d'); ctx.clearRect(0, 0, o.width, o.height);
       const want = T.hover; if (want == null) continue;
-      if ((o.dataset.game === 'gen') !== (want < R.FIRST)) continue; // (a PC number is 0x90 up, a Genesis colour 32 + n)
-      const on = (x, y) => x >= 0 && y >= 0 && x < f.width && y < f.height && f.pixels[y * f.width + x] === want;
+      const set = new Set(Array.isArray(want) ? want : [want]), w0 = Array.isArray(want) ? want[0] : want;
+      if ((o.dataset.game === 'gen') !== (w0 < R.FIRST)) continue; // (a PC number is 0x90 up, a Genesis colour 32 + n)
+      const on = (x, y) => x >= 0 && y >= 0 && x < f.width && y < f.height && set.has(f.pixels[y * f.width + x]);
       ctx.fillStyle = 'rgba(255,0,255,0.25)'; ctx.beginPath(); let n = 0;
       for (let y = 0; y < f.height; y++) for (let x = 0; x < f.width; x++) {
         if (!on(x, y)) continue; n++;
@@ -475,7 +604,7 @@
     $('rset-frame-slider').max = String(Math.max(0, list.length - 1)); $('rset-frame-slider').value = String(Math.max(0, list.indexOf(x)));
     $('rset-preview-note').textContent = list.length + ' frames: 94G, 93G only, PC only';
     if (!e) { box.innerHTML = '<p class="jed-empty" style="display:block">Open roster sets, then your NHL 95 PC game folder (top right) and NHL 94 ROM for the sprites.</p>'; return; }
-    const before = $('rset-before').checked, games = T.view === 'both' ? ['pc', 'gen'] : [T.view];
+    const before = $('rset-before').checked, games = T.view === 'both' ? ['pc', 'cart', 'gen'] : [T.view];
     // (one row, centred both ways in the stage by margin: auto, which never pushes it past the top when it is taller)
     const row = document.createElement('div'); row.className = 'rset-row'; box.appendChild(row);
     for (const gg of games) {
@@ -497,7 +626,7 @@
   let pending = 0, thumbObserver = null;
   function thumbColour(g) { const e = cur(); if (!e) return null; const c = now(e); const p = g === 'pc' ? pcPal(c) : genPal(c); return p ? (g === 'pc' ? pcColour(p) : genColour(p)) : null; }
   /** the strip's thumbnails: the game being edited when it is shown, else the one shown */
-  const thumbGame = () => (T.view === 'both' ? T.edit : T.view);
+  const thumbGame = () => (T.view === 'both' ? T.edit : T.view === 'cart' ? 'pc' : T.view);
   function paintThumb(t) {
     // (the game being edited when it can draw this frame, else the other: a thumb is never blank while either has a picture)
     const x = frames().find((y) => y.key === t.dataset.frame); if (!x) return;
@@ -631,6 +760,24 @@
       const e = cur(); if (!e) return; const c = now(e); if (!c.pc || !c.gen) throw new Error('This jersey needs both a PC and a Genesis row');
       remember(); c.pc = R.genToPc(c.gen, c.pc); renderEdited(); X.status(e.team + ' ' + e.label + ': PC parts made from the Genesis colours, crest kept (Undo to take it back)');
     }));
+    document.querySelectorAll('[data-rstyle]').forEach((b) => b.addEventListener('click', () => setStyle(b.dataset.rstyle, Number($('rset-depth').value) / 100)));
+    $('rset-depth').addEventListener('input', (ev) => {
+      const e = cur(); if (!e) return; const st0 = styleOf(e); $('rset-depth-val').textContent = ev.target.value + '%';
+      if (st0.mode !== 'flat') setStyle(st0.mode, Number(ev.target.value) / 100, 'depth ' + e.id);
+    });
+    try { $('rset-follow').checked = localStorage.getItem('rset.follow') === '1'; } catch (err) { $('rset-follow').checked = false; }
+    $('rset-follow').addEventListener('change', (ev) => { try { localStorage.setItem('rset.follow', ev.target.checked ? '1' : '0'); } catch (err) { /* private */ } });
+    $('rset-save').addEventListener('click', X.guard(async () => { await save(); }));
+    document.addEventListener('league:dirty', () => { if (!$('rset-main').hidden) renderSave(); });
+    // the jerseys list folds to a rail; the list and the palette columns take a drag on their edge
+    const main = $('rset-main'), FOLD = 'rset.fold';
+    const fold = (v) => { main.classList.toggle('rset-fold', v); try { localStorage.setItem(FOLD, v ? '1' : '0'); } catch (err) { /* private */ } };
+    try { main.classList.toggle('rset-fold', localStorage.getItem(FOLD) === '1'); } catch (err) { /* private */ }
+    main.addEventListener('click', (ev) => { if (ev.target.closest('[data-rfold]')) fold(!main.classList.contains('rset-fold')); });
+    if (window.PaneResize) window.PaneResize.attach(main, 'rset.cols', [
+      { pane: $('rset-left'), side: 'right', prop: '--rset-c1', min: 160, max: 520 },
+      { pane: $('rset-mid'), side: 'right', prop: '--rset-c2', min: 300, max: 900 }
+    ]);
     $('rset-undo').addEventListener('click', () => swap(T.undo, T.redo));
     $('rset-redo').addEventListener('click', () => swap(T.redo, T.undo));
     // Sega CD's own: split the Sega CD's copy of this 1992-93 jersey off (it starts as it is now), or join it back
@@ -642,7 +789,7 @@
       else { T.segaOwn.delete(key); T.edits.delete(id); regroup(); const back = T.entries.find((x) => x.members.some((m) => m.set.season === '1992-93-segacd' && m.jersey.key === key)); if (back) T.entry = back.id; X.status(e.team + ' ' + sega.jersey.jersey + ': the Sega CD wears the cartridge\'s jersey again'); }
       T.undo = []; T.redo = []; buildStrip(); renderAll();
     });
-    $('rset-revert').addEventListener('click', () => { const e = cur(); if (!e) return; remember(); T.edits.set(e.id, R.cloneColours(first(e))); renderEdited(); });
+    $('rset-revert').addEventListener('click', () => { const e = cur(); if (!e) return; remember(); T.edits.set(e.id, R.cloneColours(first(e))); T.style.delete(e.id); T.design.delete(e.id); renderEdited(); });
     $('rset-export').addEventListener('click', X.guard(() => {
       const o = exportText(); if (!o.lines) throw new Error('Nothing edited yet');
       X.download(new TextEncoder().encode(o.text), 'jerseyfixes-studio.txt');
@@ -674,6 +821,7 @@
       if ($('rset-main').hidden) return;
       if ((e.ctrlKey || e.metaKey) && !/textarea|input/i.test(e.target.tagName)) {
         const k = e.key.toLowerCase();
+        if (k === 's' && T.leagueOnly) { e.preventDefault(); X.guard(save)(); return; }
         if (k === 'z' && !e.shiftKey) { swap(T.undo, T.redo); e.preventDefault(); }
         else if ((k === 'z' && e.shiftKey) || k === 'y') { swap(T.redo, T.undo); e.preventDefault(); }
         return;
@@ -710,6 +858,14 @@
     if (team) { const e = T.entries.find((x) => x.team.toUpperCase() === String(team).toUpperCase()); if (e) T.entry = e.id; }
     if (quiet) return;
     X.status(label + ': ' + T.entries.length + ' jerseys. What you change here goes back into the league (colours.csv, pcjerseys.csv).');
+    buildStrip(); renderAll();
+  }
+  /** Save: the league's jerseys go into its files and the league is saved (league.js), this jersey still the one open */
+  async function save() {
+    const L = window.JedLeague; if (!L || !L.saveJerseys) return;
+    const e = cur(), keep = e ? { team: e.team, label: e.label, frame: T.frame } : null;
+    await L.saveJerseys();
+    if (keep) { const back = T.entries.find((x) => x.team === keep.team && x.label === keep.label); if (back) T.entry = back.id; T.frame = keep.frame; }
     buildStrip(); renderAll();
   }
   /** the open league's edited jerseys: [{ team, jersey, record, gen, pc }] */

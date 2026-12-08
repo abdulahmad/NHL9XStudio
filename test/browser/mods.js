@@ -28,7 +28,12 @@ function indexedPng(w, h, fn) {
 withBrowser('mods', async ({ url, newPage }) => {
   const page = await newPage(1500);
   await page.goto(url + 'mods.html');
-  await page.waitForSelector('.md-mod');
+  await page.waitForSelector('details.md-group');
+  // the mods sit in folding groups (lib/rom-mods.js grouped): all closed at first with nothing ticked; open them all
+  assert.ok(await page.locator('details.md-group').count() >= 5);
+  assert.strictEqual(await page.locator('details.md-group[open]').count(), 0);
+  await page.evaluate(() => document.querySelectorAll('details.md-group > summary').forEach((s) => s.click()));
+  await page.waitForFunction(() => [...document.querySelectorAll('details.md-group')].every((d) => d.open));
   await page.waitForSelector('[data-preset="all-mods"]');
 
   // a preset ticks its mods and gives the command (and its preset line)
