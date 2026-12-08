@@ -97,10 +97,26 @@ withBrowser('league', async ({ url, newPage }) => {
   await page.waitForFunction(() => !document.querySelector('.lg-fixes') && /all kept/.test(document.getElementById('lg-rules-sum').textContent));
   assert.match(await page.textContent('#jed-status'), /Fixed: /);
   assert.strictEqual(await page.evaluate(() => NhlLeague.field(JedLeague.state.L, 'TB', 'city')), "City 'Two");
-  // the cartridge's rules: the All-Star teams right after the cup teams are fine; the season is not
-  await page.click('[data-lgcheck="season"]');
-  assert.match(await page.textContent('#lg-report'), /divisions\.csv/);
-  await page.click('[data-lgcheck="port"]');
+  // every rule is checked for all three places at once: the All-Star teams right after the cup teams are fine for a
+  // cartridge; the season mod's files are missing (tagged Season mod, with a button to make them)
+  assert.match(await page.textContent('.lg-wheres'), /Native port ✓\s*Cartridge \(ROM\) ✓\s*Season mod \d+ broken/);
+  assert.match(await page.textContent('#lg-report'), /Season mod\s*divisions\.csv/);
+  assert.strictEqual(await page.isVisible('[data-makeseason]'), true);
+  // unsaved: the tab's dot, Save all's count, the pane's Save bar (the edits since opening: teams, players, ...)
+  assert.match(await page.getAttribute('[data-lgtab="players"]', 'class') || '', /lg-dirty/);
+  assert.match(await page.textContent('#lg-save'), /Save all\s*\d+/);
+  await page.click('[data-lgtab="players"]');
+  assert.match(await page.textContent('.lg-savebar'), /Not saved: .*players\.csv[\s\S]*Save Skaters/);
+  await page.click('[data-lgtab="team"]');
+  // the side panels fold to a rail and peek open on hover
+  await page.click('.lg-fold[data-fold="left"]');
+  assert.match(await page.getAttribute('#league-main', 'class'), /lg-fold-left/);
+  assert.strictEqual(await page.isVisible('#lg-list'), false);
+  await page.hover('#lg-left .lg-rail');
+  await page.waitForSelector('#lg-left.lg-peek');
+  assert.strictEqual(await page.isVisible('#lg-list'), true);
+  await page.click('#lg-left .lg-fold');
+  assert.doesNotMatch(await page.getAttribute('#league-main', 'class'), /lg-fold-left/);
 
   // jerseys: League jerseys has this league alone; an edit there comes back into colours.csv
   await page.click('.lg-item[data-abbr="TB"]');
@@ -145,10 +161,8 @@ withBrowser('league', async ({ url, newPage }) => {
   await page.click('.lg-item[data-abbr="TB"]');
   await page.click('[data-lgtab="jerseys"]');
   await page.evaluate(() => { const T = JedRosterSets.state; T.entry = T.entries.find((x) => /TB away/.test(x.id)).id; document.querySelector('#rset-list [data-id="' + T.entry + '"]').click(); });
-  if (tb) {
-    await page.selectOption('#rset-league-extra [data-rfallback]', base[1]);
-    await page.waitForFunction((b) => new RegExp('TB,away,' + b).test(NhlLeague.files(JedLeague.state.L)['pcsprites.csv'] || ''), base[1]);
-  }
+  assert.ok(tb === null || tb, 'TB away');
+  assert.strictEqual(await page.locator('#rset-league-extra [data-rfallback]').count(), 0, 'the fallback is picked on Cartridge jerseys, not here');
   // the jersey's name (colours.csv name: the ROM's jersey pick shows it), at most 23 letters
   await page.fill('#rset-league-extra [data-rjname]', 'Hometown Remix, Reverse Retro');
   await page.press('#rset-league-extra [data-rjname]', 'Tab');
@@ -242,61 +256,56 @@ withBrowser('league', async ({ url, newPage }) => {
   assert.ok(back[0].some((k) => k.endsWith('/schedule.csv')) && back[0].some((k) => k.endsWith('/divisions.csv')));
   assert.match(back[1], /\nKRA,Seattle,Kraken,/);
 
-  // New from a game: only with the native port and a ROM in roms/
-  const src = await page.evaluate(async () => (await (await fetch('api/league/sources')).json()));
-  if (src.ready) {
-    page.on('dialog', (d) => d.accept());
-    await page.selectOption('#lg-from', 'cartridge');
-    await page.click('#lg-new');
-    await page.waitForFunction(() => /from the cartridge/.test(document.getElementById('lg-name').textContent), null, { timeout: 60000 });
-    assert.strictEqual(await page.locator('.lg-item').count(), 28);
-    await page.waitForFunction(() => /all kept/.test(document.getElementById('lg-rules-sum').textContent));
-    console.log('league: New from the cartridge ok');
-  } else console.log('league: New from a game skipped (' + (src.why || 'no sources') + ')');
+  // the zip download counts as saved
+  assert.doesNotMatch(await page.textContent('#lg-save'), /\d/);
 
-  // New from in the page (no server generator: the static site, or no port): the maker as WebAssembly on the user's ROM
+  // Open → ROM…: the league maker as WebAssembly on the user's ROM; a ROM it cannot read is refused with the reason
   {
     const p2 = await newPage(1500);
-    await p2.route('**/api/league/sources', (r) => r.fulfill({ status: 404, body: '' }));
-    p2.on('dialog', (d) => d.accept());
     await p2.goto(url + 'jed.html#league');
-    await p2.waitForSelector('#lg-from option[value="page:cartridge"]', { state: 'attached' });
-    assert.strictEqual(await p2.isVisible('#lg-rom'), true, 'the NHL 94 ROM button shows');
-    assert.strictEqual(await p2.isDisabled('#lg-new'), false);
     const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'rom-'));
     fs.writeFileSync(path.join(tmp, 'not94.bin'), Buffer.alloc(0x80000));
-    const [ch] = await Promise.all([p2.waitForEvent('filechooser'), p2.click('#lg-new')]);
-    await ch.setFiles(path.join(tmp, 'not94.bin'));
-    await p2.waitForFunction(() => /is not the NHL 94 Genesis ROM/.test(document.getElementById('jed-status').textContent));
+    const openRom = async (file) => {
+      await p2.click('#lg-open-btn');
+      assert.strictEqual(await p2.isVisible('#lg-open-menu'), true);
+      const [ch] = await Promise.all([p2.waitForEvent('filechooser'), p2.click('#lg-open-rom')]);
+      await ch.setFiles(file);
+    };
+    await openRom(path.join(tmp, 'not94.bin'));
+    await p2.waitForSelector('dialog.lg-dialog');
+    assert.match(await p2.textContent('dialog.lg-dialog'), /Can't open not94\.bin[\s\S]*not an NHL hockey ROM/);
+    await p2.click('dialog.lg-dialog button');
     const rom = path.join(__dirname, '..', '..', 'roms', 'nhl94.bin');
     if (fs.existsSync(rom)) {
-      const [c2] = await Promise.all([p2.waitForEvent('filechooser'), p2.click('#lg-rom')]);
-      await c2.setFiles(rom);
-      await p2.waitForFunction(() => /NHL 94 ROM: nhl94\.bin/.test(document.getElementById('lg-rom').textContent));
-      await p2.click('#lg-new');
+      await openRom(rom);   // (the original cartridge: its league at once)
       await p2.waitForFunction(() => /from the cartridge/.test(document.getElementById('lg-name').textContent), null, { timeout: 60000 });
       assert.strictEqual(await p2.locator('.lg-item').count(), 28);
-      await p2.waitForFunction(() => /all kept/.test(document.getElementById('lg-rules-sum').textContent));
+      assert.match(await p2.textContent('#lg-artstate'), /Cartridge art only/);
+      assert.match(await p2.textContent('#lg-quality'), /Made from a ROM/);
+      // NHL 94's other rosters: the original ROM is kept, so no picker
+      await p2.click('#lg-open-btn');
+      await p2.click('[data-lgfrom="sega-cd"]');
+      await p2.waitForFunction(() => /opened from NHL 94 Sega CD/.test(document.getElementById('jed-status').textContent), null, { timeout: 60000 });
       // another game's ROM: NHL 95 (when there)
       const r95 = path.join(__dirname, '..', '..', 'roms', 'nhl95.bin');
       if (fs.existsSync(r95)) {
-        await p2.selectOption('#lg-from', 'page:other');
-        const [c3] = await Promise.all([p2.waitForEvent('filechooser'), p2.click('#lg-new')]);
-        await c3.setFiles(r95);
-        await p2.waitForFunction(() => /nhl95\.bin: made/.test(document.getElementById('jed-status').textContent) || /made/.test(document.getElementById('jed-status').textContent) && JedLeague.state.L.root === 'nhl95', null, { timeout: 60000 });
+        await openRom(r95);
+        await p2.waitForFunction(() => JedLeague.state.L && JedLeague.state.L.root === 'nhl95', null, { timeout: 60000 });
       }
       // a ROM built with a league (NHL_LEAGUE_ROM=<file>, e.g. one the ROM mods build made): opened again as that league
       if (process.env.NHL_LEAGUE_ROM) {
-        await p2.selectOption('#lg-from', 'page:other');
-        const [c4] = await Promise.all([p2.waitForEvent('filechooser'), p2.click('#lg-new')]);
-        await c4.setFiles(process.env.NHL_LEAGUE_ROM);
+        await openRom(process.env.NHL_LEAGUE_ROM);
         await p2.waitForFunction((n) => JedLeague.state.L && JedLeague.state.L.root === n, path.basename(process.env.NHL_LEAGUE_ROM).replace(/\.[^.]+$/, '').replace(/[^A-Za-z0-9 _-]+/g, '-'), { timeout: 60000 });
         console.log('league: a mod-built ROM opened again: ' + await p2.textContent('#lg-name') + ' (' + await p2.locator('.lg-item').count() + ' teams)');
       }
-      console.log('league: New from in the page (WebAssembly) ok');
-    } else console.log('league: New from in the page: refusal checked (no roms/nhl94.bin to make one)');
+      // a league folder after a ROM: nothing of the ROM's rules stays
+      await p2.setInputFiles('#lg-folder', dir);
+      await p2.waitForFunction(() => /Test League/.test(document.getElementById('lg-name').textContent));
+      assert.doesNotMatch(await p2.textContent('#lg-report'), /from the cartridge|ANH/);
+      console.log('league: Open ROM (WebAssembly) ok');
+    } else console.log('league: Open ROM: refusal checked (no roms/nhl94.bin to make one)');
     if (process.env.NHL_LEAGUE_SHOT2) await p2.screenshot({ path: process.env.NHL_LEAGUE_SHOT2 });
-    assert.deepStrictEqual(p2.problems.filter((p) => !OPTIONAL.test(p) && !/is not the NHL 94 Genesis ROM/.test(p)), []);
+    assert.deepStrictEqual(p2.problems.filter((p) => !OPTIONAL.test(p)), []);
     fs.rmSync(tmp, { recursive: true, force: true });
   }
   if (process.env.NHL_LEAGUE_SHOT) await page.screenshot({ path: process.env.NHL_LEAGUE_SHOT });

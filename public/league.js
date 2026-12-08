@@ -20,17 +20,20 @@
   const guard = (fn) => async (...a) => { try { await fn(...a); } catch (err) { console.error(err); status(err.message, true); } };
 
   // ---- opening ----
-  function load(files, label, dir) {
+  function load(files, label, dir, from) {
     const L = NL.open(files);
+    S.from = from || (dir ? 'folder' : 'files');
+    S.report = []; S.fixes = []; clearTimeout(S.timer);   // (nothing of the league open before stays: its rules, its fixes)
+    $('lg-report').innerHTML = ''; $('lg-rules-sum').textContent = '';
     if (window.NhlPcsPicker) window.NhlPcsPicker.reset();
-    S.L = L; S.dir = dir || null; S.original = new Set(L.raw.keys());
+    S.L = L; S.dir = dir || null;
     for (const u of S.urls.values()) URL.revokeObjectURL(u);
     S.urls.clear();
     const all = NL.teams(L);
     S.team = all.length ? all[0].abbr : null;
     for (const id of ['lg-save', 'lg-zipout', 'lg-add', 'lg-add-as', 'lg-remove', 'lg-up', 'lg-down', 'lg-cup']) $(id).disabled = false;
     status((label || NL.name(L)) + ': ' + all.length + ' teams, ' + NL.playoffTeams(L) + ' play for the cup');
-    changed(true); S.dirty = false; renderPane(); quality();
+    changed(true); runRules(); markSaved(); renderPane(); quality();
     if (window.JedRosterSets && window.JedRosterSets.openLeague) window.JedRosterSets.openLeague(NL.files(L), NL.name(L), S.team, true);
   }
   /** Where the open league's art came from: full-colour art (art/logos/rgba, art/ice/rgba, art/photos/full) only comes
@@ -39,10 +42,17 @@
   function quality() {
     const el = $('lg-quality'); if (!el) return;
     const full = S.L && [...S.L.raw.keys()].some((k) => /(^|\/)art\/(logos\/rgba|ice\/rgba|photos\/full)\//i.test(k));
-    el.dataset.q = !S.L ? 'none' : full ? 'full' : 'cart';
-    el.querySelector('.lg-q-now').textContent = !S.L ? ''
-      : full ? 'This league has full-colour art from the original files: the best for the native port and the ROM.'
-        : 'This league has cartridge art only (made from a ROM, or its full-colour art is missing): it edits and builds a ROM, but the native port can only show it as the cartridge does.';
+    const q = !S.L ? 'none' : full ? 'full' : 'cart';
+    el.dataset.q = q;
+    el.querySelector('.lg-q-about').innerHTML = q === 'full' ? '' : q === 'none'
+      ? '<b>Best quality:</b> to make rosters or a league for the cartridge or the native port, start from the source league files (a league folder or .zip made from the original files). A ROM keeps only what a cartridge shows (16-colour art at the game\'s size), so a league edited or exported straight from a ROM can\'t look any better than the cartridge, in the native port too.'
+      : '<b>Made from a ROM:</b> editing it or exporting it for the native port won\'t give the best quality: a ROM keeps only cartridge art (16 colours, the game\'s size). For the best cartridge and native port leagues, start from the source league files (a league folder or .zip made from the original files).';
+    el.querySelector('.lg-q-now').textContent = q === 'full' ? 'This league has full-colour art from the original files: the best for the native port and the ROM.' : '';
+    const st = $('lg-artstate');
+    st.hidden = !S.L; st.dataset.q = q;
+    st.textContent = q === 'full' ? 'Full-colour art' : 'Cartridge art only';
+    st.title = q === 'full' ? 'This league has full-colour art from the original files: the best for the native port and the ROM'
+      : 'This league has only what a cartridge holds (made from a ROM, or its full-colour art is missing)';
   }
   async function readList(list) {
     const files = {};
@@ -85,27 +95,12 @@
     }
     return files;
   }
-  // "New from": the server's generator when it is ready (node server.js with the native port built), else the same
-  // generator built as WebAssembly (lib/romleague.wasm via lib/romleague-run.js), run here on the user's own ROM.
-  const IN_PAGE = [['cartridge', 'NHL 94 (the cartridge)'], ['sega-cd', 'NHL 94 Sega CD'], ['1993-94-opening', '1993-94, opening night'],
-    ['1993-94-deadline', '1993-94, trade deadline'], ['other', 'Another ROM (a mod-built league, NHLPA 93, NHL 95, an NHL 94 hack)…']];
-  function showRom() {
-    const b = $('lg-rom');
-    b.hidden = S.fromServer;
-    b.textContent = S.rom94 ? 'NHL 94 ROM: ' + S.rom94.name : 'NHL 94 ROM…';
-  }
-  async function sources() {
-    const sel = $('lg-from');
-    let j = null;
-    try { const r = await fetch('api/league/sources'); if (r.ok) j = await r.json(); } catch (e) { /* the static site: no server */ }
-    S.fromServer = Boolean(j && j.ready && j.sources.length);
-    if (S.fromServer) sel.innerHTML = j.sources.map((s) => '<option value="' + esc(s.id) + '">' + esc(s.label) + '</option>').join('');
-    else sel.innerHTML = IN_PAGE.map(([id, label]) => '<option value="page:' + id + '">' + esc(label) + '</option>').join('');
-    $('lg-new').disabled = false;
-    $('lg-new').title = S.fromServer ? 'Runs the native port\'s generator on the ROMs in roms/'
-      : 'Runs the native port\'s league maker in this page on your NHL 94 Genesis ROM (nothing is sent anywhere)';
-    showRom();
-  }
+  // ---- opening a ROM: the native port's league maker built as WebAssembly (lib/romleague.wasm via lib/romleague-run.js),
+  // run here on the user's own ROM (nothing is sent anywhere). One Open ROM: the original cartridge makes its league at
+  // once; a ROM made on Build ROM gives back the league it was built with (its NHL94LEAGUEDIR / NHL94LEAGUEFILES blocks);
+  // NHLPA 93, NHL 95 and NHL 94 hacks on the 32-team template are read too; anything else is refused with the reason.
+  const STOCK94_SHA1 = '7b1489ab501258133bf03e5f0892b77d04312580';   // (NHL94Genesis tools/roms.js)
+  const ROM_ACCEPT = '.bin,.md,.gen,.smd,.68k';
   /** one file from a picker; null when it is closed with nothing picked */
   function pickFile(accept) {
     return new Promise((resolve) => {
@@ -116,90 +111,225 @@
       inp.click();
     });
   }
-  const ROM_ACCEPT = '.bin,.md,.gen,.smd,.68k';
   /** a Genesis ROM's title from its header (latin1, trimmed) */
   function romTitle(b) { return b.length < 0x200 ? '' : new TextDecoder('latin1').decode(b.subarray(0x120, 0x150)).replace(/[^\x20-\x7e]+/g, '').replace(/\s+/g, ' ').trim(); }
-  function isNhl94(b) { const t = romTitle(b).toUpperCase(); return b.length >= 0x80000 && b.length <= 0x400000 && /NHL/.test(t) && /94/.test(t) && !/95|NHLPA/.test(t); }
-  async function pickRom94() {
-    const f = await pickFile(ROM_ACCEPT); if (!f) return false;
-    const b = new Uint8Array(await f.arrayBuffer());
-    if (!isNhl94(b)) throw new Error(f.name + ' is not the NHL 94 Genesis ROM' + (romTitle(b) ? ' (its header says "' + romTitle(b) + '")' : '') + ': the league maker reads the cartridge\'s rosters and art from it');
-    S.rom94 = { name: f.name, bytes: b }; showRom();
-    status(f.name + ': ready. Pick what to make it from and press Make.');
-    return true;
+  function hasText(b, text) {
+    const t = [...text].map((c) => c.charCodeAt(0));
+    for (let i = b.indexOf(t[0]); i >= 0 && i <= b.length - t.length; i = b.indexOf(t[0], i + 1)) {
+      let k = 1; while (k < t.length && b[i + k] === t[k]) k++;
+      if (k === t.length) return true;
+    }
+    return false;
+  }
+  async function sha1(b) {
+    if (!(window.crypto && crypto.subtle)) return '';
+    return [...new Uint8Array(await crypto.subtle.digest('SHA-1', b))].map((x) => x.toString(16).padStart(2, '0')).join('');
+  }
+  /** what a ROM is: stock (the original NHL 94 cartridge), built (made on Build ROM with a league), hack94 (another NHL 94),
+   *  game (NHLPA 93 / NHL 95), or none (not an NHL hockey ROM the maker reads) */
+  async function classify(b) {
+    const title = romTitle(b), T = title.toUpperCase();
+    if (b.length === 0x100000 && (await sha1(b)) === STOCK94_SHA1) return { kind: 'stock', title };
+    if (hasText(b, 'NHL94LEAGUEDIR')) return { kind: 'built', title, files: hasText(b, 'NHL94LEAGUEFILES') };
+    if (/NHLPA|HOCKEY 93|NHL ?95|HOCKEY 95/.test(T) && !/NHL ?96|NHL ?97|NHL ?98/.test(T)) return { kind: 'game', title };
+    if (/NHL|HOCKEY/.test(T) && /94/.test(T)) return { kind: 'hack94', title };
+    return { kind: 'none', title };
+  }
+  // the original ROM, kept in this browser (IndexedDB) after it is opened once: a built ROM and NHL 94's other rosters need it
+  const idb = (mode, fn) => new Promise((resolve) => {
+    if (!window.indexedDB) { resolve(null); return; }
+    const rq = indexedDB.open('nhl9x-league', 1);
+    rq.onupgradeneeded = () => rq.result.createObjectStore('roms');
+    rq.onerror = () => resolve(null);
+    rq.onsuccess = () => {
+      try {
+        const tx = rq.result.transaction('roms', mode), r = fn(tx.objectStore('roms'));
+        tx.oncomplete = () => { rq.result.close(); resolve(r && 'result' in r ? r.result : null); };
+        tx.onerror = () => { rq.result.close(); resolve(null); };
+      } catch (e) { resolve(null); }
+    };
+  });
+  async function keepStock(rom) { S.rom94 = rom; await idb('readwrite', (st) => st.put({ name: rom.name, bytes: rom.bytes }, 'nhl94')); }
+  /** the original NHL 94 ROM: kept, else asked for (why: the sentence saying what it is for) */
+  async function stockRom(why) {
+    if (S.rom94) return S.rom94;
+    const kept = await idb('readonly', (st) => st.get('nhl94'));
+    if (kept && kept.bytes) { S.rom94 = { name: kept.name, bytes: new Uint8Array(kept.bytes) }; return S.rom94; }
+    const go = await ask('Your original NHL 94 ROM', '<p>' + why + '</p><p class="muted">Pick the original NHL Hockey 94 Genesis ROM (1 MB, any file name). It stays in this browser, so this is asked only once. Nothing is sent anywhere.</p>', ['Pick the ROM…', 'Cancel']);
+    if (go !== 0) return null;
+    const f = await pickFile(ROM_ACCEPT); if (!f) return null;
+    const b = new Uint8Array(await f.arrayBuffer()), c = await classify(b);
+    if (c.kind !== 'stock') { await refuse(f.name, b, c, 'It is not the original NHL 94 cartridge'); return null; }
+    await keepStock({ name: f.name, bytes: b });
+    return S.rom94;
+  }
+  /** a small box over the page: title, html, buttons; resolves with the button's index (-1: closed) */
+  function ask(title, html, buttons) {
+    return new Promise((resolve) => {
+      const d = document.createElement('dialog');
+      d.className = 'lg-dialog';
+      d.innerHTML = '<h3>' + esc(title) + '</h3>' + html + '<div class="lg-btns">' + buttons.map((t, i) => '<button type="button" class="ghost-btn' + (i ? '' : ' primary') + '" data-i="' + i + '">' + esc(t) + '</button>').join('') + '</div>';
+      document.body.appendChild(d);
+      const done = (i) => { d.close(); d.remove(); resolve(i); };
+      d.addEventListener('click', (e) => { const b = e.target.closest('[data-i]'); if (b) done(Number(b.dataset.i)); });
+      d.addEventListener('cancel', (e) => { e.preventDefault(); done(-1); });
+      d.showModal(); d.querySelector('button').focus();
+    });
+  }
+  /** why a ROM cannot be opened, in a box (what: the reason found, out: the league maker's own words) */
+  async function refuse(name, b, c, what, out) {
+    const size = Math.round(b.length / 1024) + ' KB';
+    const head = c.title ? 'Its header says "' + c.title + '" (' + size + ').' : 'It has no Genesis header (' + size + ').';
+    const [line, more] = {
+      none: ['It is not an NHL hockey ROM the league editor reads.', ''],
+      hack94: ['It is an NHL 94 ROM, but not the original cartridge, and no league made on Build ROM is in it.',
+        'The editor opens the original cartridge and ROMs made on Build ROM with a league (Expansion picked; Studio 1.70 and later keep the league in the ROM). A ROM another tool changed (a roster edit, an older build) cannot be opened: the editor cannot tell what was changed or where.'],
+      game: ['The league maker could not read its rosters.', ''],
+      built: ['It was made on Build ROM, but its league could not be read back.', ''],
+      stock: ['', '']
+    }[c.kind] || ['', ''];
+    await ask('Can\'t open ' + name, '<p><b>' + esc(what || line) + '</b> ' + esc(head) + '</p>' + (more && !what ? '<p>' + esc(more) + '</p>' : '') +
+      (out ? '<p class="muted mono lg-said">' + esc(out) + '</p>' : '') +
+      '<p class="muted">To edit its teams anyway, open the league folder it was made from, or start from the original cartridge (Open → ROM…).</p>', ['OK']);
   }
   let wasm = null;
-  async function makeInPage(what, label) {
-    if (!S.rom94 && !(await pickRom94())) return null;
-    let other = null, otherName = '';
-    if (what === 'other') {
-      status('Pick the ROM: one built with a league (the ROM mods\' League), NHLPA 93, NHL 95, or an NHL 94 hack');
-      const f = await pickFile(ROM_ACCEPT); if (!f) { status(''); return null; }
-      other = new Uint8Array(await f.arrayBuffer()); otherName = f.name; label = f.name;
-    }
-    status('Making the league from ' + label + '…');
+  /** run the league maker: what = cartridge, sega-cd, 1993-94-opening, 1993-94-deadline or other (with other: the ROM) */
+  async function runMaker(rom, what, other, otherName) {
     if (!wasm) { const r = await fetch('lib/romleague.wasm'); if (!r.ok) throw new Error('lib/romleague.wasm: ' + r.status); wasm = new Uint8Array(await r.arrayBuffer()); }
-    await new Promise((r) => setTimeout(r, 0));   // let the status show
-    const r = NhlRomLeague.run(wasm, { rom: S.rom94.bytes, what, other });
-    const msg = r.out.replace(/\/w\/other\.bin/g, otherName).replace(/\/w\/rom\.bin/g, S.rom94.name).replace(/\/w\/out/g, 'the league').trim();
-    if (r.code !== 0) throw new Error(msg || 'The league maker stopped (' + r.code + ')');
+    await new Promise((r) => setTimeout(r, 30));   // (let the status show)
+    const r = NhlRomLeague.run(wasm, { rom: rom.bytes, what, other });
+    const msg = r.out.replace(/\/w\/other\.bin: /g, '').replace(/\/w\/other\.bin/g, otherName || 'the ROM').replace(/\/w\/rom\.bin/g, rom.name).replace(/\/w\/out/g, 'the league').trim();
     const files = {};
     for (const [k, v] of Object.entries(r.files)) files[k] = /\.(csv|ini|txt|md)$/i.test(k) ? new TextDecoder('latin1').decode(v) : v;
     const ini = files['rosters.ini'] || '';
     const note = (/^\s*(the ROM keeps no league files[^\n(]*|its league files are a newer version[^\n]*)/m.exec(msg) || [])[1] || '';
-    return { name: (/^\s*name\s*=\s*(.+?)\s*$/m.exec(ini) || [])[1] || label, files, root: what === 'other' ? otherName : what, note };
+    return { code: r.code, msg, files, note, name: (/^\s*name\s*=\s*(.+?)\s*$/m.exec(ini) || [])[1] || '' };
   }
-  async function makeNew() {
-    const from = $('lg-from').value; if (!from) return;
+  function opened(made, label, root, from) {
+    load(made.files, made.name || label, null, from);
+    S.L.root = root.replace(/\.[^.]+$/, '').replace(/[^A-Za-z0-9 _-]+/g, '-');
+    status((made.name || label) + ': opened from ' + label + '. Its files are yours to change: Save all writes them to a folder (or Download league makes a .zip).' + (made.note ? ' Note: ' + made.note.trim() + '.' : ''));
+  }
+  async function openRom() {
     if (S.L && S.dirty && !confirmLeave()) return;
-    const label = $('lg-from').selectedOptions[0].textContent;
-    let made;
-    if (from.startsWith('page:')) {
-      made = await makeInPage(from.slice(5), label);
-      if (!made) return;
-    } else {
-      status('Making the league from ' + label + '…');
-      const r = await fetch('api/league/new?from=' + encodeURIComponent(from));
-      const j = await r.json();
-      if (!r.ok) throw new Error(j.error || 'The generator failed');
-      const files = {};
-      for (const [k, v] of Object.entries(j.files)) {
-        const bin = Uint8Array.from(atob(v), (c) => c.charCodeAt(0));
-        files[k] = /\.(csv|ini|txt|md)$/i.test(k) ? new TextDecoder('latin1').decode(bin) : bin;
-      }
-      made = { name: j.name, files, root: from.replace(/^rom:/, '') };
+    const f = await pickFile(ROM_ACCEPT); if (!f) return;
+    const b = new Uint8Array(await f.arrayBuffer()), c = await classify(b);
+    if (c.kind === 'none') { await refuse(f.name, b, c); return; }
+    if (c.kind === 'stock') {
+      await keepStock({ name: f.name, bytes: b });
+      status('Making the league from ' + f.name + '…');
+      const m = await runMaker(S.rom94, 'cartridge');
+      if (m.code !== 0) throw new Error(m.msg || 'The league maker stopped (' + m.code + ')');
+      opened(m, 'the original NHL 94 cartridge', 'cartridge', 'rom'); return;
     }
-    load(made.files, made.name);
-    S.L.root = made.root.replace(/\.[^.]+$/, '').replace(/[^A-Za-z0-9 _-]+/g, '-');
-    status(made.name + ': made. Its files are yours to change; save them to a folder (or a .zip) to keep them.' + (made.note ? ' Note: ' + made.note.trim() + '.' : ''));
+    const rom = await stockRom(c.kind === 'built' ? f.name + ' was made on Build ROM: its league opens with the art read from the original cartridge, so the league maker needs that ROM too.'
+      : f.name + ' is read with the original cartridge\'s art and code as the key, so the league maker needs that ROM too.');
+    if (!rom) { status(''); return; }
+    status('Reading the league in ' + f.name + '…');
+    const m = await runMaker(rom, 'other', b, f.name);
+    if (m.code !== 0) { status(''); await refuse(f.name, b, c, null, m.msg); return; }
+    opened(m, f.name, f.name, 'rom');
+  }
+  /** NHL 94's other rosters (Sega CD, 1993-94): made from the original cartridge with the maker's own tables */
+  async function openFrom(what, label) {
+    if (S.L && S.dirty && !confirmLeave()) return;
+    const rom = await stockRom(label + ' is made from the original cartridge (its art, with that season\'s rosters), so the league maker needs that ROM.');
+    if (!rom) return;
+    status('Making the league from ' + label + '…');
+    const m = await runMaker(rom, what);
+    if (m.code !== 0) throw new Error(m.msg || 'The league maker stopped (' + m.code + ')');
+    opened(m, label, what, 'rom');
   }
   const confirmLeave = () => window.confirm('The league open now has changes that are not saved. Open another anyway?');
 
   // ---- saving ----
+  // Each file is compared with what was last saved (or opened): a tab that edits a changed file shows a dot and a Save
+  // for its own files; Save all writes every changed one. Changes still on League jerseys count as the Jerseys tab's.
+  function tabOf(path) {
+    const p = path.toLowerCase();
+    if (p === 'players.csv' || p === 'skin.csv') return 'players';
+    if (p === 'goalies.csv') return 'goalies';
+    if (p === 'lines.csv') return 'lines';
+    if (p === 'colours.csv' || p === 'pcjerseys.csv') return 'jerseys';
+    if (p === 'pictures.csv' || p.startsWith('art/photos/')) return 'photos';
+    if (p.startsWith('art/ice/') || p.startsWith('art/logos/crest/')) return 'ice';
+    if (p === 'teams.csv' || p.startsWith('art/')) return 'team';
+    if (/^pcsprites/.test(p)) return 'pcs';
+    if (['format.ini', 'divisions.csv', 'schedule.csv', 'playoffs.csv'].includes(p)) return p.replace(/\..*/, '');
+    return 'league';
+  }
+  const TAB_TITLE = { team: 'Team', players: 'Skaters', goalies: 'Goalies', lines: 'Lines', jerseys: 'Jerseys', photos: 'Photos', ice: 'Centre ice', league: 'League', pcs: 'Cartridge jerseys', format: 'Format', divisions: 'Divisions', schedule: 'Schedule', playoffs: 'Playoffs' };
+  const sameBytes = (a, b) => a === b || (typeof a !== 'string' && typeof b !== 'string' && a.length === b.length && a.every((x, i) => x === b[i]));
+  /** the paths changed since the league was last saved or opened */
+  function unsaved() {
+    if (!S.L || !S.saved) return [];
+    const now = NL.files(S.L), out = [];
+    for (const [p, v] of Object.entries(now)) { const o = S.saved.get(p); if (o === undefined || !sameBytes(o, v)) out.push(p); }
+    for (const p of S.saved.keys()) if (!(p in now)) out.push(p);
+    return out;
+  }
+  const pendingJerseys = () => { const RJ = window.JedRosterSets; return S.L && RJ && RJ.leagueEdits ? RJ.leagueEdits().length : 0; };
+  /** the files as saved now (paths: only those) */
+  function markSaved(paths) {
+    const now = NL.files(S.L);
+    if (!paths || !S.saved) S.saved = new Map(Object.entries(now));
+    else for (const p of paths) { if (p in now) S.saved.set(p, now[p]); else S.saved.delete(p); }
+    renderDirty();
+  }
+  /** the dots on the tabs, Save all's count and the page's leave warning */
+  function renderDirty() {
+    const list = S.L ? unsaved() : [], jer = pendingJerseys();
+    S.unsaved = list; S.dirty = list.length > 0 || jer > 0;
+    const by = new Set(list.map(tabOf)); if (jer) by.add('jerseys');
+    document.querySelectorAll('[data-lgtab]').forEach((b) => { b.classList.toggle('lg-dirty', by.has(b.dataset.lgtab)); b.title = (b.title || '').replace(/ · Not saved$/, '') + (by.has(b.dataset.lgtab) ? ' · Not saved' : ''); });
+    const n = list.length + (jer && !list.some((p) => tabOf(p) === 'jerseys') ? 1 : 0);
+    const sv = $('lg-save');
+    sv.innerHTML = 'Save all' + (n ? ' <span class="lg-count">' + n + '</span>' : '');
+    sv.classList.toggle('lg-dirty', n > 0);
+    $('tab-league').classList.toggle('lg-dirty', S.dirty);
+    $('tab-rset').classList.toggle('lg-dirty', jer > 0);
+  }
+  /** the Save bar on top of a pane whose tab has changed files */
+  function paneSaveBar(tab) {
+    const list = (S.unsaved || []).filter((p) => tabOf(p) === tab), jer = tab === 'jerseys' ? pendingJerseys() : 0;
+    if (!list.length && !jer) return '';
+    const names = list.slice(0, 4).join(', ') + (list.length > 4 ? ' and ' + (list.length - 4) + ' more' : '') + (jer ? (list.length ? ', ' : '') + jer + ' jersey(s) edited on League jerseys' : '');
+    return '<div class="lg-savebar"><span><b>Not saved:</b> ' + esc(names) + '</span><button type="button" class="ghost-btn" data-savetab="' + tab + '" title="Write this tab\'s changed files into the league\'s folder (the other tabs\' changes wait for their own Save, or Save all)">Save ' + esc(TAB_TITLE[tab]) + '</button></div>';
+  }
   function outFiles() { pullJerseys(); return NL.files(S.L); }
-  async function saveDir() {
+  /** write into the league's folder: every changed file, or (tab) only that tab's; a league with no folder yet asks
+   *  for one and gets all its files */
+  async function save(tab) {
     await remakeStaleIce();
-    if (!window.showDirectoryPicker) throw new Error('This browser cannot write a folder: use Download league (.zip)');
-    if (!S.dir) S.dir = await window.showDirectoryPicker({ mode: 'readwrite' });
+    if (!window.showDirectoryPicker) {
+      if (tab) status('This browser cannot write into a folder: the whole league comes as a .zip instead');
+      return saveZip();
+    }
+    const first = !S.dir;
+    if (first) S.dir = await window.showDirectoryPicker({ mode: 'readwrite' });
     const files = outFiles();
-    for (const [p, v] of Object.entries(files)) {
-      const parts = p.split('/'); let h = S.dir;
-      for (const d of parts.slice(0, -1)) h = await h.getDirectoryHandle(d, { create: true });
-      const w = await (await h.getFileHandle(parts[parts.length - 1], { create: true })).createWritable();
-      await w.write(typeof v === 'string' ? new TextEncoder().encode(v) : v); await w.close();
+    let paths = first ? Object.keys(files).concat([...(S.saved ? S.saved.keys() : [])].filter((p) => !(p in files))) : unsaved();
+    if (tab && !first) paths = paths.filter((p) => tabOf(p) === tab);
+    let wrote = 0, gone = 0;
+    for (const p of paths) {
+      const parts = p.split('/');
+      if (p in files) {
+        let h = S.dir;
+        for (const d of parts.slice(0, -1)) h = await h.getDirectoryHandle(d, { create: true });
+        const w = await (await h.getFileHandle(parts[parts.length - 1], { create: true })).createWritable();
+        const v = files[p];
+        await w.write(typeof v === 'string' ? new TextEncoder().encode(v) : v); await w.close(); wrote++;
+      } else {   // (a file the league no longer has: a removed team's art, a dropped playoffs.csv)
+        try {
+          let h = S.dir;
+          for (const d of parts.slice(0, -1)) h = await h.getDirectoryHandle(d);
+          await h.removeEntry(parts[parts.length - 1]); gone++;
+        } catch (e) { /* already gone */ }
+      }
     }
-    // (files the league had when opened and no longer has: a removed team's art, a dropped playoffs.csv)
-    let gone = 0;
-    for (const p of S.original) {
-      if (p in files) continue;
-      try {
-        const parts = p.split('/'); let h = S.dir;
-        for (const d of parts.slice(0, -1)) h = await h.getDirectoryHandle(d);
-        await h.removeEntry(parts[parts.length - 1]); gone++;
-      } catch (e) { /* already gone */ }
-    }
-    S.original = new Set(Object.keys(files)); S.dirty = false;
-    status('Saved ' + Object.keys(files).length + ' files to ' + S.dir.name + (gone ? ', ' + gone + ' removed' : ''));
+    markSaved(tab && !first ? paths : null);
+    renderPane();
+    status((tab && !first ? TAB_TITLE[tab] + ': saved ' : 'Saved ') + wrote + ' file' + (wrote === 1 ? '' : 's') + ' to ' + S.dir.name + (gone ? ', ' + gone + ' removed' : '') + (first ? ' (the whole league: its first save there)' : ''));
   }
   async function saveZip() {
     await remakeStaleIce();
@@ -207,13 +337,13 @@
     const enc = new TextEncoder();
     const entries = Object.entries(files).sort(([a], [b]) => a.localeCompare(b)).map(([p, v]) => ({ name: top + '/' + p, data: typeof v === 'string' ? enc.encode(v) : v }));
     X.download(NhlZipStore.zipStore(entries), top + '.zip');
-    S.dirty = false;
+    markSaved(); renderPane();
     status(top + '.zip: ' + entries.length + ' files');
   }
 
   // ---- edits ----
   function changed(listToo) {
-    S.dirty = true;
+    renderDirty();
     if (listToo) renderList();
     renderHead();
     clearTimeout(S.timer); S.timer = setTimeout(runRules, 250);
@@ -283,9 +413,44 @@
       if (AUTO[c] != null) input = '<span class="lg-auto">' + input + '<button type="button" class="ghost-btn" data-auto="' + c + '" title="' + esc(AUTO_TIP[c]) + '">Auto ' + AUTO[c] + '</button></span>';
       return '<label class="lg-row" title="' + esc(tip) + '"><span>' + esc(label) + '</span>' + input + '</label>';
     }).join('') + '<div class="lg-btns"><button type="button" class="ghost-btn" data-autoall title="Rating, offense, defense, power play and penalty kill, all from the players">Work out all its ratings</button></div>';
-    const pics = [['art/logos/', 'Logo'], ['art/logos/rgba/', 'Logo (full colour)'], ['art/banners/', 'Banners'], ['art/ice/', 'Centre ice'], ['art/ice/rgba/', 'Centre ice (full colour)']]
-      .map(([d, l]) => { const u = art(d + a + '.png'); return u ? '<figure><img src="' + u + '" alt=""><figcaption>' + l + '</figcaption></figure>' : ''; }).join('');
-    return '<div class="lg-form">' + rows + '</div><h3>Art <span class="muted">art/: shown where the team has its own, else its art team\'s</span></h3><div class="lg-art">' + (pics || '<p class="muted">None of its own.</p>') + '</div>';
+    return '<div class="lg-form">' + rows + '</div>' + teamArt(a);
+  }
+  // where each picture shows: the real cartridge (a ROM built from the league) and/or the native port
+  const PILL = { cart: ['Cartridge (ROM)', 'A ROM built from this league shows it'], port: ['Native port', 'The native port shows it'], edit: ['Editor', 'Kept for this editor: other pictures are made from it'] };
+  const pills = (list) => '<span class="lg-pills">' + list.map((k) => '<span class="lg-pill ' + k + '" title="' + esc(PILL[k][1]) + '">' + esc(PILL[k][0]) + '</span>').join('') + '</span>';
+  // the team's art by folder (docs/ROSTERS.md of the native port): label, where it shows, a note
+  const ART_KINDS = [
+    ['art/logos/', 'Logo', ['cart', 'port'], '48 x 48, the team\'s 15 colours'],
+    ['art/logos/rgba/', 'Logo, full colour', ['port'], 'the menus, over the game\'s logo'],
+    ['art/logos/dark/', 'Score box crest', ['port'], 'full colour for black; _alt1 … the alternate jerseys\''],
+    ['art/logos/turned/', 'Logo, turned', ['port'], 'the turned centre ice look'],
+    ['art/logos/crest/', 'Centre ice logo source', ['edit'], 'the Cartridge centre ice is made from it'],
+    ['art/banners/', 'Banners', ['cart', 'port'], 'the bracket, the top bar and the setup screen'],
+    ['art/ice/', 'Centre ice', ['cart', 'port'], '48 x 32 in the home colours'],
+    ['art/ice/rgba/', 'Centre ice, realistic', ['port'], 'Centre ice logo: Realistic'],
+    ['art/ice/text/', 'Arena text', ['port'], 'Centre ice arena text'],
+    ['art/ice/line/', 'Red line', ['port'], 'Centre red line: Realistic'],
+    ['art/ice/turned/', 'Centre ice, turned', ['port'], ''],
+    ['art/ice/big/', 'Centre ice, big', ['port'], ''],
+    ['art/ice/big/text/', 'Arena text, big', ['port'], ''],
+    ['art/ice/own/full/', 'Centre ice, own (full)', ['port'], ''],
+    ['art/ice/own/fullbig/', 'Centre ice, own (full, big)', ['port'], ''],
+    ['art/ice/own/turned/', 'Centre ice, own (turned)', ['port'], ''],
+    ['art/ice/own/upright/', 'Centre ice, own (upright)', ['port'], '']
+  ];
+  /** every picture under art/ of the team's own, by kind, with where it shows */
+  function teamArt(a) {
+    const A = a.toUpperCase(), known = new Set(ART_KINDS.map((k) => k[0]));
+    const mine = [...S.L.raw.keys()].filter((p) => /^art\//i.test(p) && !/^art\/(photos|game)\//i.test(p) && new RegExp('/' + A + '(_[A-Za-z0-9]+)?\\.png$', 'i').test(p));
+    const dirOf = (p) => p.slice(0, p.lastIndexOf('/') + 1);
+    const kinds = ART_KINDS.slice();
+    for (const p of mine) if (!known.has(dirOf(p))) { known.add(dirOf(p)); kinds.push([dirOf(p), dirOf(p).replace(/^art\/|\/$/g, ''), ['port'], '']); }
+    const figs = kinds.flatMap(([d, label, where, note]) => mine.filter((p) => dirOf(p).toLowerCase() === d.toLowerCase()).sort().map((p) => {
+      const alt = /_([A-Za-z0-9]+)\.png$/i.exec(p), u = art(p);
+      return '<figure title="' + esc(p + (note ? ': ' + note : '')) + '"><img src="' + u + '" alt=""' + (/\/(line)\//.test(p) ? ' class="lg-wide"' : '') + '><figcaption>' + esc(label + (alt ? ' (' + alt[1] + ')' : '')) + pills(where) + '</figcaption></figure>';
+    })).join('');
+    const sum = (k) => kinds.filter((x) => x[2].includes(k)).reduce((n, [d]) => n + mine.filter((p) => dirOf(p).toLowerCase() === d.toLowerCase()).length, 0);
+    return '<h3>Art <span class="muted">art/: ' + mine.length + ' pictures of its own (' + sum('cart') + ' a cartridge shows, ' + sum('port') + ' the native port shows); where it has none, its art team\'s show</span></h3><div class="lg-art">' + (figs || '<p class="muted">None of its own.</p>') + '</div>';
   }
   function toneCss(t) {
     const x = NL.TONES.find((y) => y.tone === Number(t)) || NL.TONES[0];
@@ -341,42 +506,20 @@
       (list || '<p class="muted">None of its own.</p>') +
       '<div class="lg-btns"><button type="button" class="ghost-btn" data-editjerseys>Edit jerseys on the sprites…</button></div>' +
       '<p class="muted">Opens League jerseys with this league: PC and Genesis colours, the crest, on NHL 95 PC\'s and NHL 94\'s sprites. What you change there comes back here.</p>' +
-      paneFallbacks(a);
-  }
-  // the cartridge's PC-style jerseys: each jersey's fallback (base) template
-  const pcSwatches = (name) => {
-    const [t, j] = String(name).split(' '), hd = NL.table(S.L, 'pcjerseys.csv').header, ki = (c) => hd.findIndex((h) => h.toLowerCase() === c);
-    const r = NL.rowsOf(S.L, 'pcjerseys.csv', t).find(({ row }) => (row[ki('jersey')] || '').toLowerCase() === (j || '').toLowerCase());
-    if (!r) return '<span class="muted">(no PC colours)</span>';
-    const k = ki('colours');
-    const cs = [...new Set(String(r.row[k] || '').split(/\s+/).filter((c) => /^[0-9A-F]{6}$/i.test(c) && !/^0{6}$/.test(c)))].slice(0, 14);
-    return '<span class="lg-sws">' + cs.map((c) => '<i style="background:#' + c + '"></i>').join('') + '</span>';
-  };
-  const allJerseys = () => NL.teams(S.L).flatMap((t) => ['home', 'away'].map((j) => NL.jerseyName(t.abbr, j)));
-  function paneFallbacks(a) {
-    const base = NL.baseTemplates(S.L), choices = base.length ? base : allJerseys();
-    const row = (j) => {
-      const v = NL.fallback(S.L, a, j), list = v && !choices.some((c) => c.toLowerCase() === v.toLowerCase()) ? choices.concat([v]) : choices;
-      return '<div class="lg-fb"><b>' + esc(j) + '</b>' + pcSwatches(NL.jerseyName(a, j)) + '<span class="muted">falls back to</span>' +
-        '<select data-fallback="' + j + '"><option value="">Automatic (the one it looks least changed on)</option>' +
-        list.map((c) => '<option' + (c.toLowerCase() === v.toLowerCase() ? ' selected' : '') + '>' + esc(c) + '</option>').join('') + '</select>' +
-        (v ? pcSwatches(v) : '') + '</div>';
-    };
-    return '<h3>PC-style jerseys on the cartridge <span class="muted">pcsprites.csv</span></h3>' +
-      '<p class="muted">The ROM build\'s PC-style jerseys draw each jersey on a template made from one jersey. A cartridge with the SSF2 banks has templates for most jerseys; ' +
-      'without them every jersey falls back to one of the few base templates. Pick which, or leave it Automatic. ' +
-      (base.length ? 'Base templates: ' + base.map(esc).join(', ') + ' (League tab).' : 'This league has no pcsprites-templates.csv yet, so every jersey is offered; a pick that is not a base template is reported by the build. Set the base templates on the League tab.') + '</p>' +
-      ['home', 'away'].map(row).join('');
+      '<p class="muted">PC-style jerseys on a real cartridge (which templates the ROM carries, what each jersey falls back to): the <b>Cartridge jerseys</b> tab. It knows how many templates fit once the ROM\'s mods and size are picked there.</p>';
   }
   // ---- player photos: one full-colour picture in, the cartridge's grey, the Genesis colour and the full colour out ----
   function panePhotos(a) {
     const ps = NL.people(S.L, 'goalies.csv', a).map((p) => Object.assign(p, { pos: 'G' })).concat(NL.people(S.L, 'players.csv', a));
     const n = NL.pictures(S.L, a).length;
+    const have = { grey: 0, full: 0 };
+    for (const p of ps) { const pic = NL.pictureOf(S.L, a, p.number); if (pic && S.L.raw.has('art/photos/' + pic + '.png')) have.grey++; if (pic && S.L.raw.has('art/photos/full/' + pic + '.png')) have.full++; }
     const img = (path, t) => { const u = art(path); return '<td class="lg-ph">' + (u ? '<img src="' + u + '" alt="" title="' + esc(t + ': ' + path) + '">' : '<span class="muted">—</span>') + '</td>'; };
     const row = (p) => {
       const pic = NL.pictureOf(S.L, a, p.number), own = pic && !/^(Card|NoPic)/.test(pic);
-      return '<tr data-num="' + esc(p.number) + '" data-name="' + esc(p.name) + '"><td>' + esc(p.pos) + '</td><td>' + esc(p.number) + '</td><td>' + esc(p.name) + '</td>' +
-        (own ? img('art/photos/' + pic + '.png', 'Grey') + img('art/photos/colour/' + pic + '.png', 'Genesis colour') + img('art/photos/cart/' + pic + '.png', 'Cartridge colour') + img('art/photos/full/' + pic + '.png', 'Full colour') : '<td></td><td></td><td></td><td></td>') +
+      // (the cartridge's own pictures, CardMarioLemieux and NoPicSkater1, are shown where the league has them: one made from a ROM does)
+      return '<tr data-num="' + esc(p.number) + '" data-name="' + esc(p.name) + '"><td>' + esc(p.pos) + '</td><td>' + esc(p.number) + '</td><td>' + esc(p.name) + (pic && !own ? '<br><span class="muted">' + (/^NoPic/.test(pic) ? 'the cartridge\'s blank card' : 'the cartridge\'s own photo') + '</span>' : '') + '</td>' +
+        (pic ? img('art/photos/' + pic + '.png', 'Grey') + img('art/photos/colour/' + pic + '.png', 'Genesis colour') + img('art/photos/cart/' + pic + '.png', 'Cartridge colour') + img('art/photos/full/' + pic + '.png', 'Full colour') : '<td></td><td></td><td></td><td></td>') +
         '<td><input data-picname value="' + esc(pic) + '" maxlength="31" spellcheck="false" placeholder="(no photo)"></td>' +
         '<td class="lg-rowbtns"><button type="button" class="ghost-btn" data-photo' + (window.NhlPhotoDerive ? ' title="A full-colour picture of him: makes all four"' : ' disabled title="Coming: the photo converter the games use is being finished"') + '>Photo…</button>' +
         (pic ? '<button type="button" class="ghost-btn" data-nophoto title="No photo: the cartridge\'s blank card">×</button>' : '') + '</td></tr>';
@@ -384,7 +527,13 @@
     return '<p class="muted">pictures.csv: ' + n + ' of this team\'s players have photos (32 at most). <b>Photo…</b> takes one full-colour picture (a head and shoulders, square is best) and makes every version the games show: ' +
       '<b>Grey</b> 48 x 48 in the cartridge\'s 8 greys (art/photos), <b>Genesis colour</b> 48 x 48, the grey photo\'s 8 greys with the picture\'s colour on them (art/photos/colour: the Genesis colours look), <b>Cartridge colour</b> 48 x 48 in one palette line\'s 15 colours, as a real Genesis shows it (art/photos/cart: the colour photo for the cartridge) and <b>Full colour</b> (art/photos/full, a cut-out picture on a 1990s studio backdrop). ' +
       'A name such as CardMarioLemieux or NoPicSkater1 is one of the cartridge\'s own pictures.</p>' +
-      '<div class="lg-tablewrap"><table class="lg-table lg-photos"><thead><tr><th>Pos</th><th>#</th><th>Name</th><th>Grey</th><th>Genesis colour</th><th>Cartridge colour</th><th>Full colour</th><th>Photo name</th><th></th></tr></thead><tbody>' +
+      (have.full < ps.length && have.grey ? '<p class="muted">' + (have.grey - have.full) + ' of them have no full-colour photo: a league made from a ROM has only what the ROM keeps (the grey photos; the cartridge\'s own 146 faces have no full-colour originals). <b>Photo…</b> gives a player one.</p>' : '') +
+      '<div class="lg-tablewrap"><table class="lg-table lg-photos"><thead><tr><th>Pos</th><th>#</th><th>Name</th>' +
+      [['Grey', ['cart', 'port'], 'The cartridge\'s 8 greys: every ROM, and the native port with Colour player photos off'],
+        ['Genesis colour', ['port'], 'The native port, Colour player photos: Genesis colours (the grey photo\'s greys with colour on them: more colours than a real cartridge can show in one photo)'],
+        ['Cartridge colour', ['cart', 'port'], 'What a real cartridge can show in colour (15 colours, one palette line): the colour cards ROM mod, and the native port\'s Colour player photos: cartridge colours'],
+        ['Full colour', ['port'], 'The native port, Colour player photos: full colour']].map(([t, w, tip]) => '<th title="' + esc(tip) + '">' + t + pills(w) + '</th>').join('') +
+      '<th>Photo name</th><th></th></tr></thead><tbody>' +
       ps.map(row).join('') + '</tbody></table></div>';
   }
   async function photoImport(a, num, who) {
@@ -622,52 +771,71 @@
     if (!S.L) return;
     const a = S.team;
     const leagueWide = ['league', 'format', 'divisions', 'schedule', 'playoffs', 'pcs'].includes(S.sub);
-    if (S.sub === 'pcs') { window.NhlPcsPicker.render(box, pcsCtx); return; }
+    if (S.sub === 'pcs') { window.NhlPcsPicker.render(box, pcsCtx); box.insertAdjacentHTML('afterbegin', paneSaveBar('pcs')); return; }
     if (!a && !leagueWide) { box.innerHTML = '<p class="lg-empty">No team selected.</p>'; return; }
     const head = leagueWide ? '' : '<h2>' + esc(a) + ' <span class="muted">' + esc(NL.field(S.L, a, 'city')) + ' ' + esc(NL.field(S.L, a, 'nickname')) + '</span></h2>';
-    box.innerHTML = head + ({ team: paneTeam, players: (x) => panePeople(x, 'players.csv'), goalies: (x) => panePeople(x, 'goalies.csv'),
+    box.innerHTML = paneSaveBar(S.sub) + head + ({ team: paneTeam, players: (x) => panePeople(x, 'players.csv'), goalies: (x) => panePeople(x, 'goalies.csv'),
       lines: paneLines, jerseys: paneJerseys, photos: panePhotos, ice: paneIce, league: paneLeague, format: paneFormat, divisions: paneDivisions, schedule: paneSchedule, playoffs: panePlayoffs })[S.sub](a);
   }
 
   // ---- rules ----
+  // every rule is checked for all three places a league goes; each message says where it matters
+  const WHERE = { all: ['Everywhere', 'The native port and every ROM build'], cart: ['Cartridge (ROM)', 'A ROM built with this league (Build ROM, Expansion)'],
+    season: ['Season mod', 'Only a ROM built with the season mod: 32 cup teams at most, divisions, a schedule'] };
   function runRules() {
     if (!S.L) return;
-    const opts = { cartridge: S.check !== 'port', season: S.check === 'season' };
     const files = NL.files(S.L);
-    S.report = RU.checkLeague(files, opts);
+    const key = (r) => r.level + '|' + r.file + '|' + (r.line || '') + '|' + r.text;
+    const port = RU.checkLeague(files, { cartridge: false, season: false }), cart = RU.checkLeague(files, { cartridge: true, season: false }), season = RU.checkLeague(files, { cartridge: true, season: true });
+    const seen = new Set();
+    S.report = [];
+    for (const [list, where] of [[port, 'all'], [cart, 'cart'], [season, 'season']]) for (const r of list) { const k = key(r); if (!seen.has(k)) { seen.add(k); S.report.push(Object.assign({ where }, r)); } }
     S.fixes = window.LeagueFix ? window.LeagueFix.findFixes(files) : [];
-    const errs = S.report.filter((r) => r.level === 'error').length, warns = S.report.length - errs;
-    $('lg-rules-sum').textContent = (errs ? errs + ' broken · ' + warns + ' notes' : 'all kept' + (warns ? ' · ' + warns + ' notes' : '')) + (S.fixes.length ? ' · ' + S.fixes.length + ' to fix' : '');
+    // (a cartridge leaving out what only the native port shows is a fact, not a fault: kept apart, folded)
+    const leftOut = S.report.filter((r) => r.level !== 'error' && /not on the cartridge/.test(r.text));
+    const main = S.report.filter((r) => !leftOut.includes(r));
+    const broken = (w) => main.filter((r) => r.level === 'error' && (r.where === w)).length;
+    // (the season mod's own rules are not counted as broken: a league needs them only for a ROM with that mod)
+    const errs = main.filter((r) => r.level === 'error' && r.where !== 'season').length, warns = main.filter((r) => r.level !== 'error').length;
+    $('lg-rules-sum').textContent = (errs ? errs + ' broken · ' + warns + ' notes' : 'all kept' + (warns ? ' · ' + warns + ' notes' : '')) + (broken('season') ? ' · season mod: ' + broken('season') : '') + (S.fixes.length ? ' · ' + S.fixes.length + ' to fix' : '');
     $('lg-rules-sum').className = errs ? 'lg-err' : 'muted';
-    const what = S.check === 'port' ? 'the Genesis native port' : S.check === 'cart' ? 'a cartridge (the NHL 94 source\'s ROM build, expansion mod)' : 'a cartridge with the season mod';
+    $('lg-rail-sum').textContent = errs ? errs : ''; $('lg-rail-sum').title = errs ? errs + ' broken' : '';
+    const port0 = broken('all'), cart0 = port0 + broken('cart'), season0 = cart0 + broken('season');
+    const chip = (label, n, tip, soft) => '<span class="lg-where ' + (n ? (soft ? 'soft' : 'bad') : 'ok') + '" title="' + esc(tip) + '">' + esc(label) + ' ' + (n ? n + ' broken' : '✓') + '</span>';
+    const noSeason = !files['schedule.csv'] || !files['divisions.csv'];
+    const where = '<div class="lg-wheres">' + chip('Native port', port0, 'The Genesis native port') + chip('Cartridge (ROM)', cart0, WHERE.cart[1]) + chip('Season mod', season0, WHERE.season[1], true) + '</div>' +
+      (broken('season') && noSeason ? '<div class="lg-btns"><button type="button" class="ghost-btn" data-makeseason title="divisions.csv from the conferences (Format tab) and an 82-game schedule.csv (Schedule tab): what the season mod plays">Make the season (divisions and schedule)</button></div>' : '');
     // what a button mends (lib/league-fix.js, the ROM build's league:check --fix): the cause, how many places, a few of them
     const fixes = S.fixes.length ? '<div class="lg-fixes"><div class="lg-fixhead"><b>Can be fixed</b> <span class="muted">what spreadsheets and hand edits do to the files; nothing you meant is lost</span>' +
       (S.fixes.length > 1 ? '<button type="button" class="ghost-btn" data-fixall>Fix all ' + S.fixes.length + '</button>' : '') + '</div>' +
       S.fixes.map((f) => '<details class="lg-fix"><summary><b>' + esc(f.title) + '</b> <span class="muted">' + f.count + '</span><button type="button" class="ghost-btn" data-fix="' + f.id + '">Fix</button></summary>' +
         '<p class="muted">' + esc(f.about) + '</p><ul>' + f.examples.map((e) => '<li class="mono">' + esc(e) + '</li>').join('') + (f.count > f.examples.length ? '<li class="muted">and ' + (f.count - f.examples.length) + ' more</li>' : '') + '</ul></details>').join('') + '</div>' : '';
     // the report by cause: one heading a kind of message (its values masked), its places under it
+    const msg = (r) => '<div class="lg-msg ' + r.level + '"' + (/^([A-Z0-9]{1,3})\b/.test(r.text) ? ' data-abbr="' + /^([A-Z0-9]{1,3})\b/.exec(r.text)[1] + '"' : '') + '><b>' +
+      (r.level === 'error' ? 'Broken' : 'Note') + '</b>' + (r.where !== 'all' ? ' <span class="lg-pill ' + r.where + '" title="' + esc(WHERE[r.where][1]) + '">' + esc(WHERE[r.where][0]) + '</span>' : '') +
+      ' <span class="mono">' + esc(r.file) + (r.line ? ':' + r.line : '') + '</span> ' + esc(r.text) + '</div>';
     const groups = new Map();
-    for (const r of S.report) {
+    for (const r of main) {
       const tail = r.text.replace(/^.*: (?=[^:]*$)/, '').replace(/\d+/g, '#').replace(/\b[A-Z][A-Z0-9]{0,2}\b/g, '…');
-      const k = r.level + '|' + r.file + '|' + tail;
+      const k = r.level + '|' + r.where + '|' + r.file + '|' + tail;
       if (!groups.has(k)) groups.set(k, []);
       groups.get(k).push(r);
     }
-    const msg = (r) => '<div class="lg-msg ' + r.level + '"' + (/^([A-Z0-9]{1,3})\b/.test(r.text) ? ' data-abbr="' + /^([A-Z0-9]{1,3})\b/.exec(r.text)[1] + '"' : '') + '><b>' +
-      (r.level === 'error' ? 'Broken' : 'Note') + '</b> <span class="mono">' + esc(r.file) + (r.line ? ':' + r.line : '') + '</span> ' + esc(r.text) + '</div>';
     const report = [...groups.values()].map((g) => g.length < 3 ? g.map(msg).join('')
       : '<details class="lg-group ' + g[0].level + '"><summary>' + msg(g[0]).replace(/^<div[^>]*>/, '').replace(/<\/div>$/, '') + ' <span class="lg-more">and ' + (g.length - 1) + ' more like it</span></summary>' + g.slice(1).map(msg).join('') + '</details>').join('');
-    $('lg-report').innerHTML = fixes + '<p class="muted">Checked for ' + what + '. The ROM build and the port check again what only a build shows (each picture\'s colours, the ROM\'s size).</p>' +
-      (S.report.length ? report : '<p class="lg-ok">Every rule kept.</p>');
+    const out = leftOut.length ? '<details class="lg-leftout"><summary>What a cartridge leaves out <span class="muted">' + leftOut.length + '</span></summary><p class="muted">Art and files only the native port shows. A ROM built from this league leaves them out; nothing to fix.</p>' +
+      leftOut.map((r) => '<div class="lg-msg info"><span class="mono">' + esc(r.file) + '</span> ' + esc(r.text.replace(/^[^:]*not on the cartridge: /, '')) + '</div>').join('') + '</details>' : '';
+    $('lg-report').innerHTML = where + fixes + (main.length ? report : '<p class="lg-ok">Every rule kept, for the native port and a ROM' + (noSeason ? '' : ' with the season mod') + '.</p>') + out +
+      '<p class="muted">The ROM build and the native port check again what only a build shows (each picture\'s colours, the ROM\'s size).</p>';
     renderList();
   }
   /** make fixes (ids; none: all found) in the open league: it opens again from the mended files, the editor's place kept */
   function fixFiles(ids) {
     const { files, done } = window.LeagueFix.fixLeague(NL.files(S.L), ids);
     if (!done.length) return;
-    const team = S.team, sub = S.sub, root = S.L.root, original = S.original;
+    const team = S.team, sub = S.sub, root = S.L.root;
     const L = NL.open(files); if (root && !L.root) L.root = root;
-    S.L = L; S.original = original;
+    S.L = L;
     if (window.NhlPcsPicker) window.NhlPcsPicker.reset();
     const all = NL.teams(L);
     S.team = all.some((t) => t.abbr === team) ? team : all.length ? all[0].abbr : null; S.sub = sub;
@@ -686,7 +854,7 @@
     return list;
   }
   document.addEventListener('photoderive:ready', () => { if (S.L && S.sub === 'photos') renderPane(); });
-  // the PC-style jersey fallback, on the jersey editor beside the jersey it is for
+  // the jersey's name, on the jersey editor beside the jersey it is for (its PC-style fallback is on Cartridge jerseys)
   document.addEventListener('rset:jersey', (ev) => {
     const { box, team, jersey } = ev.detail;
     if (!S.L) { box.innerHTML = ''; return; }
@@ -695,14 +863,8 @@
       '<p class="muted">' + (own ? 'colours.csv\'s name: the ROM\'s jersey pick and the game\'s menus show it (at most ' + NL.JERSEY_NAME_MAX + ' letters).' : 'It wears its art team\'s colours: edit them to give it a name.') + '</p>';
     const nameWire = () => { const i = box.querySelector('[data-rjname]'); if (i) i.addEventListener('change', guard(async (e) => { const v = NL.setJerseyTitle(S.L, team, jersey, e.target.value); e.target.value = v; changed(false); status(team + ' ' + jersey + ': ' + (v ? 'named ' + v : 'no name')); })); };
     if (!/^(home|away)$/i.test(jersey)) { box.innerHTML = named; nameWire(); return; }
-    const base = NL.baseTemplates(S.L), choices = base.length ? base : allJerseys(), v = NL.fallback(S.L, team, jersey);
-    const list = v && !choices.some((c) => c.toLowerCase() === v.toLowerCase()) ? choices.concat([v]) : choices;
-    box.innerHTML = named + '<b>PC-style jerseys on the cartridge</b><label class="lg-fb"><span class="muted">' + esc(team + ' ' + jersey) + ' falls back to</span>' +
-      '<select data-rfallback><option value="">Automatic</option>' + list.map((c) => '<option' + (c.toLowerCase() === v.toLowerCase() ? ' selected' : '') + '>' + esc(c) + '</option>').join('') + '</select></label>' +
-      '<p class="muted">The base template it is drawn on without the SSF2 banks (pcsprites.csv). ' + (base.length ? '' : 'No base templates set yet (League tab): every jersey is offered.') + '</p>' +
-      (/^home$/i.test(jersey) && S.L.raw.has('art/logos/crest/' + team + '.png') ? '<p class="muted">Its centre ice (Cartridge) is made again in the new home colours from the team logo when you go back or save.</p>' : '');
+    box.innerHTML = named + (/^home$/i.test(jersey) && S.L.raw.has('art/logos/crest/' + team + '.png') ? '<p class="muted">Its centre ice (Cartridge) is made again in the new home colours from the team logo when you go back or save.</p>' : '');
     nameWire();
-    box.querySelector('select[data-rfallback]').addEventListener('change', (e) => { NL.setFallback(S.L, team, jersey, e.target.value); changed(false); status(team + ' ' + jersey + ': falls back to ' + (e.target.value || 'the automatic pick')); });
   });
   function pushJerseys() {
     const RJ = window.JedRosterSets; if (!RJ || !S.L || !RJ.openLeague) return;
@@ -742,24 +904,55 @@
       if (S.L && S.dirty && !confirmLeave()) return;
       if (window.showDirectoryPicker) {
         let h; try { h = await window.showDirectoryPicker({ mode: 'readwrite' }); } catch (e) { return; }
-        load(await readDir(h), h.name, h); S.L.root = h.name;
+        load(await readDir(h), h.name, h, 'folder'); S.L.root = h.name;
       } else { $('lg-folder').value = ''; $('lg-folder').click(); }
     }));
-    $('lg-folder').addEventListener('change', guard(async (e) => { if (e.target.files.length) load(await readList(e.target.files)); }));
+    $('lg-folder').addEventListener('change', guard(async (e) => { if (e.target.files.length) load(await readList(e.target.files), null, null, 'folder'); }));
     $('lg-open-zip').addEventListener('click', () => { $('lg-zip').value = ''; $('lg-zip').click(); });
     $('lg-zip').addEventListener('change', guard(async (e) => {
       const f = e.target.files[0]; if (!f) return; if (S.L && S.dirty && !confirmLeave()) return;
-      load(await unzip(await f.arrayBuffer()), f.name); if (!S.L.root) S.L.root = f.name.replace(/\.zip$/i, '');
+      load(await unzip(await f.arrayBuffer()), f.name, null, 'zip'); if (!S.L.root) S.L.root = f.name.replace(/\.zip$/i, '');
     }));
-    $('lg-new').addEventListener('click', guard(makeNew));
-    $('lg-rom').addEventListener('click', guard(pickRom94));
-    $('lg-save').addEventListener('click', guard(saveDir));
+    // the side panels: hidden to a rail at the page's edge, open again on hover (a peek) or kept open with a click
+    const main = $('league-main'), FOLD = 'nhl9x-league-fold';
+    const folds = (() => { try { return JSON.parse(localStorage.getItem(FOLD)) || {}; } catch (e) { return {}; } })();
+    const applyFold = () => {
+      main.classList.toggle('lg-fold-left', !!folds.left); main.classList.toggle('lg-fold-right', !!folds.right);
+      for (const [side, what, hide, keep] of [['left', 'teams', '«', '»'], ['right', 'rules', '»', '«']]) {
+        const b = main.querySelector('.lg-fold[data-fold="' + side + '"]');
+        b.textContent = folds[side] ? keep : hide;
+        b.title = folds[side] ? 'Keep the ' + what + ' open' : 'Hide the ' + what + ' (hover the ' + side + ' edge to peek)';
+        b.setAttribute('aria-label', b.title);
+      }
+    };
+    applyFold();
+    main.addEventListener('click', (e) => {
+      const b = e.target.closest('[data-fold]'); if (!b) return;
+      const side = b.dataset.fold; folds[side] = !folds[side];
+      try { localStorage.setItem(FOLD, JSON.stringify(folds)); } catch (err) { /* private mode */ }
+      $('lg-' + side).classList.remove('lg-peek'); applyFold();
+    });
+    for (const side of ['left', 'right']) {
+      const sec = $('lg-' + side); let t = 0;
+      sec.addEventListener('mouseenter', () => { clearTimeout(t); if (folds[side]) t = setTimeout(() => sec.classList.add('lg-peek'), 120); });
+      sec.addEventListener('mouseleave', () => { clearTimeout(t); t = setTimeout(() => sec.classList.remove('lg-peek'), 300); });
+      sec.addEventListener('focusin', () => { if (folds[side]) sec.classList.add('lg-peek'); });
+    }
+    // the Open menu
+    const menu = $('lg-open-menu'), mbtn = $('lg-open-btn');
+    const showMenu = (on) => { menu.hidden = !on; mbtn.setAttribute('aria-expanded', String(on)); if (on) menu.querySelector('[role=menuitem]').focus(); };
+    mbtn.addEventListener('click', () => showMenu(menu.hidden));
+    document.addEventListener('click', (e) => { if (!menu.hidden && !e.target.closest('.lg-menu')) showMenu(false); });
+    menu.addEventListener('keydown', (e) => {
+      const items = [...menu.querySelectorAll('[role=menuitem]')], i = items.indexOf(document.activeElement);
+      if (e.key === 'Escape') { showMenu(false); mbtn.focus(); }
+      else if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); items[(i + (e.key === 'ArrowDown' ? 1 : items.length - 1)) % items.length].focus(); }
+    });
+    menu.addEventListener('click', (e) => { if (e.target.closest('[role=menuitem]')) showMenu(false); });
+    $('lg-open-rom').addEventListener('click', guard(openRom));
+    menu.querySelectorAll('[data-lgfrom]').forEach((b) => b.addEventListener('click', guard(() => openFrom(b.dataset.lgfrom, b.textContent.trim()))));
+    $('lg-save').addEventListener('click', guard(() => save(null)));
     $('lg-zipout').addEventListener('click', guard(saveZip));
-    document.querySelectorAll('[data-lgcheck]').forEach((b) => b.addEventListener('click', () => {
-      S.check = b.dataset.lgcheck;
-      document.querySelectorAll('[data-lgcheck]').forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
-      runRules();
-    }));
     document.querySelectorAll('[data-lgtab]').forEach((b) => b.addEventListener('click', () => {
       if (b.dataset.lgtab === 'jerseys') { if (S.L && S.team) { pushJerseys(); $('tab-rset').click(); } return; }   // (the full jersey editor, this team's jersey first)
       S.sub = b.dataset.lgtab; renderPane();
@@ -769,6 +962,18 @@
       if (!S.L || (e.key !== 'ArrowDown' && e.key !== 'ArrowUp')) return;
       const vis = [...$('lg-list').querySelectorAll('.lg-item')].map((d) => d.dataset.abbr);
       const i = vis.indexOf(S.team); select(vis[Math.max(0, Math.min(vis.length - 1, i + (e.key === 'ArrowDown' ? 1 : -1)))]); e.preventDefault();
+    });
+    $('lg-report').addEventListener('click', (e) => {   // (the season mod's files, made)
+      if (!e.target.closest('[data-makeseason]')) return;
+      edit(() => {
+        if (!NL.files(S.L)['divisions.csv']) NL.divisionsFromConferences(S.L);
+        let r = null;
+        if (!NL.games(S.L).length) {
+          const y = new Date().getFullYear(), day = (d) => Date.UTC(+d.slice(0, 4), +d.slice(5, 7) - 1, +d.slice(8, 10)) / 864e5;
+          r = NL.makeSchedule(S.L, { start: y + '-10-07', days: day((y + 1) + '-04-15') - day(y + '-10-07') + 1, games: NL.format(S.L).games || 82, seed: 94 });
+        }
+        status('Season made: divisions.csv from the conferences (Divisions tab)' + (r ? ', ' + r.games + ' games in schedule.csv (Schedule tab)' : '') + '. Save to keep them.');
+      });
     });
     $('lg-report').addEventListener('click', (e) => {   // (a Fix button: lib/league-fix.js)
       const b = e.target.closest('[data-fix], [data-fixall]');
@@ -830,7 +1035,6 @@
       else if (el.hasAttribute('data-skin')) { const tr = el.closest('tr'); edit(() => NL.setTone(S.L, a, tr.querySelector('[data-cell=number]').value, tr.querySelector('[data-cell=name]').value, Number(el.value)), true); }
       else if (el.dataset.palname) edit(() => { const v = NL.setJerseyTitle(S.L, a, el.dataset.palname, el.value); status(a + ' ' + el.dataset.palname + ': ' + (v ? 'named ' + v : 'no name')); pushJerseys(); });
       else if (el.hasAttribute('data-picname')) edit(() => NL.setPicture(S.L, a, el.closest('tr').dataset.num, el.value));
-      else if (el.dataset.fallback) edit(() => { NL.setFallback(S.L, a, el.dataset.fallback, el.value); status(a + ' ' + el.dataset.fallback + ': falls back to ' + (el.value || 'the automatic pick')); });
       else if (el.dataset.div) edit(() => NL.setDivision(S.L, el.dataset.div, el.value));
       else if (el.hasAttribute('data-fmtpreset')) { if (el.value) fmtPreset(el.value); }
       else if (el.dataset.fmt || el.dataset.fmtseries != null || el.dataset.confname != null || el.dataset.divname != null) edit(() => {
@@ -856,6 +1060,7 @@
     });
     pane.addEventListener('click', (e) => {
       const b = e.target.closest('button'); if (!b) return;
+      if (b.dataset.savetab) { guard(() => save(b.dataset.savetab))(); return; }
       const table = b.closest('table'), tr = b.closest('tr');
       if (b.hasAttribute('data-del')) edit(() => NL.removeRow(S.L, table.dataset.file, Number(tr.dataset.i)), true);
       else if (b.hasAttribute('data-dup')) edit(() => NL.addPerson(S.L, table.dataset.file, S.team, Number(tr.dataset.i)), true);
@@ -933,7 +1138,7 @@
     // League jerseys tab in and out
     document.addEventListener('jed:tab', (e) => {
       if (e.detail.from === 'tab-rset' && S.L) { const n = pullJerseys(); if (n) { renderPane(); status(n + ' jersey(s) edited on League jerseys are in colours.csv / pcjerseys.csv now'); } guard(async () => { if ((await remakeStaleIce()).length) renderPane(); })(); }
-      if (e.detail.to === 'tab-league') { sources(); renderPane(); }
+      if (e.detail.to === 'tab-league') renderPane();
     });
     window.addEventListener('beforeunload', (e) => { if (S.L && S.dirty) { e.preventDefault(); e.returnValue = ''; } });
   }
