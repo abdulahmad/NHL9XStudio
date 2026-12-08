@@ -1,6 +1,14 @@
 {
   "releases": [
     {
+      "version": "1.80.0",
+      "date": "2026-12-08",
+      "changes": [
+        "ROM mods list brought up to the ROM build's: ticker (the score ticker's highlights from the pregame, as the native port's Ticker highlights row), and the Sega CD sound choices and song timing mods back",
+        "A mod the ROM build marks not recommended (mod.json recommended: false) says so beside its name"
+      ]
+    },
+    {
       "version": "1.79.0",
       "date": "2026-12-08",
       "changes": [

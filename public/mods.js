@@ -67,7 +67,7 @@
     $('md-list').innerHTML = vis.map((m) => {
       const on = S.picks.has(m.name), via = by.get(m.name), cl = (m.conflicts || []).filter((c) => S.picks.has(c)).concat(D.mods.filter((x) => (x.conflicts || []).includes(m.name) && S.picks.has(x.name)).map((x) => x.name));
       return '<label class="md-mod' + (m.group ? ' sub' : '') + (cl.length && !on ? ' off' : '') + '" title="' + esc(m.about || '') + '"><input type="checkbox" data-mod="' + esc(m.name) + '"' + (on || via ? ' checked' : '') + (via && !on ? ' disabled' : '') + '>' +
-        '<span><b>' + esc(m.title || m.name) + '</b> <span class="muted mono">' + esc(m.name) + '</span>' + costChip(m) +
+        '<span><b>' + esc(m.title || m.name) + '</b> <span class="muted mono">' + esc(m.name) + '</span>' + (m.recommended === false ? ' <span class="why">not recommended</span>' : '') + costChip(m) +
         (via && !on ? ' <span class="why">with ' + esc(via.join(', ')) + '</span>' : '') + (cl.length && !on ? ' <span class="why">not with ' + esc(cl.join(', ')) + '</span>' : '') +
         '<small>' + esc(m.about || '') + '</small></span></label>';
     }).join('');

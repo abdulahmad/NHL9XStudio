@@ -929,6 +929,20 @@
    }
   },
   {
+   "name": "segacd-songs",
+   "title": "Sega CD song timing",
+   "about": "Songs start at once as on the Sega CD: the home goal song right away (the cartridge waits 120 frames) and the second-half faceoff song when the faceoff is set up (the cartridge queues it for the puck drop). The stock code gets 4 bytes shorter; 16 bytes after the first MB. Not recommended (Abdul 2026-12-07: a Sega CD-only difference); kept for completeness, off unless you pick it, and not ticked by the segacd mod.",
+   "recommended": false,
+   "group": "segacd"
+  },
+  {
+   "name": "segacd-sounds",
+   "title": "Sega CD sound choices",
+   "about": "The disc's sound ids: the breakaway \"ding\" is SFXbeep2 (not SFXbeep1) in breakaway, asspuckc and assnearest, and a pass always plays SFXpass (not one of four by the puck's height). No ROM space. Not recommended (Abdul 2026-12-07: the disc's sound choices are inferior to the cartridge's); kept for completeness, off unless you pick it, and not ticked by the segacd mod.",
+   "recommended": false,
+   "group": "segacd"
+  },
+  {
    "name": "setuplines",
    "title": "Setup menu extra lines",
    "about": "A part of other mods, ticked with them: the game setup menu's lines after Line Changes, one for each mod that adds one (msu's CD Music, fight's Fighting, cpu's CPU Opponent), with the menu's scrolling, Shootout's skips and the values. Each line names its values' Strings (On / Off lines use User Records').",
@@ -991,6 +1005,11 @@
     ],
     "lines": 6.3
    }
+  },
+  {
+   "name": "ticker",
+   "title": "Ticker highlights from the pregame",
+   "about": "The other games on the score ticker can already be in their 3rd period when your game starts (the cartridge plays 0 to 2 of their periods before it, this plays 0 to 3), so a close one shows its highlight at the Start Game screen; and when no game is close then, one game is played on to its 3rd within a goal, so the pregame always has a highlight. The native port's Ticker highlights 'from the pregame', step for step. Changes the other games' scores. 4 bytes in the first MB."
   }
  ],
  "presets": [
