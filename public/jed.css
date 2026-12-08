@@ -258,6 +258,17 @@
 i.lg-mini { background: var(--raise-2); }
 .lg-conf { display: grid; grid-template-columns: 1fr 1fr; gap: 8px 14px; }
 .lg-conf > h3 { margin: 6px 0 0; color: var(--amber); }
+.lg-frow { display: grid; grid-template-columns: 190px 1fr; gap: 8px; align-items: center; margin: 4px 0; font-size: 13px; }
+.lg-frow input[type=number] { width: 5em; }
+.lg-frow input, .lg-frow select, .lg-fconf input { background: var(--raise-2); border: 1px solid var(--line); border-radius: 4px; padding: 2px 5px; color: inherit; }
+.lg-fh { margin: 12px 0 4px; color: var(--amber); font-size: 12px; letter-spacing: .05em; text-transform: uppercase; }
+.lg-fconfs { display: grid; grid-template-columns: 1fr 1fr; gap: 8px 14px; align-items: start; }
+.lg-fconf { border: 1px solid var(--line); border-radius: 6px; padding: 6px 8px; }
+.lg-fconfhead { display: flex; gap: 4px; margin-bottom: 4px; } .lg-fconfhead input { flex: 1; font-weight: bold; }
+.lg-fdiv { display: grid; grid-template-columns: 1fr auto auto; gap: 6px; align-items: center; margin: 3px 0; }
+.lg-fadd { font-size: 12px; margin-top: 4px; }
+.lg-fbracket { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; font-size: 12px; }
+.lg-fbracket > div { border: 1px solid var(--line); border-radius: 6px; padding: 6px 8px; }
 .lg-divbox { border: 1px solid var(--line); border-radius: 6px; padding: 6px 8px; }
 .lg-divbox.off { border-color: var(--red); }
 .lg-divbox h3 { margin: 0 0 4px; }
