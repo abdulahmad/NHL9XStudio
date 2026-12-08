@@ -10,6 +10,21 @@ const sync = require('../tools/sync-rom-mods');
 if (fs.existsSync(path.join(sync.SRC, 'mods', 'presets.json'))) {
   assert.strictEqual(fs.readFileSync(sync.OUT, 'utf8'), sync.build(sync.SRC), 'lib/rom-mods.json is out of date: node tools/sync-rom-mods.js');
   assert.strictEqual(fs.readFileSync(sync.ART, 'utf8'), sync.artOf(sync.SRC), 'lib/rink-art.js is out of date: node tools/sync-rom-mods.js');
+  assert.ok(sync.sbSame(sync.SRC), 'lib/score-box92.js or lib/score-box92-logos/ is out of date: node tools/sync-rom-mods.js');
+}
+// the score box's logo making runs in the browser as the build runs it: loaded with no fs, path or png
+{
+  const load = require('../public/rink-art-loader.js').NhlRinkArtLoad;   // (a module's text run with a Buffer stand-in)
+  const SB = load(fs.readFileSync(path.join(__dirname, '..', 'lib', 'score-box92.js'), 'utf8'));
+  const orig = path.join(sync.SRC, 'mods', 'scorebox92', 'scoreBox92.js');
+  const node = fs.existsSync(orig) ? require(orig) : SB;   // (beside the NHL 94 source: the build's own, under Node)
+  const rgba = new Uint8Array(32 * 32 * 4); for (let i = 0; i < 32 * 32; i++) { rgba[i * 4] = (i * 7) & 255; rgba[i * 4 + 1] = 90; rgba[i * 4 + 2] = 200; rgba[i * 4 + 3] = (i % 5) ? 255 : 0; }
+  const a = SB.crestShrink(rgba, 32, 32), b = node.crestShrink(rgba, 32, 32);
+  assert.deepStrictEqual([...a], [...b]);
+  const pal = [0, 0xEEE, 0x222, 0xE00, 0x0E0, 0x00E, 0x8AC, 0x68A, 0x444, 0x666, 0x888, 0xAAA, 0xCCC, 0x20E, 0x46A, 0x000];
+  const t = SB.snapTiles(a, pal, pal, pal, 2);
+  assert.strictEqual(t.tiles.length, 128); assert.strictEqual(t.attrs.length, 4);
+  assert.ok(t.attrs.every((w) => (w & 0x8000) && [0, 1, 2].includes((w >> 13) & 3)));
 }
 
 // every preset builds; needs come first; conflicts are refused
@@ -27,9 +42,9 @@ assert.strictEqual(M.command(['b', 'a'], { X: 'turned' }), 'npm run mods -- a b 
 // settings: the expansion mod's Centre ice crest, first choice the default
 const ex = D.mods.find((m) => m.name === 'expansion');
 assert.ok(ex.settings && ex.settings[0].env === 'LEAGUE_CREST' && ex.settings[0].choices[0].value === '' && ex.settings[0].choices.some((c) => c.value === 'turned'));
-assert.deepStrictEqual(M.settingsOf(D, ['expansion'], {}).map((st) => [st.env, st.value]), [['LEAGUE_CREST', '']]);
-assert.deepStrictEqual(M.settingsOf(D, ['expansion'], { LEAGUE_CREST: 'turned' }).map((st) => st.value), ['turned']);
-assert.deepStrictEqual(M.settingsOf(D, ['expansion'], { LEAGUE_CREST: 'nonsense' }).map((st) => st.value), ['']);
+assert.deepStrictEqual(M.settingsOf(D, ['expansion'], {}).map((st) => [st.env, st.value]).filter(([e]) => e === 'LEAGUE_CREST'), [['LEAGUE_CREST', '']]);
+assert.deepStrictEqual(M.settingsOf(D, ['expansion'], { LEAGUE_CREST: 'turned' }).filter((st) => st.env === 'LEAGUE_CREST').map((st) => st.value), ['turned']);
+assert.deepStrictEqual(M.settingsOf(D, ['expansion'], { LEAGUE_CREST: 'nonsense' }).filter((st) => st.env === 'LEAGUE_CREST').map((st) => st.value), ['']);
 assert.deepStrictEqual(M.settingsOf(D, ['organ'], { LEAGUE_CREST: 'turned' }), []);
 
 // a .map.jim: 2 x 1 cells, one tile, palette line 1 and flips

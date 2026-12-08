@@ -2,6 +2,7 @@
 // sync-rom-mods.js: lib/rom-mods.json from the NHL 94 source's mods (NHL94Genesis next to this checkout, or NHL94G_DIR):
 // each mods/NAME/mod.json's name, title, about and how it goes with the others (needs, conflicts, group, parent, hidden),
 // and mods/presets.json. The ROM mods page (public/mods.html) reads it; test/rom-mods.js says when it is out of date.
+// Also lib/score-box92.js + lib/score-box92-logos/ (mods/scorebox92: the ROM build's score box logos, for its preview).
 // Also lib/rink-art.js: mods/rink-art/rinkArt.js copied whole, the code the ROM build draws the look mods' rinks with
 // (public/rink-art-loader.js runs it in the browser), so the page's pictures are the build's.
 //   node tools/sync-rom-mods.js [--check]
@@ -13,6 +14,12 @@ const SRC = process.env.NHL94G_DIR || path.join(__dirname, '..', '..', 'NHL94Gen
 const OUT = path.join(__dirname, '..', 'lib', 'rom-mods.json');
 const ART = path.join(__dirname, '..', 'lib', 'rink-art.js');
 const artOf = (src) => fs.readFileSync(path.join(src, 'mods', 'rink-art', 'rinkArt.js'), 'utf8');
+// the NHL 92 score box mod's logo making (crestShrink, snapTiles: plain maths) and its 1993-94 logos (16 x 16 PNGs)
+const SB = path.join(__dirname, '..', 'lib', 'score-box92.js');
+const SBLOGOS = path.join(__dirname, '..', 'lib', 'score-box92-logos');
+const sbOf = (src) => fs.readFileSync(path.join(src, 'mods', 'scorebox92', 'scoreBox92.js'), 'utf8');
+const sbLogos = (src) => { const d = path.join(src, 'mods', 'scorebox92', 'logos'); return fs.readdirSync(d).filter((f) => f.endsWith('.png')).sort().map((f) => [f, fs.readFileSync(path.join(d, f))]); };
+const sbSame = (src) => fs.existsSync(SB) && fs.readFileSync(SB, 'utf8') === sbOf(src) && sbLogos(src).every(([f, b]) => fs.existsSync(path.join(SBLOGOS, f)) && fs.readFileSync(path.join(SBLOGOS, f)).equals(b));
 const KEYS = ['title', 'about', 'needs', 'conflicts', 'group', 'parent', 'hidden', 'needsEnv', 'settings'];
 
 function build(src) {
@@ -29,12 +36,15 @@ if (require.main === module) {
   if (!fs.existsSync(path.join(SRC, 'mods'))) { console.error('No NHL94Genesis mods/ at ' + SRC + ' (set NHL94G_DIR)'); process.exit(2); }
   const text = build(SRC);
   if (process.argv.includes('--check')) {
-    const same = fs.existsSync(OUT) && fs.readFileSync(OUT, 'utf8') === text && fs.existsSync(ART) && fs.readFileSync(ART, 'utf8') === artOf(SRC);
-    console.log(same ? 'lib/rom-mods.json and lib/rink-art.js are up to date' : 'lib/rom-mods.json or lib/rink-art.js is out of date: node tools/sync-rom-mods.js');
+    const same = fs.existsSync(OUT) && fs.readFileSync(OUT, 'utf8') === text && fs.existsSync(ART) && fs.readFileSync(ART, 'utf8') === artOf(SRC) && sbSame(SRC);
+    console.log(same ? 'lib/rom-mods.json, lib/rink-art.js and lib/score-box92* are up to date' : 'lib/rom-mods.json, lib/rink-art.js or lib/score-box92* is out of date: node tools/sync-rom-mods.js');
     process.exit(same ? 0 : 1);
   }
   fs.writeFileSync(OUT, text);
   fs.writeFileSync(ART, artOf(SRC));
+  fs.writeFileSync(SB, sbOf(SRC));
+  fs.mkdirSync(SBLOGOS, { recursive: true });
+  for (const [f, b] of sbLogos(SRC)) fs.writeFileSync(path.join(SBLOGOS, f), b);
   console.log('lib/rom-mods.json: ' + JSON.parse(text).mods.length + ' mods, ' + JSON.parse(text).presets.length + ' presets');
 }
-module.exports = { build, artOf, SRC, OUT, ART };
+module.exports = { build, artOf, sbOf, sbLogos, sbSame, SRC, OUT, ART, SB, SBLOGOS };
