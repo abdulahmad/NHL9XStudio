@@ -1,14 +1,13 @@
 /* lib/romleague.wasm + lib/romleague-run.js: the native port's league maker, built as WebAssembly, run in memory.
  * Without a ROM it checks the runner and the maker's own refusal; with roms/nhl94.bin it makes every built-in league
  * and, when the native port's build/romleague is next to this checkout, compares the folder with the port's (the same
- * CSV bytes, the same PNG pixels and palettes). */
+ * bytes), then builds that league into a ROM as the mod builder does and opens it again. */
 const assert = require('assert');
 const fs = require('fs');
 const os = require('os');
 const path = require('path');
 const { execFileSync } = require('child_process');
 const R = require('../lib/romleague-run');
-const NP = require('../lib/photoderive');
 
 const ROOT = path.join(__dirname, '..');
 const wasm = fs.readFileSync(path.join(ROOT, 'lib', 'romleague.wasm'));
@@ -48,11 +47,23 @@ try {
     }
   })('');
   assert.deepStrictEqual(Object.keys(made.cartridge).sort(), Object.keys(native).sort(), 'the same files');
-  for (const [k, b] of Object.entries(native)) {
-    const w = Buffer.from(made.cartridge[k]);
-    if (!k.endsWith('.png')) { assert.ok(w.equals(b), k); continue; }
-    const a = NP.readPng(b), c = NP.readPng(w);
-    assert.ok(a.w === c.w && a.h === c.h && Buffer.from(a.rgba).equals(Buffer.from(c.rgba)), k + ': the same pixels');
-  }
+  for (const [k, b] of Object.entries(native)) assert.ok(Buffer.from(made.cartridge[k]).equals(b), k + ': the same bytes');
+  // a ROM built with a league (the port's romleague: league.bin at $100000, its directory at the end; the league
+  // folder's own files after it, as NHL94Genesis's expansion mod lays them) opens again as that league
+  const set = path.join(dir, 'set'), lg = path.join(dir, 'lg');
+  for (const [k, b] of Object.entries(made.cartridge)) { fs.mkdirSync(path.dirname(path.join(set, k)), { recursive: true }); fs.writeFileSync(path.join(set, k), b); }
+  fs.mkdirSync(lg);
+  execFileSync(path.join(port, 'build', 'romleague'), [rom, set, lg], { cwd: port, stdio: 'pipe' });
+  const texts = Object.keys(made.cartridge).filter((k) => /^(rosters\.ini|[a-z-]+\.csv)$/.test(k)).sort();
+  const zip = Buffer.from(require('../lib/zip-store').zipStore(texts.map((k) => ({ name: k, data: made.cartridge[k] }))));
+  const head = Buffer.alloc(22); head.write('NHL94LEAGUEFILES', 0, 'latin1'); head.writeUInt16BE(1, 16); head.writeUInt32BE(zip.length, 18);
+  let built = Buffer.concat([bytes.subarray(0, 0x100000), fs.readFileSync(path.join(lg, 'league.bin')), Buffer.alloc(4096), head, zip]);
+  built = Buffer.concat([built, Buffer.alloc((0x20000 - built.length % 0x20000) % 0x20000)]);
+  const back = R.run(wasm, { rom: bytes, what: 'other', other: built });
+  assert.strictEqual(back.code, 0, back.out);
+  assert.match(back.out, /of the league's own files/);
+  for (const k of texts) assert.ok(Buffer.from(back.files[k]).equals(Buffer.from(made.cartridge[k])), k + ': back word for word');
+  for (const t of ['ANH', 'BOS', 'ASE']) for (const a of ['logos', 'ice', 'banners']) assert.ok(back.files['art/' + a + '/' + t + '.png'], 'art/' + a + '/' + t + '.png');
+  console.log('romleague-wasm: a ROM built with the cartridge\'s league opens again as it (' + texts.length + ' files word for word)');
   console.log('romleague-wasm: ok (' + Object.keys(native).length + ' files as the native port makes them)');
 } finally { fs.rmSync(dir, { recursive: true, force: true }); }
