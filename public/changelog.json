@@ -1,6 +1,15 @@
 {
   "releases": [
     {
+      "version": "1.76.0",
+      "date": "2026-12-08",
+      "changes": [
+        "League editor: new Cartridge jerseys tab for the PC-style jerseys ROM mod. Pick the mods and the ROM size: it says how many templates fit (base templates in every cartridge's 4 MB, one more per SSF2 bank). Base templates: the best sets first, or pick them yourself. SSF2 templates: filled in automatically, add or drop any. Fallbacks: only the jerseys without a template of their own, worst first, each starting on its closest template, for a plain 4 MB cartridge and with the SSF2 banks, drawn on NHL 95 PC's sprites. Written to pcsprites-templates.csv (bank 0 and 8 to 63) and pcsprites.csv (base_template, ssf2_template)",
+        "How a jersey looks on a template (dE) is the mod's own maths, now in Studio (lib/pcs-fit.js), checked against its Python (test/pcs-fit.js)",
+        "League rules: pcsprites templates and picks may name alternates (BUF alt1), SSF2 banks 8 to 63, one template a bank, ssf2_template must have a bank"
+      ]
+    },
+    {
       "version": "1.75.1",
       "date": "2026-12-08",
       "changes": [
