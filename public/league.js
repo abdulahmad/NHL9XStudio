@@ -339,7 +339,7 @@
       grid('Forward lines', ['LW', 'C', 'RW'], [['Ln1', 'SC1', ['LW', 'C', 'RW'], 'SC1\'s forwards'], ['Ln2', 'SC2', ['LW', 'C', 'RW'], 'SC2\'s forwards'], ['Ln3', 'CHK', ['LW', 'C', 'RW'], 'CHK\'s forwards'],
         ['Ln4', 'F4', ['LW', 'C', 'RW'], 'the F4 row: plays only with 4 lines']]) +
       grid('Defence pairs', ['LD', 'RD'], [['D1', 'SC1', ['LD', 'RD'], 'SC1\'s pair'], ['D2', 'SC2', ['LD', 'RD'], 'SC2\'s pair'], ['D3', 'CHK', ['LD', 'RD'], 'CHK\'s pair']]) +
-      '<p class="muted">With 4 lines (the native port\'s and NHL Classic\'s Lines row, the ROM\'s fourlines mod) the forward lines roll Ln1 to Ln4 and the three pairs rotate under them, a new pair with each new forward line. ' +
+      '<p class="muted">With 4 lines (the native port\'s Lines row, the ROM\'s fourlines mod) the forward lines roll Ln1 to Ln4 and the three pairs rotate under them, a new pair with each new forward line. ' +
       'With 3 lines (the cartridge) Ln1 to Ln3 and D1 to D3 are SC1, SC2 and CHK, each forward line with its own pair. Leave Ln4 empty and the game makes one from the best forwards left.</p>' +
       grid('Every line set (as lines.csv holds them)', RU.SLOTS, LINE_SETS_UI.map((n) => [LABEL[n] || n, n, RU.SLOTS])) +
       '<p class="muted">The goalie (G) and extra attacker (X) of each set; PP and PK are the special teams, edited on their own in the game too.</p>';
