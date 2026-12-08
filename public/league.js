@@ -612,8 +612,8 @@
     return (form !== 'rows' ? '<p class="muted">This file keeps its lines the older way (' + (form === 'old' ? 'SC1 ... PK2, L8' : 'SC1, SC2, CHK') + '): shown here as the game plays them. Your first change writes the whole file as F1-F4, D1-D3, OFF, PP and PK rows.</p>' : '') +
       '<div class="ln95-bar"><label class="lg-field">Jersey <select data-lnjersey>' + jerseys.map((j) => '<option' + (j === LN.jersey ? ' selected' : '') + '>' + esc(j) + '</option>').join('') + '</select></label>' +
       '<span class="muted">' + (LN.state !== 'ready' ? 'Loading NHL 95 PC\'s jersey…' : LN.shirt ? 'NHL 95 PC\'s line editor jersey in the team\'s PC colours' + (look.cols ? '' : ' (no PC colours for this jersey)') : 'A plain jersey: NHL 95 PC\'s own needs its disc in roms/') + '</span></div>' +
-      '<div class="ln95c"><div class="ln95"><div class="ln95-board"><div class="ln95-fwd">' + fwd + '</div><div class="ln95-def">' + def + '</div><div class="ln95-cardwrap"><div class="ln95-card">' + lineCard(a, LN.hover) + '</div></div>' +
-      '<div class="ln95-spec">' + spec + '</div><div class="ln95-side">' + side + '</div></div>' +
+      '<div class="ln95c"><div class="ln95"><div class="ln95-board"><div class="ln95-top"><div class="ln95-fwd">' + fwd + '</div><div class="ln95-def">' + def + '</div><div class="ln95-cardwrap"><div class="ln95-card">' + lineCard(a, LN.hover) + '</div></div></div>' +
+      '<div class="ln95-bot"><div class="ln95-spec">' + spec + '</div><div class="ln95-side">' + side + '</div></div></div>' +
       '<div class="ln95-right"><div class="ln95-card ln95-card2">' + lineCard(a, LN.hover) + '</div><div class="ln95-roster"><div class="ln95-rh">' + target + '</div><div class="ln95-cols"><span class="dot"></span><span class="pp">Pos</span><span class="num">#</span><span class="nm">Name</span><span class="ov" title="Overall, as the player card works it out">Ovr</span></div>' + list + '</div></div></div></div>';
   }
   /** the player card the line editor shows for the player under the pointer */
@@ -912,6 +912,9 @@
   let romMods = [], romData = null;
   fetch('lib/rom-mods.json').then((r) => r.json()).then((d) => { romData = d; romMods = d.mods || []; if (S.sub === 'pcs') renderPane(); }).catch(() => {});
   const pcsCtx = { L: () => S.L, NL, files: () => NL.files(S.L), changed: () => changed(false), romMods: () => romMods, romData: () => romData, romPresets: () => (romData && romData.presets) || [] };
+  // the Lines page needs room: below LN_WIDE pixels for the page, the rules panel folds to its rail (not kept: it comes back on other tabs)
+  let autoFold = () => {};
+  const LN_WIDE = 1300;
   function renderPane() {
     document.querySelectorAll('[data-lgtab]').forEach((b) => b.setAttribute('aria-selected', String(b.dataset.lgtab === S.sub)));
     const box = $('lg-pane');
@@ -921,6 +924,7 @@
     if (S.sub === 'pcs') { window.NhlPcsPicker.render(box, pcsCtx); box.insertAdjacentHTML('afterbegin', paneSaveBar('pcs')); return; }
     if (!a && !leagueWide) { box.innerHTML = '<p class="lg-empty">No team selected.</p>'; return; }
     const head = leagueWide ? '' : '<h2>' + esc(a) + ' <span class="muted">' + esc(NL.field(S.L, a, 'city')) + ' ' + esc(NL.field(S.L, a, 'nickname')) + '</span></h2>';
+    autoFold();
     box.innerHTML = paneSaveBar(S.sub) + head + ({ team: paneTeam, players: (x) => panePeople(x, 'players.csv'), goalies: (x) => panePeople(x, 'goalies.csv'),
       lines: paneLines, jerseys: paneJerseys, photos: panePhotos, ice: paneIce, league: paneLeague, format: paneFormat, divisions: paneDivisions, schedule: paneSchedule, playoffs: panePlayoffs })[S.sub](a);
   }
@@ -1068,8 +1072,9 @@
       { pane: $('lg-right'), side: 'left', prop: '--lg-c3', min: 220, max: 760 }
     ]);
     const folds = (() => { try { return JSON.parse(localStorage.getItem(FOLD)) || {}; } catch (e) { return {}; } })();
+    let autoRight = false, openRight = 380;
     const applyFold = () => {
-      main.classList.toggle('lg-fold-left', !!folds.left); main.classList.toggle('lg-fold-right', !!folds.right);
+      main.classList.toggle('lg-fold-left', !!folds.left); main.classList.toggle('lg-fold-right', !!folds.right || autoRight);
       for (const [side, what, hide, keep] of [['left', 'teams', '«', '»'], ['right', 'rules', '»', '«']]) {
         const b = main.querySelector('.lg-fold[data-fold="' + side + '"]');
         b.textContent = folds[side] ? keep : hide;
@@ -1077,6 +1082,16 @@
         b.setAttribute('aria-label', b.title);
       }
     };
+    autoFold = () => {
+      let want = false;
+      if (S.sub === 'lines' && !folds.right) {
+        const pane = $('lg-pane');
+        if (!autoRight) openRight = $('lg-right').getBoundingClientRect().width;
+        want = pane.clientWidth - (autoRight ? openRight - 28 : 0) < LN_WIDE;   // (the room it has with the rules open)
+      }
+      if (want !== autoRight) { autoRight = want; applyFold(); }
+    };
+    window.addEventListener('resize', () => { const was = autoRight; autoFold(); if (was !== autoRight && S.sub === 'lines') renderPane(); });
     applyFold();
     main.addEventListener('click', (e) => {
       const b = e.target.closest('[data-fold]'); if (!b) return;
