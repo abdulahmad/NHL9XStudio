@@ -1,6 +1,13 @@
 {
   "releases": [
     {
+      "version": "1.73.1",
+      "date": "2026-12-08",
+      "changes": [
+        "New from ROM: a league ROM whose All-Star teams have the All-Star Game centre ice in the crowd's colours opens with it as it is (the port's league maker, rebuilt)"
+      ]
+    },
+    {
       "version": "1.73.0",
       "date": "2026-12-08",
       "changes": [
