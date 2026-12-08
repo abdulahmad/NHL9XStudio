@@ -1,10 +1,18 @@
 {
   "releases": [
     {
+      "version": "1.85.0",
+      "date": "2026-12-08",
+      "changes": [
+        "League editor, Format tab: Tied after regulation is a choice now: a tie (the cartridge's 10:00 overtime) or a shootout (a 5:00 overtime, then a shootout; a loss in either is a point, the standings say W L OT). The 2013-today and Top 16 presets play shootouts."
+      ]
+    },
+    {
       "version": "1.84.0",
       "date": "2026-12-08",
       "changes": [
-        "League editor, Format tab: Tied after regulation is a choice now: a tie (the cartridge's 10:00 overtime) or a shootout (a 5:00 overtime, then a shootout; a loss in either is a point, the standings say W L OT). The 2013-today and Top 16 presets play shootouts. Rules copy synced with NHL94Genesis main"
+        "League editor Lines tab: Forward lines 1-4 (with the extra attacker and goalie), Defence pairs 1-3, No line changes, Power play PP1 PP2, Penalty kill PK1 PK2: each player in one place",
+        "lines.csv keeps them as rows F1-F4, D1-D3, OFF, PP1 PP2 PK1 PK2 (the native port's format); a file in the older names is shown as the game plays it and written in these rows at your first change"
       ]
     },
     {

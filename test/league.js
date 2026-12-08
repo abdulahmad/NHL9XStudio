@@ -321,25 +321,27 @@ if (fs.existsSync(orig)) {
   assert.strictEqual(mine, fs.readFileSync(orig, 'utf8'), 'lib/league-rules.js is NHL94Genesis tools/league/rules.js with one line on top');
 }
 
-// lines.csv: an older file (no OFF row) read as the port reads it; Ln4 (F4) added and taken away; renamed; written out
+// lines.csv: an older file (no OFF row) read as the port reads it; an edit writes today's rows (F1-F4 D1-D3 OFF PP PK)
 {
   const L = NL.open(makeLeague());
   let r = NL.linesOf(L, 'TA');
-  assert.ok(r.old, 'no OFF row: an older file');
-  assert.deepStrictEqual(Object.keys(r.byName), ['OFF', 'SC1', 'SC2'], 'its SC1 SC2 CHK are OFF SC1 SC2');
+  assert.strictEqual(r.form, 'old', 'no OFF row: an older file');
+  assert.deepStrictEqual(Object.keys(r.rows).sort(), ['D1', 'D2', 'F1', 'F2', 'OFF'].sort(), 'its SC1 SC2 CHK are OFF SC1 SC2: F1+D1, F2+D2');
+  const f1 = r.rows.F1, d1 = r.rows.D1;
   NL.setLine(L, 'TA', 'F4', 'LW', '2'); NL.setLine(L, 'TA', 'F4', 'C', '3'); NL.setLine(L, 'TA', 'F4', 'RW', '4');
   r = NL.linesOf(L, 'TA');
-  assert.deepStrictEqual(r.byName.F4.row.slice(5, 8), ['2', '3', '4'], 'Ln4: an F4 row');
-  NL.setLine(L, 'TA', 'CHK', 'LD', '13');
-  assert.strictEqual(NL.linesOf(L, 'TA').byName.CHK.row[1], 'PP1', 'a new set in an older file takes its older name');
-  assert.ok(NL.renameLines(L) && !NL.linesOf(L, 'TA').old, 'renamed: today\'s names');
-  assert.deepStrictEqual(NL.rowsOf(L, 'lines.csv', 'TB').map((x) => x.row[1]), ['OFF', 'SC1', 'SC2']);
-  assert.deepStrictEqual(errors(L), [], 'renamed lines pass the rules');
+  assert.strictEqual(r.form, 'rows', 'an edit: today\'s rows');
+  assert.deepStrictEqual([r.rows.F1, r.rows.D1], [f1, d1], 'the same players');
+  assert.deepStrictEqual(NL.rowsOf(L, 'lines.csv', 'TB').map((x) => x.row[1]), ['F1', 'F2', 'D1', 'D2', 'OFF'], 'every team written in today\'s rows');
+  assert.deepStrictEqual(r.rows.F4, { LW: '2', C: '3', RW: '4' });
+  assert.throws(() => NL.setLine(L, 'TA', 'D1', 'G', '30'), /no G/, 'a pair has no goalie');
+  NL.setLine(L, 'TA', 'F3', 'LW', '2'); NL.setLine(L, 'TA', 'D3', 'LD', '11'); NL.setLine(L, 'TA', 'D3', 'RD', '12');
+  assert.deepStrictEqual(errors(L), [], 'today\'s rows pass the rules');
   for (const c of ['LW', 'C', 'RW']) NL.setLine(L, 'TA', 'F4', c, '');
-  assert.ok(!NL.linesOf(L, 'TA').byName.F4, 'Ln4 emptied: no F4 row');
+  assert.ok(!NL.linesOf(L, 'TA').rows.F4, 'line 4 emptied: no F4 row');
   const L2 = NL.open(Object.assign(makeLeague(), { 'lines.csv': 'team,line,G,LD,RD,LW,C,RW,X\n' }));
   NL.makeLines(L2, 'TB');
-  assert.deepStrictEqual(NL.rowsOf(L2, 'lines.csv', 'TB').map((x) => x.row[1]), NL.LINE_SETS, 'written out: OFF SC1 ... PK2');
+  assert.deepStrictEqual(NL.rowsOf(L2, 'lines.csv', 'TB').map((x) => x.row[1]), NL.LINE_ROWS.filter((n) => n !== 'F4'), 'written out: F1-F3 D1-D3 OFF PP PK');
   assert.deepStrictEqual(errors(L2), [], 'lines written out pass the rules');
 }
 
