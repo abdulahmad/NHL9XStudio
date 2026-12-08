@@ -34,7 +34,8 @@
      5.7
     ],
     "lines": 16.4
-   }
+   },
+   "section": "rink-ice"
   },
   {
    "name": "bench-floor",
@@ -66,7 +67,8 @@
      5.7
     ],
     "lines": 5.2
-   }
+   },
+   "section": "rink-ice"
   },
   {
    "name": "bootinfo",
@@ -101,7 +103,8 @@
      5.7
     ],
     "lines": -5.4
-   }
+   },
+   "section": "rink-players"
   },
   {
    "name": "cpu",
@@ -133,7 +136,8 @@
      5.7
     ],
     "lines": 8
-   }
+   },
+   "section": "computer"
   },
   {
    "name": "droppass",
@@ -144,7 +148,8 @@
    ],
    "conflicts": [
     "nose4webrocketpass"
-   ]
+   ],
+   "section": "moves"
   },
   {
    "name": "expansion",
@@ -213,7 +218,8 @@
      5.7
     ],
     "lines": 1.2
-   }
+   },
+   "section": "rosters"
   },
   {
    "name": "fakeshot",
@@ -221,7 +227,8 @@
    "about": "NHL 95 Genesis's fake shot: let go of A with the puck in the attacking zone and the skater winds up and swings without shooting, then glides on with the puck (the goalie may bite). A again does nothing until the fake is over. Out of the zone, letting go of A passes as before. As 95G's input95.asm (doinput, SetShotMode, doshot); the C port's Fake shot option 1 is the same. No new pictures: the cartridge's own swing.",
    "needs": [
     "moves"
-   ]
+   ],
+   "section": "moves"
   },
   {
    "name": "fight",
@@ -276,7 +283,8 @@
      5.7
     ],
     "lines": -1.3
-   }
+   },
+   "section": "fighting"
   },
   {
    "name": "fourlines",
@@ -308,7 +316,8 @@
      5.7
     ],
     "lines": 2.9
-   }
+   },
+   "section": "lines"
   },
   {
    "name": "ice-white",
@@ -340,7 +349,8 @@
      5.7
     ],
     "lines": 6.6
-   }
+   },
+   "section": "rink-ice"
   },
   {
    "name": "moves",
@@ -378,7 +388,8 @@
      5.7
     ],
     "lines": -0.8
-   }
+   },
+   "section": "sound-music"
   },
   {
    "name": "nose4web",
@@ -428,7 +439,8 @@
      5.7
     ],
     "lines": 7.4
-   }
+   },
+   "section": "nose4web"
   },
   {
    "name": "nose4webaggression",
@@ -460,7 +472,8 @@
      5.7
     ],
     "lines": 4.6
-   }
+   },
+   "section": "n4w-checking"
   },
   {
    "name": "nose4webassist",
@@ -495,7 +508,8 @@
      5.7
     ],
     "lines": 8.6
-   }
+   },
+   "section": "n4w-scoring"
   },
   {
    "name": "nose4webawareness",
@@ -527,7 +541,8 @@
      5.7
     ],
     "lines": 2.1
-   }
+   },
+   "section": "n4w-skating"
   },
   {
    "name": "nose4webbcheck",
@@ -559,7 +574,8 @@
      5.7
     ],
     "lines": 9
-   }
+   },
+   "section": "n4w-checking"
   },
   {
    "name": "nose4webbenchhop",
@@ -591,7 +607,8 @@
      5.7
     ],
     "lines": 0
-   }
+   },
+   "section": "n4w-penalties"
   },
   {
    "name": "nose4webcomeback",
@@ -623,7 +640,8 @@
      5.7
     ],
     "lines": 0
-   }
+   },
+   "section": "n4w-scoring"
   },
   {
    "name": "nose4webfodots",
@@ -631,7 +649,8 @@
    "about": "Every faceoff on one of the nine dots, as in today's NHL: centre ice after a goal, the penalised team's end after a penalty, and otherwise the nearest of the four neutral zone dots or the four end zone dots (the cartridge drops the puck near where play stopped). A league rule: a league folder's format.ini [rules] faceoff_dots = 1 ticks it.",
    "credits": "An option in NOSE4Web by Tickenest (github.com/nhl94dotcom/NOSE4Web); our own code.",
    "recommended": false,
-   "group": "nose4web"
+   "group": "nose4web",
+   "section": "n4w-league"
   },
   {
    "name": "nose4webhybridicing",
@@ -639,7 +658,8 @@
    "about": "Icing is decided as the puck crosses the goal line, by who is nearer the end zone dot: a skater of the team that iced it waves it off, the other team (or a tie) gets it called. The cartridge calls it when the other team touches the puck first. A league rule: a league folder's format.ini [rules] icing = hybrid ticks it.",
    "credits": "An option in NOSE4Web by Tickenest (github.com/nhl94dotcom/NOSE4Web); our own code.",
    "recommended": false,
-   "group": "nose4web"
+   "group": "nose4web",
+   "section": "n4w-league"
   },
   {
    "name": "nose4webinstigator",
@@ -650,7 +670,8 @@
    "needs": [
     "fight"
    ],
-   "group": "nose4web"
+   "group": "nose4web",
+   "section": "fighting"
   },
   {
    "name": "nose4webonetimerassist",
@@ -685,7 +706,8 @@
      5.7
     ],
     "lines": -4.5
-   }
+   },
+   "section": "n4w-scoring"
   },
   {
    "name": "nose4weborgan",
@@ -717,7 +739,8 @@
      5.7
     ],
     "lines": 0
-   }
+   },
+   "section": "n4w-sound"
   },
   {
    "name": "nose4webpenaltyshot",
@@ -749,7 +772,8 @@
      5.7
     ],
     "lines": 0.6
-   }
+   },
+   "section": "n4w-penalties"
   },
   {
    "name": "nose4webpowerplay",
@@ -781,7 +805,8 @@
      5.7
     ],
     "lines": 0
-   }
+   },
+   "section": "n4w-teams"
   },
   {
    "name": "nose4webpstable",
@@ -813,7 +838,8 @@
      5.7
     ],
     "lines": 0
-   }
+   },
+   "section": "n4w-penalties"
   },
   {
    "name": "nose4webregainassist",
@@ -848,7 +874,8 @@
      5.7
     ],
     "lines": 0.9
-   }
+   },
+   "section": "n4w-scoring"
   },
   {
    "name": "nose4webrepeatcheck",
@@ -880,7 +907,8 @@
      5.7
     ],
     "lines": 0.2
-   }
+   },
+   "section": "n4w-checking"
   },
   {
    "name": "nose4webrocketpass",
@@ -912,7 +940,8 @@
      5.7
     ],
     "lines": -3.2
-   }
+   },
+   "section": "n4w-skating"
   },
   {
    "name": "nose4webrunaway",
@@ -944,7 +973,8 @@
      5.7
     ],
     "lines": 4.6
-   }
+   },
+   "section": "n4w-skating"
   },
   {
    "name": "nose4webshorthanded",
@@ -976,7 +1006,8 @@
      5.7
     ],
     "lines": 0.6
-   }
+   },
+   "section": "n4w-penalties"
   },
   {
    "name": "nose4webstickshots",
@@ -1008,7 +1039,8 @@
      5.7
     ],
     "lines": -2.4
-   }
+   },
+   "section": "n4w-scoring"
   },
   {
    "name": "nose4webtouch",
@@ -1048,7 +1080,8 @@
      5.7
     ],
     "lines": 0.6
-   }
+   },
+   "section": "n4w-checking"
   },
   {
    "name": "organ",
@@ -1077,7 +1110,8 @@
      5.7
     ],
     "lines": -5.7
-   }
+   },
+   "section": "sound-music"
   },
   {
    "name": "pcsprites",
@@ -1106,7 +1140,8 @@
      5.7
     ],
     "lines": 25.6
-   }
+   },
+   "section": "rink-players"
   },
   {
    "name": "perf",
@@ -1128,7 +1163,8 @@
     "measured": "2026-12-08",
     "commit": "cf1786a",
     "note": "its overlay cannot be measured with perfprobe: speed not measured"
-   }
+   },
+   "section": "developer"
   },
   {
    "name": "perfprobe",
@@ -1136,7 +1172,8 @@
    "about": "No display. Stores the vertical blank count at the start and end of each game loop and the scanline it ended on, at PALflag+$640, so an emulator script can measure how long every loop took (tools/perfprobe.py). Costs about 1 scanline. Not for play ROMs.",
    "conflicts": [
     "perf"
-   ]
+   ],
+   "section": "developer"
   },
   {
    "name": "rink-art",
@@ -1174,7 +1211,8 @@
      5.7
     ],
     "lines": 5.3
-   }
+   },
+   "section": "rink-ice"
   },
   {
    "name": "rink-solid",
@@ -1206,7 +1244,8 @@
      5.7
     ],
     "lines": 0
-   }
+   },
+   "section": "rink-ice"
   },
   {
    "name": "scorebox92",
@@ -1235,7 +1274,8 @@
      5.7
     ],
     "lines": 7.5
-   }
+   },
+   "section": "scoreboard"
   },
   {
    "name": "season",
@@ -1264,7 +1304,8 @@
      5.7
     ],
     "lines": 3.3
-   }
+   },
+   "section": "rosters"
   },
   {
    "name": "segacd",
@@ -1307,7 +1348,8 @@
      5.7
     ],
     "lines": 12.8
-   }
+   },
+   "section": "segacd"
   },
   {
    "name": "segacd-colours",
@@ -1337,7 +1379,8 @@
      5.7
     ],
     "lines": 0
-   }
+   },
+   "section": "segacd-look"
   },
   {
    "name": "segacd-corners",
@@ -1367,7 +1410,8 @@
      5.7
     ],
     "lines": 0.2
-   }
+   },
+   "section": "segacd-play"
   },
   {
    "name": "segacd-ealogo",
@@ -1397,7 +1441,8 @@
      5.7
     ],
     "lines": 5
-   }
+   },
+   "section": "segacd-look"
   },
   {
    "name": "segacd-fourway-play-fix",
@@ -1427,7 +1472,8 @@
      5.7
     ],
     "lines": 0
-   }
+   },
+   "section": "segacd-fixes"
   },
   {
    "name": "segacd-periodend",
@@ -1457,7 +1503,8 @@
      5.7
     ],
     "lines": 2.4
-   }
+   },
+   "section": "segacd-play"
   },
   {
    "name": "segacd-photos",
@@ -1487,7 +1534,8 @@
      5.7
     ],
     "lines": 0
-   }
+   },
+   "section": "segacd-look"
   },
   {
    "name": "segacd-psbox",
@@ -1517,7 +1565,8 @@
      5.7
     ],
     "lines": -1.8
-   }
+   },
+   "section": "segacd-play"
   },
   {
    "name": "segacd-rosters",
@@ -1550,7 +1599,8 @@
      5.7
     ],
     "lines": 6.9
-   }
+   },
+   "section": "segacd-look"
   },
   {
    "name": "segacd-screens",
@@ -1580,7 +1630,8 @@
      5.7
     ],
     "lines": 3.9
-   }
+   },
+   "section": "segacd-look"
   },
   {
    "name": "segacd-script",
@@ -1613,7 +1664,8 @@
      5.7
     ],
     "lines": 2.6
-   }
+   },
+   "section": "segacd-look"
   },
   {
    "name": "segacd-settings-fix",
@@ -1643,7 +1695,8 @@
      5.7
     ],
     "lines": 0
-   }
+   },
+   "section": "segacd-fixes"
   },
   {
    "name": "segacd-skating",
@@ -1673,21 +1726,24 @@
      5.7
     ],
     "lines": 4.3
-   }
+   },
+   "section": "segacd-play"
   },
   {
    "name": "segacd-songs",
    "title": "Sega CD song timing",
    "about": "Songs start at once as on the Sega CD: the home goal song right away (the cartridge waits 120 frames) and the second-half faceoff song when the faceoff is set up (the cartridge queues it for the puck drop). The stock code gets 4 bytes shorter; 16 bytes after the first MB. Not recommended (Abdul 2026-12-07: a Sega CD-only difference); kept for completeness, off unless you pick it, and not ticked by the segacd mod.",
    "recommended": false,
-   "group": "segacd"
+   "group": "segacd",
+   "section": "segacd-sound"
   },
   {
    "name": "segacd-sounds",
    "title": "Sega CD sound choices",
    "about": "The disc's sound ids: the breakaway \"ding\" is SFXbeep2 (not SFXbeep1) in breakaway, asspuckc and assnearest, and a pass always plays SFXpass (not one of four by the puck's height). No ROM space. Not recommended (Abdul 2026-12-07: the disc's sound choices are inferior to the cartridge's); kept for completeness, off unless you pick it, and not ticked by the segacd mod.",
    "recommended": false,
-   "group": "segacd"
+   "group": "segacd",
+   "section": "segacd-sound"
   },
   {
    "name": "setuplines",
@@ -1702,7 +1758,8 @@
    "needs": [
     "moves",
     "pcsprites"
-   ]
+   ],
+   "section": "moves"
   },
   {
    "name": "speed",
@@ -1731,7 +1788,8 @@
      5.7
     ],
     "lines": -15.9
-   }
+   },
+   "section": "developer"
   },
   {
    "name": "teamblock",
@@ -1760,12 +1818,14 @@
      5.7
     ],
     "lines": 6.3
-   }
+   },
+   "section": "developer"
   },
   {
    "name": "ticker",
    "title": "Ticker highlights from the pregame",
-   "about": "The other games on the score ticker can already be in their 3rd period when your game starts (the cartridge plays 0 to 2 of their periods before it, this plays 0 to 3), so a close one shows its highlight at the Start Game screen; and when no game is close then, one game is played on to its 3rd within a goal, so the pregame always has a highlight. The native port's Ticker highlights 'from the pregame', step for step. Changes the other games' scores. 4 bytes in the first MB."
+   "about": "The other games on the score ticker can already be in their 3rd period when your game starts (the cartridge plays 0 to 2 of their periods before it, this plays 0 to 3), so a close one shows its highlight at the Start Game screen; and when no game is close then, one game is played on to its 3rd within a goal, so the pregame always has a highlight. The native port's Ticker highlights 'from the pregame', step for step. Changes the other games' scores. 4 bytes in the first MB.",
+   "section": "scoreboard"
   }
  ],
  "presets": [
@@ -1797,6 +1857,165 @@
    "mods": [
     "segacd"
    ]
+  }
+ ],
+ "sections": [
+  {
+   "id": "rosters",
+   "title": "Rosters and season"
+  },
+  {
+   "id": "gameplay",
+   "title": "Gameplay"
+  },
+  {
+   "id": "moves",
+   "title": "Moves",
+   "parent": "gameplay"
+  },
+  {
+   "id": "lines",
+   "title": "Lines and controls",
+   "parent": "gameplay"
+  },
+  {
+   "id": "fighting",
+   "title": "Fighting",
+   "parent": "gameplay"
+  },
+  {
+   "id": "computer",
+   "title": "Computer",
+   "parent": "gameplay"
+  },
+  {
+   "id": "fixes",
+   "title": "Fixes"
+  },
+  {
+   "id": "cartbugs",
+   "title": "Cartridge bugs",
+   "parent": "fixes"
+  },
+  {
+   "id": "nose4web",
+   "title": "NOSE4Web",
+   "parent": "fixes"
+  },
+  {
+   "id": "n4w-scoring",
+   "title": "Scoring and assists",
+   "parent": "nose4web"
+  },
+  {
+   "id": "n4w-checking",
+   "title": "Checking",
+   "parent": "nose4web"
+  },
+  {
+   "id": "n4w-penalties",
+   "title": "Penalties",
+   "parent": "nose4web"
+  },
+  {
+   "id": "n4w-skating",
+   "title": "Skating and passing",
+   "parent": "nose4web"
+  },
+  {
+   "id": "n4w-teams",
+   "title": "Team ratings",
+   "parent": "nose4web"
+  },
+  {
+   "id": "n4w-sound",
+   "title": "Sound",
+   "parent": "nose4web"
+  },
+  {
+   "id": "n4w-league",
+   "title": "League rules",
+   "parent": "nose4web"
+  },
+  {
+   "id": "rink",
+   "title": "Rink and players"
+  },
+  {
+   "id": "rink-ice",
+   "title": "Ice and markings",
+   "parent": "rink"
+  },
+  {
+   "id": "rink-players",
+   "title": "Players",
+   "parent": "rink"
+  },
+  {
+   "id": "rink-screen",
+   "title": "Screen",
+   "parent": "rink"
+  },
+  {
+   "id": "scoreboard",
+   "title": "Scoreboard and presentation"
+  },
+  {
+   "id": "sound",
+   "title": "Sound"
+  },
+  {
+   "id": "sound-music",
+   "title": "Music and organ",
+   "parent": "sound"
+  },
+  {
+   "id": "sound-effects",
+   "title": "Effects",
+   "parent": "sound"
+  },
+  {
+   "id": "sound-crowd",
+   "title": "Crowd",
+   "parent": "sound"
+  },
+  {
+   "id": "sound-voice",
+   "title": "Voice",
+   "parent": "sound"
+  },
+  {
+   "id": "segacd",
+   "title": "Sega CD"
+  },
+  {
+   "id": "segacd-play",
+   "title": "Play changes",
+   "parent": "segacd"
+  },
+  {
+   "id": "segacd-look",
+   "title": "Look",
+   "parent": "segacd"
+  },
+  {
+   "id": "segacd-sound",
+   "title": "Sounds and songs",
+   "parent": "segacd"
+  },
+  {
+   "id": "segacd-movie",
+   "title": "Movie",
+   "parent": "segacd"
+  },
+  {
+   "id": "segacd-fixes",
+   "title": "Fixes",
+   "parent": "segacd"
+  },
+  {
+   "id": "developer",
+   "title": "Developer"
   }
  ]
 }

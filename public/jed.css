@@ -578,3 +578,4 @@ details.pcs-sec > summary h3 { display: inline; }
   .ln95 { flex-direction: column; } .ln95-board { align-self: flex-start; }
   .ln95-right { position: static; width: auto; flex-direction: row; align-items: flex-start; } .ln95-right > * { flex: 1 1 0; min-width: 0; }
 }
+.pcs-group .pcs-group { margin: 4px 6px; }
