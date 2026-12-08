@@ -1,6 +1,18 @@
 {
   "releases": [
     {
+      "version": "1.87.0",
+      "date": "2026-12-08",
+      "changes": [
+        "League jerseys: a Palette of the colours each jersey is painted with (pick one, then click parts or the sprite to paint them; change it and every part using it changes, as NHL 95 PC's palette does). + adds a colour; right-click on the sprite picks its colour",
+        "League jerseys: Shading: Flat (each part one colour), 95 PC (medium 87%, dark 70% of the colour: measured on NHL 95 PC's own jerseys) or Genesis steps (whole cartridge steps), with Depth. A white stays white and a dark colour stays dark: only the shadows go darker",
+        "League jerseys: Save button (Ctrl+S) for the league; View: PC, PC on cartridge (the PC sprite in Genesis colours), Genesis or All; Genesis follows PC (optional); the jersey fixes import / export only for roster sets opened there",
+        "League editor and League jerseys: drag a pane's edge to make it wider or narrower (double-click: back to its width); the Jerseys list folds away",
+        "League editor: Cartridge jerseys is now Mods (ROM): the league's own ROM set-up (mods and size, kept in rosters.ini), the mods in folding groups with their Recommended marks, every section folds; picking base templates no longer opens the mods list",
+        "Build ROM: the mods in the same folding groups, with how many are on in each"
+      ]
+    },
+    {
       "version": "1.86.2",
       "date": "2026-12-08",
       "changes": [

@@ -112,3 +112,30 @@ assert.strictEqual(R.setName('Current', '2026-27'), '2026-27 Current');
   assert.deepStrictEqual(es4.filter((e) => e.team === 'AAA' && e.label.startsWith('Away')).map((e) => e.label).sort(), ['Away (1992-93 Cartridge to 1993-94)', 'Away (1992-93 Sega CD)']);
 }
 console.log('roster-jerseys: PC <-> Genesis, seasons, entries ok');
+
+// the palette and shading (League jerseys' Palette and Shading)
+{
+  const pc = set.jerseys[0].pc.map((c) => c.slice());
+  // a jersey styled flat, 95 PC or Genesis steps reads back as that style, each zone its colour
+  for (const style of [{ mode: 'flat', depth: 1 }, { mode: 'pc', depth: 1 }, { mode: 'gen', depth: 1 }]) {
+    const info = R.shading(pc), p = pc.map((c) => c.slice());
+    R.restyle(p, info, style);
+    const back = R.shading(p);
+    assert.strictEqual(back.hand, false, style.mode);
+    assert.strictEqual(back.style.mode, style.mode, style.mode + ' reads back');
+  }
+  // whites stay white, darks stay dark: the part's colour is its lightest shade, in every style
+  for (const mode of ['pc', 'gen']) {
+    assert.deepStrictEqual(R.shadeAs([255, 255, 255], 1, { mode }), [255, 255, 255]);
+    assert.deepStrictEqual(R.shadeAs([0, 0, 0], 1, { mode }), [0, 0, 0], mode + ': black stays black');
+    assert.deepStrictEqual(R.shadeAs([0, 0, 0], 0.7, { mode }), [0, 0, 0]);
+  }
+  assert.deepStrictEqual(R.shadeAs([255, 255, 255], 0.7, { mode: 'gen' }), [182, 182, 182], 'two Genesis steps');
+  assert.deepStrictEqual(R.shadeAs([255, 255, 255], 0.87, { mode: 'gen' }), [219, 219, 219], 'one Genesis step');
+  // recolouring a palette entry changes every zone painted with it
+  const info = R.shading(pc), pal = R.palette(pc, info), top = pal[0];
+  R.recolour(pc, info, top, [0, 255, 0], { mode: 'flat' });
+  for (const id of top.zones) for (const [v] of R.ZONES.find((z) => z.id === id).members) assert.strictEqual(R.hex6(pc[v - R.FIRST]), '00FF00');
+  assert.ok(R.palette(pc).some((p) => p.hex === '00FF00' && p.zones.length === top.zones.length));
+}
+console.log('roster-jerseys: palette and shading ok');
