@@ -1,12 +1,21 @@
 {
   "releases": [
     {
-      "version": "1.78.0",
+      "version": "1.79.0",
       "date": "2026-12-08",
       "changes": [
         "League editor Lines tab: Forward lines Ln1 to Ln4 and Defence pairs D1 to D3 edited on their own (Ln4 is lines.csv's F4 row, played with 4 lines: the native port's and NHL Classic's Lines row, the ROM's fourlines mod), then every line set with readable names (Line changes off, SC1 scoring ... PK2 penalty kill)",
         "lines.csv's names as the native port reads them: OFF is the line with line changes off; an older file (no OFF row, SC1 ... PK2 L8) is shown under today's names, with a button to rename its rows. Write lines out writes OFF SC1 ... PK2 and a fourth line",
-        "League rules copy and ROM mods list brought up to the ROM build's (format.ini, fourlines, bootinfo)"
+        "ROM mods list brought up to the ROM build's (fourlines, bootinfo)"
+      ]
+    },
+    {
+      "version": "1.78.0",
+      "date": "2026-12-08",
+      "changes": [
+        "League editor: a Format tab writes the league's format.ini: games a season, overtime, conferences and their divisions (names, standings order), and the playoffs (16 teams, places a division, seeding by conference, division or league, division winners first, fixed or reseeded bracket, best of 1, 3, 5 or 7 a round). Start from the NHL's own formats (1981-93, 1993-98, 1998-2013, 2013 on) or a top-16 league",
+        "Divisions follow the format: any number of divisions (up to 3 a conference), each team picked into one; the schedule maker aims for the format's games a team",
+        "Rules: format.ini is checked (limits, division places against the conferences, what each seeding needs); a team with no games in schedule.csv is an error only for a season build"
       ]
     },
     {

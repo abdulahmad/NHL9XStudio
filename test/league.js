@@ -100,13 +100,45 @@ assert.deepStrictEqual(NL.teams(again).map((t) => t.abbr), NL.teams(L).map((t) =
 assert.strictEqual(NL.playoffTeams(again), 18);
 
 
+// a league's format: 1993-94 (26 teams, Northeast/Atlantic/Central/Pacific of 7, 7, 6, 6, 84 games, reseeded conference playoffs)
+{
+  const f = makeLeague(), T = NL.open(f);
+  for (let i = 0; i < 8; i++) NL.addTeam(T, { abbr: 'X' + String.fromCharCode(65 + i), from: 'TB', where: 'cup' });
+  assert.strictEqual(NL.playoffTeams(T), 26);
+  const F = NL.presetFormat('nhl-1993');
+  NL.setFormat(T, F);
+  assert.deepStrictEqual(NL.divisionNames(T), ['Northeast', 'Atlantic', 'Central', 'Pacific']);
+  const ts = NL.seasonTeams(T).map((t) => t.abbr);
+  ts.forEach((a, i) => NL.setDivision(T, a, i < 7 ? 'Northeast' : i < 14 ? 'Atlantic' : i < 20 ? 'Central' : 'Pacific'));
+  assert.strictEqual(NL.conferenceOf(T, 'Central'), 'Western');
+  const got = NL.format(T);
+  assert.deepStrictEqual(got.conferences.map((c) => c.divisions.map((d) => d.teams.length)), [[7, 7], [6, 6]]);
+  assert.strictEqual(got.playoffs.bracket, 'reseed');
+  assert.strictEqual(got.games, 84);
+  NL.makeSchedule(T, { start: '1993-10-05', days: 192, games: 84 });
+  const st = NL.scheduleStats(T);
+  const counts = [...st.per.values()].map((c) => c.home + c.away);
+  assert.ok(counts.every((c) => c === 84), 'every team plays 84: ' + counts.join(' '));
+  assert.deepStrictEqual(errors(T, { cartridge: true, season: true }).filter((t) => !/All-Star|art\/|photos|logos/.test(t)), []);
+  // a division renamed in the format renames it in divisions.csv; one removed empties its teams' rows
+  const G = NL.format(T);
+  G.conferences[0].divisions[0].name = 'Adams';
+  NL.setFormat(T, G, { renamed: { Northeast: 'Adams' } });
+  assert.strictEqual(NL.division(T, ts[0]), 'Adams');
+  assert.match(NL.files(T)['format.ini'], /Eastern = Adams, Atlantic/);
+  // the rules: a division of 9, seeding division with 2 divisions a conference but spots 1
+  const H = NL.format(T); H.playoffs.seeding = 'division';
+  NL.setFormat(T, H);
+  assert.ok(errors(T, { cartridge: true, season: true }).some((t) => /division_spots 1/.test(t)), 'seeding division needs 3 or 4 spots');
+}
+
 // divisions and a season: a 32-team league in 4 divisions of 8, 84 games each, home and away even, the cartridge's rules
 {
   const f = makeLeague(), T = NL.open(f);
   for (let i = 0; i < 14; i++) NL.addTeam(T, { abbr: 'X' + String.fromCharCode(65 + i), from: 'TB', where: 'cup' });
   assert.strictEqual(NL.playoffTeams(T), 32);
   NL.divisionsFromConferences(T);
-  const per = NL.DIVISIONS.map((d) => NL.seasonTeams(T).filter((t) => NL.division(T, t.abbr) === d).length);
+  const per = NL.divisionNames(T).map((d) => NL.seasonTeams(T).filter((t) => NL.division(T, t.abbr) === d).length);
   assert.deepStrictEqual(per, [8, 8, 8, 8]);
   assert.match(NL.files(T)['divisions.csv'], /^team,division,conference\n/);
   const r = NL.makeSchedule(T, { start: '2030-10-07', days: 185 });
