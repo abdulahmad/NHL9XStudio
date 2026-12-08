@@ -10,7 +10,7 @@ const { makeLeague } = require('./league-sample');
 const errors = (f) => checkLeague(f, { cartridge: true }).filter((r) => r.level === 'error');
 const base = makeLeague();
 base['pictures.csv'] = 'team,number,picture\nTA,2,NoPicSkater1\n';
-base['schedule.csv'] = 'date,away,home\n2026-10-07,TA,TB\n2026-10-08,TB,TA\n';
+base['schedule.csv'] = 'date,away,home\n2026-10-07,TA,TB\n2026-10-08,TB,TA\n' + [9, 10].map((d) => Array.from({ length: 8 }, (_, k) => { const x = 'T' + String.fromCharCode(67 + 2 * k), y = 'T' + String.fromCharCode(68 + 2 * k); return '2026-10-' + String(d).padStart(2, '0') + ',' + (d === 9 ? x + ',' + y : y + ',' + x) + '\n'; }).join('')).join('');   // (every playoff team plays)
 base['pcsprites-templates.csv'] = 'template,bank,jerseys\nTA away,0,TA away\nTB home,8,TB home\n';
 base['pcsprites.csv'] = 'team,jersey,base_template,ssf2_template\nTC,home,TA away,TB home\n';
 assert.deepStrictEqual(errors(base), [], 'the sample league keeps every rule');

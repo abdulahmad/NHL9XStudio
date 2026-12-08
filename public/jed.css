@@ -234,6 +234,9 @@
 .lg-table input[type="number"]::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
 .lg-table input[data-cell="name"] { width: 11em; }
 .lg-lines select { max-width: 9.5em; }
+.lg-lines th { white-space: nowrap; }
+.lg-sub { margin: 10px 0 4px; font-size: 13px; color: var(--muted); font-weight: 600; }
+.lg-warn { background: #4a2a00; color: #ffd27a; border: 1px solid #a66b00; padding: 6px 8px; border-radius: 6px; font-size: 13px; }
 .lg-rowbtns { white-space: nowrap; }
 .lg-rowbtns .ghost-btn { padding: 0 6px; font-size: 12px; }
 .lg-pal { display: flex; align-items: center; gap: 8px; margin: 3px 0; font-size: 12px; }

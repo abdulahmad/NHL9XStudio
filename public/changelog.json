@@ -1,6 +1,15 @@
 {
   "releases": [
     {
+      "version": "1.78.0",
+      "date": "2026-12-08",
+      "changes": [
+        "League editor Lines tab: Forward lines Ln1 to Ln4 and Defence pairs D1 to D3 edited on their own (Ln4 is lines.csv's F4 row, played with 4 lines: the native port's and NHL Classic's Lines row, the ROM's fourlines mod), then every line set with readable names (Line changes off, SC1 scoring ... PK2 penalty kill)",
+        "lines.csv's names as the native port reads them: OFF is the line with line changes off; an older file (no OFF row, SC1 ... PK2 L8) is shown under today's names, with a button to rename its rows. Write lines out writes OFF SC1 ... PK2 and a fourth line",
+        "League rules copy and ROM mods list brought up to the ROM build's (format.ini, fourlines, bootinfo)"
+      ]
+    },
+    {
       "version": "1.77.0",
       "date": "2026-12-08",
       "changes": [

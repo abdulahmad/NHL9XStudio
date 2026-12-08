@@ -272,6 +272,28 @@ if (fs.existsSync(orig)) {
   assert.strictEqual(mine, fs.readFileSync(orig, 'utf8'), 'lib/league-rules.js is NHL94Genesis tools/league/rules.js with one line on top');
 }
 
+// lines.csv: an older file (no OFF row) read as the port reads it; Ln4 (F4) added and taken away; renamed; written out
+{
+  const L = NL.open(makeLeague());
+  let r = NL.linesOf(L, 'TA');
+  assert.ok(r.old, 'no OFF row: an older file');
+  assert.deepStrictEqual(Object.keys(r.byName), ['OFF', 'SC1', 'SC2'], 'its SC1 SC2 CHK are OFF SC1 SC2');
+  NL.setLine(L, 'TA', 'F4', 'LW', '2'); NL.setLine(L, 'TA', 'F4', 'C', '3'); NL.setLine(L, 'TA', 'F4', 'RW', '4');
+  r = NL.linesOf(L, 'TA');
+  assert.deepStrictEqual(r.byName.F4.row.slice(5, 8), ['2', '3', '4'], 'Ln4: an F4 row');
+  NL.setLine(L, 'TA', 'CHK', 'LD', '13');
+  assert.strictEqual(NL.linesOf(L, 'TA').byName.CHK.row[1], 'PP1', 'a new set in an older file takes its older name');
+  assert.ok(NL.renameLines(L) && !NL.linesOf(L, 'TA').old, 'renamed: today\'s names');
+  assert.deepStrictEqual(NL.rowsOf(L, 'lines.csv', 'TB').map((x) => x.row[1]), ['OFF', 'SC1', 'SC2']);
+  assert.deepStrictEqual(errors(L), [], 'renamed lines pass the rules');
+  for (const c of ['LW', 'C', 'RW']) NL.setLine(L, 'TA', 'F4', c, '');
+  assert.ok(!NL.linesOf(L, 'TA').byName.F4, 'Ln4 emptied: no F4 row');
+  const L2 = NL.open(Object.assign(makeLeague(), { 'lines.csv': 'team,line,G,LD,RD,LW,C,RW,X\n' }));
+  NL.makeLines(L2, 'TB');
+  assert.deepStrictEqual(NL.rowsOf(L2, 'lines.csv', 'TB').map((x) => x.row[1]), NL.LINE_SETS, 'written out: OFF SC1 ... PK2');
+  assert.deepStrictEqual(errors(L2), [], 'lines written out pass the rules');
+}
+
 // the generator's sources: a ROM's game from its header
 const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'lg-'));
 const rom = (title, size) => { const b = Buffer.alloc(size); b.write(title, 0x120, 'latin1'); const f = path.join(dir, title.replace(/\W/g, '') + size); fs.writeFileSync(f, b); return f; };

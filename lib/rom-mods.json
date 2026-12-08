@@ -21,9 +21,23 @@
    ]
   },
   {
+   "name": "bootinfo",
+   "title": "Boot screen (any modded ROM)",
+   "about": "Built into every ROM with at least one mod (not the stock ROM): after the cartridge check (pcsprites' SSF2 screen, when that mod is in), a page with the league, its team count, the build date and the mods built in, then the notice that the ROM is made freely available in the NHL94.com community and that anyone who paid for it was scammed. Start skips each page. Reads output/obj/modinfo.inc (tools/build.js).",
+   "hidden": true
+  },
+  {
    "name": "colourcards",
    "title": "Colour player photos",
    "about": "The cartridge's 144 grey player photos in colour (15 colours each), on the game setup screen, the matchups and the player cards. Made at build from the faces in EA-NHL-Tools' NHL94-colored-faces (COLORED_FACES_DIR, or that folder beside this repo). A player with no photo keeps the grey generic picture. About 170 KB, laid after every other mod."
+  },
+  {
+   "name": "cpu",
+   "title": "Smarter CPU opponent",
+   "about": "A CPU Opponent line on the game setup menu: Original (the cartridge's computer) or Human-like. Human-like thinks at a human's pace (2 to 4 frames), steers every 3 frames, takes the good shots at once (the open side, a goalie down or moving across), never jumps a face off and aims it back to a defenceman, pulls its goalie 1 down late, leans its defence toward the side you shoot from most, and plays its puck carrier and goalie by the pad player's rule values. Skating, shots, hits, saves and ratings stay the cartridge's; a team with a pad on it keeps the cartridge's computer for its team-mates. The faster thinking only runs in frames with time to spare, and Original costs nothing measurable; mods/cpu/docs/cpu.md has the measurements and the bench.",
+   "needs": [
+    "setuplines"
+   ]
   },
   {
    "name": "expansion",
@@ -79,6 +93,14 @@
    ]
   },
   {
+   "name": "fourlines",
+   "title": "Four lines (NHL 95 PC)",
+   "about": "NHL 95 PC's lines, on a Lines line of the game setup menu (3 lines, the cartridge's, or 4 lines): with Line Changes On or Auto a team has four forward lines and three defence pairs, and each forward line change brings the next pair on, so the pairs turn over on their own. The line change box offers the three forward lines not just on (Ln1-Ln4) and names the pair that comes next (D1-D3); the computer changes lines by NHL 95 PC's coach tables. The fourth line is the league's F4 row (lines.csv, with expansion), else the three best forwards left off lines 1-3. The line editor shows the forward lines, the pairs, the power play and the penalty kill units apart. The same as the native port's Lines row.",
+   "needs": [
+    "setuplines"
+   ]
+  },
+  {
    "name": "ice-white",
    "title": "White ice",
    "about": "The ice near white instead of the cartridge's pale blue, with white glimmer streaks and starbursts. The Genesis has one step between its pale ice blue and pure white, so the ice takes that step and the sparkles stay visible as white on it. Two palette words of the rink picture: no ROM space, no extra VRAM, and the same in every rink mod.",
@@ -102,7 +124,18 @@
   {
    "name": "perf",
    "title": "Performance overlay",
-   "about": "Three lines of frame stats on the window plane at the top of the screen during play (CPU scanline percent, scanlines per loop and the period's maximum, FPS, sprite words, queued DMA, lag, stack depth). The overlay itself costs about 45 scanlines a frame. docs/perf.md in the mod has the fields."
+   "about": "Three lines of frame stats on the window plane at the top of the screen during play (CPU scanline percent, scanlines per loop and the period's maximum, FPS, sprite words, queued DMA, lag, stack depth). The overlay itself costs about 45 scanlines a frame. docs/perf.md in the mod has the fields.",
+   "conflicts": [
+    "perfprobe"
+   ]
+  },
+  {
+   "name": "perfprobe",
+   "title": "Frame timing probe (for tools)",
+   "about": "No display. Stores the vertical blank count at the start and end of each game loop and the scanline it ended on, at PALflag+$640, so an emulator script can measure how long every loop took (tools/perfprobe.py). Costs about 1 scanline. Not for play ROMs.",
+   "conflicts": [
+    "perf"
+   ]
   },
   {
    "name": "rink-art",
@@ -134,7 +167,7 @@
   {
    "name": "season",
    "title": "Season mode",
-   "about": "NHL 95's season mode in NHL 94: New Season and Continue Season, a saved campaign in battery RAM, schedule, standings, stats, playoffs, awards, trades, create and sign players, in the 94 look. Needs an NHL 95 Genesis ROM for its art: in the repo folder under any file name (or NHL95_ROM, or ../NHL95Genesis/lst/nhl95.bin). LEAGUE=32 makes the port's 32-team league build."
+   "about": "NHL 95's season mode in NHL 94: New Season and Continue Season, a saved campaign in battery RAM, schedule, standings, stats, playoffs, awards, trades, create and sign players, in the 94 look. Needs an NHL 95 Genesis ROM for its art: in the repo folder under any file name (or NHL95_ROM, or ../NHL95Genesis/lst/nhl95.bin). LEAGUE=32 makes the league build (up to 32 teams; the league's format.ini sets its conferences, divisions, games and playoffs)."
   },
   {
    "name": "segacd",
@@ -236,8 +269,13 @@
   {
    "name": "setuplines",
    "title": "Setup menu extra lines",
-   "about": "A part of other mods, ticked with them: the game setup menu's lines after Line Changes, one for each mod that adds one (msu's CD Music, fight's Fighting), with the menu's scrolling, Shootout's skips and the values. Each line is On / Off (User Records' Strings).",
+   "about": "A part of other mods, ticked with them: the game setup menu's lines after Line Changes, one for each mod that adds one (msu's CD Music, fight's Fighting, cpu's CPU Opponent), with the menu's scrolling, Shootout's skips and the values. Each line names its values' Strings (On / Off lines use User Records').",
    "hidden": true
+  },
+  {
+   "name": "speed",
+   "title": "Speed-ups (same game, fewer slowdowns)",
+   "about": "Faster versions of the game's busiest routines (addframe2's sprite loop, updateplayers, updatereplay, the collision checks), so fewer frames run long on real hardware. Each one gives the same result as the original, register for register and byte for byte (tools/speedrig replays real calls recorded in Genesis Plus GX through the fast copy). The hooks are put in by speedHooks.js after the other mods: a routine another mod changed keeps that mod's code (updateplayers' fast copy is written from it), and the build says which."
   },
   {
    "name": "teamblock",
