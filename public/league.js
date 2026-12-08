@@ -29,8 +29,19 @@
     S.team = all.length ? all[0].abbr : null;
     for (const id of ['lg-save', 'lg-zipout', 'lg-add', 'lg-add-as', 'lg-remove', 'lg-up', 'lg-down', 'lg-cup']) $(id).disabled = false;
     status((label || NL.name(L)) + ': ' + all.length + ' teams, ' + NL.playoffTeams(L) + ' play for the cup');
-    changed(true); S.dirty = false; renderPane();
+    changed(true); S.dirty = false; renderPane(); quality();
     if (window.JedRosterSets && window.JedRosterSets.openLeague) window.JedRosterSets.openLeague(NL.files(L), NL.name(L), S.team, true);
+  }
+  /** Where the open league's art came from: full-colour art (art/logos/rgba, art/ice/rgba, art/photos/full) only comes
+   *  from the original files (the NHL 94 source's art, the native port's roster sets); a league made from a ROM has
+   *  only what a cartridge holds (docs/ROSTERS.md of the native port: full-colour art is never in a ROM). */
+  function quality() {
+    const el = $('lg-quality'); if (!el) return;
+    const full = S.L && [...S.L.raw.keys()].some((k) => /(^|\/)art\/(logos\/rgba|ice\/rgba|photos\/full)\//i.test(k));
+    el.dataset.q = !S.L ? 'none' : full ? 'full' : 'cart';
+    el.querySelector('.lg-q-now').textContent = !S.L ? ''
+      : full ? 'This league has full-colour art from the original files: the best for the native port and the ROM.'
+        : 'This league has cartridge art only (made from a ROM, or its full-colour art is missing): it edits and builds a ROM, but the native port can only show it as the cartridge does.';
   }
   async function readList(list) {
     const files = {};
@@ -167,7 +178,7 @@
   function outFiles() { pullJerseys(); return NL.files(S.L); }
   async function saveDir() {
     await remakeStaleIce();
-    if (!window.showDirectoryPicker) throw new Error('This browser cannot write a folder: use Download .zip');
+    if (!window.showDirectoryPicker) throw new Error('This browser cannot write a folder: use Download league (.zip)');
     if (!S.dir) S.dir = await window.showDirectoryPicker({ mode: 'readwrite' });
     const files = outFiles();
     for (const [p, v] of Object.entries(files)) {

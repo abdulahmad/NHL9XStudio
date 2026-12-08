@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>ROM mods — NHL9X Studio</title>
+  <title>Build an NHL 94 ROM — NHL9X Studio</title>
   <link rel="stylesheet" href="viewer.css">
   <link rel="stylesheet" href="jed.css">
   <link rel="stylesheet" href="mods.css">
@@ -14,7 +14,7 @@
       <h1 class="product-name studio-title">
         <a class="studio-back" href="index.html" title="Back to NHL9X Studio">← NHL9X Studio</a>
         <span class="studio-title-sep" aria-hidden="true">|</span>
-        NHL 94 ROM mods
+        Build an NHL 94 ROM
       </h1>
       <p id="md-status" class="jed-status">Pick a preset or tick mods: the picture shows what the look mods change, from your NHL 94 ROM.</p>
     </div>
@@ -42,13 +42,13 @@
       </div>
       <div id="md-pics" class="md-pics"></div>
       <p class="muted" id="md-looknote"></p>
-      <h2>Build</h2>
+      <h2>Build the ROM</h2>
+      <p class="muted md-buildnote">This page does not make the ROM and does not change your league. It writes the build command (or the same picks as a settings file): run it in your NHL94Genesis folder (the NHL 94 source) and the ROM comes out as <span class="mono">output/nhl94-…bin</span>. To change teams or jerseys, edit and save the league in the <a href="jed.html#league">League editor</a> first.</p>
       <pre id="md-cmd" class="md-cmd mono"></pre>
       <div class="lg-btns">
-        <button type="button" id="md-copy" class="ghost-btn">Copy command</button>
-        <button type="button" id="md-config" class="ghost-btn" title="The picks as mods.config.json: put it in your NHL94Genesis folder, then npm run mods -- --saved">Download mods.config.json</button>
+        <button type="button" id="md-copy" class="ghost-btn" title="The npm run mods command with these picks, to paste in your NHL94Genesis folder">Copy build command</button>
+        <button type="button" id="md-config" class="ghost-btn" title="The same picks as mods.config.json: put it in your NHL94Genesis folder, then npm run mods -- --saved">Download build settings (mods.config.json)</button>
       </div>
-      <p class="muted">Run the command in your NHL94Genesis folder (the NHL 94 source). The ROM comes out as output/nhl94-…bin.</p>
     </section>
   </main>
   <script src="button-icons.js"></script>

@@ -1,6 +1,17 @@
 {
   "releases": [
     {
+      "version": "1.75.0",
+      "date": "2026-12-08",
+      "changes": [
+        "League editor: the toolbar is three labelled steps, 1 League (Make league, Open league folder, Open league .zip), 2 Save the league (Save league to folder, Download league (.zip)) and 3 ROM (Build a ROM with it). Saving a league never makes a ROM",
+        "The ROM mods button and page are now Build ROM (Build an NHL 94 ROM), the one place to make a ROM",
+        "League editor: a Best quality note says to start from league folders made from the original files (full-colour art for the native port); a league made from a ROM has cartridge art only, and the open league is marked which it is",
+        "Build ROM: the Build the ROM part says what it does (it writes the build command, it does not make the ROM or change your league), with Copy build command and Download build settings (mods.config.json)",
+        "Clearer names: Export jersey fixes (.txt) / Import jersey fixes on League jerseys, Export edited game files (.zip) on the PC tabs"
+      ]
+    },
+    {
       "version": "1.74.0",
       "date": "2026-12-08",
       "changes": [
