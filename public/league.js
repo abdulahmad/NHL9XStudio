@@ -427,22 +427,20 @@
       ['art/logos/dark/', 'Score box crest', ['port'], 'full colour for black; _alt1 … the alternate jerseys\'']]],
     ['Banners', '', [['art/banners/', 'Banners', ['cart', 'port'], 'the bracket, the top bar and the setup screen']]],
     ['Centre ice: crest, upright', 'as the original NHL 94: the logo standing up, at NHL 94\'s crest size (48 x 32)',
-      [['art/ice/', 'Cartridge pixels', ['cart', 'port'], 'in the home team\'s palette; Build ROM: Centre ice crest Upright'], ['art/ice/own/upright/', 'Logo colours', ['extra'], ''],
+      [['art/ice/', 'Cartridge pixels', ['cart', 'port'], 'in the home team\'s palette; Build ROM: Centre ice crest Upright'],
         ['art/logos/crest/', 'Made from', ['edit'], 'the source picture: the cartridge pixels one is made from it']]],
     ['Centre ice: crest, turned', 'the arena\'s real design, turned as it is painted, at NHL 94\'s crest size (48 x 32)',
-      [['art/ice/turned/', 'Cartridge pixels', ['cart', 'port'], 'in the home team\'s palette; Build ROM: Centre ice crest Turned'], ['art/ice/own/turned/', 'Logo colours', ['extra'], ''],
+      [['art/ice/turned/', 'Cartridge pixels', ['cart', 'port'], 'in the home team\'s palette; Build ROM: Centre ice crest Turned'],
         ['art/logos/turned/', 'Made from', ['edit'], 'the source picture: the cartridge pixels one is made from it']]],
     ['Centre ice: circle', 'the arena\'s design (logo, ring, lettering) filling NHL 94\'s centre circle (116 x 94)',
-      [['stack:art/ice/rgba/|art/ice/text/|art/ice/line/', 'Full colour: Realistic', ['port'], 'Centre ice logo Realistic, with Centre ice arena text and Centre red line'],
-        ['art/ice/own/full/', 'Cartridge pixels', ['extra'], '']]],
-    ['Centre ice: circle, to scale', 'the same at true size, a 30 ft circle, for a bigger rink (164 x 130)',
-      [['stack:art/ice/big/|art/ice/big/text/|', 'Full colour', ['extra'], ''], ['art/ice/own/fullbig/', 'Cartridge pixels', ['extra'], '']]]
+      [['stack:art/ice/rgba/|art/ice/text/|art/ice/line/', 'Full colour: Realistic', ['port'], 'Centre ice logo Realistic, with Centre ice arena text and Centre red line']]]
   ];
   const pngSize = (path) => { const v = S.L.raw.get(path); return v && typeof v !== 'string' && v.length > 24 ? [(v[16] << 24 | v[17] << 16 | v[18] << 8 | v[19]) >>> 0, (v[20] << 24 | v[21] << 16 | v[22] << 8 | v[23]) >>> 0] : null; };
   /** every picture under art/ of the team's own, grouped by what it is, with where it shows */
   function teamArt(a) {
     const A = a.toUpperCase();
-    const mine = [...S.L.raw.keys()].filter((p) => /^art\//i.test(p) && !/^art\/(photos|game)\//i.test(p) && new RegExp('/' + A + '(_[A-Za-z0-9]+)?\\.png$', 'i').test(p));
+    // (the to-scale circle, art/ice/big/, is for a bigger rink that neither the cartridge nor the native port has: kept, not shown, Abdul 2026-12-08)
+    const mine = [...S.L.raw.keys()].filter((p) => /^art\//i.test(p) && !/^art\/(photos|game|ice\/big)\//i.test(p) && new RegExp('/' + A + '(_[A-Za-z0-9]+)?\\.png$', 'i').test(p));
     const dirOf = (p) => p.slice(0, p.lastIndexOf('/') + 1).toLowerCase();
     const shown = new Set();
     const fig = (inner, label, where, title) => '<figure title="' + esc(title) + '">' + inner + '<figcaption>' + esc(label) + pills(where) + '</figcaption></figure>';

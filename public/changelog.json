@@ -1,6 +1,13 @@
 {
   "releases": [
     {
+      "version": "1.86.2",
+      "date": "2026-12-08",
+      "changes": [
+        "Team tab: the to-scale centre ice circle (art/ice/big, for a bigger rink neither the cartridge nor the native port has) is kept in the league but no longer shown; the logo-colour pictures (art/ice/own) are gone from the leagues"
+      ]
+    },
+    {
       "version": "1.86.1",
       "date": "2026-12-08",
       "changes": [
