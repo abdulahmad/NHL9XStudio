@@ -138,6 +138,15 @@ assert.strictEqual(NL.playoffTeams(again), 18);
   NL.setFormat(T, K);
   assert.match(NL.files(T)['format.ini'], /\[rules\]\nfaceoff_dots = 1\nicing = hybrid/);
   assert.deepStrictEqual(NL.format(T).rules, { faceoff_dots: 1, icing: 'hybrid' });
+  // overtime: a tie by default; shootout (the 2013 preset's) written and read back, tie-otl refused
+  assert.strictEqual(NL.format(T).overtime, 'tie');
+  assert.strictEqual(NL.presetFormat('nhl-2013').overtime, 'shootout');
+  assert.strictEqual(NL.presetFormat('nhl-1993').overtime, 'tie');
+  const O = NL.format(T); O.overtime = 'shootout';
+  NL.setFormat(T, O);
+  assert.match(NL.files(T)['format.ini'], /\novertime = shootout\n/);
+  assert.strictEqual(NL.format(T).overtime, 'shootout');
+  assert.ok(!errors(T, { cartridge: true, season: true }).some((t) => /overtime/.test(t)));
 }
 
 // divisions and a season: a 32-team league in 4 divisions of 8, 84 games each, home and away even, the cartridge's rules
