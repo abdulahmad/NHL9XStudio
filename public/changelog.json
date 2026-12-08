@@ -1,6 +1,13 @@
 {
   "releases": [
     {
+      "version": "1.82.0",
+      "date": "2026-12-08",
+      "changes": [
+        "League editor, Format tab: Tied after regulation is a choice now: a tie (the cartridge's 10:00 overtime) or a shootout (a 5:00 overtime, then a shootout; a loss in either is a point, the standings say W L OT). The 2013-today and Top 16 presets play shootouts. Rules copy synced with NHL94Genesis main"
+      ]
+    },
+    {
       "version": "1.81.0",
       "date": "2026-12-08",
       "changes": [
