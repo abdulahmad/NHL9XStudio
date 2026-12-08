@@ -17,10 +17,24 @@
       const m = document.querySelector(sel); if (m) m.hidden = t !== id;
     }
     $('jed-actions').hidden = id === 'tab-league';
+    // League jerseys only borrows NHL 95 PC's sprites for its preview: one plainly named button, not the PC game's own
+    // (game switch, open files, export of the PC game's files: those are the PC tabs of NHL 94 / 95 PC in the Studio).
+    const rset = id === 'tab-rset';
+    const folder = $('jed-open-folder');
+    if (!folder.dataset.pcLabel) { folder.dataset.pcLabel = folder.textContent; folder.dataset.pcTitle = folder.title; }
+    folder.textContent = rset ? 'NHL 95 PC sprites for the preview…' : folder.dataset.pcLabel;
+    folder.title = rset ? 'Your NHL 95 PC game folder, read only for the PC sprites the jerseys are drawn on (under node server.js it is found by itself). Nothing in it is changed.' : folder.dataset.pcTitle;
+    document.body.classList.toggle('jed-rset', rset);
+    const st = $('jed-status'); if (rset && /^NHL 9[45] PC · /.test(st.textContent)) st.textContent = '';
     document.body.dataset.tab = id.slice(4);
     const from = current; current = id;
     if (from !== id) document.dispatchEvent(new CustomEvent('jed:tab', { detail: { from, to: id } }));
   }
+  // The PC folder line ("NHL 94 PC · HOMEPALS.BIN ...") belongs to the PC tabs: not shown on the league tabs.
+  new MutationObserver(() => {
+    const st = $('jed-status');
+    if (current !== 'tab-jerseys' && current !== 'tab-ice' && current !== 'tab-fight' && /^NHL 9[45] PC · /.test(st.textContent)) st.textContent = '';
+  }).observe($('jed-status'), { childList: true, characterData: true, subtree: true });
   for (const [id] of TABS) $(id).addEventListener('click', () => show(id));
   // The PC tabs (PC jerseys, Centre ice, Fight colours) live under NHL 94 (PC) / NHL 95 (PC) in the Studio's main page,
   // which shows this page inside it as jed.html?embed=1#pc&game=nhl94pc&tab=ice: no title or tab row there, its own tabs

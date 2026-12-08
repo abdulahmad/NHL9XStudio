@@ -1,6 +1,13 @@
 {
   "releases": [
     {
+      "version": "1.75.1",
+      "date": "2026-12-08",
+      "changes": [
+        "League editor: no NHL 94 / 95 PC game controls on the league tabs any more. League jerseys keeps one button, NHL 95 PC sprites for the preview, and the PC folder line is gone from the league tabs"
+      ]
+    },
+    {
       "version": "1.75.0",
       "date": "2026-12-08",
       "changes": [
