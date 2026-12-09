@@ -1,6 +1,13 @@
 {
   "releases": [
     {
+      "version": "1.96.5",
+      "date": "2026-12-09",
+      "changes": [
+        "ROM mods list (fight): Style setting with Hybrid as the default choice (93 / 92), synced from NHL94Genesis main after hybrid either-or"
+      ]
+    },
+    {
       "version": "1.96.3",
       "date": "2026-12-09",
       "changes": [
