@@ -1,6 +1,13 @@
 {
   "releases": [
     {
+      "version": "1.94.1",
+      "date": "2026-12-09",
+      "changes": [
+        "Lines: a jersey number that blends into the body colour (contrast under 2:1) is drawn in the jersey's own colour that stands out most from it"
+      ]
+    },
+    {
       "version": "1.94.0",
       "date": "2026-12-09",
       "changes": [
