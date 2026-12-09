@@ -1,6 +1,13 @@
 {
   "releases": [
     {
+      "version": "1.96.8",
+      "date": "2026-12-09",
+      "changes": [
+        "ROM mods: The fan in green (nose4webgreenfan) is now recommended and included in the Recommended preset (synced from NHL94Genesis)"
+      ]
+    },
+    {
       "version": "1.96.7",
       "date": "2026-12-09",
       "changes": [
