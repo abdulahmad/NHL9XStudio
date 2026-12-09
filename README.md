@@ -71,6 +71,8 @@ pc95/RINK.QFS
 pc95/ARENA.QFS
 ```
 
+The League editor **Mods (ROM)** tab ships bundled NHL 95 PC player sprites for jersey previews (`public/pcs-preview-sprites.js`, frames 369 and 605). Regenerate from a full install with `node tools/build-pcs-preview-sprites.js` (`roms/nhl95pc/`, `pc95/`, or `NHL_PC95_DIR`).
+
 NHL 94 PC art is the same idea under `pc94/`:
 
 ```

@@ -213,6 +213,12 @@ withBrowser('league', async ({ url, newPage }) => {
   }, pcRows);
   await page.click('[data-lgtab="pcs"]');
   await page.waitForSelector('[data-pcs-keep]', { timeout: 60000 });
+  await page.waitForFunction(() => window.NhlPcsPicker && window.NhlPcsPreviewSprites, { timeout: 60000 });
+  const canvasW = await page.evaluate(() => {
+    const cv = document.querySelector('.pcs-row canvas[data-look]');
+    return cv ? cv.width : 0;
+  });
+  assert.ok(canvasW > 8, 'Mods (ROM) fallback previews use bundled sprite sheets, not swatches only');
   assert.match(await page.textContent('#lg-pane'), /2 base \+ 12 SSF2 templates/);
   await page.click('[data-pcs-keep]');
   await page.waitForFunction(() => NhlLeague.baseTemplates(JedLeague.state.L).length === 2);

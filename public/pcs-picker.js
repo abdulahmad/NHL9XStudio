@@ -6,17 +6,21 @@
  * 2. Base templates: the best sets first (worst jersey, then the average), pick a row or the templates themselves.
  * 3. SSF2 templates: filled in automatically (each the one that helps the worst jersey most); add or drop any.
  * 4. Fallbacks: only the jerseys that have no template of their own on that ROM, worst first, each starting on its closest
- *    template; click another to pick it. Two lists: the plain 4 MB cartridge, and with the SSF2 banks.
+ *    template; click another to pick it. One section; inner tabs are the plain 4 MB cartridge vs the same ROM with SSF2 banks.
  * Everything is written to the league's pcsprites-templates.csv and pcsprites.csv, which the ROM build reads.
  * The fit (how a jersey looks on a template, dE) is lib/pcs-fit.js, the mod's own maths. Previews draw NHL 95 PC's sprites
- * from the game folder opened on PC jerseys (else swatches). */
+ * from the game folder opened on PC jerseys, or from the server roms/nhl95pc when node server.js has them (else colour swatches). */
 (function () {
   'use strict';
   const F = window.NhlPcsFit, R = window.NhlPcsRoom;
   const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
   const KEY = 'pcsPicker.room';
   const POSES = [369, 605];
-  const P = { key: '', js: [], ts: [], E: null, base: [], ssf2: [], picks: { base: new Map(), ssf2: new Map() }, tier: 'base', onlyFar: false, loaded: false, open: new Set() };
+  const M = window.NhlRomMods;
+  const LOOKS = ['ice-white', 'rink-solid', 'rink-modern', 'bench-floor'];
+  const RINK_SLICE = { forward: [352346, 377864], reverse: [741760, 767214] };
+  const RINK_VIEW = { forward: [232, 512], reverse: [168, 448] };
+  const P = { key: '', js: [], ts: [], E: null, base: [], ssf2: [], picks: { base: new Map(), ssf2: new Map() }, tier: 'base', onlyFar: false, loaded: false, open: new Set(), rom: null, jims: null, raw: null, looks: {}, romLoad: null, lookDraw: 0, renderGen: 0, spriteHook: false, bundleSprites: null };
   // The ROM's set-up is the league's own (Abdul 2026-12-08: the league's configuration says what the ROM is): rosters.ini
   // rom_preset, rom_mods (names, space between) and rom_size (MB). The port reads rosters.ini key by key and skips these.
   // A league without them starts from the last set-up used here (localStorage), not saved in it until something is picked.
@@ -113,9 +117,42 @@
   }
 
   // ---- drawing ----
+  function bundledSprites() {
+    if (P.bundleSprites) return P.bundleSprites;
+    const B = window.NhlPcsPreviewSprites;
+    if (!B || !B.bundle || !window.Nhl95Pc) return null;
+    const bank = Nhl95Pc.openSpriteBundle(B.bundle, 'nhl95pc');
+    if (!POSES.every((k) => { const f = bank.renderFrame(k); return f && f.width > 1; })) return null;
+    P.bundleSprites = bank;
+    return bank;
+  }
+  function spritesReady() {
+    const X = window.JedShared;
+    if (X && X.pcsSpritesReady && X.pcsSpritesReady()) return true;
+    return Boolean(bundledSprites());
+  }
+  function previewSpriteBank() {
+    const X = window.JedShared, S = X && X.state;
+    if (X && X.pcsSpritesReady && X.pcsSpritesReady()) return S.sprites;
+    return bundledSprites();
+  }
+  async function ensurePcSprites() {
+    if (spritesReady()) return true;
+    const X = window.JedShared;
+    if (X && X.ensurePcSprites) await X.ensurePcSprites();
+    return spritesReady();
+  }
+  function previewNotice() {
+    return '<p class="pcs-preview-warn"><b>Jersey previews could not be drawn.</b> Reload the page; bundled sprites should load automatically. For full-quality poses, use <b>Open game folder</b> on <b>PC jerseys</b> or serve <span class="mono">roms/nhl95pc</span>.</p>';
+  }
+
   function drawLook(cv, colours) {
-    const S = window.JedShared && window.JedShared.state, LUTI = F.DATA.LUTI;
-    const fs = POSES.map((k) => S && S.sprites && S.game === '95' ? S.sprites.renderFrame(k + 1) : null).filter((f) => f && f.width);
+    const bank = previewSpriteBank(), LUTI = F.DATA.LUTI;
+    const fs = POSES.map((k) => {
+      if (!bank) return null;
+      const f = bank.renderFrame(k);
+      return f && f.width > 1 ? f : null;
+    }).filter(Boolean);
     const ctx = cv.getContext('2d');
     if (!fs.length) {   // swatches: the jersey's colours, most painted first
       const seen = new Map();
@@ -150,14 +187,125 @@
     return '<div class="rom-map pcs-map">' + window.NhlRomMap.html(D, built) + '</div>';
   }
 
+  const art = () => window.NhlRinkArt;
+  const lookMods = (mods) => mods.filter((n) => LOOKS.includes(n));
+  function teamPal(ctx, abbr, which) {
+    const text = ctx.files()['colours.csv']; if (!text || !abbr) return null;
+    const lines = text.replace(/\r/g, '').split('\n').filter((x) => x.trim() && !x.startsWith('#'));
+    const head = (lines.shift() || '').split(',').map((k) => k.trim().toLowerCase());
+    const iTeam = head.indexOf('team'), iPal = head.indexOf('palette'), iCol = head.indexOf('colours');
+    if (iTeam < 0 || iPal < 0 || iCol < 0) return null;
+    for (const line of lines) {
+      const c = line.split(','); const team = (c[iTeam] || '').trim().toUpperCase(), pal = (c[iPal] || '').trim().toLowerCase();
+      if (team === abbr && pal === which) return (c[iCol] || '').split(/\s+/).filter(Boolean).map((w) => parseInt(w, 16));
+    }
+    return null;
+  }
+  function homeTeam(ctx) {
+    const ts = ctx.NL.teams(ctx.L()); const bos = ts.find((t) => t.abbr === 'BOS'); return (bos || ts[0] || {}).abbr || 'BOS';
+  }
+  function resolveMods(ctx, mods) {
+    const D = ctx.romData();
+    if (!D || !M) return mods;
+    try { return M.resolve(D, mods).map((m) => m.name); } catch (e) { return mods; }
+  }
+  function drawnJim(ctx, rink, mods) {
+    const on = lookMods(resolveMods(ctx, mods));
+    if (!on.length || !art()) return null;
+    const key = rink + ':' + on.join(',');
+    if (!(key in P.looks)) P.looks[key] = art().redraw(P.raw[rink], rink === 'forward' ? 'IceRink94' : 'IceRink94Reverse', { mods: on }).jim;
+    return P.looks[key];
+  }
+  async function ensureRom() {
+    if (P.rom) return true;
+    if (P.romLoad) return P.romLoad;
+    P.romLoad = (async () => {
+      try {
+        if (!M) return false;
+        const r = await fetch('api/games/nhl94/rom');
+        if (!r.ok) return false;
+        let bytes = new Uint8Array(await r.arrayBuffer());
+        if (bytes.length === 0x100200) bytes = bytes.subarray(0x200);
+        P.rom = bytes;
+        P.raw = { forward: bytes.slice(...RINK_SLICE.forward), reverse: bytes.slice(...RINK_SLICE.reverse) };
+        P.jims = { forward: M.parseJim(P.raw.forward), reverse: M.parseJim(P.raw.reverse) };
+        P.looks = {};
+        return true;
+      } catch (e) { return false; }
+      finally { P.romLoad = null; }
+    })();
+    return P.romLoad;
+  }
+  /** rink rows as RGBA, with look mods and this league's home/away colours */
+  async function rinkPic(ctx, rink, mods) {
+    const drawn = drawnJim(ctx, rink, mods), base = drawn ? M.parseJim(drawn) : P.jims[rink];
+    const j = { ...base, tiles: base.tiles.slice(), map: base.map.slice() }, pal = base.pal.slice();
+    const homeAbbr = homeTeam(ctx), awayAbbr = ctx.NL.teams(ctx.L()).map((t) => t.abbr).find((t) => t !== homeAbbr);
+    const home = teamPal(ctx, homeAbbr, 'home'), aw = teamPal(ctx, awayAbbr, 'away');
+    if (home) for (let k = 1; k < 16; k++) pal[32 + k] = home[k];
+    if (aw) for (let k = 1; k < 16; k++) pal[48 + k] = aw[k];
+    const r = M.rasterize(j, pal, art() ? art().RINK_ROWS : 0);
+    const [a, b] = RINK_VIEW[rink], out = r.rgba.slice(a * r.width * 4, b * r.width * 4);
+    return { width: r.width, height: b - a, rgba: out };
+  }
+  function canvasOf(p, scale) {
+    const c = document.createElement('canvas'); c.width = p.width; c.height = p.height; c.style.width = p.width * scale + 'px';
+    c.getContext('2d').putImageData(new ImageData(new Uint8ClampedArray(p.rgba), p.width, p.height), 0, 0);
+    return c;
+  }
+  function drawLookPics(box, ctx, mods) {
+    const el = box.querySelector('.pcs-lookpics'); if (!el) return;
+    const on = lookMods(mods);
+    if (!on.length) { el.innerHTML = ''; return; }
+    if (!art()) { el.innerHTML = '<p class="muted">Look-mod rink previews need <span class="mono">lib/rink-art.js</span> (reload with the server).</p>'; return; }
+    const me = ++P.lookDraw;
+    ensureRom().then(async (ok) => {
+      if (me !== P.lookDraw) return;
+      if (!ok) { el.innerHTML = '<p class="muted">Open or serve an NHL 94 ROM to preview look mods (' + esc(on.join(', ')) + ').</p>'; return; }
+      try {
+        const pics = [['Cartridge', await rinkPic(ctx, 'forward', []), 1.5], ['With ' + on.join(', '), await rinkPic(ctx, 'forward', mods), 1.5]];
+        if (me !== P.lookDraw) return;
+        el.innerHTML = '<p class="muted">Look mods in this ROM (centre-ice view, ' + esc(homeTeam(ctx)) + ' at home):</p>';
+        const row = document.createElement('div'); row.className = 'pcs-lookpics-row';
+        for (const [t, p, scale] of pics) {
+          const f = document.createElement('figure'); f.appendChild(canvasOf(p, scale));
+          const cap = document.createElement('figcaption'); cap.textContent = t; f.appendChild(cap); row.appendChild(f);
+        }
+        el.appendChild(row);
+      } catch (e) { el.innerHTML = '<p class="muted">Look preview: ' + esc(e.message) + '</p>'; }
+    });
+  }
+  function hookSprites() {
+    if (P.spriteHook) return;
+    P.spriteHook = true;
+    const X = window.JedShared;
+    if (X) X.loaded.push(() => {
+      const box = document.getElementById('lg-pane');
+      const tab = document.querySelector('[data-lgtab="pcs"][aria-selected="true"]');
+      if (CTX && box && tab) render(box, CTX);
+    });
+    document.addEventListener('rinkart:ready', () => {
+      const box = document.getElementById('lg-pane');
+      const tab = document.querySelector('[data-lgtab="pcs"][aria-selected="true"]');
+      if (CTX && box && tab) drawLookPics(box, CTX, roomSet().mods);
+    });
+  }
+
   // ---- the pane ----
   function render(box, ctx) {
+    hookSprites();
+    const gen = ++P.renderGen;
     CTX = ctx;
     const L = ctx.L(); if (!L) { box.innerHTML = ''; return; }
     if (!ctx.files()['pcjerseys.csv']) { box.innerHTML = '<p class="lg-empty">This league has no pcjerseys.csv: the PC-style jerseys mod draws a league\'s PC jerseys.</p>'; return; }
     const r = roomSet(), teams = ctx.NL.teams(L).length;
     if (!P.E) { box.innerHTML = '<p class="muted">Working out how every jersey looks on every template…</p>'; setTimeout(() => { compute(ctx); render(box, ctx); }, 20); return; }
     compute(ctx);
+    ensurePcSprites().then(() => { if (gen !== P.renderGen) return; paint(box, ctx); });
+  }
+  function paint(box, ctx) {
+    const L = ctx.L();
+    const r = roomSet(), teams = ctx.NL.teams(L).length;
     const room = R.room({ mods: r.mods, jerseys: P.js.length, teams, mb: r.mb, sizes: modSizes() });
     if (!P.loaded) loadPlan(ctx, room);
     const presets = [['optionB', 'PC sprites build (option B)', R.OPTION_B], ['pcsonly', 'PC-style jerseys only', ['pcsprites']]]
@@ -180,7 +328,7 @@
     const far = (tier) => need(tier).filter((j) => pickOf(tier, j).dE > 6).length;
     const sc = (set) => F.score(P.E, set, cols());
     const bsc = sc(P.base), asc = sc(P.base.concat(P.ssf2));
-    let h = '';
+    let h = spritesReady() ? '' : previewNotice();
     // 1. the ROM
     h += sec('rom', '1. The ROM', 'this league\'s ROM: which mods, how big (saved in the league: rosters.ini)', '<div class="pcs-room">' +
       '<label>Mods <select data-pcs-preset>' + presets.map(([k, t]) => '<option value="' + k + '"' + (r.preset === k ? ' selected' : '') + '>' + esc(t) + '</option>').join('') + '</select></label>' +
@@ -193,6 +341,7 @@
       '<button type="button" class="ghost-btn" data-pcs-pssave>Save as a league preset</button>' +
       (String(r.preset).startsWith('lg:') ? '<button type="button" class="ghost-btn" data-pcs-psdel>Delete this preset</button>' : '') + '</div>' +
       romMapHtml(ctx, r.mods) + (room.ssf2 ? '<p class="muted rm-note">Past these 4 MB: ' + room.ssf2 + ' SSF2 banks of 512 KB, one template each (' + r.mb + ' MB in all).</p>' : '') +
+      '<div class="pcs-lookpics"></div>' +
       '<div class="pcs-groups">' + groupsHtml + '</div>' +
       '<p class="muted">' + r.mods.length + ' mods: ' + esc(r.mods.join(', ')) + '. Recommended picks: Abdul\'s list is still to come; the marks are the mods\' own.</p>' +
       '<p class="muted">Base templates live in every cartridge\'s 4 MB: after the mods (code ends at $' + room.codeEnd.toString(16).toUpperCase() + ', the templates start at $' + room.poolAt.toString(16).toUpperCase() + '), ' + Math.round(room.free / 1024) + ' KB left. ' +
@@ -221,7 +370,8 @@
     const tiers = room.ssf2 ? [['base', 'Plain 4 MB cartridge'], ['ssf2', 'With the SSF2 banks']] : [['base', 'Plain 4 MB cartridge']];
     if (!tiers.some(([k]) => k === P.tier)) P.tier = 'base';
     const list = need(P.tier).filter((j) => !P.onlyFar || pickOf(P.tier, j).dE > 6).sort((a, b) => pickOf(P.tier, b).dE - pickOf(P.tier, a).dE);
-    h += sec('fallbacks', (room.ssf2 ? 4 : 3) + '. Fallbacks', 'only the jerseys without a template of their own', '' +
+    h += sec('fallbacks', (room.ssf2 ? 4 : 3) + '. Fallbacks', 'jerseys with no template of their own on this ROM', '' +
+      (room.ssf2 ? '<p class="muted">One section: the tabs are <b>Plain 4 MB cartridge</b> vs <b>With the SSF2 banks</b> — two ROM builds (4 MB only vs ' + r.mb + ' MB with SSF2), not a second fallback block.</p>' : '') +
       '<nav class="jed-tabs pcs-tiers">' + tiers.map(([k, t]) => '<button type="button" role="tab" data-pcs-tier="' + k + '" aria-selected="' + (k === P.tier) + '">' + t + ' <span class="muted">' + exactAll(k) + ' exact · ' + need(k).length + ' fall back · ' + far(k) + ' look different</span></button>').join('') + '</nav>' +
       '<label class="check"><input type="checkbox" data-pcs-far' + (P.onlyFar ? ' checked' : '') + '> Hide the close ones (dE 6 or under)</label>' +
       '<div class="pcs-list">' + (list.length ? list.map((j) => rowHtml(P.tier, j)).join('') : '<p class="muted">None: every jersey here has its own template or a close one.</p>') + '</div>');
@@ -229,6 +379,7 @@
     box.innerHTML = h;
     if (window.NhlRomMap) box.querySelectorAll('.pcs-map').forEach((el) => NhlRomMap.fit(el));
     box.querySelectorAll('canvas[data-look]').forEach((cv) => { const [j, t] = cv.dataset.look.split(':'); drawLook(cv, lookOf(Number(j), t === '' ? null : Number(t))); });
+    drawLookPics(box, ctx, r.mods);
     wire(box, ctx, presets);
   }
   function chip(t, on, kind) {
