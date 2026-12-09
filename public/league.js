@@ -537,6 +537,18 @@
     }
     return { cols: cols && cols.length >= 112 ? cols : null, num: (LN.numIdx && t >= 0 && LN.numIdx[t] >= 0x90) ? LN.numIdx[t] : 0xAD };
   }
+  /** WCAG contrast of two colours (1 to 21) */
+  function contrast(a, b) {
+    const l = (c) => { const v = c.map((x) => { x /= 255; return x <= 0.03928 ? x / 12.92 : Math.pow((x + 0.055) / 1.055, 2.4); }); return 0.2126 * v[0] + 0.7152 * v[1] + 0.0722 * v[2]; };
+    const p = l(a), q = l(b); return (Math.max(p, q) + 0.05) / (Math.min(p, q) + 0.05);
+  }
+  /** c on bg, or (when they blend: under 2:1) the colour of pool that stands out most from bg */
+  function readable(c, bg, pool) {
+    if (contrast(c, bg) >= 2) return c;
+    let best = c, bc = contrast(c, bg);
+    for (const x of pool) { if (!x) continue; const k = contrast(x, bg); if (k > bc) { bc = k; best = x; } }
+    return best;
+  }
   /** a jersey picture (data URL): 95's shirt with the number, 3x its pixels */
   function shirtUrl(look, num) {
     const key = (look.cols ? look.cols.map((c) => c.join(',')).join(' ') : '-') + '|' + look.num + '|' + num + '|' + (LN.shirt ? 1 : 0);
@@ -553,11 +565,14 @@
         const blit = (base, d, right) => { let bits = 0; for (let i = 0; i < 84; i++) { if (i % 32 === 0) { const k = d * 12 + (i >> 5) * 4; bits = LN.digits[k] | LN.digits[k + 1] << 8 | LN.digits[k + 2] << 16 | LN.digits[k + 3] << 24; } if (bits & 1) box.set(base + i + (right && i > 35 ? 48 : 0), -1); bits >>>= 1; } };
         if (n < 10) blit(0x30, n, 0); else { blit(0, Math.floor(n / 10), 0); blit(0x6C, n % 10, 1); }
       }
+      // the number's colour: the team's, unless it blends into the body (contrast under 2:1, Abdul 2026-12-09); then the
+      // jersey's own colour that stands out most from the body
+      const body = col(0xA6), numCol = readable(col(look.num), body, look.cols ? look.cols.slice(0, 0x30) : []);
       const px = LN.shirt.pixels;
       for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
         let p = px[(y + Y0) * 60 + x + X0]; if (p === 255) continue;
         if (box.has(p)) p = box.get(p);
-        dot(x, y, p < 0 ? col(look.num) : col(p));
+        dot(x, y, p < 0 ? numCol : col(p));
       }
       if (n >= 0 && n <= 99 && !LN.digits) { c.fillStyle = 'rgb(' + col(look.num).join(',') + ')'; c.font = 'bold ' + (13 * K) + 'px Arial'; c.textAlign = 'center'; c.fillText(String(n), 29 * K, 22 * K); }
     } else {
