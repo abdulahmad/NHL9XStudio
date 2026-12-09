@@ -1,6 +1,13 @@
 {
   "releases": [
     {
+      "version": "1.95.2",
+      "date": "2026-12-09",
+      "changes": [
+        "Centre ice tab: each look has pills for where it shows: Cartridge (ROM) and/or Native port (the team logo: Source)"
+      ]
+    },
+    {
       "version": "1.95.1",
       "date": "2026-12-09",
       "changes": [
