@@ -1,6 +1,13 @@
 {
   "releases": [
     {
+      "version": "1.96.6",
+      "date": "2026-12-09",
+      "changes": [
+        "ROM mods list: nose4webgreenfan (The fan in green) and NOSE4Web > Looks section synced from NHL94Genesis main"
+      ]
+    },
+    {
       "version": "1.96.5",
       "date": "2026-12-09",
       "changes": [

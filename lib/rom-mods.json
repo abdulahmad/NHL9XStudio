@@ -423,6 +423,7 @@
     "nose4webbcheck",
     "nose4webbenchhop",
     "nose4webcomeback",
+    "nose4webgreenfan",
     "nose4webonetimerassist",
     "nose4webpenaltyshot",
     "nose4webpowerplay",
@@ -459,7 +460,7 @@
     ],
     "lines": 7.4
    },
-   "section": "cartbugs"
+   "section": "nose4web"
   },
   {
    "name": "nose4webaggression",
@@ -670,6 +671,15 @@
    "recommended": false,
    "group": "nose4web",
    "section": "cartbugs"
+  },
+  {
+   "name": "nose4webgreenfan",
+   "title": "The fan in green",
+   "about": "The fan in green in the crowd beside the rink gets his arm and leg back: two cells of the cartridge's picture show parts of other fans. Art only, from your ROM at build time; no code, no ROM space.",
+   "credits": "Found and fixed in NOSE4Web by Tickenest (github.com/nhl94dotcom/NOSE4Web); our own code.",
+   "recommended": false,
+   "group": "nose4web",
+   "section": "n4w-looks"
   },
   {
    "name": "nose4webhybridicing",
@@ -1984,6 +1994,51 @@
    "id": "cartbugs",
    "title": "Cartridge bugs",
    "parent": "fixes"
+  },
+  {
+   "id": "nose4web",
+   "title": "NOSE4Web",
+   "parent": "fixes"
+  },
+  {
+   "id": "n4w-scoring",
+   "title": "Scoring and assists",
+   "parent": "nose4web"
+  },
+  {
+   "id": "n4w-checking",
+   "title": "Checking",
+   "parent": "nose4web"
+  },
+  {
+   "id": "n4w-penalties",
+   "title": "Penalties",
+   "parent": "nose4web"
+  },
+  {
+   "id": "n4w-skating",
+   "title": "Skating and passing",
+   "parent": "nose4web"
+  },
+  {
+   "id": "n4w-teams",
+   "title": "Team ratings",
+   "parent": "nose4web"
+  },
+  {
+   "id": "n4w-sound",
+   "title": "Sound",
+   "parent": "nose4web"
+  },
+  {
+   "id": "n4w-league",
+   "title": "League rules",
+   "parent": "nose4web"
+  },
+  {
+   "id": "n4w-looks",
+   "title": "Looks",
+   "parent": "nose4web"
   },
   {
    "id": "rink",
