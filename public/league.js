@@ -730,14 +730,14 @@
   // ---- centre ice: one picture in, every look the game has out ----
   // (each look named as the Game page's options name it; the files as docs/ROSTERS.md of the native port lists them)
   const ICE_LOOKS = [
-    { key: 'cart', file: 'art/ice/', title: 'Cartridge', option: 'Centre ice logo: Cartridge', size: '48 x 32, the home jersey\'s 16 colours',
+    { key: 'cart', where: ['cart', 'port'], file: 'art/ice/', title: 'Cartridge', option: 'Centre ice logo: Cartridge', size: '48 x 32, the home jersey\'s 16 colours',
       note: 'The cartridge\'s own centre ice size. Made from the team logo below, in the home palette of colours.csv.' },
-    { key: 'real', file: 'art/ice/rgba/', title: 'Realistic', option: 'Centre ice logo: Realistic', size: '116 x 94, full colour',
+    { key: 'real', where: ['port'], file: 'art/ice/rgba/', title: 'Realistic', option: 'Centre ice logo: Realistic', size: '116 x 94, full colour',
       note: 'The centre ice as the team paints it, in full colour, round the game\'s own faceoff circle (84 x 68).' },
-    { key: 'text', file: 'art/ice/text/', title: 'Realistic + arena text', option: 'Centre ice logo: Realistic, Centre ice arena text: On', size: '116 x 94, over Realistic',
+    { key: 'text', where: ['port'], file: 'art/ice/text/', title: 'Realistic + arena text', option: 'Centre ice logo: Realistic, Centre ice arena text: On', size: '116 x 94, over Realistic',
       note: 'The arena\'s name and marks round the centre ice, drawn over Realistic. Shown here together.' },
-    { key: 'line', file: 'art/ice/line/', title: 'Red line', option: 'Centre red line: Realistic', size: 'up to 256 x 6', note: 'The season\'s centre red line, through the logo.' },
-    { key: 'crest', file: 'art/logos/crest/', title: 'Team logo for the centre ice', option: '(makes Cartridge)', size: '48 x 32, full colour',
+    { key: 'line', where: ['port'], file: 'art/ice/line/', title: 'Red line', option: 'Centre red line: Realistic', size: 'up to 256 x 6', note: 'The season\'s centre red line, through the logo.' },
+    { key: 'crest', where: ['edit'], file: 'art/logos/crest/', title: 'Team logo for the centre ice', option: '(makes Cartridge)', size: '48 x 32, full colour',
       note: 'The logo the Cartridge look is made from. Change the home colours and press Remake Cartridge.' }
   ];
   const iceImg = (path, cls) => { const u = art(path); return u ? '<img class="' + (cls || '') + '" src="' + u + '" alt="">' : ''; };
@@ -752,7 +752,7 @@
       if (l.key === 'text') pic = (has('art/ice/rgba/' + a + '.png') || mine) ? '<span class="lg-stack">' + iceImg('art/ice/rgba/' + a + '.png') + iceImg(path) + '</span>' : '';
       else pic = iceImg(path, l.key === 'cart' || l.key === 'crest' ? 'lg-px' : '');
       return '<div class="lg-ice' + (mine ? '' : ' off') + '"><div class="lg-icepic' + (l.key === 'line' ? ' line' : '') + '">' + (pic || '<span class="muted">none</span>') + '</div>' +
-        '<div><b>' + esc(l.title) + '</b> <span class="muted">' + esc(l.option) + '</span><br><span class="mono muted">' + esc(path) + '</span> · <span class="muted">' + esc(l.size) + '</span>' +
+        '<div><b>' + esc(l.title) + '</b> ' + pills(l.where) + ' <span class="muted">' + esc(l.option) + '</span><br><span class="mono muted">' + esc(path) + '</span> · <span class="muted">' + esc(l.size) + '</span>' +
         '<p class="muted">' + esc(l.note) + (mine ? '' : ' This team has none: ' + (l.key === 'cart' ? 'it shows its art team\'s.' : 'the game shows the cartridge\'s look here.')) + '</p>' +
         '<div class="lg-btns"><button type="button" class="ghost-btn" data-icefile="' + esc(path) + '">Replace with a PNG…</button>' +
         (mine ? '<button type="button" class="ghost-btn" data-icedrop="' + esc(path) + '">Remove</button>' : '') +
