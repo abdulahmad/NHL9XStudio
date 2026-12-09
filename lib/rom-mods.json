@@ -256,10 +256,15 @@
    "settings": [
     {
      "env": "FIGHT_STYLE",
-     "title": "Who starts a fight",
+     "title": "Style",
      "choices": [
       {
        "value": "",
+       "title": "Hybrid",
+       "about": "NHL 93's hard-hit test or NHL 92's roll (Abdul 2026-12-08): either can start a fight. Default and the native port's Recommended."
+      },
+      {
+       "value": "93",
        "title": "NHL 93",
        "about": "NHLPA 93's way: a hit of 10 or more on both, then each player's fighting rating against how many checks there have been."
       },
@@ -267,11 +272,6 @@
        "value": "92",
        "title": "NHL 92",
        "about": "NHL 92's way: any hit can start one, more likely the harder the hit and the more aggressive the two players (their aggression ratings). A shoulder checker who starts it sends a teammate to serve the instigator's minor."
-      },
-      {
-       "value": "hybrid",
-       "title": "Hybrid",
-       "about": "93's hard hits between players who can fight (fighting 2 and up), then 92's roll on aggression and the hit. The native port's Recommended."
       }
      ]
     }
