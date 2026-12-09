@@ -139,3 +139,31 @@ console.log('roster-jerseys: PC <-> Genesis, seasons, entries ok');
   assert.ok(R.palette(pc).some((p) => p.hex === '00FF00' && p.zones.length === top.zones.length));
 }
 console.log('roster-jerseys: palette and shading ok');
+
+// painting flat (Abdul 2026-12-09): a zone's flat colour is its medium shade, its light one when that has a channel at 255,
+// its dark one when that has a channel at 0; a colour painted flat comes back as the same flat colour
+{
+  const body = R.ZONES.find((z) => z.id === 'body'), pants = R.ZONES.find((z) => z.id === 'pants');
+  const pc = Array.from({ length: R.COUNT }, () => [0, 0, 0]);
+  const put = (z, cols) => z.members.forEach(([v], i) => { pc[v - R.FIRST] = cols[i]; });
+  put(body, [[230, 40, 60], [210, 36, 54], [200, 34, 52], [160, 28, 42]]);
+  assert.deepStrictEqual(R.zoneFlatColour(pc, body), { rgb: [200, 34, 52], k: 0.87 }, 'medium');
+  put(body, [[255, 255, 255], [230, 230, 230], [222, 222, 222], [178, 178, 178]]);
+  assert.strictEqual(R.zoneFlatColour(pc, body).k, 1, 'a 255 channel: the light shade');
+  put(body, [[0, 50, 110], [0, 45, 99], [0, 44, 96], [0, 35, 77]]);
+  assert.deepStrictEqual(R.zoneFlatColour(pc, body), { rgb: [0, 35, 77], k: 0.7 }, 'a 0 channel: the dark shade');
+  put(pants, [[90, 90, 200], [70, 70, 150]]);
+  assert.strictEqual(R.zoneFlatColour(pc, pants).k, 1, 'two shades: the light one');
+  for (const style of [{ mode: 'pc', depth: 1 }, { mode: 'pc', depth: 1.3 }, { mode: 'gen', depth: 1 }, { mode: 'flat' }])
+    for (const c of [[200, 16, 46], [0, 38, 84], [255, 255, 255], [0, 0, 0], [255, 184, 28], [120, 120, 120]])
+      for (const z of R.ZONES) {
+        R.paintFlat(pc, z, c, style);
+        // (a shade made past 255 or 0 is cut there and reads back as the light or dark one: the editor keeps what it painted)
+        if ((!c.includes(255) && z.members.some(([v]) => pc[v - R.FIRST].includes(255))) || (!c.includes(0) && z.members.some(([v]) => pc[v - R.FIRST].includes(0)))) continue;
+        const back = R.zoneFlatColour(pc, z);
+        assert.strictEqual(R.hex6(back.rgb), R.hex6(c), z.id + ' ' + c + ' ' + style.mode + ': painted flat, read back flat');
+      }
+  const fp = R.flatPc(pc);
+  for (const z of R.ZONES) assert.ok(z.members.every(([v]) => R.hex6(fp[v - R.FIRST]) === R.hex6(fp[z.members[0][0] - R.FIRST])), 'flat: one colour a zone');
+}
+console.log('roster-jerseys: painting flat ok');
