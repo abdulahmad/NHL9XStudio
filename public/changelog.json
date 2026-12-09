@@ -1,6 +1,13 @@
 {
   "releases": [
     {
+      "version": "1.93.0",
+      "date": "2026-12-09",
+      "changes": [
+        "League editor, Format: \"Tied after regulation\" has a third choice, a 5:00 overtime then a tie, where a tie or an overtime loss is a point (the NHL of 1999-2005; format.ini overtime = tie-otl)"
+      ]
+    },
+    {
       "version": "1.92.0",
       "date": "2026-12-09",
       "changes": [
