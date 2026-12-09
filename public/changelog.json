@@ -1,6 +1,13 @@
 {
   "releases": [
     {
+      "version": "1.95.4",
+      "date": "2026-12-09",
+      "changes": [
+        "Jersey editor: the 1.95.3 change itself (Save while painting Flat goes back to Shaded): 1.95.3 shipped without it"
+      ]
+    },
+    {
       "version": "1.95.3",
       "date": "2026-12-09",
       "changes": [
