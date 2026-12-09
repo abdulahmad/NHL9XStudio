@@ -639,3 +639,5 @@ details.pcs-sec > summary h3 { display: inline; }
 .rm-tick b { margin-right: 4px; }
 .pcs-presets { display: flex; flex-wrap: wrap; gap: 6px 8px; align-items: center; margin: 6px 0 10px; font-size: 13px; }
 .pcs-presets input { background: var(--raise-2); border: 1px solid var(--line); border-radius: 6px; padding: 3px 6px; color: inherit; }
+#lg-demos { display: flex; flex-direction: column; align-items: stretch; }
+#lg-demos > button { text-align: left; }

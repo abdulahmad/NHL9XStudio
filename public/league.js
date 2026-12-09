@@ -1157,6 +1157,17 @@
     });
     menu.addEventListener('click', (e) => { if (e.target.closest('[role=menuitem]')) showMenu(false); });
     $('lg-open-rom').addEventListener('click', guard(openRom));
+    // the demo leagues that come with Studio (leagues/ on the server): one click opens one, as a .zip would
+    fetch('api/league/demos').then((r) => (r.ok ? r.json() : [])).then((list) => {
+      const box = $('lg-demos'); if (!box) return;
+      box.innerHTML = list.map((d) => '<button type="button" role="menuitem" data-lgdemo="' + esc(d.id) + '">' + esc(d.name) + '</button>').join('') || '<small class="muted">none here</small>';
+      box.querySelectorAll('[data-lgdemo]').forEach((b) => b.addEventListener('click', guard(async () => {
+        if (S.L && S.dirty && !confirmLeave()) return;
+        showMenu(false); status('Opening ' + b.textContent + '…');
+        const r = await fetch('api/league/demos/' + b.dataset.lgdemo + '.zip'); if (!r.ok) throw new Error('Could not open ' + b.textContent);
+        load(await unzip(await r.arrayBuffer()), b.textContent, null, 'zip'); if (!S.L.root) S.L.root = b.dataset.lgdemo;
+      })));
+    }).catch(() => {});
     menu.querySelectorAll('[data-lgfrom]').forEach((b) => b.addEventListener('click', guard(() => openFrom(b.dataset.lgfrom, b.textContent.trim()))));
     $('lg-save').addEventListener('click', guard(() => save(null)));
     $('lg-zipout').addEventListener('click', guard(saveZip));
