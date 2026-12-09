@@ -78,7 +78,9 @@
     let memo = T.flatMemo.get(e.id); if (!memo) T.flatMemo.set(e.id, (memo = new Map()));
     if (!memo.has(z.id)) memo.set(z.id, { flat: flatOf(e, z).slice(), pcs: z.members.map(([v]) => pc[v - R.FIRST].slice()) });
     const m = memo.get(z.id);
-    if (R.hex6(r) === R.hex6(m.flat)) z.members.forEach(([v], i) => { pc[v - R.FIRST] = m.pcs[i].slice(); });
+    // (its old flat colour again after a change: its shades as they were; the same colour on an unchanged zone shades it anew)
+    const changed = z.members.some(([v], i) => R.hex6(pc[v - R.FIRST]) !== R.hex6(m.pcs[i]));
+    if (changed && R.hex6(r) === R.hex6(m.flat)) z.members.forEach(([v], i) => { pc[v - R.FIRST] = m.pcs[i].slice(); });
     else R.paintFlat(pc, z, r, editStyle(e));
     let fs = T.flatSet.get(e.id); if (!fs) T.flatSet.set(e.id, (fs = new Map()));
     fs.set(z.id, { flat: r, shades: zoneShades(pc, z) });
