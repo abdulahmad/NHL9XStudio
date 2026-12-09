@@ -1,6 +1,15 @@
 {
   "releases": [
     {
+      "version": "1.94.0",
+      "date": "2026-12-09",
+      "changes": [
+        "Jersey editor: Paint Shaded / Flat. Flat shows and paints each part of the uniform as one colour: its medium shade, or its light shade when that has a channel at 255, or its dark shade when that has a channel at 0. A colour you paint makes the part's other shades in the Shading style (95 PC, Genesis steps or Flat). The crest stays as it is",
+        "Flat is lossless: switching between Shaded and Flat changes nothing, and painting a part back to its old flat colour gives back its shades exactly as they were",
+        "Jersey editor: the View buttons each show or hide their own sprite (Flat, PC, PC on cartridge, Genesis; All shows every one), kept between visits"
+      ]
+    },
+    {
       "version": "1.93.0",
       "date": "2026-12-09",
       "changes": [

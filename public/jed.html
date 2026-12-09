@@ -332,12 +332,18 @@
         <button type="button" data-redit="pc" aria-pressed="true" title="Edit the NHL 95 PC palette (pcjerseys.csv): parts, shades and the crest">PC</button>
         <button type="button" data-redit="gen" aria-pressed="false" title="Edit the Genesis palette (colours.csv): the skaters' 16 colours">Genesis</button>
       </div>
+      <span class="rset-lbl">Paint</span>
+      <div class="pin-options" role="group" aria-label="Paint shaded or flat">
+        <button type="button" data-rpaint="shaded" aria-pressed="true" title="Paint the shades themselves: each PC colour number as it is">Shaded</button>
+        <button type="button" data-rpaint="flat" aria-pressed="false" title="Paint flat: each part one colour (its medium shade; its light one if a channel is 255, its dark one if a channel is 0), the shades made from it in the Shading style. The crest stays as it is. Switching back and forth changes nothing.">Flat</button>
+      </div>
       <span class="rset-lbl">View</span>
-      <div class="pin-options" role="group" aria-label="Sprites to show">
+      <div class="pin-options" role="group" aria-label="Sprites to show (each on or off)">
+        <button type="button" data-rview="flat" aria-pressed="false" hidden title="The PC sprite painted flat: what you paint, each part one colour">Flat</button>
         <button type="button" data-rview="pc" aria-pressed="false" title="NHL 95 PC's sprite in the jersey's PC colours, full colour (as NHL 95 PC draws it)">PC</button>
         <button type="button" data-rview="cart" aria-pressed="false" title="The PC sprite on a real cartridge (ROM) and in the native port with PC sprites on (this jersey as its own template): Genesis colours, eyes and outlines black as the ROM draws them">PC on cartridge</button>
         <button type="button" data-rview="gen" aria-pressed="false" title="NHL 94's own sprite with the colours.csv row: real cartridge (ROM) and native port with PC sprites off">Genesis</button>
-        <button type="button" data-rview="both" aria-pressed="true" title="All three side by side">All</button>
+        <button type="button" data-rview="both" aria-pressed="true" title="Every sprite side by side (each button above shows or hides its own)">All</button>
       </div>
       <span class="rset-sep" aria-hidden="true"></span>
       <button type="button" id="rset-pc2gen" class="ghost-btn" title="Make this jersey's Genesis colours from its PC colours: body to 11-13, sleeve stripe A to 8-9, stripe B to 10, pants to 3-5 (as the rosters scripts make a palette row)">PC → Genesis</button>
