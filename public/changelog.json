@@ -1,6 +1,13 @@
 {
   "releases": [
     {
+      "version": "1.95.3",
+      "date": "2026-12-09",
+      "changes": [
+        "Jersey editor: Save while painting Flat switches back to Shaded, showing the shaded jersey that was saved (a jersey is always saved with its shades)"
+      ]
+    },
+    {
       "version": "1.95.2",
       "date": "2026-12-09",
       "changes": [
