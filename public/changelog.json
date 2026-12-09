@@ -1,6 +1,16 @@
 {
   "releases": [
     {
+      "version": "1.92.0",
+      "date": "2026-12-09",
+      "changes": [
+        "Lines: dragging a player shows his jersey (his number on the jersey picked above), not the list's name bar",
+        "Lines: Undo (also Ctrl+Z) takes back the last change, one at a time; Reset to saved puts every team's lines back to lines.csv as last saved or opened (and can itself be undone)",
+        "Lines: the Jersey list leaves out the match-up screen's colours (matchup rows of colours.csv): they are not a jersey",
+        "League editor: on the Lines page the rules panel, folded to make room, still opens on hover, and its button pops it out over the page until clicked again"
+      ]
+    },
+    {
       "version": "1.91.0",
       "date": "2026-12-08",
       "changes": [
