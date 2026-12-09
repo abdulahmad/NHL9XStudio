@@ -1,6 +1,13 @@
 {
   "releases": [
     {
+      "version": "1.96.0",
+      "date": "2026-12-09",
+      "changes": [
+        "League editor: demo leagues come with Studio. Open ▾ → Demo leagues opens today's NHL (2026-27 Current and Opening Night, 2025-26 Trade Deadline and Opening Night) with its rosters, ratings, lines, jerseys, logos and photos, ready to edit"
+      ]
+    },
+    {
       "version": "1.95.4",
       "date": "2026-12-09",
       "changes": [
