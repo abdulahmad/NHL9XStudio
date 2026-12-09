@@ -1,6 +1,13 @@
 {
   "releases": [
     {
+      "version": "1.95.1",
+      "date": "2026-12-09",
+      "changes": [
+        "Painting flat: the yoke's lines are one colour in Flat and shaded top down when painted, light (collar), medium, dark, as most of NHL 94 PC's yokes; the shoulder patch's lines alike. Painting a part its own colour again shades it anew"
+      ]
+    },
+    {
       "version": "1.95.0",
       "date": "2026-12-09",
       "changes": [
