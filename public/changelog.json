@@ -1,6 +1,13 @@
 {
   "releases": [
     {
+      "version": "1.96.7",
+      "date": "2026-12-09",
+      "changes": [
+        "League editor rules: format.ini build and mods sections recognized (synced with NHL94Genesis ROM league check)"
+      ]
+    },
+    {
       "version": "1.96.6",
       "date": "2026-12-09",
       "changes": [
