@@ -740,6 +740,19 @@
     { key: 'crest', where: ['edit'], file: 'art/logos/crest/', title: 'Team logo for the centre ice', option: '(makes Cartridge)', size: '48 x 32, full colour',
       note: 'The logo the Cartridge look is made from. Change the home colours and press Remake Cartridge.' }
   ];
+  // the other centre ice folders a league may hold (docs/ART.md of the master leagues): what each is and where it shows.
+  // 'extra' = kept in the league, neither the cartridge nor the native port draws it yet.
+  const ICE_OTHER = [
+    ['art/ice/turned/', 'Cartridge, turned as arena', ['cart', 'port'], '48 x 32, the home jersey\'s 16 colours', 'The logo turned the way the team\'s arena paints it. ROM: Centre ice crest = Turned as arena.', 1],
+    ['art/ice/own/upright/', 'Cartridge, upright in logo colours', ['extra'], '48 x 32, the logo\'s own colours', 'Each pixel one flat logo colour on the cartridge\'s colour steps.', 1],
+    ['art/ice/own/turned/', 'Cartridge, turned in logo colours', ['extra'], '48 x 32, the logo\'s own colours', 'Turned as the arena paints it, in the logo\'s own colours.', 1],
+    ['art/ice/own/full/', 'Cartridge, full circle with arena text', ['extra'], '116 x 94, the logo\'s own colours', 'Realistic + arena text in cartridge pixels. Not on the cartridge yet: it needs a ROM mod that loads its tiles into spare video memory.', 1],
+    ['art/ice/own/fullbig/', 'Cartridge pixels, full circle to scale', ['extra'], '164 x 130', 'A true 30 ft circle for a bigger rink. Too many tiles for the cartridge.', 1],
+    ['art/ice/big/text/', 'Arena text, to scale', ['extra'], '164 x 130', 'Drawn over the to-scale circle.', 0],
+    ['art/ice/big/', 'Realistic, to scale', ['extra'], '164 x 130, full colour', 'A true 30 ft circle for a bigger rink.', 0]
+  ];
+  const iceOther = (p) => { const o = ICE_OTHER.find((x) => p.startsWith(x[0]) && !p.slice(x[0].length).includes('/'));
+    return o ? { title: o[1], where: o[2], size: o[3], note: o[4], px: o[5] } : { title: 'Other picture', where: ['extra'], size: '', note: '', px: 0 }; };
   const iceImg = (path, cls) => { const u = art(path); return u ? '<img class="' + (cls || '') + '" src="' + u + '" alt="">' : ''; };
   function paneIce(a) {
     const has = (p) => S.L.raw.has(p);
@@ -765,8 +778,9 @@
       'Makes <b>Realistic + arena text</b> as one picture (the ice made clear): with it, Realistic shows the text whether Centre ice arena text is on or off.</span></div>' +
       '<p class="muted">Only care about one look? Give the one picture for it. Every look the team has no picture for shows the cartridge\'s.</p></div>' +
       ICE_LOOKS.map(card).join('') +
-      (others.length ? '<h3>Other centre ice pictures</h3>' + others.map((p) => '<div class="lg-ice"><div class="lg-icepic">' + iceImg(p) + '</div><div><span class="mono">' + esc(p) + '</span><div class="lg-btns">' +
-        '<button type="button" class="ghost-btn" data-icefile="' + esc(p) + '">Replace with a PNG…</button><button type="button" class="ghost-btn" data-icedrop="' + esc(p) + '">Remove</button></div></div></div>').join('') : '');
+      (others.length ? '<h3>Other centre ice pictures</h3>' + others.map((p) => { const o = iceOther(p); return '<div class="lg-ice"><div class="lg-icepic">' + iceImg(p, o.px ? 'lg-px' : '') + '</div><div><b>' + esc(o.title) + '</b> ' + pills(o.where) +
+        '<br><span class="mono muted">' + esc(p) + '</span>' + (o.size ? ' · <span class="muted">' + esc(o.size) + '</span>' : '') + (o.note ? '<p class="muted">' + esc(o.note) + '</p>' : '') + '<div class="lg-btns">' +
+        '<button type="button" class="ghost-btn" data-icefile="' + esc(p) + '">Replace with a PNG…</button><button type="button" class="ghost-btn" data-icedrop="' + esc(p) + '">Remove</button></div></div></div>'; }).join('') : '');
   }
   /** a picture file's pixels: { rgba, w, h } (an SVG drawn at 512 on its long side) */
   async function readPicture(file) {
