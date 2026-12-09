@@ -1,0 +1,33 @@
+{
+  "generator": "internal/tor-rebuild-source.py",
+  "opaque_pixels": 6966,
+  "leaf_pixels_centre_columns": 1296,
+  "centre_column_range_x": [
+    50,
+    65
+  ],
+  "lettering_pixels": 3616,
+  "lettering_present": true,
+  "crop_bbox_veined": [
+    183,
+    39,
+    720,
+    548
+  ],
+  "placement": {
+    "paste_xy": [
+      18,
+      7
+    ],
+    "paste_size": [
+      86,
+      81
+    ],
+    "photo_leaf_bbox": [
+      167,
+      50,
+      962,
+      843
+    ]
+  }
+}
