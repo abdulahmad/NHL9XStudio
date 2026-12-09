@@ -154,15 +154,21 @@ console.log('roster-jerseys: palette and shading ok');
   assert.deepStrictEqual(R.zoneFlatColour(pc, body), { rgb: [0, 35, 77], k: 0.7 }, 'a 0 channel: the dark shade');
   put(pants, [[90, 90, 200], [70, 70, 150]]);
   assert.strictEqual(R.zoneFlatColour(pc, pants).k, 1, 'two shades: the light one');
-  for (const style of [{ mode: 'pc', depth: 1 }, { mode: 'pc', depth: 1.3 }, { mode: 'gen', depth: 1 }, { mode: 'flat' }])
+  for (const style of [{ mode: 'pc', depth: 1 }, { mode: 'pc', depth: 1.3 }, { mode: 'gen', depth: 1 }, { mode: 'flat' }, { mode: 'mod' }])
     for (const c of [[200, 16, 46], [0, 38, 84], [255, 255, 255], [0, 0, 0], [255, 184, 28], [120, 120, 120]])
       for (const z of R.ZONES) {
         R.paintFlat(pc, z, c, style);
         // (a shade made past 255 or 0 is cut there and reads back as the light or dark one: the editor keeps what it painted)
         if ((!c.includes(255) && z.members.some(([v]) => pc[v - R.FIRST].includes(255))) || (!c.includes(0) && z.members.some(([v]) => pc[v - R.FIRST].includes(0)))) continue;
+        if (z.members.length === 1 && !(style.mode === 'pc' && style.depth === 1)) continue;   // (a one-shade zone reads back as 95 PC shades it)
         const back = R.zoneFlatColour(pc, z);
         assert.strictEqual(R.hex6(back.rgb), R.hex6(c), z.id + ' ' + c + ' ' + style.mode + ': painted flat, read back flat');
       }
+  // a white yoke line drawn at its shade (0.88) reads back white; the sprite mod's steps: medium, one step (36) up and down
+  const y3 = R.ZONES.find((z) => z.id === 'yoke.A1'); pc[0xA1 - R.FIRST] = [224, 224, 224];
+  assert.strictEqual(R.hex6(R.zoneFlatColour(pc, y3).rgb), 'FFFFFF');
+  assert.deepStrictEqual(R.shadeFrom([216, 216, 216], 0.87, 1, { mode: 'mod' }), [252, 252, 252]);
+  assert.deepStrictEqual(R.shadeFrom([180, 0, 0], 0.87, 0.7, { mode: 'mod' }), [144, 0, 0]);
   const fp = R.flatPc(pc);
   for (const z of R.ZONES) assert.ok(z.members.every(([v]) => R.hex6(fp[v - R.FIRST]) === R.hex6(fp[z.members[0][0] - R.FIRST])), 'flat: one colour a zone');
 }

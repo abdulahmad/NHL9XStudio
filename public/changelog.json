@@ -1,6 +1,14 @@
 {
   "releases": [
     {
+      "version": "1.95.0",
+      "date": "2026-12-09",
+      "changes": [
+        "Jersey editor, painting flat: a one-shade part (each yoke line, pants stripes) reads back as the part's colour, not its shade: a white yoke line drawn at 0.88 is white; painting one shades it like the rest",
+        "Shading: a Sprite mod style, as the NHL 94 sprite mod's jersey palette script: the part's colour is its medium shade, light one cartridge step (36) up, dark one down, a channel at 0 stays 0"
+      ]
+    },
+    {
       "version": "1.94.1",
       "date": "2026-12-09",
       "changes": [
