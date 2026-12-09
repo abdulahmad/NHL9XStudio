@@ -938,6 +938,8 @@
     await L.saveJerseys();
     if (keep) { const back = T.entries.find((x) => x.team === keep.team && x.label === keep.label); if (back) T.entry = back.id; T.frame = keep.frame; }
     buildStrip(); renderAll();
+    // (the jersey is always saved shaded: painting flat only makes the shades. Back to Shaded, to show what was saved)
+    if (T.paintFlat) { setPaint(false); X.status('Saved with its shading (each part\'s shades made from its flat colour): back to painting Shaded'); }
   }
   /** the open league's edited jerseys: [{ team, jersey, record, gen, pc }] */
   function leagueEdits() {
