@@ -308,9 +308,12 @@
     const r = roomSet(), teams = ctx.NL.teams(L).length;
     const room = R.room({ mods: r.mods, jerseys: P.js.length, teams, mb: r.mb, sizes: modSizes() });
     if (!P.loaded) loadPlan(ctx, room);
-    const presets = [['optionB', 'PC sprites build (option B)', R.OPTION_B], ['pcsonly', 'PC-style jerseys only', ['pcsprites']]]
-      .concat((ctx.romPresets ? ctx.romPresets() : []).map((p) => [p.name, p.title, p.mods.concat(['pcsprites'])]))
-      .concat(leagueSaved(ctx).map((p) => ['lg:' + p.id, 'League: ' + p.title, p.mods, p.mb])).concat([['custom', 'Custom', null]]);
+    const romD = ctx.romData ? ctx.romData() : null;
+    const teamN = ctx.NL.teams(ctx.L()).length;
+    const recMods = romD && M.presetMods ? M.presetMods(romD, 'recommended', ctx.L().name, teamN).concat(['pcsprites']) : R.OPTION_B.slice();
+    const presets = [['recommended', 'Recommended', recMods, 10], ['cartridge', 'Cartridge', ['pcsprites'], 4], ['custom', 'Custom', null]]
+      .concat((ctx.romPresets ? ctx.romPresets() : []).filter((p) => !['recommended', 'cartridge'].includes(p.name)).map((p) => [p.name, p.title, p.mods.concat(['pcsprites'])]))
+      .concat(leagueSaved(ctx).map((p) => ['lg:' + p.id, 'League: ' + p.title, p.mods, p.mb]));
     const listed = ctx.romMods().filter((m) => !m.hidden || R.PCS_MODS.some(([n]) => n === m.name));
     const allMods = listed.concat(R.PCS_MODS.filter(([n]) => !listed.some((m) => m.name === n)).map(([name, title]) => ({ name, title })));
     const G = window.NhlRomMods && window.NhlRomMods.grouped ? window.NhlRomMods.grouped(allMods, ctx.romData ? ctx.romData() : null) : [{ id: 'all', title: 'Mods', mods: allMods }];
@@ -343,7 +346,8 @@
       romMapHtml(ctx, r.mods) + (room.ssf2 ? '<p class="muted rm-note">Past these 4 MB: ' + room.ssf2 + ' SSF2 banks of 512 KB, one template each (' + r.mb + ' MB in all).</p>' : '') +
       '<div class="pcs-lookpics"></div>' +
       '<div class="pcs-groups">' + groupsHtml + '</div>' +
-      '<p class="muted">' + r.mods.length + ' mods: ' + esc(r.mods.join(', ')) + '. Recommended picks: Abdul\'s list is still to come; the marks are the mods\' own.</p>' +
+      '<button type="button" class="ghost-btn" data-pcs-recommended>Enable recommended settings</button>' +
+      '<p class="muted">' + r.mods.length + ' mods: ' + esc(r.mods.join(', ')) + '. Green <span class="md-rec yes">Recommended</span> marks match the Recommended preset.</p>' +
       '<p class="muted">Base templates live in every cartridge\'s 4 MB: after the mods (code ends at $' + room.codeEnd.toString(16).toUpperCase() + ', the templates start at $' + room.poolAt.toString(16).toUpperCase() + '), ' + Math.round(room.free / 1024) + ' KB left. ' +
       (room.ssf2 ? r.mb + ' MB runs on ' + esc(room.runs) + '.' : 'Without SSF2 banks every jersey that is not a template falls back to a base template.') +
       (room.unmeasured.length ? ' <b>Not measured yet</b> (counted as 0): ' + esc(room.unmeasured.join(', ')) + '; the build says the real room.' : '') + (room.over ? ' <b>Too much code:</b> the mods end past $200000.' : '') + '</p>' +
@@ -405,9 +409,14 @@
     }));
     const rk = box.querySelector('[data-pcs-roomkeep]'); if (rk) rk.addEventListener('click', () => { saveRoom(roomSet()); ctx.changed(); again(); });
     const fit = () => { const rm = room(); P.base = P.base.slice(0, rm.base); P.ssf2 = P.ssf2.slice(0, rm.ssf2); if (P.ssf2.length < rm.ssf2) P.ssf2 = P.ssf2.concat(F.greedy(P.E, P.base.concat(P.ssf2), rm.ssf2 - P.ssf2.length, cols())); };
-    box.querySelector('[data-pcs-preset]').addEventListener('change', (e) => {
-      const r = roomSet(); r.preset = e.target.value; const p = presets.find((x) => x[0] === r.preset); if (p && p[2]) r.mods = [...new Set(p[2])]; if (p && p[3]) r.mb = p[3]; saveRoom(r); fit(); keep();
-    });
+    const applyRoomPreset = (name) => {
+      const r = roomSet(); r.preset = name; const p = presets.find((x) => x[0] === name);
+      if (name === 'custom') { /* keep mods */ } else if (p && p[2]) r.mods = [...new Set(p[2])];
+      if (p && p[3]) r.mb = p[3];
+      saveRoom(r); fit(); keep();
+    };
+    box.querySelector('[data-pcs-preset]').addEventListener('change', (e) => applyRoomPreset(e.target.value));
+    const recBtn = box.querySelector('[data-pcs-recommended]'); if (recBtn) recBtn.addEventListener('click', () => { box.querySelector('[data-pcs-preset]').value = 'recommended'; applyRoomPreset('recommended'); });
     box.querySelector('[data-pcs-pssave]').addEventListener('click', () => {
       const name = box.querySelector('[data-pcs-psname]').value.trim(); if (!name) { box.querySelector('[data-pcs-psname]').focus(); return; }
       const r = roomSet(), id = window.NhlRomMods.presetId(name);

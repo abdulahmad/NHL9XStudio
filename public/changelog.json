@@ -1,6 +1,14 @@
 {
   "releases": [
     {
+      "version": "1.96.3",
+      "date": "2026-12-09",
+      "changes": [
+        "Build ROM and League editor Mods (ROM): Recommended, Cartridge and Custom presets with Enable recommended settings; today's rink markings follow modern leagues only",
+        "ROM mods list matches NHL94Genesis: flat Fixes (no NOSE4Web sub-menu), Performance enhancements under Fixes"
+      ]
+    },
+    {
       "version": "1.96.2",
       "date": "2026-12-09",
       "changes": [

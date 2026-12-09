@@ -6,7 +6,35 @@
   const M = window.NhlRomMods, $ = (id) => document.getElementById(id);
   const RINKS = { forward: [352346, 377864], reverse: [741760, 767214] };   // (IceRink94.map.jim, IceRink94Reverse.map.jim)
   const VIEW = { forward: [232, 512], reverse: [168, 448] };                // (map y: the centre ice and both blue lines)
-  const S = { useLeague: false, data: null, picks: new Set(), preset: null, rom: null, jims: null, league: null, home: '', looks: {}, settings: {} };
+  const CUSTOM_KEY = 'md.custom';
+  const S = { useLeague: false, data: null, picks: new Set(), preset: 'custom', rom: null, jims: null, league: null, home: '', looks: {}, settings: {} };
+  const saveCustom = () => { try { localStorage.setItem(CUSTOM_KEY, JSON.stringify({ mods: [...S.picks], settings: S.settings })); } catch (e) { /* private */ } };
+  const loadCustom = () => { try { return JSON.parse(localStorage.getItem(CUSTOM_KEY) || '{}'); } catch (e) { return {}; } };
+  const leagueTeamCount = () => (lg() ? lg().teams.length : 0);
+  function applyPreset(name) {
+    if (name === 'custom') {
+      const c = loadCustom();
+      S.picks = new Set((c.mods || []).filter((n) => S.data.mods.some((m) => m.name === n)));
+      S.settings = { ...(c.settings || {}) };
+      S.preset = 'custom';
+    } else if (name === 'cartridge') {
+      S.picks = new Set();
+      S.settings = {};
+      S.preset = 'cartridge';
+      S.useLeague = false;
+    } else if (name === 'recommended') {
+      const mods = M.presetMods(S.data, 'recommended', leagueArg(), leagueTeamCount());
+      S.picks = new Set(mods.filter((n) => S.data.mods.some((m) => m.name === n)));
+      S.settings = {};
+      S.preset = 'recommended';
+    } else {
+      const p = S.data.presets.concat(lgPresets().map((x) => ({ name: x.key, mods: x.mods.filter((n) => S.data.mods.some((m) => m.name === n)), settings: x.settings }))).find((x) => x.name === name);
+      if (!p) return;
+      S.preset = p.name; S.picks = new Set(p.mods); S.settings = { ...(p.settings || {}) };
+      S.useLeague = String(p.name).startsWith('league:') && S.picks.has('expansion');
+    }
+    renderLeaguePick(); renderList(); renderPics();
+  }
   const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   const status = (t) => { $('md-status').textContent = t; };
 
@@ -102,7 +130,14 @@
     }));
     if (window.NhlRomMap) NhlRomMap.into($('md-map'), D, built);
     $('md-count').textContent = built.filter((n) => !(D.mods.find((m) => m.name === n) || {}).hidden).length + ' built' + costTotal(built);
-    $('md-presets').innerHTML = D.presets.map((p) => '<button type="button" class="ghost-btn" data-preset="' + esc(p.name) + '" aria-pressed="' + (S.preset === p.name) + '" title="' + esc(p.about || '') + '">' + esc(p.title) + '</button>').join('') +
+    const menu = (M.MENU_PRESETS || [{ name: 'recommended', title: 'Recommended' }, { name: 'cartridge', title: 'Cartridge' }, { name: 'custom', title: 'Custom' }]);
+    $('md-presets').innerHTML = menu.map((mp) => {
+      const p = D.presets.find((x) => x.name === mp.name);
+      const about = mp.name === 'custom' ? 'Your last customized picks in this browser.' : (p && p.about) || '';
+      return '<button type="button" class="ghost-btn' + (mp.name === 'recommended' ? ' md-rec-btn' : '') + '" data-preset="' + esc(mp.name) + '" aria-pressed="' + (S.preset === mp.name) + '" title="' + esc(about) + '">' + esc(mp.title) + '</button>';
+    }).join('') +
+      '<button type="button" class="ghost-btn" id="md-recommended" title="Apply the Recommended preset">Enable recommended settings</button>' +
+      D.presets.filter((p) => !menu.some((m) => m.name === p.name)).map((p) => '<button type="button" class="ghost-btn" data-preset="' + esc(p.name) + '" aria-pressed="' + (S.preset === p.name) + '" title="' + esc(p.about || '') + '">' + esc(p.title) + '</button>').join('') +
       lgPresets().map((p) => '<button type="button" class="ghost-btn md-lgpreset" data-preset="' + esc(p.key) + '" aria-pressed="' + (S.preset === p.key) + '" title="' + esc('Saved in the league (rosters.ini): ' + p.mods.join(', ')) + '">' + esc(p.title) + '</button>').join('');
     const names = [...S.picks].sort();
     const picked = Object.fromEntries(sets.map((st) => [st.env, st.value]));
@@ -116,6 +151,7 @@
     if (on) { S.picks.add(name); for (const t of [...S.picks]) if (t !== name) { try { M.resolve(S.data, [name, t]); } catch (e) { S.picks.delete(t); } } } else S.picks.delete(name);
     if (name === 'expansion' && on) S.useLeague = !!S.league;
     if (!S.picks.has('expansion')) S.useLeague = false;   // (the league is built in by expansion: unticked, by hand or by a clash, the cartridge's)
+    S.preset = 'custom'; saveCustom();
     renderLeaguePick();
     const p = S.data.presets.concat(lgPresets().map((x) => ({ name: x.key, mods: x.mods.filter((n) => S.data.mods.some((m) => m.name === n)) }))).find((x) => x.name === S.preset);
     if (p && (p.mods.length !== S.picks.size || p.mods.some((m) => !S.picks.has(m)))) S.preset = null;
@@ -409,15 +445,15 @@
     $('md-list').addEventListener('focusout', (e) => { if (!$('md-list').contains(e.relatedTarget)) showHover(''); });
     document.addEventListener('keydown', (e) => { if (e.key === 'Escape') showHover(''); });
     $('md-presets').addEventListener('click', (e) => {
-      const b = e.target.closest('[data-preset]'); if (!b) return;
-      const p = S.data.presets.concat(lgPresets().map((x) => ({ name: x.key, mods: x.mods.filter((n) => S.data.mods.some((m) => m.name === n)), settings: x.settings }))).find((x) => x.name === b.dataset.preset); if (!p) return; S.preset = p.name; S.picks = new Set(p.mods); S.settings = { ...(p.settings || {}) }; S.useLeague = String(p.name).startsWith('league:') && S.picks.has('expansion'); renderLeaguePick(); renderList(); renderPics();
+      const b = e.target.closest('[data-preset]'); if (b) { applyPreset(b.dataset.preset); return; }
+      if (e.target.closest('#md-recommended')) applyPreset('recommended');
     });
     $('md-rom').addEventListener('click', () => { $('md-rom-file').value = ''; $('md-rom-file').click(); });
     $('md-rom-file').addEventListener('change', async (e) => { const f = e.target.files[0]; if (!f) return; try { useRom(new Uint8Array(await f.arrayBuffer()), f.name); } catch (err) { status(err.message); } });
     $('md-league').addEventListener('click', () => { $('md-league-dir').value = ''; $('md-league-dir').click(); });
     $('md-league-dir').addEventListener('change', async (e) => { if (e.target.files.length) try { await openLeague(e.target.files); } catch (err) { status(err.message); } });
-    $('md-list').addEventListener('change', (e) => { const k = e.target.dataset.setting; if (!k) return; S.settings[k] = e.target.value; renderList(); renderPics(); });
-    $('md-leaguepick').addEventListener('change', (e) => pickLeague(e.target.value === '1'));
+    $('md-list').addEventListener('change', (e) => { const k = e.target.dataset.setting; if (!k) return; S.settings[k] = e.target.value; S.preset = 'custom'; saveCustom(); renderList(); renderPics(); });
+    $('md-leaguepick').addEventListener('change', (e) => { if (S.preset === 'recommended') applyPreset('recommended'); else pickLeague(e.target.value === '1'); });
     $('md-league2').addEventListener('click', () => $('md-league').click());
     $('md-home').addEventListener('change', (e) => { S.home = e.target.value; status(S.league.name + ': ' + S.league.teams.length + ' teams. Home team ' + S.home + '.'); renderPics(); });
     $('md-reverse').addEventListener('change', renderPics);
