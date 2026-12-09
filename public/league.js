@@ -855,7 +855,7 @@
       '<h3 class="lg-fh">Regular season</h3>' +
       row('Teams in the season', '<b>' + NL.seasonTeams(L).length + '</b>', 'the cup teams: Cup in / out on the team list') +
       row('Games per team', '<input type="number" min="1" max="120" data-fmt="games" value="' + (f.games || 82) + '">', 'the schedule maker aims for this') +
-      row('Tied after regulation', '<select data-fmt="overtime">' + opt('tie', f.overtime, 'A 10:00 overtime, then a tie: a point each (the cartridge\'s)') + opt('shootout', f.overtime, 'A 5:00 overtime, then a shootout: a loss in either is a point') + '</select>',
+      row('Tied after regulation', '<select data-fmt="overtime">' + opt('tie', f.overtime, 'A 10:00 overtime, then a tie: a point each (the cartridge\'s)') + opt('tie-otl', f.overtime, 'A 5:00 overtime, then a tie: a tie or an overtime loss is a point (1999-2005)') + opt('shootout', f.overtime, 'A 5:00 overtime, then a shootout: a loss in either is a point') + '</select>',
         'shootouts from 2005-06; the standings then say W L OT') +
       '<h3 class="lg-fh">Conferences and divisions</h3><div class="lg-fconfs">' + confs +
       (f.conferences.length < RU.FORMAT_LIMITS.conferences ? '<button type="button" class="ghost-btn lg-fadd" data-addconf>+ conference</button>' : '') + '</div>' +
