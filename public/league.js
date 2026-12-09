@@ -537,6 +537,18 @@
     }
     return { cols: cols && cols.length >= 112 ? cols : null, num: (LN.numIdx && t >= 0 && LN.numIdx[t] >= 0x90) ? LN.numIdx[t] : 0xAD };
   }
+  /** WCAG contrast of two colours (1 to 21) */
+  function contrast(a, b) {
+    const l = (c) => { const v = c.map((x) => { x /= 255; return x <= 0.03928 ? x / 12.92 : Math.pow((x + 0.055) / 1.055, 2.4); }); return 0.2126 * v[0] + 0.7152 * v[1] + 0.0722 * v[2]; };
+    const p = l(a), q = l(b); return (Math.max(p, q) + 0.05) / (Math.min(p, q) + 0.05);
+  }
+  /** c on bg, or (when they blend: under 2:1) the colour of pool that stands out most from bg */
+  function readable(c, bg, pool) {
+    if (contrast(c, bg) >= 2) return c;
+    let best = c, bc = contrast(c, bg);
+    for (const x of pool) { if (!x) continue; const k = contrast(x, bg); if (k > bc) { bc = k; best = x; } }
+    return best;
+  }
   /** a jersey picture (data URL): 95's shirt with the number, 3x its pixels */
   function shirtUrl(look, num) {
     const key = (look.cols ? look.cols.map((c) => c.join(',')).join(' ') : '-') + '|' + look.num + '|' + num + '|' + (LN.shirt ? 1 : 0);
@@ -553,11 +565,14 @@
         const blit = (base, d, right) => { let bits = 0; for (let i = 0; i < 84; i++) { if (i % 32 === 0) { const k = d * 12 + (i >> 5) * 4; bits = LN.digits[k] | LN.digits[k + 1] << 8 | LN.digits[k + 2] << 16 | LN.digits[k + 3] << 24; } if (bits & 1) box.set(base + i + (right && i > 35 ? 48 : 0), -1); bits >>>= 1; } };
         if (n < 10) blit(0x30, n, 0); else { blit(0, Math.floor(n / 10), 0); blit(0x6C, n % 10, 1); }
       }
+      // the number's colour: the team's, unless it blends into the body (contrast under 2:1, Abdul 2026-12-09); then the
+      // jersey's own colour that stands out most from the body
+      const body = col(0xA6), numCol = readable(col(look.num), body, look.cols ? look.cols.slice(0, 0x30) : []);
       const px = LN.shirt.pixels;
       for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
         let p = px[(y + Y0) * 60 + x + X0]; if (p === 255) continue;
         if (box.has(p)) p = box.get(p);
-        dot(x, y, p < 0 ? col(look.num) : col(p));
+        dot(x, y, p < 0 ? numCol : col(p));
       }
       if (n >= 0 && n <= 99 && !LN.digits) { c.fillStyle = 'rgb(' + col(look.num).join(',') + ')'; c.font = 'bold ' + (13 * K) + 'px Arial'; c.textAlign = 'center'; c.fillText(String(n), 29 * K, 22 * K); }
     } else {
@@ -577,13 +592,13 @@
   }
   function paneLines(a) {
     const { form, rows } = NL.linesOf(S.L, a);
-    if (!Object.keys(rows).length) return '<p class="muted">No lines: the game makes them from the roster\'s order.</p><div class="lg-btns"><button type="button" class="ghost-btn" data-makelines>Write lines out to edit</button></div>';
+    if (!Object.keys(rows).length) return '<p class="muted">No lines: the game makes them from the roster\'s order.</p><div class="lg-btns"><button type="button" class="ghost-btn" data-makelines>Write lines out to edit</button>' + (lnUndo().length ? '<button type="button" class="ghost-btn" data-lnundo title="Take back the last change to the lines (Ctrl+Z)">Undo</button>' : '') + '</div>';
     loadLineArt();
     const roster = lineRoster(a), by = new Map(roster.map((p) => [String(p.number), p]));
-    const jerseys = [...new Set(NL.palettes(S.L, a).map((p) => p.palette).filter(Boolean))];
+    const jerseys = [...new Set(NL.palettes(S.L, a).map((p) => p.palette).filter((j) => j && !/^matchup/i.test(j)))];   // (matchup rows: the match-up screen's colours, not a jersey)
     if (!jerseys.length) jerseys.push('home', 'away');
     if (!jerseys.includes(LN.jersey)) LN.jersey = jerseys[0];
-    const look = lineColours(a, LN.jersey);
+    const look = lineColours(a, LN.jersey); LN.look = look;
     const v = (ln, ls) => String((rows[ln] || {})[ls] || '');
     const last = (n) => { const p = by.get(n); return p ? String(p.name).split(' ').slice(1).join(' ') || p.name : n ? '#' + n : '—'; };
     const isSel = (ln, ls) => LN.sel && LN.sel.ln === ln && LN.sel.ls === ls;
@@ -611,6 +626,8 @@
     const target = LN.sel ? '<b>' + esc(LN.sel.ln === 'G*' ? 'Goaltender' : LN.sel.ls + ', ' + (LN_ROWS[LN.sel.ln] || LN.sel.ln)) + '</b>: click a player' : LN.pick ? '<b>' + esc((by.get(LN.pick) || {}).name || LN.pick) + '</b>: click a jersey' : 'Click a jersey, then a player, or drag a player onto a jersey';
     return (form !== 'rows' ? '<p class="muted">This file keeps its lines the older way (' + (form === 'old' ? 'SC1 ... PK2, L8' : 'SC1, SC2, CHK') + '): shown here as the game plays them. Your first change writes the whole file as F1-F4, D1-D3, OFF, PP and PK rows.</p>' : '') +
       '<div class="ln95-bar"><label class="lg-field">Jersey <select data-lnjersey>' + jerseys.map((j) => '<option' + (j === LN.jersey ? ' selected' : '') + '>' + esc(j) + '</option>').join('') + '</select></label>' +
+      '<button type="button" class="ghost-btn" data-lnundo' + (lnUndo().length ? '' : ' disabled') + ' title="Take back the last change to the lines (Ctrl+Z)">Undo</button>' +
+      '<button type="button" class="ghost-btn" data-lnreset' + (lnChanged() ? '' : ' disabled') + ' title="Every team\'s lines back to lines.csv as last saved (or as opened)">Reset to saved</button>' +
       '<span class="muted">' + (LN.state !== 'ready' ? 'Loading NHL 95 PC\'s jersey…' : LN.shirt ? 'NHL 95 PC\'s line editor jersey in the team\'s PC colours' + (look.cols ? '' : ' (no PC colours for this jersey)') : 'A plain jersey: NHL 95 PC\'s own needs its disc in roms/') + '</span></div>' +
       '<div class="ln95c"><div class="ln95"><div class="ln95-board"><div class="ln95-top"><div class="ln95-fwd">' + fwd + '</div><div class="ln95-def">' + def + '</div><div class="ln95-cardwrap"><div class="ln95-card">' + lineCard(a, LN.hover) + '</div></div></div>' +
       '<div class="ln95-bot"><div class="ln95-spec">' + spec + '</div><div class="ln95-side">' + side + '</div></div></div>' +
@@ -633,8 +650,22 @@
       R.map(([n, k]) => { const x = Number(p[k]) || 0; return '<span>' + n + '</span><i><u style="width:' + Math.min(100, x / 6 * 100).toFixed(0) + '%"></u></i><em>' + x + '</em>'; }).join('') + '</div>' +
       '<div class="on">' + (on.length ? 'Plays on: ' + on.map((w) => '<span class="chip">' + esc(w) + '</span>').join('') : 'On no line') + '</div>';
   }
+  /** the lines' undo list (lines.csv as it was before each change; one list a league) */
+  function lnUndo() { if (LN.undoL !== S.L) { LN.undoL = S.L; LN.undo = []; } return LN.undo; }
+  const lnNow = () => NL.files(S.L)['lines.csv'];
+  const lnSaved = () => (S.saved ? S.saved.get('lines.csv') : NL.files(S.L)['lines.csv']);
+  const lnText = (v) => (typeof v === 'string' ? v : new TextDecoder().decode(v));
+  const lnChanged = () => { const a = lnNow(), b = lnSaved(); return a !== b && (a == null || b == null || lnText(a) !== lnText(b)); };
+  /** lines.csv back to some text (undefined: no file) */
+  function lnSet(v) {
+    if (v === undefined) NL.dropFile(S.L, 'lines.csv');
+    else { S.L.raw.set('lines.csv', v); S.L.tables.delete('lines.csv'); S.L.dirty.delete('lines.csv'); }
+  }
+  function lineUndo() { const u = lnUndo(); if (!u.length) return; const v = u.pop(); LN.sel = null; LN.pick = ''; edit(() => lnSet(v), true); }
+  function lineReset() { if (!lnChanged()) return; lnUndo().push(lnNow()); LN.sel = null; LN.pick = ''; edit(() => lnSet(lnSaved()), true); }
   function lineAssign(ln, ls, num) {
     const a = S.team; LN.pick = '';
+    const u = lnUndo(); u.push(lnNow()); if (u.length > 200) u.shift();
     edit(() => {
       if (ln === 'G*') { const { rows } = NL.linesOf(S.L, a); for (const r of LN_G) if (rows[r]) NL.setLine(S.L, a, r, 'G', num); }
       else NL.setLine(S.L, a, ln, ls, num);
@@ -699,16 +730,29 @@
   // ---- centre ice: one picture in, every look the game has out ----
   // (each look named as the Game page's options name it; the files as docs/ROSTERS.md of the native port lists them)
   const ICE_LOOKS = [
-    { key: 'cart', file: 'art/ice/', title: 'Cartridge', option: 'Centre ice logo: Cartridge', size: '48 x 32, the home jersey\'s 16 colours',
+    { key: 'cart', where: ['cart', 'port'], file: 'art/ice/', title: 'Cartridge', option: 'Centre ice logo: Cartridge', size: '48 x 32, the home jersey\'s 16 colours',
       note: 'The cartridge\'s own centre ice size. Made from the team logo below, in the home palette of colours.csv.' },
-    { key: 'real', file: 'art/ice/rgba/', title: 'Realistic', option: 'Centre ice logo: Realistic', size: '116 x 94, full colour',
+    { key: 'real', where: ['port'], file: 'art/ice/rgba/', title: 'Realistic', option: 'Centre ice logo: Realistic', size: '116 x 94, full colour',
       note: 'The centre ice as the team paints it, in full colour, round the game\'s own faceoff circle (84 x 68).' },
-    { key: 'text', file: 'art/ice/text/', title: 'Realistic + arena text', option: 'Centre ice logo: Realistic, Centre ice arena text: On', size: '116 x 94, over Realistic',
+    { key: 'text', where: ['port'], file: 'art/ice/text/', title: 'Realistic + arena text', option: 'Centre ice logo: Realistic, Centre ice arena text: On', size: '116 x 94, over Realistic',
       note: 'The arena\'s name and marks round the centre ice, drawn over Realistic. Shown here together.' },
-    { key: 'line', file: 'art/ice/line/', title: 'Red line', option: 'Centre red line: Realistic', size: 'up to 256 x 6', note: 'The season\'s centre red line, through the logo.' },
-    { key: 'crest', file: 'art/logos/crest/', title: 'Team logo for the centre ice', option: '(makes Cartridge)', size: '48 x 32, full colour',
+    { key: 'line', where: ['port'], file: 'art/ice/line/', title: 'Red line', option: 'Centre red line: Realistic', size: 'up to 256 x 6', note: 'The season\'s centre red line, through the logo.' },
+    { key: 'crest', where: ['edit'], file: 'art/logos/crest/', title: 'Team logo for the centre ice', option: '(makes Cartridge)', size: '48 x 32, full colour',
       note: 'The logo the Cartridge look is made from. Change the home colours and press Remake Cartridge.' }
   ];
+  // the other centre ice folders a league may hold (docs/ART.md of the master leagues): what each is and where it shows.
+  // 'extra' = kept in the league, neither the cartridge nor the native port draws it yet.
+  const ICE_OTHER = [
+    ['art/ice/turned/', 'Cartridge, turned as arena', ['cart', 'port'], '48 x 32, the home jersey\'s 16 colours', 'The logo turned the way the team\'s arena paints it. ROM: Centre ice crest = Turned as arena.', 1],
+    ['art/ice/own/upright/', 'Cartridge, upright in logo colours', ['extra'], '48 x 32, the logo\'s own colours', 'Each pixel one flat logo colour on the cartridge\'s colour steps.', 1],
+    ['art/ice/own/turned/', 'Cartridge, turned in logo colours', ['extra'], '48 x 32, the logo\'s own colours', 'Turned as the arena paints it, in the logo\'s own colours.', 1],
+    ['art/ice/own/full/', 'Cartridge, full circle with arena text', ['extra'], '116 x 94, the logo\'s own colours', 'Realistic + arena text in cartridge pixels. Not on the cartridge yet: it needs a ROM mod that loads its tiles into spare video memory.', 1],
+    ['art/ice/own/fullbig/', 'Cartridge pixels, full circle to scale', ['extra'], '164 x 130', 'A true 30 ft circle for a bigger rink. Too many tiles for the cartridge.', 1],
+    ['art/ice/big/text/', 'Arena text, to scale', ['extra'], '164 x 130', 'Drawn over the to-scale circle.', 0],
+    ['art/ice/big/', 'Realistic, to scale', ['extra'], '164 x 130, full colour', 'A true 30 ft circle for a bigger rink.', 0]
+  ];
+  const iceOther = (p) => { const o = ICE_OTHER.find((x) => p.startsWith(x[0]) && !p.slice(x[0].length).includes('/'));
+    return o ? { title: o[1], where: o[2], size: o[3], note: o[4], px: o[5] } : { title: 'Other picture', where: ['extra'], size: '', note: '', px: 0 }; };
   const iceImg = (path, cls) => { const u = art(path); return u ? '<img class="' + (cls || '') + '" src="' + u + '" alt="">' : ''; };
   function paneIce(a) {
     const has = (p) => S.L.raw.has(p);
@@ -721,7 +765,7 @@
       if (l.key === 'text') pic = (has('art/ice/rgba/' + a + '.png') || mine) ? '<span class="lg-stack">' + iceImg('art/ice/rgba/' + a + '.png') + iceImg(path) + '</span>' : '';
       else pic = iceImg(path, l.key === 'cart' || l.key === 'crest' ? 'lg-px' : '');
       return '<div class="lg-ice' + (mine ? '' : ' off') + '"><div class="lg-icepic' + (l.key === 'line' ? ' line' : '') + '">' + (pic || '<span class="muted">none</span>') + '</div>' +
-        '<div><b>' + esc(l.title) + '</b> <span class="muted">' + esc(l.option) + '</span><br><span class="mono muted">' + esc(path) + '</span> · <span class="muted">' + esc(l.size) + '</span>' +
+        '<div><b>' + esc(l.title) + '</b> ' + pills(l.where) + ' <span class="muted">' + esc(l.option) + '</span><br><span class="mono muted">' + esc(path) + '</span> · <span class="muted">' + esc(l.size) + '</span>' +
         '<p class="muted">' + esc(l.note) + (mine ? '' : ' This team has none: ' + (l.key === 'cart' ? 'it shows its art team\'s.' : 'the game shows the cartridge\'s look here.')) + '</p>' +
         '<div class="lg-btns"><button type="button" class="ghost-btn" data-icefile="' + esc(path) + '">Replace with a PNG…</button>' +
         (mine ? '<button type="button" class="ghost-btn" data-icedrop="' + esc(path) + '">Remove</button>' : '') +
@@ -734,8 +778,9 @@
       'Makes <b>Realistic + arena text</b> as one picture (the ice made clear): with it, Realistic shows the text whether Centre ice arena text is on or off.</span></div>' +
       '<p class="muted">Only care about one look? Give the one picture for it. Every look the team has no picture for shows the cartridge\'s.</p></div>' +
       ICE_LOOKS.map(card).join('') +
-      (others.length ? '<h3>Other centre ice pictures</h3>' + others.map((p) => '<div class="lg-ice"><div class="lg-icepic">' + iceImg(p) + '</div><div><span class="mono">' + esc(p) + '</span><div class="lg-btns">' +
-        '<button type="button" class="ghost-btn" data-icefile="' + esc(p) + '">Replace with a PNG…</button><button type="button" class="ghost-btn" data-icedrop="' + esc(p) + '">Remove</button></div></div></div>').join('') : '');
+      (others.length ? '<h3>Other centre ice pictures</h3>' + others.map((p) => { const o = iceOther(p); return '<div class="lg-ice"><div class="lg-icepic">' + iceImg(p, o.px ? 'lg-px' : '') + '</div><div><b>' + esc(o.title) + '</b> ' + pills(o.where) +
+        '<br><span class="mono muted">' + esc(p) + '</span>' + (o.size ? ' · <span class="muted">' + esc(o.size) + '</span>' : '') + (o.note ? '<p class="muted">' + esc(o.note) + '</p>' : '') + '<div class="lg-btns">' +
+        '<button type="button" class="ghost-btn" data-icefile="' + esc(p) + '">Replace with a PNG…</button><button type="button" class="ghost-btn" data-icedrop="' + esc(p) + '">Remove</button></div></div></div>'; }).join('') : '');
   }
   /** a picture file's pixels: { rgba, w, h } (an SVG drawn at 512 on its long side) */
   async function readPicture(file) {
@@ -839,7 +884,7 @@
       '<h3 class="lg-fh">Regular season</h3>' +
       row('Teams in the season', '<b>' + NL.seasonTeams(L).length + '</b>', 'the cup teams: Cup in / out on the team list') +
       row('Games per team', '<input type="number" min="1" max="120" data-fmt="games" value="' + (f.games || 82) + '">', 'the schedule maker aims for this') +
-      row('Tied after regulation', '<select data-fmt="overtime">' + opt('tie', f.overtime, 'A 10:00 overtime, then a tie: a point each (the cartridge\'s)') + opt('shootout', f.overtime, 'A 5:00 overtime, then a shootout: a loss in either is a point') + '</select>',
+      row('Tied after regulation', '<select data-fmt="overtime">' + opt('tie', f.overtime, 'A 10:00 overtime, then a tie: a point each (the cartridge\'s)') + opt('tie-otl', f.overtime, 'A 5:00 overtime, then a tie: a tie or an overtime loss is a point (1999-2005)') + opt('shootout', f.overtime, 'A 5:00 overtime, then a shootout: a loss in either is a point') + '</select>',
         'shootouts from 2005-06; the standings then say W L OT') +
       '<h3 class="lg-fh">Conferences and divisions</h3><div class="lg-fconfs">' + confs +
       (f.conferences.length < RU.FORMAT_LIMITS.conferences ? '<button type="button" class="ghost-btn lg-fadd" data-addconf>+ conference</button>' : '') + '</div>' +
@@ -1072,13 +1117,20 @@
       { pane: $('lg-right'), side: 'left', prop: '--lg-c3', min: 220, max: 760 }
     ]);
     const folds = (() => { try { return JSON.parse(localStorage.getItem(FOLD)) || {}; } catch (e) { return {}; } })();
-    let autoRight = false, openRight = 380;
+    // autoRight: the Lines page folds the rules by itself when it lacks the room; they still peek on hover, and a click
+    // on their button pops them out over the page (stickRight) until the next click
+    let autoRight = false, openRight = 380, stickRight = false;
+    const folded = (side) => !!folds[side] || (side === 'right' && autoRight);
     const applyFold = () => {
-      main.classList.toggle('lg-fold-left', !!folds.left); main.classList.toggle('lg-fold-right', !!folds.right || autoRight);
+      main.classList.toggle('lg-fold-left', !!folds.left); main.classList.toggle('lg-fold-right', folded('right'));
+      if (!autoRight) stickRight = false;
+      $('lg-right').classList.toggle('lg-peek', stickRight && autoRight);
       for (const [side, what, hide, keep] of [['left', 'teams', '«', '»'], ['right', 'rules', '»', '«']]) {
         const b = main.querySelector('.lg-fold[data-fold="' + side + '"]');
-        b.textContent = folds[side] ? keep : hide;
-        b.title = folds[side] ? 'Keep the ' + what + ' open' : 'Hide the ' + what + ' (hover the ' + side + ' edge to peek)';
+        const auto = side === 'right' && autoRight && !folds.right;
+        b.textContent = auto ? (stickRight ? '»' : '«') : folds[side] ? keep : hide;
+        b.title = auto ? (stickRight ? 'Put the rules away again (this page folds them: it needs the room)' : 'Pop the rules out over the page (this page folds them: it needs the room; hover to peek)')
+          : folds[side] ? 'Keep the ' + what + ' open' : 'Hide the ' + what + ' (hover the ' + side + ' edge to peek)';
         b.setAttribute('aria-label', b.title);
       }
     };
@@ -1095,15 +1147,17 @@
     applyFold();
     main.addEventListener('click', (e) => {
       const b = e.target.closest('[data-fold]'); if (!b) return;
-      const side = b.dataset.fold; folds[side] = !folds[side];
+      const side = b.dataset.fold;
+      if (side === 'right' && autoRight && !folds.right) { stickRight = !stickRight; applyFold(); return; }
+      folds[side] = !folds[side];
       try { localStorage.setItem(FOLD, JSON.stringify(folds)); } catch (err) { /* private mode */ }
       $('lg-' + side).classList.remove('lg-peek'); applyFold();
     });
     for (const side of ['left', 'right']) {
       const sec = $('lg-' + side); let t = 0;
-      sec.addEventListener('mouseenter', () => { clearTimeout(t); if (folds[side]) t = setTimeout(() => sec.classList.add('lg-peek'), 120); });
-      sec.addEventListener('mouseleave', () => { clearTimeout(t); t = setTimeout(() => sec.classList.remove('lg-peek'), 300); });
-      sec.addEventListener('focusin', () => { if (folds[side]) sec.classList.add('lg-peek'); });
+      sec.addEventListener('mouseenter', () => { clearTimeout(t); if (folded(side)) t = setTimeout(() => sec.classList.add('lg-peek'), 120); });
+      sec.addEventListener('mouseleave', () => { clearTimeout(t); if (side === 'right' && stickRight) return; t = setTimeout(() => sec.classList.remove('lg-peek'), 300); });
+      sec.addEventListener('focusin', () => { if (folded(side)) sec.classList.add('lg-peek'); });
     }
     // the Open menu
     const menu = $('lg-open-menu'), mbtn = $('lg-open-btn');
@@ -1117,6 +1171,17 @@
     });
     menu.addEventListener('click', (e) => { if (e.target.closest('[role=menuitem]')) showMenu(false); });
     $('lg-open-rom').addEventListener('click', guard(openRom));
+    // the demo leagues that come with Studio (leagues/ on the server): one click opens one, as a .zip would
+    fetch('api/league/demos').then((r) => (r.ok ? r.json() : [])).then((list) => {
+      const box = $('lg-demos'); if (!box) return;
+      box.innerHTML = list.map((d) => '<button type="button" role="menuitem" data-lgdemo="' + esc(d.id) + '">' + esc(d.name) + '</button>').join('') || '<small class="muted">none here</small>';
+      box.querySelectorAll('[data-lgdemo]').forEach((b) => b.addEventListener('click', guard(async () => {
+        if (S.L && S.dirty && !confirmLeave()) return;
+        showMenu(false); status('Opening ' + b.textContent + '…');
+        const r = await fetch('api/league/demos/' + b.dataset.lgdemo + '.zip'); if (!r.ok) throw new Error('Could not open ' + b.textContent);
+        load(await unzip(await r.arrayBuffer()), b.textContent, null, 'zip'); if (!S.L.root) S.L.root = b.dataset.lgdemo;
+      })));
+    }).catch(() => {});
     menu.querySelectorAll('[data-lgfrom]').forEach((b) => b.addEventListener('click', guard(() => openFrom(b.dataset.lgfrom, b.textContent.trim()))));
     $('lg-save').addEventListener('click', guard(() => save(null)));
     $('lg-zipout').addEventListener('click', guard(saveZip));
@@ -1193,8 +1258,15 @@
     const pane = $('lg-pane');
     // the line editor (paneLines): pick a jersey and a player in either order, drag a player onto a jersey, right-click empties
     const lnSlot = (e) => e.target.closest && e.target.closest('.ln95-j');
+    document.addEventListener('keydown', (e) => {
+      if (S.sub !== 'lines' || !S.L || !(e.ctrlKey || e.metaKey) || e.shiftKey || e.key.toLowerCase() !== 'z' || !pane.offsetParent) return;
+      if (e.target.closest && e.target.closest('input, textarea, select, [contenteditable]')) return;
+      e.preventDefault(); lineUndo();
+    });
     pane.addEventListener('click', (e) => {
       if (S.sub !== 'lines') return;
+      if (e.target.closest('[data-lnundo]')) { lineUndo(); return; }
+      if (e.target.closest('[data-lnreset]')) { lineReset(); return; }
       const j = lnSlot(e), p = e.target.closest && e.target.closest('.ln95-p');
       if (j) {
         if (LN.pick) { lineAssign(j.dataset.ln, j.dataset.ls, LN.pick); return; }
@@ -1205,7 +1277,21 @@
       }
     });
     pane.addEventListener('contextmenu', (e) => { const j = S.sub === 'lines' && lnSlot(e); if (!j) return; e.preventDefault(); LN.sel = null; lineAssign(j.dataset.ln, j.dataset.ls, ''); });
-    pane.addEventListener('dragstart', (e) => { const d = S.sub === 'lines' && e.target.closest && e.target.closest('[data-pnum]'); if (d && d.dataset.pnum) { e.dataTransfer.setData('text/x-nhl-player', d.dataset.pnum); e.dataTransfer.effectAllowed = 'copy'; } });
+    // a drag shows the player's jersey (his number, the jersey picked above), not the list's name bar: the picture is
+    // made and put in the page when the button goes down, so it is drawn by the time the drag starts
+    const dragShirt = (n) => {
+      let img = document.getElementById('ln95-dragimg');
+      if (!img) { img = document.createElement('img'); img.id = 'ln95-dragimg'; img.alt = ''; img.style.cssText = 'position:fixed;left:-1000px;top:0;width:116px;height:66px;pointer-events:none'; document.body.appendChild(img); }
+      const src = LN.look ? shirtUrl(LN.look, n) : ''; if (img.getAttribute('src') !== src) img.src = src;
+      return img;
+    };
+    pane.addEventListener('mousedown', (e) => { const d = S.sub === 'lines' && e.target.closest && e.target.closest('[data-pnum]'); if (d && d.dataset.pnum) dragShirt(d.dataset.pnum); });
+    pane.addEventListener('dragstart', (e) => {
+      const d = S.sub === 'lines' && e.target.closest && e.target.closest('[data-pnum]'); if (!d || !d.dataset.pnum) return;
+      e.dataTransfer.setData('text/x-nhl-player', d.dataset.pnum); e.dataTransfer.effectAllowed = 'copy';
+      const img = dragShirt(d.dataset.pnum);
+      if (img.complete && img.naturalWidth && e.dataTransfer.setDragImage) e.dataTransfer.setDragImage(img, 58, 33);
+    });
     pane.addEventListener('dragover', (e) => { const j = S.sub === 'lines' && lnSlot(e); if (j && e.dataTransfer.types.includes('text/x-nhl-player')) { e.preventDefault(); j.classList.add('drop'); } });
     pane.addEventListener('dragleave', (e) => { const j = lnSlot(e); if (j) j.classList.remove('drop'); });
     pane.addEventListener('drop', (e) => { const j = S.sub === 'lines' && lnSlot(e), n = e.dataTransfer.getData('text/x-nhl-player'); if (!j || !n) return; e.preventDefault(); LN.sel = null; lineAssign(j.dataset.ln, j.dataset.ls, n); });

@@ -371,6 +371,12 @@ body.jed-rset #jed-game, body.jed-rset #jed-open-files, body.jed-rset #jed-expor
 .pcs-row canvas { image-rendering: pixelated; }
 .pcs-plus { justify-content: center; min-width: 90px; background: var(--raise-2); }
 .pcs-plus b { font-size: 22px; }
+.pcs-preview-warn { border: 1px solid var(--amber); border-radius: 8px; padding: 8px 10px; margin: 0 0 12px; background: color-mix(in srgb, var(--amber) 12%, transparent); font-size: 13px; }
+.pcs-lookpics { margin: 8px 0 12px; }
+.pcs-lookpics-row { display: flex; gap: 14px; flex-wrap: wrap; align-items: flex-start; }
+.pcs-lookpics-row figure { margin: 0; flex: 1 1 280px; max-width: calc(50% - 7px); }
+.pcs-lookpics-row canvas { image-rendering: pixelated; border-radius: 6px; display: block; width: 100% !important; height: auto; }
+.pcs-lookpics-row figcaption { color: var(--muted); font-size: 12px; margin-top: 4px; }
 
 /* League editor rules: what a Fix button mends (lib/league-fix.js), and the report by cause */
 .lg-fixes { border: 1px solid #4caf7a; border-radius: 6px; padding: 6px 8px; margin: 0 0 8px; background: rgba(76, 175, 122, .08); }
@@ -639,3 +645,5 @@ details.pcs-sec > summary h3 { display: inline; }
 .rm-tick b { margin-right: 4px; }
 .pcs-presets { display: flex; flex-wrap: wrap; gap: 6px 8px; align-items: center; margin: 6px 0 10px; font-size: 13px; }
 .pcs-presets input { background: var(--raise-2); border: 1px solid var(--line); border-radius: 6px; padding: 3px 6px; color: inherit; }
+#lg-demos { display: flex; flex-direction: column; align-items: stretch; }
+#lg-demos > button { text-align: left; }

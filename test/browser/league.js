@@ -102,6 +102,24 @@ withBrowser('league', async ({ url, newPage }) => {
   await page.dispatchEvent('.ln95-j[data-ln="G*"]', 'click'); await page.dispatchEvent('.ln95-p[data-pnum="' + gn + '"]', 'click');
   await page.waitForSelector('.ln95-j[data-ln="G*"][data-pnum="' + gn + '"]');
   for (const l of ['F1', 'F2']) assert.strictEqual(await lineOf(l, 'G'), gn, l + ' takes the goaltender');
+  // Undo takes back one change at a time (the goaltender, then the emptied slot); Reset to saved goes back to the file as opened
+  await page.dispatchEvent('[data-lnundo]', 'click');
+  await page.waitForFunction((g) => !document.querySelector('.ln95-j[data-ln="G*"][data-pnum="' + g + '"]'), gn);
+  await page.dispatchEvent('[data-lnundo]', 'click');
+  await page.waitForSelector('.ln95-j[data-ln="F4"][data-ls="LW"][data-pnum="' + sk[2][0] + '"]');
+  await page.dispatchEvent('[data-lnreset]', 'click');
+  await page.waitForFunction(() => { const L = JedLeague.state.L, f = NhlLeague.files(L)['lines.csv'], o = L.raw.get('lines.csv'); return !L.dirty.has('lines.csv') && f === o; });
+  await page.waitForSelector('[data-makelines]');   // (this league's file had no KRA lines)
+  await page.dispatchEvent('[data-lnundo]', 'click');   // (the reset itself can be taken back)
+  await page.waitForSelector('.ln95-j[data-ln="F4"][data-ls="LW"][data-pnum="' + sk[2][0] + '"]');
+  // the jersey list has no match-up screen colours; a drag shows the player's jersey
+  assert.ok(!(await page.$$eval('[data-lnjersey] option', (o) => o.map((x) => x.textContent))).some((j) => /^matchup/i.test(j)), 'no matchup rows');
+  const dragSrc = await page.evaluate((n) => {
+    const src = document.querySelector('.ln95-p[data-pnum="' + n + '"]');
+    src.dispatchEvent(new MouseEvent('mousedown', { bubbles: true }));
+    const img = document.getElementById('ln95-dragimg'); return img && img.getAttribute('src');
+  }, sk[0][0]);
+  assert.match(dragSrc || '', /^data:image\/png/, 'the drag picture is the jersey');
   await page.dispatchEvent('.ln95-p[data-pnum="' + sk[0][0] + '"]', 'mouseover');
   await page.waitForFunction((n) => [...document.querySelectorAll('.ln95-card')].every((c) => /Line 2 C/.test(c.textContent) && c.textContent.includes(n)), sk[0][1] + 'OVR');
   if (process.env.NHL_LINES_SHOT) await page.screenshot({ path: process.env.NHL_LINES_SHOT, fullPage: true });
@@ -153,6 +171,18 @@ withBrowser('league', async ({ url, newPage }) => {
   assert.strictEqual(await page.isVisible('#lg-list'), true);
   await page.click('#lg-left .lg-fold');
   assert.doesNotMatch(await page.getAttribute('#league-main', 'class'), /lg-fold-left/);
+  // the Lines page folds the rules itself (it needs the room): they still peek on hover, and their button pops them out
+  await page.click('[data-lgtab="lines"]');
+  await page.waitForFunction(() => document.getElementById('league-main').classList.contains('lg-fold-right'));
+  await page.hover('#lg-right .lg-rail');
+  await page.waitForSelector('#lg-right.lg-peek');
+  await page.click('#lg-right .lg-fold');
+  await page.mouse.move(400, 400); await page.waitForTimeout(500);
+  assert.ok(await page.$('#lg-right.lg-peek'), 'popped out: stays open with the pointer gone');
+  await page.click('#lg-right .lg-fold');
+  await page.mouse.move(400, 400); await page.waitForTimeout(500);
+  assert.ok(!(await page.$('#lg-right.lg-peek')), 'put away again');
+  await page.click('[data-lgtab="team"]');
 
   // jerseys: League jerseys has this league alone; an edit there comes back into colours.csv
   await page.click('.lg-item[data-abbr="TB"]');
@@ -183,6 +213,12 @@ withBrowser('league', async ({ url, newPage }) => {
   }, pcRows);
   await page.click('[data-lgtab="pcs"]');
   await page.waitForSelector('[data-pcs-keep]', { timeout: 60000 });
+  await page.waitForFunction(() => window.NhlPcsPicker && window.NhlPcsPreviewSprites, { timeout: 60000 });
+  const canvasW = await page.evaluate(() => {
+    const cv = document.querySelector('.pcs-row canvas[data-look]');
+    return cv ? cv.width : 0;
+  });
+  assert.ok(canvasW > 8, 'Mods (ROM) fallback previews use bundled sprite sheets, not swatches only');
   assert.match(await page.textContent('#lg-pane'), /2 base \+ 12 SSF2 templates/);
   await page.click('[data-pcs-keep]');
   await page.waitForFunction(() => NhlLeague.baseTemplates(JedLeague.state.L).length === 2);

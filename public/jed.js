@@ -68,6 +68,42 @@
     const r = await fetch(url);
     return r.ok ? new Uint8Array(await r.arrayBuffer()) : null;
   }
+  /** Frames the Mods (ROM) tab draws for jersey previews (public/pcs-picker.js drawLook). */
+  const PCS_PREVIEW_FRAMES = [369, 605];
+  function pcsSpritesReady() {
+    if (!S.sprites) return false;
+    return PCS_PREVIEW_FRAMES.every((k) => { const f = S.sprites.renderFrame(k); return f && f.width > 1; });
+  }
+  function loadBundledPcSprites() {
+    const B = window.NhlPcsPreviewSprites;
+    if (!B || !B.bundle || !B.bundle.length) return false;
+    const spr = Nhl95Pc.openSpriteBundle(B.bundle, 'nhl95pc');
+    if (!PCS_PREVIEW_FRAMES.every((k) => { const f = spr.renderFrame(k); return f && f.width > 1; })) return false;
+    S.sprites = spr;
+    S.spriteNote = 'bundled jersey preview sprites (Mods ROM tab)';
+    return true;
+  }
+  /** Bundled sprites first, then the server, when PC jerseys was not opened. */
+  async function ensurePcSprites() {
+    if (pcsSpritesReady()) return true;
+    if (!S.sprites && loadBundledPcSprites()) {
+      Shared.loaded.forEach((fn) => fn());
+      return true;
+    }
+    for (const id of ['nhl95pc', 'nhl94pc']) {
+      const bundle = await fetchBytes('api/games/' + id + '/sprites?bank=sprites');
+      if (!bundle) continue;
+      const spr = Nhl95Pc.openSpriteBundle(bundle, id);
+      if (!PCS_PREVIEW_FRAMES.every((k) => { const f = spr.renderFrame(k); return f && f.width > 1; })) continue;
+      S.sprites = spr;
+      S.spriteNote = 'sprites from the server (' + id + ')';
+      if (id === 'nhl95pc') S.game = S.game || '95';
+      Shared.loaded.forEach((fn) => fn());
+      return true;
+    }
+    return pcsSpritesReady();
+  }
+
   async function loadServer(id) {
     status('Loading ' + id + ' from the server…');
     S.files = { home: null, away: null }; S.sprites = null; S.rink = null; S.side = 'home'; S.color = 0;
@@ -746,7 +782,7 @@
 
   /** For the Centre ice tab (ice.js): the loaded game, its files by name, the base palettes. */
   const Shared = window.JedShared = {
-    state: S, loaded: [], rendered: [], status, download, guard,
+    state: S, loaded: [], rendered: [], status, download, guard, ensurePcSprites, pcsSpritesReady,
     /** The sprite-colour palette (256 [r, g, b]) of a team and side, as the jersey preview draws it. */
     paletteFor(team, side) {
       const f = S.files[side] || S.files.home || S.files.away; if (!f) return null;

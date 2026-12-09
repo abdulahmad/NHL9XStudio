@@ -139,3 +139,40 @@ console.log('roster-jerseys: PC <-> Genesis, seasons, entries ok');
   assert.ok(R.palette(pc).some((p) => p.hex === '00FF00' && p.zones.length === top.zones.length));
 }
 console.log('roster-jerseys: palette and shading ok');
+
+// painting flat (Abdul 2026-12-09): a zone's flat colour is its medium shade, its light one when that has a channel at 255,
+// its dark one when that has a channel at 0; a colour painted flat comes back as the same flat colour
+{
+  const body = R.ZONES.find((z) => z.id === 'body'), pants = R.ZONES.find((z) => z.id === 'pants');
+  const pc = Array.from({ length: R.COUNT }, () => [0, 0, 0]);
+  const put = (z, cols) => z.members.forEach(([v], i) => { pc[v - R.FIRST] = cols[i]; });
+  put(body, [[230, 40, 60], [210, 36, 54], [200, 34, 52], [160, 28, 42]]);
+  assert.deepStrictEqual(R.zoneFlatColour(pc, body), { rgb: [200, 34, 52], k: 0.87 }, 'medium');
+  put(body, [[255, 255, 255], [230, 230, 230], [222, 222, 222], [178, 178, 178]]);
+  assert.strictEqual(R.zoneFlatColour(pc, body).k, 1, 'a 255 channel: the light shade');
+  put(body, [[0, 50, 110], [0, 45, 99], [0, 44, 96], [0, 35, 77]]);
+  assert.deepStrictEqual(R.zoneFlatColour(pc, body), { rgb: [0, 35, 77], k: 0.7 }, 'a 0 channel: the dark shade');
+  put(pants, [[90, 90, 200], [70, 70, 150]]);
+  assert.strictEqual(R.zoneFlatColour(pc, pants).k, 1, 'two shades: the light one');
+  for (const style of [{ mode: 'pc', depth: 1 }, { mode: 'pc', depth: 1.3 }, { mode: 'gen', depth: 1 }, { mode: 'flat' }, { mode: 'mod' }])
+    for (const c of [[200, 16, 46], [0, 38, 84], [255, 255, 255], [0, 0, 0], [255, 184, 28], [120, 120, 120]])
+      for (const z of R.ZONES) {
+        R.paintFlat(pc, z, c, style);
+        // (a shade made past 255 or 0 is cut there and reads back as the light or dark one: the editor keeps what it painted)
+        if ((!c.includes(255) && z.members.some(([v]) => pc[v - R.FIRST].includes(255))) || (!c.includes(0) && z.members.some(([v]) => pc[v - R.FIRST].includes(0)))) continue;
+        if (z.members.length === 1 && !(style.mode === 'pc' && style.depth === 1)) continue;   // (a one-shade zone reads back as 95 PC shades it)
+        const back = R.zoneFlatColour(pc, z);
+        // (a one-shade zone keeps one number: its colour comes back within 1 a channel; the editor keeps what was painted)
+        assert.ok(back.rgb.every((x, n) => Math.abs(x - c[n]) <= (z.members.length === 1 ? 1 : 0)), z.id + ' ' + c + ' ' + style.mode + ': painted flat, read back flat: ' + back.rgb);
+      }
+  // a white yoke line drawn at its shade (0.88) reads back white; the sprite mod's steps: medium, one step (36) up and down
+  const y3 = R.ZONES.find((z) => z.id === 'yoke.A1'); pc[0xA1 - R.FIRST] = [179, 179, 179];
+  assert.strictEqual(R.hex6(R.zoneFlatColour(pc, y3).rgb), 'FFFFFF', 'yoke line 3 (dark) of white reads white');
+  for (const id of ['yoke.A2', 'yoke.A3', 'yoke.A1']) R.paintFlat(pc, R.ZONES.find((z) => z.id === id), [255, 255, 255], { mode: 'pc', depth: 1 });
+  assert.deepStrictEqual([0xA2, 0xA3, 0xA1].map((v) => R.hex6(pc[v - R.FIRST])), ['FFFFFF', 'DEDEDE', 'B2B2B2'], 'yoke lines 1-3 white: light, medium, dark');
+  assert.deepStrictEqual(R.shadeFrom([216, 216, 216], 0.87, 1, { mode: 'mod' }), [252, 252, 252]);
+  assert.deepStrictEqual(R.shadeFrom([180, 0, 0], 0.87, 0.7, { mode: 'mod' }), [144, 0, 0]);
+  const fp = R.flatPc(pc);
+  for (const z of R.ZONES) assert.ok(z.members.every(([v]) => R.hex6(fp[v - R.FIRST]) === R.hex6(fp[z.members[0][0] - R.FIRST])), 'flat: one colour a zone');
+}
+console.log('roster-jerseys: painting flat ok');

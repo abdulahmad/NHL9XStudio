@@ -1,6 +1,103 @@
 {
   "releases": [
     {
+      "version": "1.96.3",
+      "date": "2026-12-09",
+      "changes": [
+        "League editor: the 2013-today NHL format preset now turns on faceoffs on the dots (with hybrid icing)"
+      ]
+    },
+    {
+      "version": "1.96.2",
+      "date": "2026-12-09",
+      "changes": [
+        "League editor, Mods (ROM): jersey previews use bundled NHL 95 PC sprite sheets out of the box (frames 369 and 605), with optional upgrade from Open game folder or server roms/nhl95pc; look-mod rink before/after when the ROM is served; Fallbacks copy clarifies Plain 4 MB vs SSF2 tabs"
+      ]
+    },
+    {
+      "version": "1.96.1",
+      "date": "2026-12-09",
+      "changes": [
+        "League editor, Centre ice: every other centre ice picture now says what it is and where it shows (Cartridge (ROM), Native port, or Extra: kept in the league, not drawn by either yet)"
+      ]
+    },
+    {
+      "version": "1.96.0",
+      "date": "2026-12-09",
+      "changes": [
+        "League editor: demo leagues come with Studio. Open ▾ → Demo leagues opens today's NHL (2026-27 Current and Opening Night, 2025-26 Trade Deadline and Opening Night) with its rosters, ratings, lines, jerseys, logos and photos, ready to edit"
+      ]
+    },
+    {
+      "version": "1.95.4",
+      "date": "2026-12-09",
+      "changes": [
+        "Jersey editor: the 1.95.3 change itself (Save while painting Flat goes back to Shaded): 1.95.3 shipped without it"
+      ]
+    },
+    {
+      "version": "1.95.3",
+      "date": "2026-12-09",
+      "changes": [
+        "Jersey editor: Save while painting Flat switches back to Shaded, showing the shaded jersey that was saved (a jersey is always saved with its shades)"
+      ]
+    },
+    {
+      "version": "1.95.2",
+      "date": "2026-12-09",
+      "changes": [
+        "Centre ice tab: each look has pills for where it shows: Cartridge (ROM) and/or Native port (the team logo: Source)"
+      ]
+    },
+    {
+      "version": "1.95.1",
+      "date": "2026-12-09",
+      "changes": [
+        "Painting flat: the yoke's lines are one colour in Flat and shaded top down when painted, light (collar), medium, dark, as most of NHL 94 PC's yokes; the shoulder patch's lines alike. Painting a part its own colour again shades it anew"
+      ]
+    },
+    {
+      "version": "1.95.0",
+      "date": "2026-12-09",
+      "changes": [
+        "Jersey editor, painting flat: a one-shade part (each yoke line, pants stripes) reads back as the part's colour, not its shade: a white yoke line drawn at 0.88 is white; painting one shades it like the rest",
+        "Shading: a Sprite mod style, as the NHL 94 sprite mod's jersey palette script: the part's colour is its medium shade, light one cartridge step (36) up, dark one down, a channel at 0 stays 0"
+      ]
+    },
+    {
+      "version": "1.94.1",
+      "date": "2026-12-09",
+      "changes": [
+        "Lines: a jersey number that blends into the body colour (contrast under 2:1) is drawn in the jersey's own colour that stands out most from it"
+      ]
+    },
+    {
+      "version": "1.94.0",
+      "date": "2026-12-09",
+      "changes": [
+        "Jersey editor: Paint Shaded / Flat. Flat shows and paints each part of the uniform as one colour: its medium shade, or its light shade when that has a channel at 255, or its dark shade when that has a channel at 0. A colour you paint makes the part's other shades in the Shading style (95 PC, Genesis steps or Flat). The crest stays as it is",
+        "Flat is lossless: switching between Shaded and Flat changes nothing, and painting a part back to its old flat colour gives back its shades exactly as they were",
+        "Jersey editor: the View buttons each show or hide their own sprite (Flat, PC, PC on cartridge, Genesis; All shows every one), kept between visits"
+      ]
+    },
+    {
+      "version": "1.93.0",
+      "date": "2026-12-09",
+      "changes": [
+        "League editor, Format: \"Tied after regulation\" has a third choice, a 5:00 overtime then a tie, where a tie or an overtime loss is a point (the NHL of 1999-2005; format.ini overtime = tie-otl)"
+      ]
+    },
+    {
+      "version": "1.92.0",
+      "date": "2026-12-09",
+      "changes": [
+        "Lines: dragging a player shows his jersey (his number on the jersey picked above), not the list's name bar",
+        "Lines: Undo (also Ctrl+Z) takes back the last change, one at a time; Reset to saved puts every team's lines back to lines.csv as last saved or opened (and can itself be undone)",
+        "Lines: the Jersey list leaves out the match-up screen's colours (matchup rows of colours.csv): they are not a jersey",
+        "League editor: on the Lines page the rules panel, folded to make room, still opens on hover, and its button pops it out over the page until clicked again"
+      ]
+    },
+    {
       "version": "1.91.0",
       "date": "2026-12-08",
       "changes": [
