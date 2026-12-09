@@ -1,6 +1,13 @@
 {
   "releases": [
     {
+      "version": "1.96.3",
+      "date": "2026-12-09",
+      "changes": [
+        "League editor: the 2013-today NHL format preset now turns on faceoffs on the dots (with hybrid icing)"
+      ]
+    },
+    {
       "version": "1.96.2",
       "date": "2026-12-09",
       "changes": [
