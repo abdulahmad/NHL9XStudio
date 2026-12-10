@@ -1,0 +1,580 @@
+/**
+ * Roster set jerseys: the modern jerseys of a NHL94Genesis-C-Port roster set (mods/rosters-modern/sets/<set>), for the
+ * Studio's hand editor (public/rjed.js), which exports Abdul's edits as jerseyfixes.txt lines.
+ *
+ * A set folder holds (all optional but teams.csv):
+ *   teams.csv      team, ..., art (the NHL 95 PC team whose sprites and record the team wears: BOS ... WPG ANH FLA)
+ *   colours.csv    team, palette (home away alt1 ... matchup matchup2), colours (16 Genesis words, 0BGR hex), name
+ *                  The cartridge's skater palette row: 3-5 pants, 8-9 outer stripes, 10 middle stripe, 11-13 jersey.
+ *   pcjerseys.csv  team, jersey, record (home / away: which of the art team's records it recolours), colours: 112 RRGGBB,
+ *                  NHL 95 PC's uniform colour numbers 0x90 ... 0xFF, each a part of the uniform in one shade (PARTS).
+ *   rosters.ini    its first line names the season (2025-26 or 2026-27), which jerseyfixes.txt lines start with.
+ *
+ * Export (agreed with the rosters thread): one jerseyfixes.txt line per edited jersey, only what changed:
+ *   <season> <TEAM> <jersey> px.XX=RRGGBB ... gen.N=XXXX ...
+ * px.XX: the exact colour of PC colour number 0xXX (applied last in pcjerseys.fixes, after crestpx and bold).
+ * gen.N: the cartridge's colour N as colours.csv writes it (uniforms.fixed).
+ */
+(function (root, factory) {
+  if (typeof module === 'object' && module.exports) module.exports = factory();
+  else root.NhlRosterJerseys = factory();
+}(typeof self !== 'undefined' ? self : this, function () {
+  'use strict';
+
+  const FIRST = 0x90;
+  const COUNT = 112;
+  const BODY = 0xA5;
+  /** NHL 95 PC's team order (HOMEPALS records), the art column's letters */
+  const PCN = 'BOS BUF CGY CHI DET EDM HFD LA DAL MTL NJ NYI NYR OTW PHI PIT QUE STL SJ TB TOR VAN WSH WPG ANH FLA ASW ASE'.split(' ');
+  /** colour number: [part, shade] (mods/rosters-modern/pcjerseys.py PARTS: 1 the part's lightest) */
+  const PARTS = {
+    0x9C: ['upper', 1], 0x9D: ['upper', 0.87], 0x9E: ['upper', 0.7],
+    0x99: ['sA', 1], 0x9A: ['sA', 0.85], 0x9B: ['sA', 0.7], 0x96: ['sB', 0.63], 0x97: ['sB', 0.8], 0x98: ['sB', 1],
+    0x93: ['sC', 1], 0x94: ['sC', 0.87], 0x95: ['sC', 0.7], 0x90: ['cuff', 0.7], 0x91: ['cuff', 0.86], 0x92: ['cuff', 1],
+    0x9F: ['yoke', 0.9], 0xA0: ['yoke', 0.8], 0xA1: ['yoke', 0.88], 0xA2: ['yoke', 1], 0xA3: ['yoke', 0.8],
+    0xA4: ['body', 0.9], 0xA5: ['body', 1], 0xA6: ['body', 0.87], 0xA7: ['body', 0.7],
+    0xA8: ['wA', 1], 0xA9: ['wA', 0.86], 0xAA: ['wA', 0.7], 0xAB: ['wB', 1], 0xAC: ['wB', 0.83], 0xAD: ['wB', 0.7],
+    0xAE: ['wC', 1], 0xAF: ['wC', 0.87], 0xB0: ['wC', 0.7],
+    0xB1: ['pants', 0.75], 0xB4: ['pants', 1], 0xB2: ['ps2', 1], 0xB3: ['ps1', 1],
+    0xB5: ['sock', 1], 0xB6: ['sock', 0.86], 0xB7: ['sock', 0.7], 0xB8: ['kA', 1], 0xB9: ['kA', 0.85], 0xBA: ['kA', 0.7],
+    0xBB: ['kB', 1], 0xBC: ['kB', 0.8], 0xBD: ['kB', 0.8], 0xBE: ['helmet', 0.83], 0xBF: ['helmet', 1]
+  };
+  /** the parts in the order the editor lists them, with their labels (pcjerseys.py names; yoke_* its SUBPARTS) */
+  const PART_LIST = [
+    ['body', 'Body'], ['yoke', 'Yoke (all)'], ['yoke_inner', 'Yoke, inner'], ['yoke_outer', 'Shoulder patch'],
+    ['yoke1', 'Yoke line 1 (collar)'], ['yoke2', 'Yoke line 2'], ['yoke3', 'Yoke line 3'],
+    ['upper', 'Upper sleeve'], ['sA', 'Sleeve stripe A (shoulder)'], ['sB', 'Sleeve stripe B'], ['sC', 'Sleeve stripe C (cuff)'], ['cuff', 'Lower sleeve'],
+    ['wA', 'Waist stripe A (top)'], ['wB', 'Waist stripe B'], ['wC', 'Waist stripe C (bottom)'],
+    ['pants', 'Pants'], ['ps1', 'Pants stripe 1'], ['ps2', 'Pants stripe 2'],
+    ['sock', 'Sock'], ['kA', 'Sock stripe A (top)'], ['kB', 'Sock stripe B (bottom)'], ['helmet', 'Helmet']
+  ];
+  const SUBPARTS = {
+    yoke_outer: { 0x9F: 0.9, 0xA0: 0.8 },
+    yoke_inner: { 0xA1: 0.88, 0xA2: 1, 0xA3: 0.8 },
+    yoke1: { 0xA2: 1 }, yoke2: { 0xA3: 0.8, 0xA0: 0.8 }, yoke3: { 0xA1: 0.88, 0x9F: 0.9 }
+  };
+  /** the chest crest: 4 rows of 5 colour numbers (drawn slanted on the sprites) */
+  const CREST = [0, 1, 2, 3].map((r) => [0, 1, 2, 3, 4].map((k) => 0xC0 + 16 * r + k));
+  /** the cartridge palette row's colours, by what they paint (uniforms.py; the rest the art team's) */
+  const GEN_NAMES = {
+    0: 'Not drawn', 1: 'Dark', 2: 'Black', 3: 'Pants outline', 4: 'Pants shade', 5: 'Pants', 6: 'Skin', 7: 'Skin shade',
+    8: 'Stripe 1 shade', 9: 'Stripe 1', 10: 'Stripe 2', 11: 'Jersey shade', 12: 'Jersey', 13: 'Jersey dark', 14: 'Stick', 15: 'Ice shadow'
+  };
+  const GEN_EDIT = [3, 4, 5, 8, 9, 10, 11, 12, 13];
+
+  // ---- colours ----
+  const lum = (c) => 0.299 * c[0] + 0.587 * c[1] + 0.114 * c[2];
+  /** c at shade k (pcjerseys.py shade: a dark colour lightened toward grey for its light shades) */
+  function shade(c, k) {
+    if (lum(c) < 60) return c.map((x) => Math.trunc(Math.min(255, x + 52 * Math.max(0, k - 0.7) / 0.3)));
+    return c.map((x) => Math.trunc(Math.min(255, pyRound(x * k))));
+  }
+  /** Python's round (half to even), so shades match pcjerseys.py exactly */
+  function pyRound(x) {
+    const f = Math.floor(x), d = x - f;
+    if (Math.abs(d - 0.5) < 1e-9) return f % 2 === 0 ? f : f + 1;
+    return Math.round(x);
+  }
+  const hex6 = (c) => c.map((v) => v.toString(16).padStart(2, '0')).join('').toUpperCase();
+  function parseHex6(h) {
+    const s = String(h).replace(/^#/, '');
+    if (!/^[0-9a-fA-F]{6}$/.test(s)) throw new Error('Not an RRGGBB colour: ' + h);
+    return [0, 2, 4].map((i) => parseInt(s.slice(i, i + 2), 16));
+  }
+  /** a Genesis word (0BGR, even nibbles 0..E) as 8-bit RGB, as pcjerseys.py g2rgb */
+  function genRgb(w) { return [w & 15, (w >> 4) & 15, (w >> 8) & 15].map((v) => Math.round(v * 255 / 14)); }
+  /** the nearest Genesis word to an 8-bit RGB colour */
+  function genOf(c) {
+    const q = (v) => Math.max(0, Math.min(7, Math.round(v * 7 / 255))) * 2;
+    return q(c[0]) | (q(c[1]) << 4) | (q(c[2]) << 8);
+  }
+  const genHex = (w) => w.toString(16).toUpperCase().padStart(4, '0');
+
+  // ---- files ----
+  function csvRows(text) {
+    const lines = String(text).replace(/\r/g, '').split('\n').filter((l) => l.trim() && !l.startsWith('#'));
+    if (!lines.length) return [];
+    const split = (l) => { // simple CSV: quotes only round a field with commas
+      const out = []; let cur = '', q = false;
+      for (let i = 0; i < l.length; i++) {
+        const ch = l[i];
+        if (q) { if (ch === '"' && l[i + 1] === '"') { cur += '"'; i++; } else if (ch === '"') q = false; else cur += ch; }
+        else if (ch === '"') q = true; else if (ch === ',') { out.push(cur); cur = ''; } else cur += ch;
+      }
+      out.push(cur); return out;
+    };
+    const head = split(lines[0]).map((h) => h.trim());
+    return lines.slice(1).map((l) => { const f = split(l); const o = {}; head.forEach((h, i) => { o[h] = (f[i] || '').trim(); }); return o; });
+  }
+  function seasonOf(ini) {
+    const m = /(20\d\d)-(\d\d)/.exec(String(ini || ''));
+    if (m) return m[1] + '-' + m[2];
+    const s = /\b(\d\d)-(\d\d)\b/.exec(String(ini || ''));
+    return s ? '20' + s[1] + '-' + s[2] : null;
+  }
+  const isJersey = (name) => /^(home|away|alt\d+)$/.test(name);
+
+  /**
+   * A set from its files' text: { season, teams: [{team, art}], jerseys: [{key, team, jersey, name, art, record, pc, gen}] }.
+   * pc: 112 [r, g, b] or null (no pcjerseys.csv row); gen: 16 words or null.
+   */
+  function openSet(files) {
+    const teams = csvRows(files['teams.csv'] || '').map((t) => ({ team: t.team, art: (t.art || '').toUpperCase() }));
+    if (!teams.length) throw new Error('No teams.csv in the set folder');
+    const art = new Map(teams.map((t) => [t.team, t.art]));
+    const byKey = new Map(); const order = [];
+    const get = (team, jersey) => {
+      const key = team + ' ' + jersey;
+      if (!byKey.has(key)) { byKey.set(key, { key, team, jersey, name: '', art: art.get(team) || 'BOS', record: 'home', pc: null, gen: null }); order.push(key); }
+      return byKey.get(key);
+    };
+    for (const r of csvRows(files['colours.csv'] || '')) {
+      if (!isJersey(r.palette)) continue;
+      const words = r.colours.split(/\s+/).map((w) => parseInt(w, 16));
+      if (words.length !== 16 || words.some((w) => !Number.isFinite(w))) throw new Error('colours.csv: ' + r.team + ' ' + r.palette + ' is not 16 colours');
+      const j = get(r.team, r.palette); j.gen = words; j.name = r.name || '';
+    }
+    for (const r of csvRows(files['pcjerseys.csv'] || '')) {
+      const cs = r.colours.split(/\s+/).map(parseHex6);
+      if (cs.length !== COUNT) throw new Error('pcjerseys.csv: ' + r.team + ' ' + r.jersey + ' has ' + cs.length + ' colours, not 112');
+      const j = get(r.team, r.jersey); j.pc = cs; j.record = r.record === 'away' ? 'away' : 'home';
+    }
+    const teamIx = new Map(teams.map((t, i) => [t.team, i]));
+    const slot = (j) => (j === 'home' ? 0 : j === 'away' ? 1 : 1 + Number(j.slice(3)));
+    const jerseys = order.map((k) => byKey.get(k)).filter((j) => teamIx.has(j.team))
+      .sort((a, b) => teamIx.get(a.team) - teamIx.get(b.team) || slot(a.jersey) - slot(b.jersey));
+    return { season: seasonOf(files['rosters.ini']), teams, jerseys };
+  }
+
+  /** a copy of a jersey's editable colours */
+  function cloneColours(j) { return { pc: j.pc ? j.pc.map((c) => c.slice()) : null, gen: j.gen ? j.gen.slice() : null }; }
+
+  /** a part's colour numbers and their shades: [[v, k]] */
+  function partNumbers(part) {
+    if (SUBPARTS[part]) return Object.entries(SUBPARTS[part]).map(([v, k]) => [Number(v), k]);
+    return Object.entries(PARTS).filter(([, p]) => p[0] === part).map(([v, p]) => [Number(v), p[1]]);
+  }
+  /** pc (112 colours) with a part painted c in the PC's own shades, as pcjerseys.py's pc.<part>=RRGGBB does */
+  function paintPart(pc, part, c) {
+    for (const [v, k] of partNumbers(part)) pc[v - FIRST] = shade(c, k);
+    return pc;
+  }
+  /** pc with a part painted c in style's shades (shadeAs: flat, the 95 PC's or the cartridge's steps); no style: shade() */
+  function paintPartAs(pc, part, c, style) {
+    for (const [v, k] of partNumbers(part)) pc[v - FIRST] = style ? shadeAs(c, k, style) : shade(c, k);
+    return pc;
+  }
+  /** a part's main colour: its lightest shade's number (k 1), else its first */
+  function partColour(pc, part) {
+    const ns = partNumbers(part); if (!ns.length) return null;
+    const best = ns.reduce((a, b) => (b[1] > a[1] ? b : a));
+    return pc[best[0] - FIRST];
+  }
+
+
+  // ---- the jersey's palette and its shading (the League jerseys editor's Palette and Shading) ----
+  // NHL 95 PC paints each part of the uniform in up to three shades of one colour. Measured 2026-12-08 on the game's own
+  // HOMEPALS/AWAYPALS (JED 3.01's .O95 originals, 28 records x 2, every light/medium/dark zone): medium = 0.87 x light and
+  // dark = 0.70 x light (medians, by brightness), about 7-8 VGA steps (28-32 of 255) and 13-19 (52-76). The artists differ:
+  // NJ 0.74 / 0.48 and QUE 0.75 / 0.53 are darker, DAL 0.89 / 0.78 and ANH 0.88 / 0.85 lighter. PARTS's k are those numbers.
+  // The cartridge has 3 bits a channel, one step = 36 of 255: the PC's medium is about one cartridge step, its dark two.
+  const SHADE_95 = { medium: 0.87, dark: 0.70, measured: '2026-12-08, NHL 95 PC HOMEPALS/AWAYPALS (.O95), 1,143 shades' };
+  /** shading styles: flat (every shade the part's colour), pc (NHL 95 PC's, depth x its step), gen (whole cartridge steps) */
+  const STYLES = [['flat', 'Flat'], ['pc', '95 PC shading'], ['gen', 'Genesis steps'], ['mod', 'Sprite mod steps']];
+  const level = (v) => Math.max(0, Math.min(7, Math.round(v * 7 / 255)));
+  const fromLevel = (l) => Math.round(l * 255 / 7);
+  /**
+   * c at shade k in a style ({ mode: flat | pc | gen, depth: 1 = NHL 95 PC's own step, lift: shade()'s lit-up darks }).
+   * The part's own colour is its lightest shade, as picked: a white stays white, a bright yellow bright, a black or a dark
+   * blue stays that dark (Abdul 2026-12-08); the other shades only go darker from it. (lift: the rosters scripts'
+   * pcjerseys.py shade(), which lights a dark colour's light shades up, up to +52: the jerseys it made read back as that.)
+   */
+  function shadeAs(c, k, style) {
+    const mode = style && style.mode, depth = style && Number.isFinite(style.depth) ? style.depth : 1;
+    if (mode === 'flat') return c.map((x) => Math.round(x));
+    if (mode === 'mod') return shadeFrom(c, 1, k, style);
+    if (mode === 'gen') {
+      // (whole cartridge steps down from the part's colour, made a Genesis colour: 0.87 one step, 0.70 two)
+      const steps = Math.round((1 - k) / 0.15 * depth);
+      return c.map((x) => fromLevel(Math.max(0, level(x) - steps)));
+    }
+    const kk = 1 - (1 - k) * depth;
+    if (style && style.lift) return shade(c, kk);
+    return c.map((x) => Math.trunc(Math.min(255, pyRound(x * kk))));
+  }
+  /** the uniform's zones: each part's numbers, the yoke's five lines alone (they are painted apart) */
+  const ZONES = (() => {
+    const by = new Map();
+    for (const [v, [p, k]] of Object.entries(PARTS)) {
+      const id = p === 'yoke' ? 'yoke.' + Number(v).toString(16).toUpperCase() : p;
+      if (!by.has(id)) by.set(id, []);
+      by.get(id).push([Number(v), k]);
+    }
+    return [...by].map(([id, members]) => ({ id, members: members.sort((a, b) => b[1] - a[1]) }));
+  })();
+  /** the colour a zone was painted from in a style: the one whose shades come closest to its numbers ([rgb, error]) */
+  function zoneFlat(pc, zone, style) {
+    const at = (v) => pc[v - FIRST], [v0, k0] = zone.members[0], m = at(v0);
+    const depth = style && Number.isFinite(style.depth) ? style.depth : 1, k1 = 1 - (1 - k0) * depth;
+    const cands = [m];
+    if (style && style.mode === 'pc') {
+      cands.push(m.map((x) => Math.min(255, Math.round(x / k1))));
+      if (style.lift) for (const [v, k] of zone.members) { const kk = 1 - (1 - k) * depth; cands.push(at(v).map((x) => Math.max(0, Math.round(x - 52 * Math.max(0, kk - 0.7) / 0.3)))); }
+    }
+    if (style && style.mode === 'gen') {
+      const steps = Math.round((1 - k0) / 0.15 * depth);
+      cands.push(m.map((x) => fromLevel(Math.min(7, level(x) + steps))));
+    }
+    let best = null, err = Infinity;
+    for (const c of cands) {
+      let e = 0;
+      for (const [v, k] of zone.members) { const s = shadeAs(c, k, style), o = at(v); e += Math.abs(s[0] - o[0]) + Math.abs(s[1] - o[1]) + Math.abs(s[2] - o[2]); }
+      if (e < err) { err = e; best = c; }
+    }
+    return [best, err];
+  }
+  const STYLE_TRIES = [{ mode: 'flat', depth: 1 }, { mode: 'pc', depth: 1 }, { mode: 'gen', depth: 1 }, { mode: 'pc', depth: 1, lift: true }]
+    .concat([0.5, 0.6, 0.7, 0.8, 0.9, 1.1, 1.2, 1.3, 1.4, 1.5].map((d) => ({ mode: 'pc', depth: d })))
+    .concat([0.5, 1.5].map((d) => ({ mode: 'gen', depth: d })));
+  /**
+   * How a jersey's uniform is shaded and the colour each zone is painted from: { style, hand, flats: Map(zone id -> rgb) }.
+   * style: of flat, 95 PC (depths 0.5-1.5, also the rosters scripts' lit-up darks) and Genesis steps, the one that gives
+   * every number back most closely (each within 1 a channel); none does (an artist's own shades, as the original jerseys):
+   * hand, with the flats 95 PC's depth 1 reads.
+   */
+  function shading(pc) {
+    let best = null;
+    for (const style of STYLE_TRIES) {
+      const flats = new Map(); let ok = true, sum = 0;
+      for (const z of ZONES) { const [c, e] = zoneFlat(pc, z, style); if (e > z.members.length * 3) { ok = false; break; } flats.set(z.id, c); sum += e; }
+      if (ok && (!best || sum < best.sum)) best = { style, hand: false, flats, sum };
+      if (best && best.sum === 0) break;
+    }
+    if (best) { delete best.sum; return best; }
+    // (each zone's colour as the closer of 95 PC's two readings reads it: darks the scripts lit up read back dark)
+    const style = { mode: 'pc', depth: 1 }, lift = { mode: 'pc', depth: 1, lift: true }, flats = new Map();
+    for (const z of ZONES) { const a = zoneFlat(pc, z, style), l = zoneFlat(pc, z, lift); flats.set(z.id, (l[1] < a[1] ? l : a)[0]); }
+    return { style, hand: true, flats };
+  }
+  /**
+   * The jersey's palette: the colours its uniform is painted from, then its crest's own, most used first:
+   * [{ hex, rgb, zones: [ids], crest: [numbers] }]. Zones whose colours are within near (a channel) are one entry (the
+   * artists' hand shading reads back a little apart), as is a crest cell that close to a uniform colour. Painting with a
+   * palette colour, or changing it, changes every place it is used: NHL 95 PC's double mapping (a palette, and which
+   * colour each part takes) done for you.
+   */
+  function palette(pc, info, near) {
+    info = info || shading(pc); near = near == null ? 16 : near;
+    const out = [], close = (a, b, d) => Math.max(Math.abs(a[0] - b[0]), Math.abs(a[1] - b[1]), Math.abs(a[2] - b[2])) <= d;
+    const zs = ZONES.slice().sort((a, b) => b.members.length - a.members.length);
+    for (const z of zs) {
+      const c = info.flats.get(z.id), e = out.find((x) => close(x.rgb, c, near));
+      if (e) e.zones.push(z.id); else out.push({ hex: hex6(c), rgb: c.slice(), zones: [z.id], crest: [] });
+    }
+    const uniform = out.length;
+    for (const v of CREST.flat()) {
+      const c = pc[v - FIRST];
+      const e = out.slice(0, uniform).find((x) => close(x.rgb, c, 4)) || out.slice(uniform).find((x) => x.hex === hex6(c));
+      if (e) e.crest.push(v); else out.push({ hex: hex6(c), rgb: c.slice(), zones: [], crest: [v] });
+    }
+    const weight = (e) => e.zones.reduce((s, id) => s + ZONES.find((z) => z.id === id).members.length, 0);
+    return out.sort((a, b) => (b.zones.length > 0) - (a.zones.length > 0) || weight(b) - weight(a) || b.crest.length - a.crest.length);
+  }
+  /** a palette entry's zones and crest cells given colour to (zones in style's shades; their flats follow) */
+  function recolour(pc, info, entry, to, style) {
+    const t = to.map((x) => Math.round(x));
+    for (const id of entry.zones) {
+      const z = ZONES.find((x) => x.id === id);
+      for (const [v, k] of z.members) pc[v - FIRST] = shadeAs(t, k, style);
+      info.flats.set(id, t.slice());
+    }
+    for (const v of entry.crest) pc[v - FIRST] = t.slice();
+    return pc;
+  }
+  /** every zone shaded again from its colour in a style (flat: one colour a part); the crest stays */
+  function restyle(pc, info, style) {
+    for (const z of ZONES) { const c = info.flats.get(z.id); for (const [v, k] of z.members) pc[v - FIRST] = shadeAs(c, k, style); }
+    return pc;
+  }
+  // ---- painting flat (Abdul 2026-12-09): one colour a zone, its shades made from it ----
+  // A zone's flat colour is its medium shade (the one nearest 95 PC's 0.87), but a zone whose light shade has a channel at
+  // 255 is its light shade (whites and brights stay bright) and one whose dark shade has a channel at 0 its dark shade
+  // (darks stay dark). A colour painted flat is placed the same way: a channel at 255, the light shade; else a channel at
+  // 0, the dark; else the medium. The other shades are made from it in a style (shadeAs's), relative to that shade.
+  const MID = SHADE_95.medium;
+  // (of the shades 0.8 and up: a two-shade part (pants 1 / 0.75) is its light one)
+  const nearMid = (members) => members.filter((m) => m[1] >= 0.8).reduce((a, b) => (Math.abs(b[1] - MID) < Math.abs(a[1] - MID) ? b : a), members[0]);
+  /** which member of a zone ([v, k]) a flat colour stands for: from the zone's shades (pc), or a colour to paint (c) */
+  function flatAnchor(zone, pc, c) {
+    const m = zone.members, light = m[0], dark = m[m.length - 1];
+    if (c) return c.some((x) => x >= 255) ? light : c.some((x) => x <= 0) ? dark : nearMid(m);
+    if (pc[light[0] - FIRST].some((x) => x >= 255)) return light;
+    if (pc[dark[0] - FIRST].some((x) => x <= 0)) return dark;
+    return nearMid(m);
+  }
+  /** a zone's flat colour: { rgb, k } (k: the shade it is) */
+  // the yoke's lines painted flat are shaded top down, light / medium / dark (Abdul 2026-12-09: most of NHL 94 PC's yokes
+  // are; it looks best on the frames): line 1 (collar) light, line 2 medium, line 3 dark; the shoulder patch's lines alike
+  const YOKE_K = { 0xA2: 1, 0xA3: MID, 0xA0: MID, 0xA1: 0.7, 0x9F: 0.7 };
+  /** a one-shade zone's shade for painting flat (the yoke's lines: YOKE_K; else its PARTS shade) */
+  const flatK = (zone) => { const [v, k] = zone.members[0]; return zone.id.startsWith('yoke.') && YOKE_K[v] ? YOKE_K[v] : k; };
+  function zoneFlatColour(pc, zone) {
+    if (zone.members.length === 1) {
+      // (one shade: a yoke line, a pants stripe. Its colour is shade k of the part's colour: the light one when that has a
+      // channel at 255 (a white line drawn at 0.88 is white), else the dark one when it has a 0, else the medium one)
+      const v = zone.members[0][0], k = flatK(zone), c = pc[v - FIRST], L = c.map((x) => x / k);
+      if (L.some((x) => x >= 250)) return { rgb: L.map((x) => (x >= 250 ? 255 : Math.round(x))), k: 1 };
+      const dk = 0.7, D = c.map((x) => Math.round(x * dk / k));
+      if (D.some((x) => x <= 0)) return { rgb: D, k: dk };
+      return { rgb: c.map((x) => Math.round(x * MID / k)), k: MID };
+    }
+    const [v, k] = flatAnchor(zone, pc); return { rgb: pc[v - FIRST].slice(), k };
+  }
+  /** the colour at shade k of a part whose shade kA is c, in a style (flat: c; gen: whole cartridge steps; pc: 95 PC's) */
+  function shadeFrom(c, kA, k, style) {
+    const mode = style && style.mode, depth = style && Number.isFinite(style.depth) ? style.depth : 1;
+    if (k === kA || mode === 'flat') return c.map((x) => Math.round(x));
+    if (mode === 'mod') {
+      // (the NHL 94 sprite mod's generateJerseyPalette.js: the part's colour is its medium; light one cartridge step up, dark
+      // one down, a channel at 0 staying 0 unless all are; 0-252 in steps of 36)
+      const steps = Math.round((kA - k) / 0.15), all0 = c.every((x) => x <= 0);
+      return c.map((x) => (x > 0 || all0 ? Math.max(0, Math.min(252, Math.round((x - steps * 36) / 36) * 36)) : 0));
+    }
+    if (mode === 'gen') { const steps = Math.round((kA - k) / 0.15 * depth); return c.map((x) => fromLevel(Math.max(0, Math.min(7, level(x) - steps)))); }
+    const f = (1 - (1 - k) * depth) / (1 - (1 - kA) * depth);
+    return c.map((x) => Math.max(0, Math.min(255, pyRound(x * f))));
+  }
+  /** a zone painted from flat colour c (placed by flatAnchor) in a style; gives the shade c stands for */
+  function paintFlat(pc, zone, c, style) {
+    const one = zone.members.length === 1, kA = one ? (c.some((x) => x >= 255) ? 1 : c.some((x) => x <= 0) ? 0.7 : MID) : flatAnchor(zone, null, c)[1];
+    for (const [v, k] of zone.members) pc[v - FIRST] = shadeFrom(c, kA, one ? flatK(zone) : k, style);
+    return kA;
+  }
+  /** pc with every zone its flat colour (the crest as it is): the jersey as painted flat */
+  function flatPc(pc, flatOf) {
+    const out = pc.map((c) => c.slice());
+    for (const z of ZONES) { const c = flatOf ? flatOf(z) : zoneFlatColour(pc, z).rgb; for (const [v] of z.members) out[v - FIRST] = c.slice(); }
+    return out;
+  }
+  /** the zone a colour number is in */
+  const zoneOf = (v) => ZONES.find((z) => z.members.some((m) => m[0] === v)) || null;
+
+  // ---- copying between the PC and the cartridge (mods/rosters-modern/uniforms.py: how a jersey becomes a palette row) ----
+  /** uniforms.py q: the nearest cartridge colour (a weak channel of a strong colour rounds down: red stays red) */
+  function q(rgb) {
+    const m = Math.max(...rgb);
+    const lv = rgb.map((c) => Math.min(7, Math.max(0, pyRound(c / 255 * 7 - (c < m * 0.5 ? 0.4 : 0)))) * 2);
+    return (lv[2] << 8) | (lv[1] << 4) | lv[0];
+  }
+  const scale = (rgb, k) => rgb.map((c) => Math.min(255, c * k));
+  const isWhite = (c) => Math.min(...c) > 200, isBlack = (c) => Math.max(...c) < 60;
+  function body3(b) {
+    if (isWhite(b)) return [q(scale(b, 0.8)), 0xEEE, q(scale(b, 0.64))];
+    if (isBlack(b)) return [0x444, 0x222, 0x000];
+    const m = q(b); let l = q(scale(b, 0.8)), d = q(scale(b, 0.6));
+    if (l === m) l = q(scale(b, 0.7));
+    if (d === l) d = q(scale(b, 0.45));
+    if (d === l) d = 0x000;
+    return [l, m, d];
+  }
+  function stripe2(c) { if (isBlack(c)) return [0x000, 0x222]; if (isWhite(c)) return [0xCCC, 0xEEE]; return [q(scale(c, 0.7)), q(c)]; }
+  function pants3(p) { return isBlack(p) ? [0x000, 0x000, 0x222] : [0x000, q(scale(p, 0.6)), q(p)]; }
+  /**
+   * The cartridge row a PC jersey gives (uniforms.py palette): 3-5 the pants, 8-9 the first stripe (the sleeve's outer
+   * stripes, sA), 10 the second (the middle one, sB), 11-13 the body. The other colours (skin, stick, gloves) are kept.
+   */
+  function pcToGen(pc, gen) {
+    const out = gen.slice(), at = (v) => pc[v - FIRST];
+    [out[3], out[4], out[5]] = pants3(at(0xB4));
+    [out[8], out[9]] = stripe2(partColour(pc, 'sA'));
+    out[10] = isBlack(partColour(pc, 'sB')) ? 0x222 : q(partColour(pc, 'sB'));
+    [out[11], out[12], out[13]] = body3(at(BODY));
+    return out;
+  }
+  /**
+   * The PC jersey a cartridge row gives, part by part in the PC's shades: the body, yoke, sleeves, sock and helmet the
+   * jersey colour (12); the sleeve's, waist's and sock's outer stripes the first stripe (9), the middle ones the second (10);
+   * the pants and their stripes the pants (5). The crest is kept.
+   */
+  function genToPc(gen, pc) {
+    const out = pc.map((c) => c.slice()), g = (n) => genRgb(gen[n]);
+    const parts = { body: 12, yoke: 12, upper: 12, cuff: 12, sock: 12, helmet: 12, sA: 9, sC: 9, wA: 9, wC: 9, kA: 9, sB: 10, wB: 10, kB: 10, pants: 5, ps1: 5, ps2: 5 };
+    for (const [part, n] of Object.entries(parts)) paintPart(out, part, g(n));
+    return out;
+  }
+
+  // ---- one entry per jersey across sets ----
+  /** a set's name with its season written in full: "26-27 Opening Night (2026-27)" -> "2026-27 Opening Night" */
+  function setName(name, season) {
+    let n = String(name || '').replace(/\s*\((?:20)?\d\d-\d\d\)\s*$/, '').replace(/^(\d\d)-(\d\d)\b/, '20$1-$2').trim();
+    if (season && !n.includes(season)) n = (season + ' ' + n).trim();
+    return n || season || 'Set';
+  }
+  const SLOT = { home: 'Home', away: 'Away' };
+  const slotName = (j) => SLOT[j.jersey] || ('Alt ' + j.jersey.slice(3));
+  /** the built-in sets' seasons (the game builds them from the cartridge): their keys in jerseyfixes lines and their names */
+  const CLASSIC = [['1992-93-cart', '1992-93 Cartridge'], ['1992-93-segacd', '1992-93 Sega CD'], ['1993-94', '1993-94']];
+  const seasonName = (s) => (CLASSIC.find((c) => c[0] === s) || [s, s])[1];
+  /** "2025-26", "2025-26 to 2026-27" or "2024-25, 2026-27" */
+  function seasonsLabel(seasons) {
+    let ss = [...new Set(seasons.filter(Boolean))].sort();
+    if (!ss.length) return '';
+    // (the cartridge's and the Sega CD's 1992-93 jersey, one and the same: 1992-93)
+    if (ss.includes('1992-93-cart') && ss.includes('1992-93-segacd')) ss = ['1992-93'].concat(ss.filter((s) => !s.startsWith('1992-93-')));
+    const y = (s) => Number(s.slice(0, 4));
+    const run = ss.every((s, i) => !i || y(s) === y(ss[i - 1]) + 1);
+    return ss.length === 1 ? seasonName(ss[0]) : run ? seasonName(ss[0]) + ' to ' + seasonName(ss[ss.length - 1]) : ss.map(seasonName).join(', ');
+  }
+  /**
+   * The jerseys of every opened set, the same jersey (same team, the same colours as loaded) once, and one jersey set per
+   * season: a season's sets (Opening Night, Trade Deadline) share each team's jersey slot, whatever colours they loaded:
+   * [{ id, team, name, members: [{set, jersey}], seasons, label }], in the first set's team order. Edits to an entry go to
+   * every member (lock step) and the export writes a line for each member's season and jersey name.
+   */
+  function groupJerseys(sets) {
+    const sig = (j) => (j.pc ? j.pc.map(hex6).join('') : '-') + '|' + (j.gen ? j.gen.join(',') : '-');
+    const byKey = new Map(), bySlot = new Map(), out = [];
+    sets.forEach((set) => {
+      for (const j of set.jerseys) {
+        const k = j.team + '|' + sig(j), ks = set.season ? set.season + '|' + j.team + '|' + j.jersey : null;
+        // (a set's jersey marked alone, one split off as different on the Sega CD, keeps its own entry: it joins no other season's)
+        const alone = set.alone === true || Boolean(set.alone && set.alone.has && set.alone.has(j.key));
+        let e = (ks && bySlot.get(ks)) || (!alone && byKey.get(k));
+        if (!e) { e = { id: (set.season || '') + ' ' + j.key, team: j.team, name: '', members: [] }; out.push(e); }
+        if (!alone && !byKey.has(k)) byKey.set(k, e);
+        if (ks && !bySlot.has(ks)) bySlot.set(ks, e);
+        e.members.push({ set, jersey: j });
+        if (!e.name && j.name) e.name = j.name;
+      }
+    });
+    const teamOrder = new Map();
+    sets.forEach((s) => s.teams.forEach((t) => { if (!teamOrder.has(t.team)) teamOrder.set(t.team, teamOrder.size); }));
+    const slotRank = (j) => (j.jersey === 'home' ? 0 : j.jersey === 'away' ? 1 : 1 + Number(j.jersey.slice(3)));
+    for (const e of out) {
+      e.seasons = [...new Set(e.members.map((m) => m.set.season).filter(Boolean))].sort();
+      const slots = [...new Set(e.members.map((m) => m.jersey.jersey))];
+      const sl = seasonsLabel(e.seasons);
+      if (slots.length === 1) e.label = slotName(e.members[0].jersey) + (e.name ? ' · ' + e.name : '') + (sl ? ' (' + sl + ')' : '');
+      else {
+        const per = slots.map((s) => slotName({ jersey: s }) + ' (' + seasonsLabel(e.members.filter((m) => m.jersey.jersey === s).map((m) => m.set.season)) + ')');
+        e.label = (e.name ? e.name + ' · ' : '') + per.join(', ');
+      }
+      e.rank = slotRank(e.members[0].jersey);
+    }
+    return out.sort((a, b) => (teamOrder.get(a.team) - teamOrder.get(b.team)) || a.rank - b.rank || a.seasons.join().localeCompare(b.seasons.join()));
+  }
+
+  // ---- export / import ----
+  /** a jerseyfixes.txt line's settings for what changed from orig to now, or '' for nothing */
+  function diffFields(orig, now) {
+    const out = [];
+    if (orig.pc && now.pc) {
+      const body = now.pc[BODY - FIRST];
+      for (let i = 0; i < COUNT; i++) {
+        if (hex6(orig.pc[i]) === hex6(now.pc[i])) continue;
+        const v = FIRST + i;
+        const isCrest = CREST.some((row) => row.includes(v));
+        out.push('px.' + v.toString(16).toUpperCase() + '=' + (isCrest && v !== BODY && hex6(now.pc[i]) === hex6(body) ? '-' : hex6(now.pc[i])));
+      }
+    }
+    if (orig.gen && now.gen) for (let n = 0; n < 16; n++) if (orig.gen[n] !== now.gen[n]) out.push('gen.' + n + '=' + genHex(now.gen[n]));
+    return out.join(' ');
+  }
+  /**
+   * jerseyfixes.txt lines for the edited jerseys: [{team, jersey, orig, now}], seasons: ['2026-27', ...].
+   * '-' for a crest cell is the body: written only when the cell matches the body, so a later body change keeps it the body.
+   */
+  function exportLines(edits, seasons, note) {
+    const out = ['# NHL9X Studio roster jersey editor' + (note ? ': ' + note : '') + '. Lines for mods/rosters-modern/jerseyfixes.txt:',
+      '# px.XX=RRGGBB the exact colour of NHL 95 PC colour number 0xXX (- the body, 0xA5), gen.N=XXXX the cartridge colour N.',
+      '# The 1992-93-cart, 1992-93-segacd and 1993-94 lines are the built-in sets\': rosters/jerseyfixes-classic.txt (the Sega CD takes the cartridge\'s, then its own).'];
+    let n = 0;
+    for (const e of edits) {
+      const f = diffFields(e.orig, e.now); if (!f) continue;
+      for (const s of seasons) { out.push(s + ' ' + e.team + ' ' + e.jersey + ' ' + f); n++; }
+    }
+    return { text: out.join('\n') + '\n', lines: n };
+  }
+  /**
+   * Apply jerseyfixes.txt lines' px. and gen. settings (an earlier export) to a set: { applied: n, skipped: [line] }.
+   * Only lines of the set's season (any season when it has none); other settings are left to pcjerseys.py.
+   */
+  function applyLines(set, text, now) {
+    let applied = 0; const skipped = [];
+    for (const line of String(text).replace(/\r/g, '').split('\n')) {
+      const f = line.trim().split(/\s+/);
+      if (!line.trim() || line.startsWith('#') || f.length < 4) continue;
+      if (set.season && f[0] !== set.season) continue;
+      const j = set.jerseys.find((x) => x.team === f[1] && x.jersey === f[2]);
+      if (!j) { skipped.push(line); continue; }
+      const c = now(j); let any = false;
+      for (const kv of f.slice(3)) {
+        const m = /^(px|gen)\.([0-9A-Fa-f]+)=(.+)$/.exec(kv); if (!m) continue;
+        if (m[1] === 'px' && c.pc) {
+          const v = parseInt(m[2], 16); if (v < FIRST || v > 0xFF) continue;
+          c.pc[v - FIRST] = m[3] === '-' ? c.pc[BODY - FIRST].slice() : parseHex6(m[3]); any = true;
+        } else if (m[1] === 'gen' && c.gen) {
+          const n = parseInt(m[2], 10); if (!(n >= 0 && n < 16)) continue;
+          c.gen[n] = m[3].length === 6 ? genOf(parseHex6(m[3])) : parseInt(m[3], 16); any = true;
+        }
+      }
+      if (any) applied++;
+    }
+    return { applied, skipped };
+  }
+
+  // ---- previews ----
+  /**
+   * The 256-colour sprite palette of a modern jersey on NHL 95 PC's sprites: base (the art team's record's sprite palette,
+   * JED's spritePalette) with the uniform's numbers in the jersey's colours, where the record maps them to its team
+   * colours (native/pcspr.c jersey_colours_pc). map: the record's 256-byte sprite map (getMap), or null for every number.
+   */
+  function pcPalette(base, map, pc) {
+    const pal = base.map((c) => c.slice());
+    for (let v = FIRST; v < 256; v++) if (!map || map[v] >= 0x80) pal[v] = pc[v - FIRST].slice();
+    return pal;
+  }
+  // ---- the PC sprite on a real cartridge (NHL94Genesis mods/pcsprites/tools: tiles.py FIXMAP, sub.py FIXV, fam.py snap_up) ----
+  // The cartridge's template has fixed slots for the PC's non-jersey colours: black (K), the boot (BL) and four skin shades. The
+  // eyes, mouth and outlines (0x00, 0x0F, 0x6D, 0x8B, 0x8C) are black there; any other fixed colour takes the nearest slot.
+  const CART_FIX = { 0x00: 'K', 0x0F: 'K', 0x6D: 'K', 0x8C: 'K', 0x8B: 'K', 0x08: 'BL', 0x85: 'SL', 0x84: 'SL', 0x86: 'SM', 0x48: 'SM', 0x87: 'SD', 0x49: 'SD', 0x8A: 'SD', 0x88: 'ST', 0x1C: 'BL', 0x1D: 'BL', 0x1E: 'BL', 0x1F: 'BL' };
+  const CART_SHADOW = new Set([29, 30, 31, 0x52, 0x58, 0x63]); // the ice shadow: the template's shadow slot
+  const CART_FIXV = { K: 0x00, BL: 0x08, SL: 0x85, SM: 0x86, SD: 0x87, ST: 0x88 };
+  function lab(c) {
+    const l = c.map((v) => { v /= 255; return v > 0.04045 ? Math.pow((v + 0.055) / 1.055, 2.4) : v / 12.92; });
+    const xyz = [(0.4124 * l[0] + 0.3576 * l[1] + 0.1805 * l[2]) / 0.9505, 0.2126 * l[0] + 0.7152 * l[1] + 0.0722 * l[2], (0.0193 * l[0] + 0.1192 * l[1] + 0.9505 * l[2]) / 1.089];
+    const f = xyz.map((t) => (t > 0.008856 ? Math.cbrt(t) : 7.787 * t + 16 / 116));
+    return [116 * f[1] - 16, 500 * (f[0] - f[1]), 200 * (f[1] - f[2])];
+  }
+  const snapUp = (c) => c.map((x) => Math.min(252, Math.floor(x / 36 + 0.5) * 36));
+  const cartLevel = (c) => genRgb(genOf(c));
+  /** a PC sprite palette (256 RGB, the jersey in 0x90-0xFF) as the cartridge's PC sprites draw it: the jersey its own template
+   *  (each colour its nearest Genesis one), the fixed colours in the template's fixed slots (eyes black, skin rounded half up) */
+  function cartPcPalette(pal) {
+    if (!pal) return pal;
+    const slot = {}; for (const k in CART_FIXV) { const c = pal[CART_FIXV[k]]; slot[k] = k === 'K' ? [0, 0, 0] : c && (k === 'BL' ? cartLevel(c) : genRgb(genOf(snapUp(c)))); }
+    const L = {}; for (const k in CART_FIXV) if (pal[CART_FIXV[k]]) L[k] = lab(pal[CART_FIXV[k]]);
+    return pal.map((c, v) => {
+      if (!c) return c;
+      if (v >= FIRST || CART_SHADOW.has(v)) return cartLevel(c);
+      let k = CART_FIX[v];
+      if (!k) { // any other fixed colour: the nearest fixed slot
+        const a = lab(c); let best = Infinity;
+        for (const m in L) { const b = L[m], d = (a[0] - b[0]) ** 2 + (a[1] - b[1]) ** 2 + (a[2] - b[2]) ** 2; if (d < best) { best = d; k = m; } }
+      }
+      return (k && slot[k]) || cartLevel(c);
+    });
+  }
+  /** the cartridge's 64 sprite colours with row 2 (the skaters' team row) the jersey's 16 */
+  function genPalette(base64, gen) {
+    const pal = base64.map((c) => c.slice());
+    for (let n = 0; n < 16; n++) pal[32 + n] = genRgb(gen[n]);
+    return pal;
+  }
+
+  return {
+    FIRST, COUNT, BODY, PCN, PARTS, PART_LIST, SUBPARTS, CREST, GEN_NAMES, GEN_EDIT,
+    lum, shade, hex6, parseHex6, genRgb, genOf, genHex, csvRows, seasonOf, openSet, cloneColours,
+    partNumbers, paintPart, paintPartAs, partColour, SHADE_95, STYLES, ZONES, shadeAs, zoneFlat, shading, palette, recolour, restyle, zoneOf, flatAnchor, zoneFlatColour, shadeFrom, paintFlat, flatPc, q, pcToGen, genToPc, seasonsLabel, seasonName, CLASSIC, setName, groupJerseys, diffFields, exportLines, applyLines, pcPalette, genPalette, cartPcPalette
+  };
+}));
