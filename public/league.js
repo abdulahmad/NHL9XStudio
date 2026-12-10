@@ -970,8 +970,30 @@
     if (!a && !leagueWide) { box.innerHTML = '<p class="lg-empty">No team selected.</p>'; return; }
     const head = leagueWide ? '' : '<h2>' + esc(a) + ' <span class="muted">' + esc(NL.field(S.L, a, 'city')) + ' ' + esc(NL.field(S.L, a, 'nickname')) + '</span></h2>';
     autoFold();
+    if (S.sub === 'ice') {
+      box.innerHTML = paneSaveBar(S.sub) + head + '<div id="lg-genice"></div>' + paneIce(a);
+      if (window.NhlGenIceImport) window.NhlGenIceImport.mount($('lg-genice'));
+      pushUsage();
+      return;
+    }
     box.innerHTML = paneSaveBar(S.sub) + head + ({ team: paneTeam, players: (x) => panePeople(x, 'players.csv'), goalies: (x) => panePeople(x, 'goalies.csv'),
       lines: paneLines, jerseys: paneJerseys, photos: panePhotos, ice: paneIce, league: paneLeague, format: paneFormat, divisions: paneDivisions, schedule: paneSchedule, playoffs: panePlayoffs })[S.sub](a);
+    pushUsage();
+  }
+
+  function pushUsage() {
+    if (!window.NhlRomUsageBar || !window.NhlLeagueRomUsage) return;
+    const L = S.L;
+    let ini = ''; if (L) { const raw = NL.files(L)['rosters.ini']; ini = raw == null ? '' : typeof raw === 'string' ? raw : new TextDecoder('latin1').decode(raw); }
+    const def = L && window.NhlRomMods ? window.NhlRomMods.leagueDefault(ini) : null;
+    window.NhlRomUsageBar.update({
+      teams: L ? NL.teams(L).length : 0,
+      leagueFiles: L ? NL.files(L) : {},
+      romMods: romData,
+      builtMods: def ? def.mods : [],
+      romMb: def ? def.mb : 4,
+      romMap: window.NhlRomMods && window.NhlRomMods.romMap
+    });
   }
 
   // ---- rules ----
@@ -1417,5 +1439,5 @@
   }
   /** how many jersey files are changed and not saved yet (the edits already taken back from League jerseys) */
   const unsavedJerseys = () => (S.L ? unsaved().filter((p) => tabOf(p) === 'jerseys').length : 0);
-  window.JedLeague = { state: S, load, pushJerseys, pullJerseys, runRules, select, unzip, saveJerseys, unsavedJerseys };
+  window.JedLeague = { state: S, load, pushJerseys, pullJerseys, runRules, select, unzip, saveJerseys, unsavedJerseys, changed, renderPane, pushUsage };
 }());

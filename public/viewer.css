@@ -69,9 +69,22 @@ select:disabled, input:disabled { cursor: not-allowed; }
   height: 100dvh;
 }
 
+.studio-usage { font-size: 11px; color: var(--muted); margin: 0; flex: 0 1 auto; align-self: center; text-align: right; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: min(52vw, 520px); min-width: 0; }
+.genice-league { margin-bottom: 10px; font-size: 13px; }
+.genice-pals { display: flex; flex-wrap: wrap; gap: 12px 20px; margin: 8px 0; }
+.genice-mode { font-size: 13px; padding: 8px 10px; border-radius: 6px; margin: 8px 0; line-height: 1.4; }
+.genice-mode.mixed { border-left: 3px solid var(--amber); background: var(--raise-2); }
+.genice-mode.same { border-left: 3px solid #4caf7a; background: var(--raise); }
+.genice { margin-bottom: 16px; padding-bottom: 12px; border-bottom: 1px solid var(--line); }
+.genice-drop { border: 1px dashed var(--line); padding: 14px; border-radius: 8px; margin: 8px 0; text-align: center; }
+.genice-drop.on { border-color: var(--amber); background: var(--raise-2); }
+.genice-preview canvas { image-rendering: pixelated; border: 1px solid var(--line); background: #2a3340; max-width: 100%; height: auto; }
+.genice-adv { margin-top: 10px; font-size: 13px; }
+.genice-advbody { display: flex; flex-direction: column; gap: 8px; margin-top: 8px; }
 .head {
   grid-area: head;
   display: flex;
+  flex-wrap: wrap;
   justify-content: space-between;
   gap: 24px;
   align-items: center;
