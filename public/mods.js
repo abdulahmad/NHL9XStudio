@@ -94,6 +94,22 @@
     return (def ? [{ key: 'league:default', title: 'League default', mods: def.mods, settings: def.settings }] : [])
       .concat(M.leaguePresets(text).map((p) => ({ key: 'league:' + p.id, title: 'League: ' + p.title, mods: p.mods, settings: p.settings })));
   }
+  function pushMdUsage(built) {
+    if (!window.NhlRomUsageBar || !window.NhlLeagueRomUsage) return;
+    let romMb = 4;
+    let files = {};
+    let teams = leagueTeamCount();
+    if (S.league && S.league.files) {
+      files = S.league.files;
+      if (S.league.files['rosters.ini'] && M.leagueDefault) {
+        const text = new TextDecoder('latin1').decode(S.league.files['rosters.ini']);
+        const def = M.leagueDefault(text);
+        if (def) romMb = def.mb;
+      }
+    }
+    window.NhlRomUsageBar.update({ teams, leagueFiles: files, romMods: S.data, builtMods: built || [], romMb, romMap: M.romMap });
+  }
+
   function renderList() {
     const D = S.data, by = M.pulled(D, [...S.picks]);
     const vis = D.mods.filter((m) => !m.hidden);
@@ -129,6 +145,7 @@
       groupsOpen[d.dataset.group] = d.open; try { localStorage.setItem('md.groups', JSON.stringify(groupsOpen)); } catch (e) { /* private */ }
     }));
     if (window.NhlRomMap) NhlRomMap.into($('md-map'), D, built);
+    pushMdUsage(built);
     $('md-count').textContent = built.filter((n) => !(D.mods.find((m) => m.name === n) || {}).hidden).length + ' built' + costTotal(built);
     const menu = (M.MENU_PRESETS || [{ name: 'recommended', title: 'Recommended' }, { name: 'cartridge', title: 'Cartridge' }, { name: 'custom', title: 'Custom' }]);
     $('md-presets').innerHTML = menu.map((mp) => {

@@ -1,6 +1,13 @@
 {
   "releases": [
     {
+      "version": "1.97.0",
+      "date": "2026-12-10",
+      "changes": [
+        "League editor (Centre ice tab): Genesis centre-ice importer with live preview, league defaults and per-team overrides, logo/text palette modes, circle colour and thickness, embedded hollow red-line sources (Chicago-style), and ROM usage in the app header"
+      ]
+    },
+    {
       "version": "1.96.8",
       "date": "2026-12-09",
       "changes": [
