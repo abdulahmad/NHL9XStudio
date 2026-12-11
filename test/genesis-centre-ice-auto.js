@@ -65,3 +65,13 @@ for (const t of ['ANA', 'FLA', 'SJS', 'VGK']) {
   assert.ok(halo <= 3, t + ': white halo pixels over the ice: ' + halo);
 }
 console.log('genesis-centre-ice-auto: ok');
+// per-jersey mapping: the home jersey maps to itself; another jersey's map points each used colour at a close colour
+{
+  const t = 'NYR', w = (j) => rows.find((r) => r[0] === t && r[1] === j)[2].trim().split(' ').map((x) => parseInt(x, 16));
+  const b = A.auto({ logo: art('big', t), text: art('big/text', t), words: home(t), ice: 'cyan', line: A.lineType(t) }).find((x) => x.lock !== 'rink' && x.fits);
+  const r = A.toRom(b, home(t));
+  assert.strictEqual(A.jerseyMap(r, home(t), home(t)).dE, 0, 'home maps to itself');
+  const m = A.jerseyMap(r, home(t), w('away'));
+  assert.ok(m.dE < 10, 'NYR away map close: ' + m.dE);
+  assert.ok(A.remap(r, m.map).indices.every((v, i) => (r.indices[i] === 0) === (v === 0)), 'clear stays clear');
+}
