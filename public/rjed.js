@@ -409,6 +409,16 @@
         const nums = (p.nums || []).concat(p.crest || []);
         b.addEventListener('mouseenter', () => hoverOn(nums)); b.addEventListener('mouseleave', () => hoverOff(nums));
       }
+      // (Abdul 2026-12-11: drag a colour onto another: the other takes this colour, so the two merge; right-click: Delete an
+      // added colour no part uses)
+      const entry = i != null ? { kind: 'pal', hex: p.hex, rgb: p.rgb.slice(), zones: [], crest: [], extra: i } : Object.assign({ kind: 'pal' }, p, { rgb: p.rgb.slice() });
+      b.draggable = true;
+      b.addEventListener('dragstart', (ev) => { T.dragPal = entry; ev.dataTransfer.effectAllowed = 'move'; ev.dataTransfer.setData('text/plain', '#' + p.hex); });
+      b.addEventListener('dragend', () => { T.dragPal = null; box.querySelectorAll('.drop').forEach((x) => x.classList.remove('drop')); });
+      b.addEventListener('dragover', (ev) => { if (T.dragPal && T.dragPal.hex !== p.hex) { ev.preventDefault(); b.classList.add('drop'); } });
+      b.addEventListener('dragleave', () => b.classList.remove('drop'));
+      b.addEventListener('drop', (ev) => { ev.preventDefault(); b.classList.remove('drop'); const from = T.dragPal; T.dragPal = null; if (from) dropPal(e, from, entry); });
+      b.addEventListener('contextmenu', (ev) => { ev.preventDefault(); palMenu(ev, e, entry); });
       return b;
     };
     for (const p of list) {
@@ -425,6 +435,34 @@
       X.status('Colour added: change it with the sliders, then click parts or the sprite to paint them with it');
     });
     box.appendChild(add);
+  }
+  /** colour `from` dropped on colour `to`: to's colour numbers (and crest cells) take from's colour, so the two are one colour */
+  function dropPal(e, from, to) {
+    if (to.extra != null) {                                  // (an added colour nobody uses: it is gone, from is the one kept)
+      const xs = T.extra.get(e.id) || []; xs[to.extra] = null; T.extra.set(e.id, xs);
+      if (from.extra != null) { select(from); } else renderPalette();
+      X.status('#' + to.hex + ' replaced by #' + from.hex); return;
+    }
+    setTarget(to, from.rgb.slice(), 'merge');
+    if (from.extra != null) { const xs = T.extra.get(e.id) || []; xs[from.extra] = null; T.extra.set(e.id, xs); }
+    select(Object.assign({}, to, { hex: from.hex, rgb: from.rgb.slice() }));
+    X.status('#' + to.hex + ' merged into #' + from.hex + ': its parts now this colour (Undo puts it back)');
+  }
+  /** right-click on a palette colour: a small menu (Delete for an added colour no part uses) */
+  function palMenu(ev, e, entry) {
+    document.querySelectorAll('.rset-pal-menu').forEach((m) => m.remove());
+    const m = document.createElement('div'); m.className = 'rset-pal-menu'; m.setAttribute('role', 'menu');
+    const used = entry.extra == null && ((entry.nums || []).length || (entry.crest || []).length);
+    const del = document.createElement('button'); del.type = 'button'; del.setAttribute('role', 'menuitem'); del.textContent = 'Delete';
+    del.disabled = !!used;
+    del.title = used ? 'In use by the jersey: drag another colour onto it to merge them' : 'Take this colour out of the palette';
+    del.addEventListener('click', () => { m.remove(); const xs = T.extra.get(e.id) || []; xs[entry.extra] = null; T.extra.set(e.id, xs); if (T.sel.extra === entry.extra) T.sel = { kind: 'pal', hex: '', rgb: selColour().slice(), zones: [], crest: [] }; renderPalette(); X.status('#' + entry.hex + ' deleted from the palette'); });
+    m.appendChild(del);
+    if (used) { const n = document.createElement('span'); n.className = 'muted'; n.textContent = 'Used: drag a colour onto it to merge'; m.appendChild(n); }
+    m.style.left = ev.clientX + 'px'; m.style.top = ev.clientY + 'px';
+    document.body.appendChild(m);
+    const close = (x) => { if (x.type === 'keydown' && x.key !== 'Escape') return; if (x.type === 'mousedown' && m.contains(x.target)) return; m.remove(); document.removeEventListener('mousedown', close, true); document.removeEventListener('keydown', close, true); };
+    setTimeout(() => { document.addEventListener('mousedown', close, true); document.addEventListener('keydown', close, true); }, 0);
   }
   /** Flat / 95 PC / Genesis steps and the depth: the style edits are shaded in, and the one the jersey is in */
   function renderShading() {
