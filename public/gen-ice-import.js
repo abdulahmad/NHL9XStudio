@@ -2,6 +2,7 @@
 (function () {
   'use strict';
   const G = window.NhlGenesisCentreIce;
+  const A = window.NhlGenesisCentreIceAuto;
   const NL = window.NhlLeague;
   const LA = window.NhlLeagueArt;
   const $ = (id) => document.getElementById(id);
@@ -31,7 +32,14 @@
     openAdv: false,
     openLeague: false,
     defaults: Object.assign({}, DEF),
-    team: Object.assign({}, DEF)
+    team: Object.assign({}, DEF),
+    // automatic converter (lib/genesis-centre-ice-auto.js): on by default when a logo is loaded
+    auto: true,
+    autoIce: 'cyan',
+    textLayer: null,
+    autoBuilds: null,
+    autoPick: 0,
+    autoKey: ''
   };
 
   function league() { return window.JedLeague && JedLeague.state && JedLeague.state.L; }
@@ -148,6 +156,39 @@
     };
   }
 
+  function autoOn() { return !!(A && S.auto && S.logo); }
+
+  // ranked builds for the loaded logo (+ text layer), re-run only when the inputs change
+  function autoBuilds() {
+    const abbr = team() || 'TOR';
+    const key = [abbr, S.autoIce, S.logo && S.logo.w, S.logo && S.logo.h, S.textLayer ? S.textLayer.w : 0, S.logoSeq || 0].join('|');
+    if (S.autoKey !== key) {
+      const empty = { w: S.logo.w, h: S.logo.h, rgba: new Uint8ClampedArray(S.logo.w * S.logo.h * 4) };
+      S.autoBuilds = A.auto({ logo: S.logo, text: S.textLayer || empty, words: homeWords(abbr), ice: S.autoIce, line: A.lineType(abbr) });
+      S.autoKey = key; S.autoPick = 0;
+    }
+    return S.autoBuilds;
+  }
+
+  function autoLabel(b, i) {
+    return (i === 0 ? 'Automatic pick: ' : (i + 1) + '. ') + (b.lock === 'rink' ? 'rink palette' : b.lock === 'team+line' ? 'team palette + rink line tiles' : 'team palette') +
+      (b.iceFallback ? ' + ice fallback' : '') + (b.scale && b.scale !== 1 ? ' · ' + Math.round(b.scale * 100) + '% size' : '') +
+      ' · dE ' + b.dE.toFixed(1) + ' · ' + b.tiles + ' tiles' + (b.fits ? '' : ' (over budget)');
+  }
+
+  function renderAutoList() {
+    const box = $('genice-auto-list'); if (!box) return;
+    if (!autoOn()) { box.innerHTML = '<p class="muted">' + (S.logo ? 'Automatic converter off.' : 'Drop a logo to see the automatic picks.') + '</p>'; return; }
+    const bs = autoBuilds();
+    box.innerHTML = bs.slice(0, 8).map((b, i) => '<label class="check"><input type="radio" name="genice-auto-pick" value="' + i + '"' + (i === S.autoPick ? ' checked' : '') + '> ' + esc(autoLabel(b, i)) + '</label>').join('');
+    box.querySelectorAll('input').forEach((el) => el.addEventListener('change', () => { S.autoPick = Number(el.value); renderPreview(); }));
+  }
+
+  function currentRgb(opts) {
+    if (autoOn()) { const b = autoBuilds()[S.autoPick] || autoBuilds()[0]; return b.rgb; }
+    return G.composeRgb(opts);
+  }
+
   function renderPreview() {
     const c = $('genice-canvas'); if (!c || !G) return;
     const ctx = c.getContext('2d');
@@ -158,7 +199,7 @@
     let opts;
     try {
       opts = buildOpts();
-      rgb = G.composeRgb(opts);
+      rgb = currentRgb(opts);
     } catch (err) {
       ctx.fillStyle = '#334'; ctx.fillRect(0, 0, c.width, c.height);
       return;
@@ -170,7 +211,7 @@
     tctx.putImageData(img, 0, 0);
     ctx.drawImage(tmp, 0, 0, c.width, c.height);
     const a = G.analyze(rgb);
-    let info = a.unique + ' unique tiles · ' + a.positions + ' positions' +
+    let info = (autoOn() ? 'Automatic converter · ' : '') + a.unique + ' unique tiles · ' + a.positions + ' positions' +
       (a.overBudget ? ' · over ' + a.budget.total + ' tile budget' : ' · within ' + a.budget.total + ' budget');
     if (opts.hollowReport && opts.hollowReport.detected) {
       info += ' · Embedded hollow line (auto-oriented ×' + opts.hollowReport.quarter + ') · X residual ' +
@@ -179,6 +220,7 @@
       info += ' · Hollow line detected in source (' + S.hollowInfo.orientation + ')';
     }
     $('genice-tiles').textContent = info;
+    renderAutoList();
     if (window.JedLeague && JedLeague.pushUsage) JedLeague.pushUsage();
   }
 
@@ -218,7 +260,8 @@
   async function applyToLeague() {
     const L = league(); const abbr = team(); if (!L || !abbr) return;
     const e = effective();
-    const rgb = G.composeRgb(buildOpts());
+    const b = autoOn() ? (autoBuilds()[S.autoPick] || autoBuilds()[0]) : null;
+    const rgb = b ? b.rgb : G.composeRgb(buildOpts());
     const rgba = G.rgbaFromRgb(rgb);
     const png = LA.encodePngRgba(G.W, G.H, rgba);
     if (e.enabled) {
@@ -239,6 +282,9 @@
       writeIni(L, abbr, 'team', 'textSymmetric', e.textSymmetric ? '1' : '0');
     }
     NL.setIni(L, 'centre_ice_' + abbr + '_arena_text', S.arenaText);
+    // the automatic build's palette line and ice (the ROM build reads these with the picture)
+    NL.setIni(L, 'centre_ice_' + abbr + '_auto', b ? b.lock + (b.iceFallback ? '+ice' : '') : '');
+    if (b) NL.setIni(L, 'centre_ice_' + abbr + '_ice', S.autoIce);
     if (window.JedShared) JedShared.status(abbr + ': Genesis centre ice saved (' + exportPath('ownFull') + ')');
     if (window.JedLeague && JedLeague.changed) JedLeague.changed(false);
     renderPaneHook();
@@ -331,6 +377,10 @@
       '<div id="genice-circle-opts"' + (mixed ? ' hidden' : '') + '>' + circleFields + '</div>' +
       '</div>' +
       '<div class="genice-drop" id="genice-drop" tabindex="0">Drop logo PNG/SVG here or <button type="button" class="ghost-btn" id="genice-pick">Choose file…</button><input type="file" id="genice-file" hidden accept="image/png,image/svg+xml,image/jpeg,image/webp"></div>' +
+      '<div class="genice-auto"><label class="check"><input type="checkbox" id="genice-auto" ' + (S.auto ? 'checked' : '') + '> Automatic converter (picks the palette, anti-aliased text, clean circle, red line on top)</label>' +
+      '<label>Ice <select id="genice-auto-ice"><option value="cyan"' + (S.autoIce === 'cyan' ? ' selected' : '') + '>Blue ice (stock)</option><option value="white"' + (S.autoIce === 'white' ? ' selected' : '') + '>White ice mod</option></select></label>' +
+      '<div class="genice-drop" id="genice-text-drop" tabindex="0">Arena text layer PNG (optional, same frame as the logo): <button type="button" class="ghost-btn" id="genice-text-pick">Choose file…</button><input type="file" id="genice-text-file" hidden accept="image/png,image/webp"></div>' +
+      '<div id="genice-auto-list"></div></div>' +
       '<label>Arena text (optional) <input type="text" id="genice-arena" placeholder="Scotiabank Arena" value="' + esc(S.arenaText) + '"></label>' +
       '<div class="genice-preview"><canvas id="genice-canvas" aria-label="Centre ice preview"></canvas><p class="muted mono" id="genice-tiles"></p></div>' +
       '<div class="lg-btns"><button type="button" class="ghost-btn" id="genice-apply">Apply to league</button></div>' +
@@ -408,6 +458,7 @@
 
   async function onLogoLoaded(file) {
     S.logo = await readFile(file);
+    S.logoSeq = (S.logoSeq || 0) + 1;
     S.hollowInfo = G.analyzeHollow ? G.analyzeHollow(S.logo, S.sourceRotate) : null;
     renderPreview();
     const note = document.getElementById('genice-hollow-note');
@@ -435,6 +486,11 @@
       const f = e.dataTransfer.files && e.dataTransfer.files[0]; if (!f) return;
       await onLogoLoaded(f);
     });
+    const tfile = root.querySelector('#genice-text-file');
+    root.querySelector('#genice-text-pick').addEventListener('click', () => tfile.click());
+    tfile.addEventListener('change', async () => { const f = tfile.files && tfile.files[0]; if (!f) return; S.textLayer = await readFile(f); S.logoSeq = (S.logoSeq || 0) + 1; renderPreview(); });
+    root.querySelector('#genice-auto').addEventListener('change', (e) => { S.auto = e.target.checked; renderPreview(); });
+    root.querySelector('#genice-auto-ice').addEventListener('change', (e) => { S.autoIce = e.target.value; renderPreview(); });
     root.querySelector('#genice-arena').addEventListener('input', (e) => { S.arenaText = e.target.value; renderPreview(); });
     root.querySelector('#genice-override').addEventListener('change', (e) => {
       S.team.useDefaults = !e.target.checked;
