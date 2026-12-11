@@ -1140,6 +1140,43 @@
    "section": "cartbugs"
   },
   {
+   "name": "nose4webinjuries",
+   "title": "Injuries",
+   "about": "What a hit that would injure does: the cartridge's (the checker's Fighting rating picks the period or the game), never an injury (just a fall), every injury for the period, every injury for the game, or the penalty with no injury (the player lies down a while and skates on). Branches only, in place.",
+   "credits": "An option in NOSE4Web by Tickenest (github.com/nhl94dotcom/NOSE4Web), from chaos (NHL94 forums) and the NHL94 Match Viewer project (github.com/nhl94dotcom/NHL94MatchViewer); our own code.",
+   "recommended": false,
+   "group": "nose4web",
+   "settings": [
+    {
+     "env": "N4W_INJURIES",
+     "title": "Injuries",
+     "choices": [
+      {
+       "value": "",
+       "title": "As the cartridge"
+      },
+      {
+       "value": "never",
+       "title": "Never"
+      },
+      {
+       "value": "period",
+       "title": "For the period"
+      },
+      {
+       "value": "game",
+       "title": "For the game"
+      },
+      {
+       "value": "penalty",
+       "title": "Penalty, no injury"
+      }
+     ]
+    }
+   ],
+   "section": "n4w-checking"
+  },
+  {
    "name": "nose4webinstigator",
    "title": "Instigator minutes to the fighter",
    "about": "With the fight mod: the instigator's minor goes to the player who started the fight, as in today's NHL, not to a teammate who serves it (NHLPA 93's way, which the fight mod keeps).",
