@@ -196,7 +196,9 @@
   }
 
   function autoLabel(b, i) {
-    return (i === 0 ? 'Automatic pick: ' : (i + 1) + '. ') + (b.lock === 'rink' ? 'rink palette' : b.lock === 'team+line' ? 'team palette + rink line tiles' : 'team palette') +
+    const pn = (l) => (l === 'rink' ? 'rink palette' : l === 'team+line' ? 'team palette + rink line tiles' : 'team palette');
+    return (i === 0 ? 'Automatic pick: ' : (i + 1) + '. ') + (b.textLock && b.textLock !== (b.lock === 'team+line' ? 'team' : b.lock) ? 'logo ' + pn(b.lock) + ', text ' + pn(b.textLock) : pn(b.lock)) +
+      (b.lock === 'rink' ? ' (preview: the cartridge build packs team-palette logos only, for now)' : '') +
       (b.iceFallback ? ' + ice fallback' : '') + (b.scale && b.scale !== 1 ? ' · ' + Math.round(b.scale * 100) + '% size' : '') +
       ' · dE ' + b.dE.toFixed(1) + ' · ' + b.tiles + ' tiles' + (b.fits ? '' : ' (over budget)');
   }

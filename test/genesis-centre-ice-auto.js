@@ -75,3 +75,11 @@ console.log('genesis-centre-ice-auto: ok');
   assert.ok(m.dE < 10, 'NYR away map close: ' + m.dE);
   assert.ok(A.remap(r, m.map).indices.every((v, i) => (r.indices[i] === 0) === (v === 0)), 'clear stays clear');
 }
+// split palettes: never on a full-circle logo, never when the text shares a tile with the logo
+for (const t of ['BOS', 'DAL', 'DET', 'ANA']) {
+  for (const b of A.auto({ logo: art('big', t), text: art('big/text', t), words: home(t), ice: 'cyan', line: A.lineType(t) })) {
+    if (b.textLock === (b.lock === 'team+line' ? 'team' : b.lock)) continue;
+    assert.ok(!b.fullCircle, t + ': split on a full-circle logo');
+    assert.ok(b.splitOk, t + ': split with shared tiles');
+  }
+}
