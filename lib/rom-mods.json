@@ -565,6 +565,40 @@
    "section": "cartbugs"
   },
   {
+   "name": "nose4webbaseweight",
+   "title": "Base weight",
+   "about": "The weight in pounds a player's lightest weight value stands for: the screens show it plus 8 lb a step (140 to 260 in the cartridge). For rosters of another era. The screens only: play uses the steps as ever. Number only, in place.",
+   "credits": "An option in NOSE4Web by Tickenest (github.com/nhl94dotcom/NOSE4Web); our own code.",
+   "recommended": false,
+   "group": "nose4web",
+   "settings": [
+    {
+     "env": "N4W_BASE_WEIGHT",
+     "title": "Lightest weight",
+     "choices": [
+      {
+       "value": "",
+       "title": "140 lb",
+       "about": "the cartridge's"
+      },
+      {
+       "value": "150",
+       "title": "150 lb"
+      },
+      {
+       "value": "160",
+       "title": "160 lb"
+      },
+      {
+       "value": "170",
+       "title": "170 lb"
+      }
+     ]
+    }
+   ],
+   "section": "n4w-teams"
+  },
+  {
    "name": "nose4webbcheck",
    "title": "B-checks with penalties off",
    "about": "With penalties off, a pad player's B-check (the sweep) trips as it does with penalties on. The cartridge's Penalties Off adds an extra roll that makes most of them do nothing. Nothing changes with penalties on. In place, no ROM space.",
@@ -796,6 +830,38 @@
        "title": "100 (longer slide)"
       }
      ]
+    },
+    {
+     "env": "N4W_STAMINA",
+     "title": "Unlimited stamina",
+     "choices": [
+      {
+       "value": "",
+       "title": "Off",
+       "about": "the cartridge's"
+      },
+      {
+       "value": "1",
+       "title": "On",
+       "about": "no energy is ever lost: skating, hits and holds"
+      }
+     ]
+    },
+    {
+     "env": "N4W_SKATE_DRAIN",
+     "title": "Skating costs energy",
+     "choices": [
+      {
+       "value": "",
+       "title": "Yes",
+       "about": "the cartridge's"
+      },
+      {
+       "value": "0",
+       "title": "No",
+       "about": "hits, holds and bursts still cost energy"
+      }
+     ]
     }
    ],
    "section": "n4w-skating"
@@ -917,6 +983,33 @@
       {
        "value": "140",
        "title": "140 (farther)"
+      }
+     ]
+    },
+    {
+     "env": "N4W_GOALIE_DELAY",
+     "title": "Hold B to take the goalie",
+     "choices": [
+      {
+       "value": "",
+       "title": "17",
+       "about": "the cartridge's count"
+      },
+      {
+       "value": "8",
+       "title": "8 (sooner)"
+      },
+      {
+       "value": "12",
+       "title": "12"
+      },
+      {
+       "value": "24",
+       "title": "24"
+      },
+      {
+       "value": "34",
+       "title": "34 (later)"
       }
      ]
     }
@@ -1265,6 +1358,43 @@
     "lines": 0
    },
    "section": "cartbugs"
+  },
+  {
+   "name": "nose4webpuckfriction",
+   "title": "Puck friction",
+   "about": "How fast the puck slows on the ice: it loses 1/512 of its speed a frame in the cartridge (a pass receiver and a sliding skater the same). Nothing in the air. Number only, in place: no ROM space.",
+   "credits": "An option in NOSE4Web by Tickenest (github.com/nhl94dotcom/NOSE4Web), from chaos's forum post; our own code.",
+   "recommended": false,
+   "group": "nose4web",
+   "settings": [
+    {
+     "env": "N4W_PUCK_FRICTION",
+     "title": "The puck slides",
+     "choices": [
+      {
+       "value": "",
+       "title": "As the cartridge",
+       "about": "1/512 of its speed lost a frame"
+      },
+      {
+       "value": "8",
+       "title": "Less far",
+       "about": "1/256 a frame"
+      },
+      {
+       "value": "10",
+       "title": "Farther",
+       "about": "1/1024 a frame"
+      },
+      {
+       "value": "11",
+       "title": "Much farther",
+       "about": "1/2048 a frame"
+      }
+     ]
+    }
+   ],
+   "section": "n4w-skating"
   },
   {
    "name": "nose4webregainassist",
