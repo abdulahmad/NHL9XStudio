@@ -631,6 +631,24 @@
    "section": "cartbugs"
   },
   {
+   "name": "nose4webblindring",
+   "title": "Five-hole blind spot fix",
+   "about": "A loose puck 8 to 14 from a goalie's blade touched nothing: in reach of the stick, so the body was never tested, but too far for the stick to play it. Butterfly and kick saves put the blade just that far to the side, so pucks went through the five-hole. The goalie's body now stops them. A few bytes of code, run only when the puck is in a stick's reach.",
+   "credits": "Found and fixed in NOSE4Web by Tickenest (github.com/nhl94dotcom/NOSE4Web), with the NHL94 Match Viewer project (github.com/nhl94dotcom/NHL94MatchViewer); our own code.",
+   "recommended": false,
+   "group": "nose4web",
+   "section": "n4w-goalies"
+  },
+  {
+   "name": "nose4webcentredefence",
+   "title": "Computer centre's defence fix",
+   "about": "Outside its own zone a computer centre on defence skates to between the puck and its own slot. For the team shooting at the bottom net the cartridge worked that out mirrored, so the centre backed in as the puck went up the ice and came out as it came at him. Teams change ends each period, so each team had it in turn. One instruction changed, in place.",
+   "credits": "Found by chaos (NHL94 forums); fixed in NOSE4Web by Tickenest (github.com/nhl94dotcom/NOSE4Web); our own code.",
+   "recommended": false,
+   "group": "nose4web",
+   "section": "n4w-skating"
+  },
+  {
    "name": "nose4webcomeback",
    "title": "Comeback bonus fix",
    "about": "A team tied or behind in the third period gets its comeback boost in the second half of the period, as meant. The cartridge tests the clock the wrong way round (bgt for blt), so the boost comes while more than half the period is left and goes for the rest. Overtime is not affected. In place, no ROM space.",
@@ -662,6 +680,18 @@
     "lines": 0
    },
    "section": "cartbugs"
+  },
+  {
+   "name": "nose4webcrowd",
+   "title": "Crowd bonus fix",
+   "about": "When the crowd meter passes its record, skaters are meant to get +2 Agility and Speed while it lasts. A flag the cartridge always sets gave the bonus all game. It now comes only while the crowd is past its record (about 3/4 of play). Not with Sega CD skating, which doubles the bonus. In place: no ROM space.",
+   "credits": "Found and fixed in NOSE4Web by Tickenest (github.com/nhl94dotcom/NOSE4Web), with the NHL94 Match Viewer project (github.com/nhl94dotcom/NHL94MatchViewer); our own code.",
+   "recommended": false,
+   "conflicts": [
+    "segacd-skating"
+   ],
+   "group": "nose4web",
+   "section": "n4w-skating"
   },
   {
    "name": "nose4webenergy",
@@ -891,6 +921,24 @@
      ]
     }
    ],
+   "section": "n4w-goalies"
+  },
+  {
+   "name": "nose4webgoalieblade",
+   "title": "Bottom goalie's stick fix",
+   "about": "The bottom goalie's stick blade now sits where the top goalie's does, mirrored. In the cartridge his facing-up frames keep the blade nearer his body (4 to the side where the top goalie's is 11), so low shots beat him differently. Data only, from your ROM at build time: no ROM space.",
+   "credits": "Found and fixed in NOSE4Web by Tickenest (github.com/nhl94dotcom/NOSE4Web), with the NHL94 Match Viewer project (github.com/nhl94dotcom/NHL94MatchViewer); our own code.",
+   "recommended": false,
+   "group": "nose4web",
+   "section": "n4w-goalies"
+  },
+  {
+   "name": "nose4webgoalieturn",
+   "title": "Goalie turning fix",
+   "about": "A computer goalie turning toward the puck is meant never to turn round through his own net. The cartridge checks that only from the top goalie's side, so the bottom goalie, with the puck going behind his net, could turn the long way, through it. One number changed, in place.",
+   "credits": "Found and fixed in NOSE4Web by Tickenest (github.com/nhl94dotcom/NOSE4Web), with the NHL94 Match Viewer project (github.com/nhl94dotcom/NHL94MatchViewer); our own code.",
+   "recommended": false,
+   "group": "nose4web",
    "section": "n4w-goalies"
   },
   {
@@ -1385,6 +1433,24 @@
     "lines": 0.6
    },
    "section": "cartbugs"
+  },
+  {
+   "name": "nose4webshotscatter",
+   "title": "Bottom net shot aim fix",
+   "about": "A shot that is not dead on gets a random change to its aim. For shots at the bottom net the cartridge halved the up-and-down part, so they missed less than shots at the top net. Both nets now get the same. One instruction removed, in place.",
+   "credits": "Found and fixed in NOSE4Web by Tickenest (github.com/nhl94dotcom/NOSE4Web), with the NHL94 Match Viewer project (github.com/nhl94dotcom/NHL94MatchViewer); our own code.",
+   "recommended": false,
+   "group": "nose4web",
+   "section": "n4w-scoring"
+  },
+  {
+   "name": "nose4websniping",
+   "title": "Pulled-goalie sniping fix",
+   "about": "With a team's own goalie off the ice (a delayed penalty, or pulled late in the game), its shots from close in were always dead on target. They now take the usual accuracy roll. Some leagues like the sniping, so it is off in every preset. One instruction removed, in place: no ROM space.",
+   "credits": "Found and fixed in NOSE4Web by Tickenest (github.com/nhl94dotcom/NOSE4Web), with the NHL94 Match Viewer project (github.com/nhl94dotcom/NHL94MatchViewer); our own code.",
+   "recommended": false,
+   "group": "nose4web",
+   "section": "n4w-scoring"
   },
   {
    "name": "nose4webstickshots",
