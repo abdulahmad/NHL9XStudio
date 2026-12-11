@@ -77,9 +77,9 @@
     const k = m.cost;
     if (!k) return '';
     const bytes = k.lowBytes + k.codeBytes + k.highBytes;
-    const tip = (k.lines == null ? 'Speed not measured. ' : ln(k.lines) + ' raster lines of 68000 work a game tick (262 = a frame; under 10 is within the noise between games)' + (k.ownLines ? ', ' + k.ownLines.toFixed(1) + ' of them in its own code' : '') + '; missed frames ' + k.missedPct.join(' / ') + '% (stock ' + k.missedStockPct.join(' / ') + '%). ') +
+    const tip = (k.lines == null ? 'Speed not measured. ' : ln(k.lines) + ' raster lines of 68000 work a game tick (262 = a frame; under 15 is within the noise between games)' + (k.ownLines ? ', ' + k.ownLines.toFixed(1) + ' of them in its own code' : '') + '; missed frames ' + k.missedPct.join(' / ') + '% (stock ' + k.missedStockPct.join(' / ') + '%). ') +
       'ROM: ' + kb(k.codeBytes) + ' code and data' + (k.lowBytes ? ', ' + kb(k.lowBytes) + ' in the first MB' : '') + (k.highBytes ? ', ' + kb(k.highBytes) + ' data past the code' : '') + '. Measured ' + k.measured + ', the mod alone.';
-    const cls = k.lines == null ? '' : k.lines < -10 ? ' good' : (k.lines > 10 || (m.name !== 'speed' && k.ownLines > 6)) ? ' heavy' : '';
+    const cls = k.lines == null ? '' : k.lines < -15 ? ' good' : (k.lines > 15 || (m.name !== 'speed' && k.ownLines > 6)) ? ' heavy' : '';
     return ' <span class="md-cost' + cls + '" title="' + esc(tip) + '">' + (k.lines == null ? '' : esc(ln(k.lines)) + ' lines · ') + esc(kb(bytes)) + '</span>';
   }
   function costTotal(built) {

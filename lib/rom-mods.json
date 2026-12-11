@@ -13,28 +13,26 @@
     "expansion"
    ],
    "cost": {
-    "lowBytes": 0,
+    "lowBytes": 4,
     "codeBytes": 50848,
     "highBytes": 0,
     "frames": 18000,
     "seeds": [
      1,
-     3,
      7
     ],
-    "measured": "2026-12-08",
-    "commit": "cf1786a",
+    "measured": "2026-12-11",
+    "commit": "f3d6456",
     "missedPct": [
-     9.2,
-     10.9,
-     9.8
+     10.5,
+     9
     ],
     "missedStockPct": [
-     6.7,
-     6.7,
-     5.7
+     6.6,
+     7.8
     ],
-    "lines": 16.4
+    "lines": 5,
+    "ownLines": 12
    },
    "section": "rink-ice"
   },
@@ -47,28 +45,26 @@
     "rink-art"
    ],
    "cost": {
-    "lowBytes": 512,
+    "lowBytes": 516,
     "codeBytes": 0,
     "highBytes": 0,
     "frames": 18000,
     "seeds": [
      1,
-     3,
      7
     ],
-    "measured": "2026-12-08",
-    "commit": "cf1786a",
+    "measured": "2026-12-11",
+    "commit": "f3d6456",
     "missedPct": [
-     7.9,
-     6.2,
-     7.3
-    ],
-    "missedStockPct": [
-     6.7,
-     6.7,
+     5.6,
      5.7
     ],
-    "lines": 5.2
+    "missedStockPct": [
+     6.6,
+     7.8
+    ],
+    "lines": -4,
+    "ownLines": 0
    },
    "section": "rink-ice"
   },
@@ -84,28 +80,26 @@
    "about": "The player photos in colour (15 colours each), on the game setup screen, the matchups and the player cards, as the only set: each colour photo takes the place of its grey one in the ROM. The cartridge's 144 come from EA-NHL-Tools' NHL94-colored-faces (COLORED_FACES_DIR, or that folder beside this repo); a league's come from its art/photos/cart (the league's own grey photo where it has none). About 45 KB more than the grey ones for the cartridge's.",
    "recommended": true,
    "cost": {
-    "lowBytes": -32,
-    "codeBytes": 1500,
-    "highBytes": 170496,
+    "lowBytes": 44548,
+    "codeBytes": 384,
+    "highBytes": 0,
     "frames": 18000,
     "seeds": [
      1,
-     3,
      7
     ],
-    "measured": "2026-12-08",
-    "commit": "cf1786a",
+    "measured": "2026-12-11",
+    "commit": "f3d6456",
     "missedPct": [
-     6.7,
-     5.4,
-     7.7
+     6.4,
+     7
     ],
     "missedStockPct": [
-     6.7,
-     6.7,
-     5.7
+     6.6,
+     7.8
     ],
-    "lines": -5.4
+    "lines": -7.1,
+    "ownLines": 0
    },
    "section": "rink-players"
   },
@@ -117,28 +111,26 @@
     "setuplines"
    ],
    "cost": {
-    "lowBytes": 44,
-    "codeBytes": 2340,
+    "lowBytes": 50,
+    "codeBytes": 2458,
     "highBytes": 0,
     "frames": 18000,
     "seeds": [
      1,
-     3,
      7
     ],
-    "measured": "2026-12-08",
-    "commit": "cf1786a",
+    "measured": "2026-12-11",
+    "commit": "f3d6456",
     "missedPct": [
-     6.7,
-     7.1,
-     7.4
+     6.5,
+     7
     ],
     "missedStockPct": [
-     6.7,
-     6.7,
-     5.7
+     6.6,
+     7.8
     ],
-    "lines": 8
+    "lines": -2.2,
+    "ownLines": 0.4
    },
    "section": "computer"
   },
@@ -153,6 +145,28 @@
    "conflicts": [
     "nose4webrocketpass"
    ],
+   "cost": {
+    "lowBytes": 0,
+    "codeBytes": 1718,
+    "highBytes": 0,
+    "frames": 18000,
+    "seeds": [
+     1,
+     7
+    ],
+    "measured": "2026-12-11",
+    "commit": "f3d6456",
+    "missedPct": [
+     7.3,
+     7.1
+    ],
+    "missedStockPct": [
+     6.6,
+     7.8
+    ],
+    "lines": -1.2,
+    "ownLines": 1.5
+   },
    "section": "moves"
   },
   {
@@ -210,28 +224,26 @@
     }
    ],
    "cost": {
-    "lowBytes": 4,
-    "codeBytes": 811388,
+    "lowBytes": -204102,
+    "codeBytes": 826516,
     "highBytes": 22,
     "frames": 18000,
     "seeds": [
      1,
-     3,
      7
     ],
-    "measured": "2026-12-08",
-    "commit": "cf1786a",
+    "measured": "2026-12-11",
+    "commit": "f3d6456",
     "missedPct": [
-     5.6,
-     5.9,
-     6.6
+     7.1,
+     6.9
     ],
     "missedStockPct": [
-     6.7,
-     6.7,
-     5.7
+     6.6,
+     7.8
     ],
-    "lines": 1.2
+    "lines": -6.7,
+    "ownLines": 0.5
    },
    "section": "rosters"
   },
@@ -243,6 +255,28 @@
    "needs": [
     "moves"
    ],
+   "cost": {
+    "lowBytes": 0,
+    "codeBytes": 1676,
+    "highBytes": 0,
+    "frames": 18000,
+    "seeds": [
+     1,
+     7
+    ],
+    "measured": "2026-12-11",
+    "commit": "f3d6456",
+    "missedPct": [
+     8,
+     7.3
+    ],
+    "missedStockPct": [
+     6.6,
+     7.8
+    ],
+    "lines": -2.2,
+    "ownLines": 1.5
+   },
    "section": "moves"
   },
   {
@@ -277,28 +311,26 @@
     }
    ],
    "cost": {
-    "lowBytes": 30,
-    "codeBytes": 15624,
+    "lowBytes": 36,
+    "codeBytes": 16044,
     "highBytes": 0,
     "frames": 18000,
     "seeds": [
      1,
-     3,
      7
     ],
-    "measured": "2026-12-08",
-    "commit": "cf1786a",
+    "measured": "2026-12-11",
+    "commit": "f3d6456",
     "missedPct": [
-     8.9,
-     6,
-     6.5
+     7.8,
+     8.1
     ],
     "missedStockPct": [
-     6.7,
-     6.7,
-     5.7
+     6.6,
+     7.8
     ],
-    "lines": -1.3
+    "lines": 0.2,
+    "ownLines": 4.7
    },
    "section": "fighting"
   },
@@ -311,28 +343,26 @@
     "setuplines"
    ],
    "cost": {
-    "lowBytes": 70,
-    "codeBytes": 4028,
+    "lowBytes": 76,
+    "codeBytes": 4136,
     "highBytes": 0,
     "frames": 18000,
     "seeds": [
      1,
-     3,
      7
     ],
-    "measured": "2026-12-08",
-    "commit": "f55ba4b",
+    "measured": "2026-12-11",
+    "commit": "f3d6456",
     "missedPct": [
-     8,
-     6.6,
-     5.6
+     6.5,
+     7.6
     ],
     "missedStockPct": [
-     7.2,
      6.6,
-     5.7
+     7.8
     ],
-    "lines": 2.9
+    "lines": -12.5,
+    "ownLines": 0
    },
    "section": "lines"
   },
@@ -345,28 +375,26 @@
     "rink-art"
    ],
    "cost": {
-    "lowBytes": 0,
+    "lowBytes": 4,
     "codeBytes": 0,
     "highBytes": 0,
     "frames": 18000,
     "seeds": [
      1,
-     3,
      7
     ],
-    "measured": "2026-12-08",
-    "commit": "cf1786a",
+    "measured": "2026-12-11",
+    "commit": "f3d6456",
     "missedPct": [
-     6.6,
-     8.4,
-     6.3
+     6.7,
+     6.5
     ],
     "missedStockPct": [
-     6.7,
-     6.7,
-     5.7
+     6.6,
+     7.8
     ],
-    "lines": 6.6
+    "lines": -4.7,
+    "ownLines": 0
    },
    "section": "rink-ice"
   },
@@ -385,28 +413,26 @@
     "setuplines"
    ],
    "cost": {
-    "lowBytes": 112,
-    "codeBytes": 3762,
+    "lowBytes": 118,
+    "codeBytes": 4326,
     "highBytes": 0,
     "frames": 18000,
     "seeds": [
      1,
-     3,
      7
     ],
-    "measured": "2026-12-08",
-    "commit": "cf1786a",
+    "measured": "2026-12-11",
+    "commit": "f3d6456",
     "missedPct": [
-     7.2,
      7,
-     6.7
+     7.3
     ],
     "missedStockPct": [
-     6.7,
-     6.7,
-     5.7
+     6.6,
+     7.8
     ],
-    "lines": -0.8
+    "lines": -0.5,
+    "ownLines": 0.5
    },
    "section": "sound-music"
   },
@@ -438,27 +464,25 @@
    "parent": true,
    "cost": {
     "lowBytes": -86,
-    "codeBytes": 394,
+    "codeBytes": 180,
     "highBytes": 0,
     "frames": 18000,
     "seeds": [
      1,
-     3,
      7
     ],
-    "measured": "2026-12-08",
-    "commit": "99af593",
+    "measured": "2026-12-11",
+    "commit": "f3d6456",
     "missedPct": [
-     8,
-     6.1,
-     7.7
+     6.8,
+     6.3
     ],
     "missedStockPct": [
-     7.2,
      6.6,
-     5.7
+     7.8
     ],
-    "lines": 7.4
+    "lines": -11.4,
+    "ownLines": 0
    },
    "section": "cartbugs"
   },
@@ -471,27 +495,25 @@
    "group": "nose4web",
    "cost": {
     "lowBytes": 0,
-    "codeBytes": 20,
+    "codeBytes": 0,
     "highBytes": 0,
     "frames": 18000,
     "seeds": [
      1,
-     3,
      7
     ],
-    "measured": "2026-12-08",
-    "commit": "99af593",
+    "measured": "2026-12-11",
+    "commit": "f3d6456",
     "missedPct": [
-     6.6,
-     8.3,
-     6.1
+     7.5,
+     7.6
     ],
     "missedStockPct": [
-     7.2,
      6.6,
-     5.7
+     7.8
     ],
-    "lines": 4.6
+    "lines": 9.7,
+    "ownLines": 0
    },
    "section": "cartbugs"
   },
@@ -507,27 +529,25 @@
    "group": "nose4web",
    "cost": {
     "lowBytes": -50,
-    "codeBytes": 84,
+    "codeBytes": 68,
     "highBytes": 0,
     "frames": 18000,
     "seeds": [
      1,
-     3,
      7
     ],
-    "measured": "2026-12-08",
-    "commit": "99af593",
+    "measured": "2026-12-11",
+    "commit": "f3d6456",
     "missedPct": [
-     8,
-     6.5,
-     7.2
+     7.8,
+     5.9
     ],
     "missedStockPct": [
-     7.2,
      6.6,
-     5.7
+     7.8
     ],
-    "lines": 8.6
+    "lines": 0,
+    "ownLines": 0
    },
    "section": "cartbugs"
   },
@@ -540,29 +560,61 @@
    "group": "nose4web",
    "cost": {
     "lowBytes": 0,
-    "codeBytes": 18,
+    "codeBytes": 0,
     "highBytes": 0,
     "frames": 18000,
     "seeds": [
      1,
-     3,
      7
     ],
-    "measured": "2026-12-08",
-    "commit": "99af593",
+    "measured": "2026-12-11",
+    "commit": "f3d6456",
     "missedPct": [
-     6.4,
-     7.8,
-     7
+     6.3,
+     7.8
     ],
     "missedStockPct": [
-     7.2,
      6.6,
-     5.7
+     7.8
     ],
-    "lines": 2.1
+    "lines": -0.4,
+    "ownLines": 0
    },
    "section": "cartbugs"
+  },
+  {
+   "name": "nose4webbaseweight",
+   "title": "Base weight",
+   "about": "The weight in pounds a player's lightest weight value stands for: the screens show it plus 8 lb a step (140 to 260 in the cartridge). For rosters of another era. The screens only: play uses the steps as ever. Number only, in place.",
+   "credits": "An option in NOSE4Web by Tickenest (github.com/nhl94dotcom/NOSE4Web); our own code.",
+   "recommended": false,
+   "group": "nose4web",
+   "settings": [
+    {
+     "env": "N4W_BASE_WEIGHT",
+     "title": "Lightest weight",
+     "choices": [
+      {
+       "value": "",
+       "title": "140 lb",
+       "about": "the cartridge's"
+      },
+      {
+       "value": "150",
+       "title": "150 lb"
+      },
+      {
+       "value": "160",
+       "title": "160 lb"
+      },
+      {
+       "value": "170",
+       "title": "170 lb"
+      }
+     ]
+    }
+   ],
+   "section": "n4w-teams"
   },
   {
    "name": "nose4webbcheck",
@@ -573,27 +625,25 @@
    "group": "nose4web",
    "cost": {
     "lowBytes": 0,
-    "codeBytes": 16,
+    "codeBytes": 0,
     "highBytes": 0,
     "frames": 18000,
     "seeds": [
      1,
-     3,
      7
     ],
-    "measured": "2026-12-08",
-    "commit": "99af593",
+    "measured": "2026-12-11",
+    "commit": "f3d6456",
     "missedPct": [
-     6.6,
-     6.6,
-     7.4
+     6.2,
+     7.5
     ],
     "missedStockPct": [
-     7.2,
      6.6,
-     5.7
+     7.8
     ],
-    "lines": 9
+    "lines": -3.5,
+    "ownLines": 0
    },
    "section": "cartbugs"
   },
@@ -606,29 +656,63 @@
    "group": "nose4web",
    "cost": {
     "lowBytes": 10,
-    "codeBytes": 18,
+    "codeBytes": 0,
     "highBytes": 0,
     "frames": 18000,
     "seeds": [
      1,
-     3,
      7
     ],
-    "measured": "2026-12-08",
-    "commit": "99af593",
+    "measured": "2026-12-11",
+    "commit": "f3d6456",
     "missedPct": [
-     7,
-     6.6,
-     5.8
+     6.9,
+     7.8
     ],
     "missedStockPct": [
-     7.2,
      6.6,
-     5.7
+     7.8
     ],
-    "lines": 0
+    "lines": 0,
+    "ownLines": 0
    },
    "section": "cartbugs"
+  },
+  {
+   "name": "nose4webblindring",
+   "title": "Five-hole blind spot fix",
+   "about": "A loose puck 8 to 14 from a goalie's blade touched nothing: in reach of the stick, so the body was never tested, but too far for the stick to play it. Butterfly and kick saves put the blade just that far to the side, so pucks went through the five-hole. The goalie's body now stops them. A few bytes of code, run only when the puck is in a stick's reach.",
+   "credits": "Found and fixed in NOSE4Web by Tickenest (github.com/nhl94dotcom/NOSE4Web), with the NHL94 Match Viewer project (github.com/nhl94dotcom/NHL94MatchViewer); our own code.",
+   "recommended": false,
+   "group": "nose4web",
+   "section": "n4w-goalies"
+  },
+  {
+   "name": "nose4webcentredefence",
+   "title": "Computer centre's defence fix",
+   "about": "Outside its own zone a computer centre on defence skates to between the puck and its own slot. For the team shooting at the bottom net the cartridge worked that out mirrored, so the centre backed in as the puck went up the ice and came out as it came at him. Teams change ends each period, so each team had it in turn. One instruction changed, in place.",
+   "credits": "Found by chaos (NHL94 forums); fixed in NOSE4Web by Tickenest (github.com/nhl94dotcom/NOSE4Web); our own code.",
+   "recommended": false,
+   "group": "nose4web",
+   "section": "n4w-skating"
+  },
+  {
+   "name": "nose4webchoppyice",
+   "title": "Choppy ice",
+   "about": "The ice wears through each period: the puck slows a little more as the period goes on, up to a quarter more at its end, and the ice is fresh after each intermission. Skaters as before. A few bytes of code, run each frame for each object on the ice.",
+   "credits": "An option in NOSE4Web by Tickenest (github.com/nhl94dotcom/NOSE4Web), with the NHL94 Match Viewer project (github.com/nhl94dotcom/NHL94MatchViewer); our own code.",
+   "recommended": false,
+   "group": "nose4web",
+   "section": "n4w-skating"
+  },
+  {
+   "name": "nose4webclutch",
+   "title": "Clutch time",
+   "about": "In the last 2:00 of a close third period (within a goal) everyone on the ice plays half a rating point better, Aggression aside. It starts and ends at the next faceoff or change. A few bytes of code, run as a player's ratings are set.",
+   "credits": "An option in NOSE4Web by Tickenest (github.com/nhl94dotcom/NOSE4Web), with the NHL94 Match Viewer project (github.com/nhl94dotcom/NHL94MatchViewer); our own code.",
+   "recommended": false,
+   "group": "nose4web",
+   "section": "n4w-skating"
   },
   {
    "name": "nose4webcomeback",
@@ -639,29 +723,36 @@
    "group": "nose4web",
    "cost": {
     "lowBytes": 0,
-    "codeBytes": 18,
+    "codeBytes": 0,
     "highBytes": 0,
     "frames": 18000,
     "seeds": [
      1,
-     3,
      7
     ],
-    "measured": "2026-12-08",
-    "commit": "99af593",
+    "measured": "2026-12-11",
+    "commit": "f3d6456",
     "missedPct": [
-     7.2,
      6.6,
-     5.7
+     7.8
     ],
     "missedStockPct": [
-     7.2,
      6.6,
-     5.7
+     7.8
     ],
-    "lines": 0
+    "lines": 0,
+    "ownLines": 0
    },
    "section": "cartbugs"
+  },
+  {
+   "name": "nose4webcrowd",
+   "title": "Crowd bonus fix",
+   "about": "When the crowd meter passes its record, skaters are meant to get +2 Agility and Speed while it lasts. A flag the cartridge always sets gave the bonus all game. It now comes only while the crowd is past its record (about 3/4 of play). With Sega CD skating its doubled bonus follows the meter too. In place: no ROM space.",
+   "credits": "Found and fixed in NOSE4Web by Tickenest (github.com/nhl94dotcom/NOSE4Web), with the NHL94 Match Viewer project (github.com/nhl94dotcom/NHL94MatchViewer); our own code.",
+   "recommended": false,
+   "group": "nose4web",
+   "section": "n4w-skating"
   },
   {
    "name": "nose4webenergy",
@@ -766,8 +857,62 @@
        "title": "100 (longer slide)"
       }
      ]
+    },
+    {
+     "env": "N4W_STAMINA",
+     "title": "Unlimited stamina",
+     "choices": [
+      {
+       "value": "",
+       "title": "Off",
+       "about": "the cartridge's"
+      },
+      {
+       "value": "1",
+       "title": "On",
+       "about": "no energy is ever lost: skating, hits and holds"
+      }
+     ]
+    },
+    {
+     "env": "N4W_SKATE_DRAIN",
+     "title": "Skating costs energy",
+     "choices": [
+      {
+       "value": "",
+       "title": "Yes",
+       "about": "the cartridge's"
+      },
+      {
+       "value": "0",
+       "title": "No",
+       "about": "hits, holds and bursts still cost energy"
+      }
+     ]
     }
    ],
+   "cost": {
+    "lowBytes": 0,
+    "codeBytes": 0,
+    "highBytes": 0,
+    "frames": 18000,
+    "seeds": [
+     1,
+     7
+    ],
+    "measured": "2026-12-11",
+    "commit": "f3d6456",
+    "missedPct": [
+     6.6,
+     7.8
+    ],
+    "missedStockPct": [
+     6.6,
+     7.8
+    ],
+    "lines": 0,
+    "ownLines": 0
+   },
    "section": "n4w-skating"
   },
   {
@@ -777,6 +922,28 @@
    "credits": "An option in NOSE4Web by Tickenest (github.com/nhl94dotcom/NOSE4Web); our own code.",
    "recommended": false,
    "group": "nose4web",
+   "cost": {
+    "lowBytes": -2,
+    "codeBytes": 108,
+    "highBytes": 0,
+    "frames": 18000,
+    "seeds": [
+     1,
+     7
+    ],
+    "measured": "2026-12-11",
+    "commit": "f3d6456",
+    "missedPct": [
+     7.1,
+     6.7
+    ],
+    "missedStockPct": [
+     6.6,
+     7.8
+    ],
+    "lines": -2.5,
+    "ownLines": 0
+   },
    "section": "cartbugs"
   },
   {
@@ -889,8 +1056,75 @@
        "title": "140 (farther)"
       }
      ]
+    },
+    {
+     "env": "N4W_GOALIE_DELAY",
+     "title": "Hold B to take the goalie",
+     "choices": [
+      {
+       "value": "",
+       "title": "17",
+       "about": "the cartridge's count"
+      },
+      {
+       "value": "8",
+       "title": "8 (sooner)"
+      },
+      {
+       "value": "12",
+       "title": "12"
+      },
+      {
+       "value": "24",
+       "title": "24"
+      },
+      {
+       "value": "34",
+       "title": "34 (later)"
+      }
+     ]
     }
    ],
+   "cost": {
+    "lowBytes": 0,
+    "codeBytes": 0,
+    "highBytes": 0,
+    "frames": 18000,
+    "seeds": [
+     1,
+     7
+    ],
+    "measured": "2026-12-11",
+    "commit": "f3d6456",
+    "missedPct": [
+     6.6,
+     7.8
+    ],
+    "missedStockPct": [
+     6.6,
+     7.8
+    ],
+    "lines": 0,
+    "ownLines": 0
+   },
+   "section": "n4w-goalies"
+  },
+  {
+   "name": "nose4webgoalieblade",
+   "title": "Bottom goalie's stick fix",
+   "about": "The bottom goalie's stick blade now sits where the top goalie's does, mirrored. In the cartridge his facing-up frames keep the blade nearer his body (4 to the side where the top goalie's is 11), so low shots beat him differently. Data only, from your ROM at build time: no ROM space.",
+   "credits": "Found and fixed in NOSE4Web by Tickenest (github.com/nhl94dotcom/NOSE4Web), with the NHL94 Match Viewer project (github.com/nhl94dotcom/NHL94MatchViewer); our own code.",
+   "recommended": false,
+   "group": "nose4web",
+   "section": "n4w-goalies"
+  },
+  {
+   "name": "nose4webgoalieturn",
+   "title": "Goalie turning fix",
+   "about": "A computer goalie turning toward the puck is meant never to turn round through his own net. The cartridge checks that only from the top goalie's side, so the bottom goalie, with the puck going behind his net, could turn the long way, through it. One number changed, in place.",
+   "credits": "Found and fixed in NOSE4Web by Tickenest (github.com/nhl94dotcom/NOSE4Web), with the NHL94 Match Viewer project (github.com/nhl94dotcom/NHL94MatchViewer); our own code.",
+   "recommended": false,
+   "group": "nose4web",
    "section": "n4w-goalies"
   },
   {
@@ -900,7 +1134,85 @@
    "credits": "Found and fixed in NOSE4Web by Tickenest (github.com/nhl94dotcom/NOSE4Web); our own code.",
    "recommended": true,
    "group": "nose4web",
+   "cost": {
+    "lowBytes": 0,
+    "codeBytes": 0,
+    "highBytes": 0,
+    "frames": 18000,
+    "seeds": [
+     1,
+     7
+    ],
+    "measured": "2026-12-11",
+    "commit": "f3d6456",
+    "missedPct": [
+     6.6,
+     7.8
+    ],
+    "missedStockPct": [
+     6.6,
+     7.8
+    ],
+    "lines": 0,
+    "ownLines": 0
+   },
    "section": "n4w-looks"
+  },
+  {
+   "name": "nose4webhitenergy",
+   "title": "Energy lost to hits",
+   "about": "With line changes on, a skater knocked down, or caught by a hold or hook, loses energy (the cartridge: none). For leagues that want hits to wear players down. A few bytes of code, run on a knockdown or a hold.",
+   "credits": "An option in NOSE4Web by Tickenest (github.com/nhl94dotcom/NOSE4Web), amounts measured by the NHL94 Match Viewer project (github.com/nhl94dotcom/NHL94MatchViewer); our own code.",
+   "recommended": false,
+   "group": "nose4web",
+   "settings": [
+    {
+     "env": "N4W_HIT_ENERGY",
+     "title": "A knockdown costs",
+     "choices": [
+      {
+       "value": "",
+       "title": "5% of full",
+       "about": "a speed burst's cost"
+      },
+      {
+       "value": "410",
+       "title": "10%"
+      },
+      {
+       "value": "1365",
+       "title": "A third"
+      },
+      {
+       "value": "0",
+       "title": "Nothing"
+      }
+     ]
+    },
+    {
+     "env": "N4W_HOLD_ENERGY",
+     "title": "A hold or hook costs",
+     "choices": [
+      {
+       "value": "",
+       "title": "2.5% of full"
+      },
+      {
+       "value": "204",
+       "title": "5%"
+      },
+      {
+       "value": "682",
+       "title": "A sixth"
+      },
+      {
+       "value": "0",
+       "title": "Nothing"
+      }
+     ]
+    }
+   ],
+   "section": "n4w-skating"
   },
   {
    "name": "nose4webhotcold",
@@ -934,6 +1246,28 @@
      ]
     }
    ],
+   "cost": {
+    "lowBytes": 0,
+    "codeBytes": 0,
+    "highBytes": 0,
+    "frames": 18000,
+    "seeds": [
+     1,
+     7
+    ],
+    "measured": "2026-12-11",
+    "commit": "f3d6456",
+    "missedPct": [
+     6.6,
+     7.8
+    ],
+    "missedStockPct": [
+     6.6,
+     7.8
+    ],
+    "lines": 0,
+    "ownLines": 0
+   },
    "section": "n4w-teams"
   },
   {
@@ -943,7 +1277,66 @@
    "credits": "An option in NOSE4Web by Tickenest (github.com/nhl94dotcom/NOSE4Web); our own code.",
    "recommended": false,
    "group": "nose4web",
+   "cost": {
+    "lowBytes": -2,
+    "codeBytes": 148,
+    "highBytes": 0,
+    "frames": 18000,
+    "seeds": [
+     1,
+     7
+    ],
+    "measured": "2026-12-11",
+    "commit": "f3d6456",
+    "missedPct": [
+     7.2,
+     7.4
+    ],
+    "missedStockPct": [
+     6.6,
+     7.8
+    ],
+    "lines": -8.7,
+    "ownLines": 0
+   },
    "section": "cartbugs"
+  },
+  {
+   "name": "nose4webinjuries",
+   "title": "Injuries",
+   "about": "What a hit that would injure does: the cartridge's (the checker's Fighting rating picks the period or the game), never an injury (just a fall), every injury for the period, every injury for the game, or the penalty with no injury (the player lies down a while and skates on). Branches only, in place.",
+   "credits": "An option in NOSE4Web by Tickenest (github.com/nhl94dotcom/NOSE4Web), from chaos (NHL94 forums) and the NHL94 Match Viewer project (github.com/nhl94dotcom/NHL94MatchViewer); our own code.",
+   "recommended": false,
+   "group": "nose4web",
+   "settings": [
+    {
+     "env": "N4W_INJURIES",
+     "title": "Injuries",
+     "choices": [
+      {
+       "value": "",
+       "title": "As the cartridge"
+      },
+      {
+       "value": "never",
+       "title": "Never"
+      },
+      {
+       "value": "period",
+       "title": "For the period"
+      },
+      {
+       "value": "game",
+       "title": "For the game"
+      },
+      {
+       "value": "penalty",
+       "title": "Penalty, no injury"
+      }
+     ]
+    }
+   ],
+   "section": "n4w-checking"
   },
   {
    "name": "nose4webinstigator",
@@ -955,6 +1348,28 @@
     "fight"
    ],
    "group": "nose4web",
+   "cost": {
+    "lowBytes": 36,
+    "codeBytes": 16068,
+    "highBytes": 0,
+    "frames": 18000,
+    "seeds": [
+     1,
+     7
+    ],
+    "measured": "2026-12-11",
+    "commit": "f3d6456",
+    "missedPct": [
+     7.8,
+     8.1
+    ],
+    "missedStockPct": [
+     6.6,
+     7.8
+    ],
+    "lines": 0.2,
+    "ownLines": 4.7
+   },
    "section": "fighting"
   },
   {
@@ -989,6 +1404,28 @@
      ]
     }
    ],
+   "cost": {
+    "lowBytes": 0,
+    "codeBytes": 0,
+    "highBytes": 0,
+    "frames": 18000,
+    "seeds": [
+     1,
+     7
+    ],
+    "measured": "2026-12-11",
+    "commit": "f3d6456",
+    "missedPct": [
+     6.6,
+     7.8
+    ],
+    "missedStockPct": [
+     6.6,
+     7.8
+    ],
+    "lines": 0,
+    "ownLines": 0
+   },
    "section": "n4w-lines"
   },
   {
@@ -1001,6 +1438,28 @@
     "nose4webhybridicing"
    ],
    "group": "nose4web",
+   "cost": {
+    "lowBytes": 0,
+    "codeBytes": 0,
+    "highBytes": 0,
+    "frames": 18000,
+    "seeds": [
+     1,
+     7
+    ],
+    "measured": "2026-12-11",
+    "commit": "f3d6456",
+    "missedPct": [
+     8.7,
+     7.4
+    ],
+    "missedStockPct": [
+     6.6,
+     7.8
+    ],
+    "lines": 19.7,
+    "ownLines": 0
+   },
    "section": "n4w-league"
   },
   {
@@ -1010,6 +1469,28 @@
    "credits": "An option in NOSE4Web by Tickenest (github.com/nhl94dotcom/NOSE4Web); our own code.",
    "recommended": false,
    "group": "nose4web",
+   "cost": {
+    "lowBytes": 6,
+    "codeBytes": 0,
+    "highBytes": 0,
+    "frames": 18000,
+    "seeds": [
+     1,
+     7
+    ],
+    "measured": "2026-12-11",
+    "commit": "f3d6456",
+    "missedPct": [
+     6.3,
+     5.8
+    ],
+    "missedStockPct": [
+     6.6,
+     7.8
+    ],
+    "lines": -8.5,
+    "ownLines": 0
+   },
    "section": "n4w-lines"
   },
   {
@@ -1024,27 +1505,25 @@
    "group": "nose4web",
    "cost": {
     "lowBytes": -50,
-    "codeBytes": 72,
+    "codeBytes": 48,
     "highBytes": 0,
     "frames": 18000,
     "seeds": [
      1,
-     3,
      7
     ],
-    "measured": "2026-12-08",
-    "commit": "99af593",
+    "measured": "2026-12-11",
+    "commit": "f3d6456",
     "missedPct": [
-     6,
-     7.1,
-     6.5
+     8.3,
+     5.8
     ],
     "missedStockPct": [
-     7.2,
      6.6,
-     5.7
+     7.8
     ],
-    "lines": -4.5
+    "lines": -14,
+    "ownLines": 0
    },
    "section": "cartbugs"
   },
@@ -1057,27 +1536,25 @@
    "group": "nose4web",
    "cost": {
     "lowBytes": 0,
-    "codeBytes": 218,
+    "codeBytes": 204,
     "highBytes": 0,
     "frames": 18000,
     "seeds": [
      1,
-     3,
      7
     ],
-    "measured": "2026-12-08",
-    "commit": "99af593",
+    "measured": "2026-12-11",
+    "commit": "f3d6456",
     "missedPct": [
-     7.2,
      6.6,
-     5.7
+     7.8
     ],
     "missedStockPct": [
-     7.2,
      6.6,
-     5.7
+     7.8
     ],
-    "lines": 0
+    "lines": 0,
+    "ownLines": 0
    },
    "section": "cartbugs"
   },
@@ -1090,27 +1567,25 @@
    "group": "nose4web",
    "cost": {
     "lowBytes": -12,
-    "codeBytes": 20,
+    "codeBytes": 0,
     "highBytes": 0,
     "frames": 18000,
     "seeds": [
      1,
-     3,
      7
     ],
-    "measured": "2026-12-08",
-    "commit": "99af593",
+    "measured": "2026-12-11",
+    "commit": "f3d6456",
     "missedPct": [
-     7,
      6.6,
-     5.7
+     7.8
     ],
     "missedStockPct": [
-     7.2,
      6.6,
-     5.7
+     7.8
     ],
-    "lines": 0.6
+    "lines": 0,
+    "ownLines": 0
    },
    "section": "cartbugs"
   },
@@ -1150,6 +1625,28 @@
      ]
     }
    ],
+   "cost": {
+    "lowBytes": 0,
+    "codeBytes": 0,
+    "highBytes": 0,
+    "frames": 18000,
+    "seeds": [
+     1,
+     7
+    ],
+    "measured": "2026-12-11",
+    "commit": "f3d6456",
+    "missedPct": [
+     6.6,
+     7.8
+    ],
+    "missedStockPct": [
+     6.6,
+     7.8
+    ],
+    "lines": 0,
+    "ownLines": 0
+   },
    "section": "n4w-penalties"
   },
   {
@@ -1161,27 +1658,25 @@
    "group": "nose4web",
    "cost": {
     "lowBytes": 0,
-    "codeBytes": 18,
+    "codeBytes": 0,
     "highBytes": 0,
     "frames": 18000,
     "seeds": [
      1,
-     3,
      7
     ],
-    "measured": "2026-12-08",
-    "commit": "99af593",
+    "measured": "2026-12-11",
+    "commit": "f3d6456",
     "missedPct": [
-     7.2,
      6.6,
-     5.7
+     7.8
     ],
     "missedStockPct": [
-     7.2,
      6.6,
-     5.7
+     7.8
     ],
-    "lines": 0
+    "lines": 0,
+    "ownLines": 0
    },
    "section": "cartbugs"
   },
@@ -1194,29 +1689,127 @@
    "group": "nose4web",
    "cost": {
     "lowBytes": 0,
-    "codeBytes": 16,
+    "codeBytes": 0,
     "highBytes": 0,
     "frames": 18000,
     "seeds": [
      1,
-     3,
      7
     ],
-    "measured": "2026-12-08",
-    "commit": "99af593",
+    "measured": "2026-12-11",
+    "commit": "f3d6456",
     "missedPct": [
-     7.2,
      6.6,
-     5.7
+     7.8
     ],
     "missedStockPct": [
-     7.2,
      6.6,
-     5.7
+     7.8
     ],
-    "lines": 0
+    "lines": 0,
+    "ownLines": 0
    },
    "section": "cartbugs"
+  },
+  {
+   "name": "nose4webpuckfriction",
+   "title": "Puck friction",
+   "about": "How fast the puck slows on the ice: it loses 1/512 of its speed a frame in the cartridge (a pass receiver and a sliding skater the same). Nothing in the air. Number only, in place: no ROM space.",
+   "credits": "An option in NOSE4Web by Tickenest (github.com/nhl94dotcom/NOSE4Web), from chaos's forum post; our own code.",
+   "recommended": false,
+   "group": "nose4web",
+   "settings": [
+    {
+     "env": "N4W_PUCK_FRICTION",
+     "title": "The puck slides",
+     "choices": [
+      {
+       "value": "",
+       "title": "As the cartridge",
+       "about": "1/512 of its speed lost a frame"
+      },
+      {
+       "value": "8",
+       "title": "Less far",
+       "about": "1/256 a frame"
+      },
+      {
+       "value": "10",
+       "title": "Farther",
+       "about": "1/1024 a frame"
+      },
+      {
+       "value": "11",
+       "title": "Much farther",
+       "about": "1/2048 a frame"
+      }
+     ]
+    }
+   ],
+   "section": "n4w-skating"
+  },
+  {
+   "name": "nose4webrealtime",
+   "title": "Real-time clock",
+   "about": "The game clock, the penalty clocks and the shootout clock count true seconds (60 frames a second), not the cartridge's 2.5 times as fast: a 20-minute period takes 20 minutes. Numbers only, in place.",
+   "credits": "An option in NOSE4Web by Tickenest (github.com/nhl94dotcom/NOSE4Web), from the NHL94 forums; our own code.",
+   "recommended": false,
+   "group": "nose4web",
+   "section": "n4w-league"
+  },
+  {
+   "name": "nose4webreferees",
+   "title": "Referees",
+   "about": "How strict the referee is with holding, hooking, tripping, charging, roughing and goalie interference (every player's Aggression counting as before), and whether a team can be called while the other team's penalty is delayed (the cartridge never calls it: a known bug). Numbers and one branch, in place.",
+   "credits": "Options in NOSE4Web by Tickenest (github.com/nhl94dotcom/NOSE4Web); the delayed penalty bug found by the NHL94 Match Viewer project (github.com/nhl94dotcom/NHL94MatchViewer); our own code.",
+   "recommended": false,
+   "group": "nose4web",
+   "settings": [
+    {
+     "env": "N4W_REFEREES",
+     "title": "Referee",
+     "choices": [
+      {
+       "value": "",
+       "title": "As the cartridge"
+      },
+      {
+       "value": "26",
+       "title": "Very lenient",
+       "about": "about half the calls"
+      },
+      {
+       "value": "17",
+       "title": "Lenient"
+      },
+      {
+       "value": "9",
+       "title": "Strict"
+      },
+      {
+       "value": "6",
+       "title": "Very strict",
+       "about": "about twice the calls"
+      }
+     ]
+    },
+    {
+     "env": "N4W_DELAYED_CALLS",
+     "title": "Calls on a delayed penalty",
+     "choices": [
+      {
+       "value": "",
+       "title": "Never",
+       "about": "the cartridge's: the other team cannot be called"
+      },
+      {
+       "value": "1",
+       "title": "As at any time"
+      }
+     ]
+    }
+   ],
+   "section": "n4w-penalties"
   },
   {
    "name": "nose4webregainassist",
@@ -1230,27 +1823,25 @@
    "group": "nose4web",
    "cost": {
     "lowBytes": -50,
-    "codeBytes": 90,
+    "codeBytes": 68,
     "highBytes": 0,
     "frames": 18000,
     "seeds": [
      1,
-     3,
      7
     ],
-    "measured": "2026-12-08",
-    "commit": "99af593",
+    "measured": "2026-12-11",
+    "commit": "f3d6456",
     "missedPct": [
-     6.8,
-     6.2,
-     5.5
+     7.8,
+     7.8
     ],
     "missedStockPct": [
-     7.2,
      6.6,
-     5.7
+     7.8
     ],
-    "lines": 0.9
+    "lines": 14.3,
+    "ownLines": 0.1
    },
    "section": "cartbugs"
   },
@@ -1263,29 +1854,36 @@
    "group": "nose4web",
    "cost": {
     "lowBytes": 8,
-    "codeBytes": 20,
+    "codeBytes": 0,
     "highBytes": 0,
     "frames": 18000,
     "seeds": [
      1,
-     3,
      7
     ],
-    "measured": "2026-12-08",
-    "commit": "99af593",
+    "measured": "2026-12-11",
+    "commit": "f3d6456",
     "missedPct": [
-     7,
-     6.9,
-     5.7
+     7.6,
+     7.1
     ],
     "missedStockPct": [
-     7.2,
      6.6,
-     5.7
+     7.8
     ],
-    "lines": 0.2
+    "lines": -4.2,
+    "ownLines": 0
    },
    "section": "cartbugs"
+  },
+  {
+   "name": "nose4webrestedlines",
+   "title": "Computer's most rested line",
+   "about": "With line changes on, at even strength the computer sends out whichever of its three lines has the most energy (on a tie the lower line), whatever the other team has on. The cartridge's home team matches the other team's line and the visitors take Sc1, else Sc2, so the Chk line hardly plays. Power plays and penalty kills as before. A few bytes of code, at a line change.",
+   "credits": "An option in NOSE4Web by Tickenest (github.com/nhl94dotcom/NOSE4Web), from a league's report and the NHL94 Match Viewer project (github.com/nhl94dotcom/NHL94MatchViewer); our own code.",
+   "recommended": false,
+   "group": "nose4web",
+   "section": "n4w-lines"
   },
   {
    "name": "nose4webrocketpass",
@@ -1296,27 +1894,25 @@
    "group": "nose4web",
    "cost": {
     "lowBytes": -54,
-    "codeBytes": 94,
+    "codeBytes": 74,
     "highBytes": 0,
     "frames": 18000,
     "seeds": [
      1,
-     3,
      7
     ],
-    "measured": "2026-12-08",
-    "commit": "99af593",
+    "measured": "2026-12-11",
+    "commit": "f3d6456",
     "missedPct": [
-     6.4,
-     6.7,
-     5.9
+     7.2,
+     6.6
     ],
     "missedStockPct": [
-     7.2,
      6.6,
-     5.7
+     7.8
     ],
-    "lines": -3.2
+    "lines": 3.1,
+    "ownLines": 0
    },
    "section": "cartbugs"
   },
@@ -1329,29 +1925,36 @@
    "group": "nose4web",
    "cost": {
     "lowBytes": 0,
-    "codeBytes": 46,
+    "codeBytes": 30,
     "highBytes": 0,
     "frames": 18000,
     "seeds": [
      1,
-     3,
      7
     ],
-    "measured": "2026-12-08",
-    "commit": "99af593",
+    "measured": "2026-12-11",
+    "commit": "f3d6456",
     "missedPct": [
-     7.2,
-     6.2,
-     6.8
+     7.1,
+     7
     ],
     "missedStockPct": [
-     7.2,
      6.6,
-     5.7
+     7.8
     ],
-    "lines": 4.6
+    "lines": -8.9,
+    "ownLines": 0
    },
    "section": "cartbugs"
+  },
+  {
+   "name": "nose4webshootoutsc1",
+   "title": "Shootout shooters from Sc1",
+   "about": "A shootout's shooters come from each team's Sc1 line (the roster's, as Set Original Lines gives it), not the NLC line. Two bytes more code, in place.",
+   "credits": "An option in NOSE4Web by Tickenest (github.com/nhl94dotcom/NOSE4Web); our own code.",
+   "recommended": false,
+   "group": "nose4web",
+   "section": "n4w-lines"
   },
   {
    "name": "nose4webshorthanded",
@@ -1362,29 +1965,45 @@
    "group": "nose4web",
    "cost": {
     "lowBytes": 6,
-    "codeBytes": 20,
+    "codeBytes": 0,
     "highBytes": 0,
     "frames": 18000,
     "seeds": [
      1,
-     3,
      7
     ],
-    "measured": "2026-12-08",
-    "commit": "99af593",
+    "measured": "2026-12-11",
+    "commit": "f3d6456",
     "missedPct": [
-     7,
-     6.6,
-     5.8
+     6.9,
+     7.8
     ],
     "missedStockPct": [
-     7.2,
      6.6,
-     5.7
+     7.8
     ],
-    "lines": 0.6
+    "lines": 0,
+    "ownLines": 0
    },
    "section": "cartbugs"
+  },
+  {
+   "name": "nose4webshotscatter",
+   "title": "Bottom net shot aim fix",
+   "about": "A shot that is not dead on gets a random change to its aim. For shots at the bottom net the cartridge halved the up-and-down part, so they missed less than shots at the top net. Both nets now get the same. One instruction removed, in place.",
+   "credits": "Found and fixed in NOSE4Web by Tickenest (github.com/nhl94dotcom/NOSE4Web), with the NHL94 Match Viewer project (github.com/nhl94dotcom/NHL94MatchViewer); our own code.",
+   "recommended": false,
+   "group": "nose4web",
+   "section": "n4w-scoring"
+  },
+  {
+   "name": "nose4websniping",
+   "title": "Pulled-goalie sniping fix",
+   "about": "With a team's own goalie off the ice (a delayed penalty, or pulled late in the game), its shots from close in were always dead on target. They now take the usual accuracy roll. Some leagues like the sniping, so it is off in every preset. One instruction removed, in place: no ROM space.",
+   "credits": "Found and fixed in NOSE4Web by Tickenest (github.com/nhl94dotcom/NOSE4Web), with the NHL94 Match Viewer project (github.com/nhl94dotcom/NHL94MatchViewer); our own code.",
+   "recommended": false,
+   "group": "nose4web",
+   "section": "n4w-scoring"
   },
   {
    "name": "nose4webstickshots",
@@ -1395,27 +2014,25 @@
    "group": "nose4web",
    "cost": {
     "lowBytes": 6,
-    "codeBytes": 66,
+    "codeBytes": 46,
     "highBytes": 0,
     "frames": 18000,
     "seeds": [
      1,
-     3,
      7
     ],
-    "measured": "2026-12-08",
-    "commit": "99af593",
+    "measured": "2026-12-11",
+    "commit": "f3d6456",
     "missedPct": [
-     6.9,
-     6.7,
-     4.8
+     8.6,
+     6
     ],
     "missedStockPct": [
-     7.2,
      6.6,
-     5.7
+     7.8
     ],
-    "lines": -2.4
+    "lines": 5,
+    "ownLines": 0
    },
    "section": "cartbugs"
   },
@@ -1436,27 +2053,25 @@
    "group": "nose4web",
    "cost": {
     "lowBytes": 0,
-    "codeBytes": 18,
+    "codeBytes": 0,
     "highBytes": 0,
     "frames": 18000,
     "seeds": [
      1,
-     3,
      7
     ],
-    "measured": "2026-12-08",
-    "commit": "99af593",
+    "measured": "2026-12-11",
+    "commit": "f3d6456",
     "missedPct": [
-     6.7,
-     7.1,
-     6.3
+     6.2,
+     7.8
     ],
     "missedStockPct": [
-     7.2,
      6.6,
-     5.7
+     7.8
     ],
-    "lines": 0.6
+    "lines": 0,
+    "ownLines": 0
    },
    "section": "cartbugs"
   },
@@ -1467,27 +2082,25 @@
    "recommended": true,
    "cost": {
     "lowBytes": 4,
-    "codeBytes": 86,
+    "codeBytes": 104,
     "highBytes": 192246,
     "frames": 18000,
     "seeds": [
      1,
-     3,
      7
     ],
-    "measured": "2026-12-08",
-    "commit": "cf1786a",
+    "measured": "2026-12-11",
+    "commit": "f3d6456",
     "missedPct": [
-     6.7,
-     6.7,
-     5.8
+     6.4,
+     6.7
     ],
     "missedStockPct": [
-     6.7,
-     6.7,
-     5.7
+     6.6,
+     7.8
     ],
-    "lines": -5.7
+    "lines": -2.9,
+    "ownLines": 0.8
    },
    "section": "sound-music"
   },
@@ -1497,28 +2110,26 @@
    "about": "EXPERIMENTAL. The players drawn with NHL 95 PC's pictures (and PC-style pictures for the cartridge's own frames, NHLPA 93's fights and bleeding, NHL 95 PC's shot blocks) in shared jersey templates with a 15-colour palette per jersey (1993-94 uniforms) and a crest sprite in each jersey's colours. 7 templates on a 4 MB cartridge; with the SSF2 mapper 12 more, one per 512 KB bank. The build writes the ROM sizes: the 4 MB ROM, NAME-10mb.bin and NAME-32mb.bin (--sizes extended adds 7, 8 and 15 MB; docs/MODS.md \"ROM sizes\"). With the season mod, the controller setup gets a jersey selector (Home, Away and each team's alternates, with the jersey's name and a skater in it). A boot screen shows what the cartridge check found. Needs the data made by the jersey-templates scripts in output/pcs/ (see docs/README.md).",
    "recommended": true,
    "cost": {
-    "lowBytes": 30,
-    "codeBytes": 2938,
-    "highBytes": 862930,
+    "lowBytes": -260034,
+    "codeBytes": 92974,
+    "highBytes": 942158,
     "frames": 18000,
     "seeds": [
      1,
-     3,
      7
     ],
-    "measured": "2026-12-08",
-    "commit": "c98b2d6",
+    "measured": "2026-12-11",
+    "commit": "f3d6456",
     "missedPct": [
-     8.5,
-     9.5,
-     8.6
+     8.7,
+     9.6
     ],
     "missedStockPct": [
-     7.2,
      6.6,
-     5.7
+     7.8
     ],
-    "lines": 25.6
+    "lines": 21.9,
+    "ownLines": 10.6
    },
    "section": "rink-players"
   },
@@ -1531,16 +2142,15 @@
    ],
    "cost": {
     "lowBytes": -6,
-    "codeBytes": 870,
+    "codeBytes": 5584,
     "highBytes": 0,
     "frames": 18000,
     "seeds": [
      1,
-     3,
      7
     ],
-    "measured": "2026-12-08",
-    "commit": "cf1786a",
+    "measured": "2026-12-11",
+    "commit": "f3d6456",
     "note": "its overlay cannot be measured with perfprobe: speed not measured"
    },
    "section": "developer"
@@ -1568,28 +2178,26 @@
     "rink-art"
    ],
    "cost": {
-    "lowBytes": 320,
+    "lowBytes": 324,
     "codeBytes": 0,
     "highBytes": 0,
     "frames": 18000,
     "seeds": [
      1,
-     3,
      7
     ],
-    "measured": "2026-12-08",
-    "commit": "cf1786a",
+    "measured": "2026-12-11",
+    "commit": "f3d6456",
     "missedPct": [
-     7.2,
-     7.5,
-     6.7
+     6.1,
+     7.6
     ],
     "missedStockPct": [
-     6.7,
-     6.7,
-     5.7
+     6.6,
+     7.8
     ],
-    "lines": 5.3
+    "lines": -2.2,
+    "ownLines": 0
    },
    "section": "rink-ice"
   },
@@ -1602,28 +2210,26 @@
     "rink-art"
    ],
    "cost": {
-    "lowBytes": 0,
+    "lowBytes": 4,
     "codeBytes": 0,
     "highBytes": 0,
     "frames": 18000,
     "seeds": [
      1,
-     3,
      7
     ],
-    "measured": "2026-12-08",
-    "commit": "cf1786a",
+    "measured": "2026-12-11",
+    "commit": "f3d6456",
     "missedPct": [
      6.7,
-     6.7,
-     5.7
+     7.3
     ],
     "missedStockPct": [
-     6.7,
-     6.7,
-     5.7
+     6.6,
+     7.8
     ],
-    "lines": 0
+    "lines": -6,
+    "ownLines": 0
    },
    "section": "rink-ice"
   },
@@ -1639,28 +2245,26 @@
    "about": "NHL 92's score box: the cartridge's squared frame with the two teams' logos in place of their names, each team's score under its logo (visitors left, home right). Each logo is 16 x 16 in the cartridge's colours, made at build: for the cartridge's teams from the NHL's 1993-94 logos (mods/scorebox92/logos, the all-star teams from the cartridge's own), with the expansion mod from each league folder's logos (art/logos/score, else its full-colour logo). 8 VRAM tiles and about 8 KB of ROM.",
    "recommended": true,
    "cost": {
-    "lowBytes": -28,
-    "codeBytes": 7862,
+    "lowBytes": -30,
+    "codeBytes": 7856,
     "highBytes": 0,
     "frames": 18000,
     "seeds": [
      1,
-     3,
      7
     ],
-    "measured": "2026-12-08",
-    "commit": "cf1786a",
+    "measured": "2026-12-11",
+    "commit": "f3d6456",
     "missedPct": [
-     6.4,
-     7.1,
-     6.9
+     7.4,
+     7
     ],
     "missedStockPct": [
-     6.7,
-     6.7,
-     5.7
+     6.6,
+     7.8
     ],
-    "lines": 7.5
+    "lines": 2.7,
+    "ownLines": 0
    },
    "section": "scoreboard"
   },
@@ -1671,27 +2275,25 @@
    "recommended": true,
    "cost": {
     "lowBytes": 922,
-    "codeBytes": 205252,
+    "codeBytes": 206538,
     "highBytes": 0,
     "frames": 18000,
     "seeds": [
      1,
-     3,
      7
     ],
-    "measured": "2026-12-08",
-    "commit": "cf1786a",
+    "measured": "2026-12-11",
+    "commit": "f3d6456",
     "missedPct": [
-     6.9,
-     6.9,
-     7.3
+     6.3,
+     6.5
     ],
     "missedStockPct": [
-     6.7,
-     6.7,
-     5.7
+     6.6,
+     7.8
     ],
-    "lines": 3.3
+    "lines": -7.4,
+    "ownLines": 0
    },
    "section": "rosters"
   },
@@ -1714,28 +2316,26 @@
    ],
    "parent": true,
    "cost": {
-    "lowBytes": -928,
-    "codeBytes": 185040,
-    "highBytes": 0,
+    "lowBytes": -31886,
+    "codeBytes": 115572,
+    "highBytes": 69520,
     "frames": 18000,
     "seeds": [
      1,
-     3,
      7
     ],
-    "measured": "2026-12-08",
-    "commit": "cf1786a",
+    "measured": "2026-12-11",
+    "commit": "f3d6456",
     "missedPct": [
-     7.8,
-     7.8,
-     7
+     7.3,
+     6.7
     ],
     "missedStockPct": [
-     6.7,
-     6.7,
-     5.7
+     6.6,
+     7.8
     ],
-    "lines": 12.8
+    "lines": -4.7,
+    "ownLines": 0.1
    },
    "section": "segacd"
   },
@@ -1752,22 +2352,20 @@
     "frames": 18000,
     "seeds": [
      1,
-     3,
      7
     ],
-    "measured": "2026-12-08",
-    "commit": "cf1786a",
+    "measured": "2026-12-11",
+    "commit": "f3d6456",
     "missedPct": [
-     6.7,
-     6.7,
-     5.7
+     6.6,
+     7.8
     ],
     "missedStockPct": [
-     6.7,
-     6.7,
-     5.7
+     6.6,
+     7.8
     ],
-    "lines": 0
+    "lines": 0,
+    "ownLines": 0
    },
    "section": "segacd-look"
   },
@@ -1784,22 +2382,20 @@
     "frames": 18000,
     "seeds": [
      1,
-     3,
      7
     ],
-    "measured": "2026-12-08",
-    "commit": "cf1786a",
+    "measured": "2026-12-11",
+    "commit": "f3d6456",
     "missedPct": [
-     6.4,
-     7.1,
-     6.7
+     7.3,
+     6.6
     ],
     "missedStockPct": [
-     6.7,
-     6.7,
-     5.7
+     6.6,
+     7.8
     ],
-    "lines": 0.2
+    "lines": -1.9,
+    "ownLines": 0
    },
    "section": "segacd-play"
   },
@@ -1810,28 +2406,26 @@
    "recommended": true,
    "group": "segacd",
    "cost": {
-    "lowBytes": 0,
-    "codeBytes": 69932,
-    "highBytes": 0,
+    "lowBytes": -3878,
+    "codeBytes": 464,
+    "highBytes": 69520,
     "frames": 18000,
     "seeds": [
      1,
-     3,
      7
     ],
-    "measured": "2026-12-08",
-    "commit": "cf1786a",
+    "measured": "2026-12-11",
+    "commit": "f3d6456",
     "missedPct": [
-     6.9,
-     7.9,
-     6.8
+     6.4,
+     7
     ],
     "missedStockPct": [
-     6.7,
-     6.7,
-     5.7
+     6.6,
+     7.8
     ],
-    "lines": 5
+    "lines": -7.1,
+    "ownLines": 0
    },
    "section": "segacd-look"
   },
@@ -1848,22 +2442,20 @@
     "frames": 18000,
     "seeds": [
      1,
-     3,
      7
     ],
-    "measured": "2026-12-08",
-    "commit": "cf1786a",
+    "measured": "2026-12-11",
+    "commit": "f3d6456",
     "missedPct": [
-     6.7,
-     6.7,
-     5.7
+     6.4,
+     7.5
     ],
     "missedStockPct": [
-     6.7,
-     6.7,
-     5.7
+     6.6,
+     7.8
     ],
-    "lines": 0
+    "lines": -2.2,
+    "ownLines": 0
    },
    "section": "segacd-fixes"
   },
@@ -1879,22 +2471,20 @@
     "frames": 18000,
     "seeds": [
      1,
-     3,
      7
     ],
-    "measured": "2026-12-08",
-    "commit": "cf1786a",
+    "measured": "2026-12-11",
+    "commit": "f3d6456",
     "missedPct": [
-     6.8,
-     6.6,
-     6.3
+     7,
+     7.5
     ],
     "missedStockPct": [
-     6.7,
-     6.7,
-     5.7
+     6.6,
+     7.8
     ],
-    "lines": 2.4
+    "lines": -6.3,
+    "ownLines": 0
    },
    "section": "segacd-play"
   },
@@ -1911,22 +2501,20 @@
     "frames": 18000,
     "seeds": [
      1,
-     3,
      7
     ],
-    "measured": "2026-12-08",
-    "commit": "cf1786a",
+    "measured": "2026-12-11",
+    "commit": "f3d6456",
     "missedPct": [
-     6.7,
-     6.7,
-     5.7
+     6.6,
+     7.8
     ],
     "missedStockPct": [
-     6.7,
-     6.7,
-     5.7
+     6.6,
+     7.8
     ],
-    "lines": 0
+    "lines": 0,
+    "ownLines": 0
    },
    "section": "segacd-look"
   },
@@ -1943,22 +2531,20 @@
     "frames": 18000,
     "seeds": [
      1,
-     3,
      7
     ],
-    "measured": "2026-12-08",
-    "commit": "cf1786a",
+    "measured": "2026-12-11",
+    "commit": "f3d6456",
     "missedPct": [
-     6.5,
-     6.2,
-     8.1
+     8,
+     7
     ],
     "missedStockPct": [
-     6.7,
-     6.7,
-     5.7
+     6.6,
+     7.8
     ],
-    "lines": -1.8
+    "lines": 4.8,
+    "ownLines": 0.1
    },
    "section": "segacd-play"
   },
@@ -1977,22 +2563,20 @@
     "frames": 18000,
     "seeds": [
      1,
-     3,
      7
     ],
-    "measured": "2026-12-08",
-    "commit": "cf1786a",
+    "measured": "2026-12-11",
+    "commit": "f3d6456",
     "missedPct": [
-     7.9,
-     7.9,
-     5.2
+     7.7,
+     6.9
     ],
     "missedStockPct": [
-     6.7,
-     6.7,
-     5.7
+     6.6,
+     7.8
     ],
-    "lines": 6.9
+    "lines": 16.4,
+    "ownLines": 0
    },
    "section": "segacd-look"
   },
@@ -2003,28 +2587,26 @@
    "recommended": true,
    "group": "segacd",
    "cost": {
-    "lowBytes": -84,
+    "lowBytes": -27164,
     "codeBytes": 53342,
     "highBytes": 0,
     "frames": 18000,
     "seeds": [
      1,
-     3,
      7
     ],
-    "measured": "2026-12-08",
-    "commit": "cf1786a",
+    "measured": "2026-12-11",
+    "commit": "f3d6456",
     "missedPct": [
-     6.3,
-     6.6,
-     7.3
+     6.1,
+     7
     ],
     "missedStockPct": [
-     6.7,
-     6.7,
-     5.7
+     6.6,
+     7.8
     ],
-    "lines": 3.9
+    "lines": -11.4,
+    "ownLines": 0
    },
    "section": "segacd-look"
   },
@@ -2044,22 +2626,20 @@
     "frames": 18000,
     "seeds": [
      1,
-     3,
      7
     ],
-    "measured": "2026-12-08",
-    "commit": "cf1786a",
+    "measured": "2026-12-11",
+    "commit": "f3d6456",
     "missedPct": [
-     7.5,
-     6.1,
-     6.6
+     8,
+     7
     ],
     "missedStockPct": [
-     6.7,
-     6.7,
-     5.7
+     6.6,
+     7.8
     ],
-    "lines": 2.6
+    "lines": 6.8,
+    "ownLines": 0
    },
    "section": "segacd-look"
   },
@@ -2076,22 +2656,20 @@
     "frames": 18000,
     "seeds": [
      1,
-     3,
      7
     ],
-    "measured": "2026-12-08",
-    "commit": "cf1786a",
+    "measured": "2026-12-11",
+    "commit": "f3d6456",
     "missedPct": [
-     6.7,
-     6.7,
-     5.7
+     6.6,
+     7.8
     ],
     "missedStockPct": [
-     6.7,
-     6.7,
-     5.7
+     6.6,
+     7.8
     ],
-    "lines": 0
+    "lines": 0,
+    "ownLines": 0
    },
    "section": "segacd-fixes"
   },
@@ -2108,22 +2686,20 @@
     "frames": 18000,
     "seeds": [
      1,
-     3,
      7
     ],
-    "measured": "2026-12-08",
-    "commit": "cf1786a",
+    "measured": "2026-12-11",
+    "commit": "f3d6456",
     "missedPct": [
-     6.2,
-     6.1,
-     6.8
+     7.2,
+     6.7
     ],
     "missedStockPct": [
-     6.7,
-     6.7,
-     5.7
+     6.6,
+     7.8
     ],
-    "lines": 4.3
+    "lines": -4.1,
+    "ownLines": 0
    },
    "section": "segacd-play"
   },
@@ -2133,6 +2709,28 @@
    "about": "Songs start at once as on the Sega CD: the home goal song right away (the cartridge waits 120 frames) and the second-half faceoff song when the faceoff is set up (the cartridge queues it for the puck drop). The stock code gets 4 bytes shorter; 16 bytes after the first MB. Not recommended (Abdul 2026-12-07: a Sega CD-only difference); kept for completeness, off unless you pick it, and not ticked by the segacd mod.",
    "recommended": false,
    "group": "segacd",
+   "cost": {
+    "lowBytes": -4,
+    "codeBytes": 18,
+    "highBytes": 0,
+    "frames": 18000,
+    "seeds": [
+     1,
+     7
+    ],
+    "measured": "2026-12-11",
+    "commit": "f3d6456",
+    "missedPct": [
+     7,
+     8.1
+    ],
+    "missedStockPct": [
+     6.6,
+     7.8
+    ],
+    "lines": 0,
+    "ownLines": 0
+   },
    "section": "segacd-sound"
   },
   {
@@ -2141,6 +2739,28 @@
    "about": "The disc's sound ids: the breakaway \"ding\" is SFXbeep2 (not SFXbeep1) in breakaway, asspuckc and assnearest, and a pass always plays SFXpass (not one of four by the puck's height). No ROM space. Not recommended (Abdul 2026-12-07: the disc's sound choices are inferior to the cartridge's); kept for completeness, off unless you pick it, and not ticked by the segacd mod.",
    "recommended": false,
    "group": "segacd",
+   "cost": {
+    "lowBytes": 0,
+    "codeBytes": 0,
+    "highBytes": 0,
+    "frames": 18000,
+    "seeds": [
+     1,
+     7
+    ],
+    "measured": "2026-12-11",
+    "commit": "f3d6456",
+    "missedPct": [
+     5.6,
+     7.4
+    ],
+    "missedStockPct": [
+     6.6,
+     7.8
+    ],
+    "lines": -2.7,
+    "ownLines": 0
+   },
    "section": "segacd-sound"
   },
   {
@@ -2157,12 +2777,34 @@
     "moves",
     "pcsprites"
    ],
+   "cost": {
+    "lowBytes": -260034,
+    "codeBytes": 95794,
+    "highBytes": 939338,
+    "frames": 18000,
+    "seeds": [
+     1,
+     7
+    ],
+    "measured": "2026-12-11",
+    "commit": "f3d6456",
+    "missedPct": [
+     11.2,
+     12
+    ],
+    "missedStockPct": [
+     6.6,
+     7.8
+    ],
+    "lines": 15.2,
+    "ownLines": 14.5
+   },
    "section": "moves"
   },
   {
    "name": "speed",
    "title": "Performance enhancements",
-   "about": "Faster versions of the game's busiest routines (addframe2's sprite loop, updateplayers, updatereplay, the collision checks), so fewer frames run long on real hardware. Each one gives the same result as the original, register for register and byte for byte (tools/speedrig replays real calls recorded in Genesis Plus GX through the fast copy). The hooks are put in by speedHooks.js after the other mods: a routine another mod changed keeps that mod's code (updateplayers' fast copy is written from it), and the build says which.",
+   "about": "Faster versions of the game's busiest routines (addframe2's sprite loop, updateplayers, updatereplay, the collision checks, the crowd's sprites), so fewer frames run long on real hardware. Each one gives the same result as the original, register for register and byte for byte (tools/speedrig replays real calls recorded in Genesis Plus GX through the fast copy). The hooks are put in by speedHooks.js after the other mods: a routine another mod changed keeps that mod's code (updateplayers' fast copy is written from it), and the build says which.",
    "recommended": true,
    "cost": {
     "lowBytes": 0,
@@ -2171,22 +2813,20 @@
     "frames": 18000,
     "seeds": [
      1,
-     3,
      7
     ],
-    "measured": "2026-12-08",
-    "commit": "cf1786a",
+    "measured": "2026-12-11",
+    "commit": "f3d6456",
     "missedPct": [
-     1.7,
-     2.1,
-     2
+     1.9,
+     1.6
     ],
     "missedStockPct": [
-     6.7,
-     6.7,
-     5.7
+     6.6,
+     7.8
     ],
-    "lines": -15.9
+    "lines": -25.3,
+    "ownLines": 102.8
    },
    "section": "fixes"
   },
@@ -2211,22 +2851,20 @@
     "frames": 18000,
     "seeds": [
      1,
-     3,
      7
     ],
-    "measured": "2026-12-08",
-    "commit": "cf1786a",
+    "measured": "2026-12-11",
+    "commit": "f3d6456",
     "missedPct": [
-     6.9,
-     6.9,
-     7.1
+     8,
+     5.8
     ],
     "missedStockPct": [
-     6.7,
-     6.7,
-     5.7
+     6.6,
+     7.8
     ],
-    "lines": 6.3
+    "lines": -4.3,
+    "ownLines": 0
    },
    "section": "developer"
   },
@@ -2235,6 +2873,28 @@
    "title": "Ticker highlights from the pregame",
    "about": "The other games on the score ticker can already be in their 3rd period when your game starts (the cartridge plays 0 to 2 of their periods before it, this plays 0 to 3), so a close one shows its highlight at the Start Game screen; and when no game is close then, one game is played on to its 3rd within a goal, so the pregame always has a highlight. The native port's Ticker highlights 'from the pregame', step for step. Changes the other games' scores. 4 bytes in the first MB.",
    "recommended": true,
+   "cost": {
+    "lowBytes": 4,
+    "codeBytes": 244,
+    "highBytes": 0,
+    "frames": 18000,
+    "seeds": [
+     1,
+     7
+    ],
+    "measured": "2026-12-11",
+    "commit": "f3d6456",
+    "missedPct": [
+     7.1,
+     4.9
+    ],
+    "missedStockPct": [
+     6.6,
+     7.8
+    ],
+    "lines": -16,
+    "ownLines": 0
+   },
    "section": "scoreboard"
   }
  ],

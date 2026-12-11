@@ -1,6 +1,13 @@
 {
   "releases": [
     {
+      "version": "1.102.1",
+      "date": "2026-12-11",
+      "changes": [
+        "ROM mods page: each mod's cost re-measured (frames of play only), and its tooltip now says how much of that time is spent in the mod's own code"
+      ]
+    },
+    {
       "version": "1.102.0",
       "date": "2026-12-11",
       "changes": [
