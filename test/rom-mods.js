@@ -81,4 +81,19 @@ if (fs.existsSync(romFile)) {
   }
   console.log('rom-mods: the look mods draw the same in the browser');
 } else console.log('rom-mods: look mods vs Node skipped (no roms/nhl94.bin)');
+{ // the menu tree (mods/sections.json synced in): nested groups, every shown mod in one place, a family's switch first
+  const M = require('../lib/rom-mods.js');
+  const D = JSON.parse(require('fs').readFileSync(require('path').join(__dirname, '..', 'lib', 'rom-mods.json'), 'utf8'));
+  const vis = D.mods.filter((m) => !m.hidden);
+  const G = M.grouped(vis, D);
+  if (D.sections && D.sections.length) {
+    const fixes = G.find((g) => g.id === 'fixes'), bugs = fixes && fixes.sub.find((g) => g.id === 'cartbugs');
+    assert.ok(bugs && bugs.own.some((m) => m.name === 'nose4web') && bugs.own.some((m) => m.name === 'nose4webaggression'), 'Fixes > Cartridge bugs: flat NOSE4Web fixes');
+    assert.ok(bugs && !bugs.sub.some((g) => g.id === 'nose4web'), 'no NOSE4Web sub-menu under Fixes');
+    const all = []; const walk = (g) => { all.push(...g.own); g.sub.forEach(walk); }; G.forEach(walk);
+    assert.strictEqual(all.length, vis.length, 'every shown mod once');
+    assert.ok(!G.some((g) => g.id === 'other'), 'every mod has a section');
+  }
+  console.log('rom-mods: section tree ok');
+}
 console.log('rom-mods: list, presets, rules and rink drawing ok');

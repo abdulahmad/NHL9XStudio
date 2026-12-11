@@ -5,6 +5,7 @@
    "name": "arenas",
    "title": "Arena rinks (Boston, Buffalo, Chicago)",
    "about": "The shorter rinks of 1993 for their home teams: Boston Garden (about 8 ft shorter, out of the end zones), Buffalo's Memorial Auditorium (5 ft, out of the neutral zone) and Chicago Stadium (11 ft, out of the neutral zone). Whole tile rows of ice are left out and play skips over them, so no game constant, tile or line moves; every other home team keeps the cartridge's rink. For the cartridge's own teams (not with the expansion mod, whose team numbers differ). About 50 KB.",
+   "recommended": true,
    "needs": [
     "rink-art"
    ],
@@ -34,12 +35,14 @@
      5.7
     ],
     "lines": 16.4
-   }
+   },
+   "section": "rink-ice"
   },
   {
    "name": "bench-floor",
    "title": "Bench and box floors",
    "about": "The floors of the benches, the gap between them, the penalty boxes and the timekeeper's stall in a near-black grey instead of clear (the cartridge lets the ice colour show there). One colour, the dark grey every team palette has, so it holds for every team. The bench tiles keep their numbers. No ROM space; a few VRAM tiles at most.",
+   "recommended": true,
    "needs": [
     "rink-art"
    ],
@@ -66,7 +69,8 @@
      5.7
     ],
     "lines": 5.2
-   }
+   },
+   "section": "rink-ice"
   },
   {
    "name": "bootinfo",
@@ -77,7 +81,8 @@
   {
    "name": "colourcards",
    "title": "Colour player photos",
-   "about": "The cartridge's 144 grey player photos in colour (15 colours each), on the game setup screen, the matchups and the player cards. Made at build from the faces in EA-NHL-Tools' NHL94-colored-faces (COLORED_FACES_DIR, or that folder beside this repo). A player with no photo keeps the grey generic picture. About 170 KB, laid after every other mod.",
+   "about": "The player photos in colour (15 colours each), on the game setup screen, the matchups and the player cards, as the only set: each colour photo takes the place of its grey one in the ROM. The cartridge's 144 come from EA-NHL-Tools' NHL94-colored-faces (COLORED_FACES_DIR, or that folder beside this repo); a league's come from its art/photos/cart (the league's own grey photo where it has none). About 45 KB more than the grey ones for the cartridge's.",
+   "recommended": true,
    "cost": {
     "lowBytes": -32,
     "codeBytes": 1500,
@@ -101,7 +106,8 @@
      5.7
     ],
     "lines": -5.4
-   }
+   },
+   "section": "rink-players"
   },
   {
    "name": "cpu",
@@ -133,18 +139,21 @@
      5.7
     ],
     "lines": 8
-   }
+   },
+   "section": "computer"
   },
   {
    "name": "droppass",
    "title": "Drop pass (NHL 95)",
    "about": "NHL 95 Genesis's drop pass: press A while pulling the pad back (away from the goal he attacks) and the puck carrier leaves the puck behind: a soft pass along the ice, a quarter of the speed, to a team-mate trailing the play (four times as long to reach him), with a short tap of the stick and no pass sound. As 95G's input95.asm (doinput, dopass, passtoa0); the C port's Drop pass option 1 is the same. No new pictures: the cartridge's own swing. Not with nose4webrocketpass yet: both rewrite passtoa0's pass time.",
+   "recommended": true,
    "needs": [
     "moves"
    ],
    "conflicts": [
     "nose4webrocketpass"
-   ]
+   ],
+   "section": "moves"
   },
   {
    "name": "expansion",
@@ -170,6 +179,16 @@
        "value": "turned",
        "title": "Turned as arena",
        "about": "The roster set's art/ice/turned crest: the logo turned the way the team's arena paints it (falls back to art/ice where a team has none)."
+      },
+      {
+       "value": "full",
+       "title": "Full circle + text",
+       "about": "The roster set's art/ice/full crest: logo-colour full circle with arena text (split VRAM loader; see docs/CENTRE_ICE_ROM.md). Needs romleague --ice full in the native port."
+      },
+      {
+       "value": "realistic",
+       "title": "Realistic (jersey palette)",
+       "about": "Not full-colour realistic (art/ice/rgba stays port-only). Use when the set's art/ice pictures were quantized from realistic sources into each team's home palette (icecolours.py). Same 24-tile layout as upright."
       }
      ]
     },
@@ -213,30 +232,39 @@
      5.7
     ],
     "lines": 1.2
-   }
+   },
+   "section": "rosters"
   },
   {
    "name": "fakeshot",
    "title": "Fake shot (NHL 95)",
    "about": "NHL 95 Genesis's fake shot: let go of A with the puck in the attacking zone and the skater winds up and swings without shooting, then glides on with the puck (the goalie may bite). A again does nothing until the fake is over. Out of the zone, letting go of A passes as before. As 95G's input95.asm (doinput, SetShotMode, doshot); the C port's Fake shot option 1 is the same. No new pictures: the cartridge's own swing.",
+   "recommended": true,
    "needs": [
     "moves"
-   ]
+   ],
+   "section": "moves"
   },
   {
    "name": "fight",
    "title": "Fighting (NHLPA 93)",
    "about": "NHLPA Hockey '93's fights in NHL 94: a hard check can drop the gloves, both players fight with the pad (high / low punches, grab), the loser falls (or is hurt) and both go to the box, the other skaters watch. Fighting ratings on NHLPA 93's scale (matched by name), and a player out for the game lies bleeding with 93's frames. A Fighting line on the game setup menu turns all of it on or off for each game (and the season setup's, with the season mod). Needs your NHLPA 93 cartridge (NHLPA93_ROM, or ../NHLPA93Genesis): its fight and injury frames and ratings.",
+   "recommended": true,
    "needs": [
     "setuplines"
    ],
    "settings": [
     {
      "env": "FIGHT_STYLE",
-     "title": "Who starts a fight",
+     "title": "Style",
      "choices": [
       {
        "value": "",
+       "title": "Hybrid",
+       "about": "NHL 93's hard-hit test or NHL 92's roll (Abdul 2026-12-08): either can start a fight. Default and the native port's Recommended."
+      },
+      {
+       "value": "93",
        "title": "NHL 93",
        "about": "NHLPA 93's way: a hit of 10 or more on both, then each player's fighting rating against how many checks there have been."
       },
@@ -244,11 +272,6 @@
        "value": "92",
        "title": "NHL 92",
        "about": "NHL 92's way: any hit can start one, more likely the harder the hit and the more aggressive the two players (their aggression ratings). A shoulder checker who starts it sends a teammate to serve the instigator's minor."
-      },
-      {
-       "value": "hybrid",
-       "title": "Hybrid",
-       "about": "93's hard hits between players who can fight (fighting 2 and up), then 92's roll on aggression and the hit. The native port's Recommended."
       }
      ]
     }
@@ -276,12 +299,14 @@
      5.7
     ],
     "lines": -1.3
-   }
+   },
+   "section": "fighting"
   },
   {
    "name": "fourlines",
    "title": "Four lines (NHL 95 PC)",
    "about": "NHL 95 PC's lines, on a Lines line of the game setup menu (3 lines, the cartridge's, or 4 lines): with Line Changes On or Auto a team has four forward lines and three defence pairs, and each forward line change brings the next pair on, so the pairs turn over on their own. The line change box offers the three forward lines not just on (Ln1-Ln4) and names the pair that comes next (D1-D3); the computer changes lines by NHL 95 PC's coach tables. The fourth line is the league's F4 row (lines.csv, with expansion), else the three best forwards left off lines 1-3. The line editor shows the forward lines, the pairs, the power play and the penalty kill units apart. The same as the native port's Lines row.",
+   "recommended": true,
    "needs": [
     "setuplines"
    ],
@@ -308,12 +333,14 @@
      5.7
     ],
     "lines": 2.9
-   }
+   },
+   "section": "lines"
   },
   {
    "name": "ice-white",
    "title": "White ice",
    "about": "The ice near white instead of the cartridge's pale blue, with white glimmer streaks and starbursts. The Genesis has one step between its pale ice blue and pure white, so the ice takes that step and the sparkles stay visible as white on it. Two palette words of the rink picture: no ROM space, no extra VRAM, and the same in every rink mod.",
+   "recommended": true,
    "needs": [
     "rink-art"
    ],
@@ -340,7 +367,8 @@
      5.7
     ],
     "lines": 6.6
-   }
+   },
+   "section": "rink-ice"
   },
   {
    "name": "moves",
@@ -352,6 +380,7 @@
    "name": "msu",
    "title": "CD music (MSU-MD)",
    "about": "Plays the Sega CD's audio tracks through MSU-MD (MegaSD and others) in place of the FM songs: in-game organ, title, intermission, scouting, and the crowd bed. A CD Music line on the options screen switches between CD and FM. Needs the NHL '94 Sega CD disc image set up as the MSU cue. Driver: krikzz's msu-md (MIT).",
+   "recommended": true,
    "needs": [
     "setuplines"
    ],
@@ -378,7 +407,8 @@
      5.7
     ],
     "lines": -0.8
-   }
+   },
+   "section": "sound-music"
   },
   {
    "name": "nose4web",
@@ -393,6 +423,7 @@
     "nose4webbcheck",
     "nose4webbenchhop",
     "nose4webcomeback",
+    "nose4webgreenfan",
     "nose4webonetimerassist",
     "nose4webpenaltyshot",
     "nose4webpowerplay",
@@ -428,7 +459,8 @@
      5.7
     ],
     "lines": 7.4
-   }
+   },
+   "section": "cartbugs"
   },
   {
    "name": "nose4webaggression",
@@ -460,7 +492,8 @@
      5.7
     ],
     "lines": 4.6
-   }
+   },
+   "section": "cartbugs"
   },
   {
    "name": "nose4webassist",
@@ -495,7 +528,8 @@
      5.7
     ],
     "lines": 8.6
-   }
+   },
+   "section": "cartbugs"
   },
   {
    "name": "nose4webawareness",
@@ -527,7 +561,8 @@
      5.7
     ],
     "lines": 2.1
-   }
+   },
+   "section": "cartbugs"
   },
   {
    "name": "nose4webbcheck",
@@ -559,7 +594,8 @@
      5.7
     ],
     "lines": 9
-   }
+   },
+   "section": "cartbugs"
   },
   {
    "name": "nose4webbenchhop",
@@ -591,7 +627,8 @@
      5.7
     ],
     "lines": 0
-   }
+   },
+   "section": "cartbugs"
   },
   {
    "name": "nose4webcomeback",
@@ -623,7 +660,115 @@
      5.7
     ],
     "lines": 0
-   }
+   },
+   "section": "cartbugs"
+  },
+  {
+   "name": "nose4webenergy",
+   "title": "Energy and skating",
+   "about": "With line changes on: how fast players tire on the ice and get their energy back on the bench, what a C-button speed burst costs and gives, and how sharply a skater stops and turns. Every setting's first choice is the cartridge's. Numbers only, in place: no ROM space.",
+   "credits": "An option in NOSE4Web by Tickenest (github.com/nhl94dotcom/NOSE4Web); our own code.",
+   "recommended": false,
+   "group": "nose4web",
+   "settings": [
+    {
+     "env": "N4W_DRAIN",
+     "title": "Tiring on the ice",
+     "choices": [
+      {
+       "value": "",
+       "title": "33",
+       "about": "the cartridge's: energy lost every 128 frames"
+      },
+      {
+       "value": "24",
+       "title": "24 (slower)"
+      },
+      {
+       "value": "48",
+       "title": "48 (faster)"
+      },
+      {
+       "value": "16",
+       "title": "16 (the least)",
+       "about": "below it a rested player's endurance bonus outgrows the loss"
+      }
+     ]
+    },
+    {
+     "env": "N4W_RECOVERY",
+     "title": "Rest on the bench",
+     "choices": [
+      {
+       "value": "",
+       "title": "9",
+       "about": "the cartridge's: energy back a frame"
+      },
+      {
+       "value": "6",
+       "title": "6 (slower)"
+      },
+      {
+       "value": "14",
+       "title": "14 (faster)"
+      }
+     ]
+    },
+    {
+     "env": "N4W_BURST_COST",
+     "title": "Speed burst costs",
+     "choices": [
+      {
+       "value": "",
+       "title": "5%",
+       "about": "the cartridge's 204 of 4096"
+      },
+      {
+       "value": "102",
+       "title": "2.5%"
+      },
+      {
+       "value": "0",
+       "title": "Nothing"
+      }
+     ]
+    },
+    {
+     "env": "N4W_BURST_PUSH",
+     "title": "Speed burst gives",
+     "choices": [
+      {
+       "value": "",
+       "title": "By energy",
+       "about": "the cartridge's: up to 32, less when tired"
+      },
+      {
+       "value": "32",
+       "title": "32, tired or not"
+      }
+     ]
+    },
+    {
+     "env": "N4W_TURN",
+     "title": "Stopping and turning",
+     "choices": [
+      {
+       "value": "",
+       "title": "150",
+       "about": "the cartridge's"
+      },
+      {
+       "value": "225",
+       "title": "225 (sharper)"
+      },
+      {
+       "value": "100",
+       "title": "100 (longer slide)"
+      }
+     ]
+    }
+   ],
+   "section": "n4w-skating"
   },
   {
    "name": "nose4webfodots",
@@ -631,7 +776,165 @@
    "about": "Every faceoff on one of the nine dots, as in today's NHL: centre ice after a goal, the penalised team's end after a penalty, and otherwise the nearest of the four neutral zone dots or the four end zone dots (the cartridge drops the puck near where play stopped). A league rule: a league folder's format.ini [rules] faceoff_dots = 1 ticks it.",
    "credits": "An option in NOSE4Web by Tickenest (github.com/nhl94dotcom/NOSE4Web); our own code.",
    "recommended": false,
-   "group": "nose4web"
+   "group": "nose4web",
+   "section": "cartbugs"
+  },
+  {
+   "name": "nose4webgoalie",
+   "title": "Goalie limits",
+   "about": "How long a goalie may hold the puck before the whistle (also after a dive catch), and how far a goalie you control may go: to either side of the net, out of the net without the puck, and up the ice with it before the whistle. Every setting's first choice is the cartridge's. Numbers only, in place: no ROM space.",
+   "credits": "An option in NOSE4Web by Tickenest (github.com/nhl94dotcom/NOSE4Web); our own code.",
+   "recommended": false,
+   "group": "nose4web",
+   "settings": [
+    {
+     "env": "N4W_GOALIE_HOLD",
+     "title": "Hold before the whistle",
+     "choices": [
+      {
+       "value": "",
+       "title": "2.3 s",
+       "about": "the cartridge's 140 frames"
+      },
+      {
+       "value": "90",
+       "title": "1.5 s"
+      },
+      {
+       "value": "180",
+       "title": "3 s"
+      },
+      {
+       "value": "300",
+       "title": "5 s"
+      }
+     ]
+    },
+    {
+     "env": "N4W_GOALIE_DIVE",
+     "title": "Hold after a dive catch",
+     "choices": [
+      {
+       "value": "",
+       "title": "At once",
+       "about": "the cartridge's 5 frames after he is up"
+      },
+      {
+       "value": "60",
+       "title": "1 s"
+      },
+      {
+       "value": "120",
+       "title": "2 s"
+      }
+     ]
+    },
+    {
+     "env": "N4W_GOALIE_WIDTH",
+     "title": "Pad goalie: to each side",
+     "choices": [
+      {
+       "value": "",
+       "title": "36",
+       "about": "the cartridge's"
+      },
+      {
+       "value": "24",
+       "title": "24 (less far)"
+      },
+      {
+       "value": "48",
+       "title": "48 (wider)"
+      }
+     ]
+    },
+    {
+     "env": "N4W_GOALIE_OUT",
+     "title": "Pad goalie: out of the net",
+     "choices": [
+      {
+       "value": "",
+       "title": "231",
+       "about": "the cartridge's (from centre ice)"
+      },
+      {
+       "value": "245",
+       "title": "245 (not as far)"
+      },
+      {
+       "value": "215",
+       "title": "215 (farther)"
+      },
+      {
+       "value": "200",
+       "title": "200 (farther still)"
+      }
+     ]
+    },
+    {
+     "env": "N4W_GOALIE_LINE",
+     "title": "Pad goalie: carry the puck to",
+     "choices": [
+      {
+       "value": "",
+       "title": "170",
+       "about": "the cartridge's (from centre ice; past it the whistle)"
+      },
+      {
+       "value": "200",
+       "title": "200 (less far)"
+      },
+      {
+       "value": "140",
+       "title": "140 (farther)"
+      }
+     ]
+    }
+   ],
+   "section": "n4w-goalies"
+  },
+  {
+   "name": "nose4webgreenfan",
+   "title": "The fan in green",
+   "about": "The fan in green in the crowd beside the rink gets his arm and leg back: two cells of the cartridge's picture show parts of other fans. Art only, from your ROM at build time; no code, no ROM space.",
+   "credits": "Found and fixed in NOSE4Web by Tickenest (github.com/nhl94dotcom/NOSE4Web); our own code.",
+   "recommended": true,
+   "group": "nose4web",
+   "section": "n4w-looks"
+  },
+  {
+   "name": "nose4webhotcold",
+   "title": "Hot and cold range",
+   "about": "How far hot and cold swing a player's ratings each game: the cartridge rolls -9 to +8 for each. Number only, in place: no ROM space.",
+   "credits": "An option in NOSE4Web by Tickenest (github.com/nhl94dotcom/NOSE4Web); our own code.",
+   "recommended": false,
+   "group": "nose4web",
+   "settings": [
+    {
+     "env": "N4W_HOT_COLD",
+     "title": "Swing",
+     "choices": [
+      {
+       "value": "",
+       "title": "-9 to 8",
+       "about": "the cartridge's"
+      },
+      {
+       "value": "6",
+       "title": "-6 to 5"
+      },
+      {
+       "value": "3",
+       "title": "-3 to 2"
+      },
+      {
+       "value": "1",
+       "title": "-1 to 0 (almost none)"
+      }
+     ]
+    }
+   ],
+   "section": "n4w-teams"
   },
   {
    "name": "nose4webhybridicing",
@@ -639,7 +942,8 @@
    "about": "Icing is decided as the puck crosses the goal line, by who is nearer the end zone dot: a skater of the team that iced it waves it off, the other team (or a tie) gets it called. The cartridge calls it when the other team touches the puck first. A league rule: a league folder's format.ini [rules] icing = hybrid ticks it.",
    "credits": "An option in NOSE4Web by Tickenest (github.com/nhl94dotcom/NOSE4Web); our own code.",
    "recommended": false,
-   "group": "nose4web"
+   "group": "nose4web",
+   "section": "cartbugs"
   },
   {
    "name": "nose4webinstigator",
@@ -650,7 +954,63 @@
    "needs": [
     "fight"
    ],
-   "group": "nose4web"
+   "group": "nose4web",
+   "section": "fighting"
+  },
+  {
+   "name": "nose4weblinebox",
+   "title": "Line change box time",
+   "about": "How long the line change box before a faceoff stays open, the same for both teams (the cartridge gives the home team 10 seconds and the visitors 6). Numbers only, in place: no ROM space.",
+   "credits": "An option in NOSE4Web by Tickenest (github.com/nhl94dotcom/NOSE4Web); our own code.",
+   "recommended": false,
+   "group": "nose4web",
+   "settings": [
+    {
+     "env": "N4W_LINE_BOX",
+     "title": "The box stays open",
+     "choices": [
+      {
+       "value": "",
+       "title": "Home 10 s, visitors 6 s",
+       "about": "the cartridge's"
+      },
+      {
+       "value": "360",
+       "title": "6 s each"
+      },
+      {
+       "value": "480",
+       "title": "8 s each"
+      },
+      {
+       "value": "600",
+       "title": "10 s each"
+      }
+     ]
+    }
+   ],
+   "section": "n4w-lines"
+  },
+  {
+   "name": "nose4webnoicing",
+   "title": "No icing",
+   "about": "Icing is never called. One branch changed, in place: no ROM space.",
+   "credits": "An option in NOSE4Web by Tickenest (github.com/nhl94dotcom/NOSE4Web); our own code.",
+   "recommended": false,
+   "conflicts": [
+    "nose4webhybridicing"
+   ],
+   "group": "nose4web",
+   "section": "n4w-league"
+  },
+  {
+   "name": "nose4webofflinesc1",
+   "title": "Line changes Off: Sc1",
+   "about": "With line changes Off (or Auto), the teams play their Sc1 line all game, not the NLC (no line change) line. Six bytes more code.",
+   "credits": "An option in NOSE4Web by Tickenest (github.com/nhl94dotcom/NOSE4Web); our own code.",
+   "recommended": false,
+   "group": "nose4web",
+   "section": "n4w-lines"
   },
   {
    "name": "nose4webonetimerassist",
@@ -685,7 +1045,8 @@
      5.7
     ],
     "lines": -4.5
-   }
+   },
+   "section": "cartbugs"
   },
   {
    "name": "nose4weborgan",
@@ -717,7 +1078,8 @@
      5.7
     ],
     "lines": 0
-   }
+   },
+   "section": "cartbugs"
   },
   {
    "name": "nose4webpenaltyshot",
@@ -749,7 +1111,46 @@
      5.7
     ],
     "lines": 0.6
-   }
+   },
+   "section": "cartbugs"
+  },
+  {
+   "name": "nose4webpenaltytime",
+   "title": "Penalty time",
+   "about": "How many seconds each penalty minute keeps a player in the box, for leagues that play shorter periods. The statistics still show the usual minutes. Number only, in place: no ROM space.",
+   "credits": "An option in NOSE4Web by Tickenest (github.com/nhl94dotcom/NOSE4Web); our own code.",
+   "recommended": false,
+   "group": "nose4web",
+   "settings": [
+    {
+     "env": "N4W_PENALTY_SECONDS",
+     "title": "A penalty minute",
+     "choices": [
+      {
+       "value": "",
+       "title": "60 s",
+       "about": "the cartridge's"
+      },
+      {
+       "value": "45",
+       "title": "45 s"
+      },
+      {
+       "value": "40",
+       "title": "40 s"
+      },
+      {
+       "value": "30",
+       "title": "30 s"
+      },
+      {
+       "value": "20",
+       "title": "20 s"
+      }
+     ]
+    }
+   ],
+   "section": "n4w-penalties"
   },
   {
    "name": "nose4webpowerplay",
@@ -781,7 +1182,8 @@
      5.7
     ],
     "lines": 0
-   }
+   },
+   "section": "cartbugs"
   },
   {
    "name": "nose4webpstable",
@@ -813,7 +1215,8 @@
      5.7
     ],
     "lines": 0
-   }
+   },
+   "section": "cartbugs"
   },
   {
    "name": "nose4webregainassist",
@@ -848,7 +1251,8 @@
      5.7
     ],
     "lines": 0.9
-   }
+   },
+   "section": "cartbugs"
   },
   {
    "name": "nose4webrepeatcheck",
@@ -880,7 +1284,8 @@
      5.7
     ],
     "lines": 0.2
-   }
+   },
+   "section": "cartbugs"
   },
   {
    "name": "nose4webrocketpass",
@@ -912,7 +1317,8 @@
      5.7
     ],
     "lines": -3.2
-   }
+   },
+   "section": "cartbugs"
   },
   {
    "name": "nose4webrunaway",
@@ -944,7 +1350,8 @@
      5.7
     ],
     "lines": 4.6
-   }
+   },
+   "section": "cartbugs"
   },
   {
    "name": "nose4webshorthanded",
@@ -976,7 +1383,8 @@
      5.7
     ],
     "lines": 0.6
-   }
+   },
+   "section": "cartbugs"
   },
   {
    "name": "nose4webstickshots",
@@ -1008,7 +1416,8 @@
      5.7
     ],
     "lines": -2.4
-   }
+   },
+   "section": "cartbugs"
   },
   {
    "name": "nose4webtouch",
@@ -1048,12 +1457,14 @@
      5.7
     ],
     "lines": 0.6
-   }
+   },
+   "section": "cartbugs"
   },
   {
    "name": "organ",
    "title": "Realistic organ",
    "about": "In-game organ tunes on a Hammond-style FM patch with a hardware FM echo (each note again 18 frames later at 45% velocity, only on a free FM voice). About 66 KB of new sound data. The streams go after every other mod and may pass 2 MB (up to 4 MB, through the Sega mapper).",
+   "recommended": true,
    "cost": {
     "lowBytes": 4,
     "codeBytes": 86,
@@ -1077,12 +1488,14 @@
      5.7
     ],
     "lines": -5.7
-   }
+   },
+   "section": "sound-music"
   },
   {
    "name": "pcsprites",
    "title": "PC player sprites (experimental)",
-   "about": "EXPERIMENTAL. The players drawn with NHL 95 PC's pictures (and PC-style pictures for the cartridge's own frames, NHLPA 93's fights and bleeding, NHL 95 PC's shot blocks) in shared jersey templates with a 15-colour palette per jersey (1993-94 uniforms) and a crest sprite in each jersey's colours. 7 templates on a 4 MB cartridge; with the SSF2 mapper 12 more, one per 512 KB bank. The build writes both cartridges: the 4 MB ROM and NAME-ssf2.bin (10 MB). With the season mod, the controller setup gets a jersey selector (Home, Away and each team's alternates, with the jersey's name and a skater in it). A boot screen shows what the cartridge check found. Needs the data made by the jersey-templates scripts in output/pcs/ (see docs/README.md).",
+   "about": "EXPERIMENTAL. The players drawn with NHL 95 PC's pictures (and PC-style pictures for the cartridge's own frames, NHLPA 93's fights and bleeding, NHL 95 PC's shot blocks) in shared jersey templates with a 15-colour palette per jersey (1993-94 uniforms) and a crest sprite in each jersey's colours. 7 templates on a 4 MB cartridge; with the SSF2 mapper 12 more, one per 512 KB bank. The build writes the ROM sizes: the 4 MB ROM, NAME-10mb.bin and NAME-32mb.bin (--sizes extended adds 7, 8 and 15 MB; docs/MODS.md \"ROM sizes\"). With the season mod, the controller setup gets a jersey selector (Home, Away and each team's alternates, with the jersey's name and a skater in it). A boot screen shows what the cartridge check found. Needs the data made by the jersey-templates scripts in output/pcs/ (see docs/README.md).",
+   "recommended": true,
    "cost": {
     "lowBytes": 30,
     "codeBytes": 2938,
@@ -1106,7 +1519,8 @@
      5.7
     ],
     "lines": 25.6
-   }
+   },
+   "section": "rink-players"
   },
   {
    "name": "perf",
@@ -1128,7 +1542,8 @@
     "measured": "2026-12-08",
     "commit": "cf1786a",
     "note": "its overlay cannot be measured with perfprobe: speed not measured"
-   }
+   },
+   "section": "developer"
   },
   {
    "name": "perfprobe",
@@ -1136,7 +1551,8 @@
    "about": "No display. Stores the vertical blank count at the start and end of each game loop and the scanline it ended on, at PALflag+$640, so an emulator script can measure how long every loop took (tools/perfprobe.py). Costs about 1 scanline. Not for play ROMs.",
    "conflicts": [
     "perf"
-   ]
+   ],
+   "section": "developer"
   },
   {
    "name": "rink-art",
@@ -1174,12 +1590,14 @@
      5.7
     ],
     "lines": 5.3
-   }
+   },
+   "section": "rink-ice"
   },
   {
    "name": "rink-solid",
    "title": "Solid rink lines",
    "about": "The cartridge's rink with its dithered markings drawn in solid colours: red line (its windows and shape kept), blue lines, goal lines, face-off circles, the referee's crease, and one blue for the goal crease. Nothing moves, so the game plays the same. For the 1993 rosters. No ROM space, no extra VRAM.",
+   "recommended": true,
    "needs": [
     "rink-art"
    ],
@@ -1206,12 +1624,20 @@
      5.7
     ],
     "lines": 0
-   }
+   },
+   "section": "rink-ice"
+  },
+  {
+   "name": "savemap",
+   "title": "Save RAM map (any modded ROM over 2 MB)",
+   "about": "Built into every ROM with at least one mod. A cartridge over 2 MB has the ROM and the battery save RAM at the same addresses ($200000 up): the Sega mapper register $A130F1 picks one. This keeps the ROM there and maps the save RAM in only while the game reads or writes a save (the stock save routines, the season mod's save code), so mod code and data may sit anywhere up to 4 MB. VBlank always runs with the ROM mapped and puts back what the main code had. A ROM of 2 MB or less never touches the mapper.",
+   "hidden": true
   },
   {
    "name": "scorebox92",
    "title": "NHL 92 score box",
    "about": "NHL 92's score box: the cartridge's squared frame with the two teams' logos in place of their names, each team's score under its logo (visitors left, home right). Each logo is 16 x 16 in the cartridge's colours, made at build: for the cartridge's teams from the NHL's 1993-94 logos (mods/scorebox92/logos, the all-star teams from the cartridge's own), with the expansion mod from each league folder's logos (art/logos/score, else its full-colour logo). 8 VRAM tiles and about 8 KB of ROM.",
+   "recommended": true,
    "cost": {
     "lowBytes": -28,
     "codeBytes": 7862,
@@ -1235,12 +1661,14 @@
      5.7
     ],
     "lines": 7.5
-   }
+   },
+   "section": "scoreboard"
   },
   {
    "name": "season",
    "title": "Season mode",
    "about": "NHL 95's season mode in NHL 94: New Season and Continue Season, a saved campaign in battery RAM, schedule, standings, stats, playoffs, awards, trades, create and sign players, in the 94 look. Needs an NHL 95 Genesis ROM for its art: in the repo folder under any file name (or NHL95_ROM, or ../NHL95Genesis/lst/nhl95.bin). LEAGUE=32 makes the league build (up to 32 teams; the league's format.ini sets its conferences, divisions, games and playoffs).",
+   "recommended": true,
    "cost": {
     "lowBytes": 922,
     "codeBytes": 205252,
@@ -1264,7 +1692,8 @@
      5.7
     ],
     "lines": 3.3
-   }
+   },
+   "section": "rosters"
   },
   {
    "name": "segacd",
@@ -1307,12 +1736,14 @@
      5.7
     ],
     "lines": 12.8
-   }
+   },
+   "section": "segacd"
   },
   {
    "name": "segacd-colours",
    "title": "Sega CD team colours",
    "about": "Hartford's home uniform and Ottawa's away uniform in the Sega CD's colours: lighter green stripes for HFD, black with dark-blue pants for OTW (the cartridge's grey with dark-red pants). No ROM space.",
+   "recommended": true,
    "group": "segacd",
    "cost": {
     "lowBytes": 0,
@@ -1337,12 +1768,14 @@
      5.7
     ],
     "lines": 0
-   }
+   },
+   "section": "segacd-look"
   },
   {
    "name": "segacd-corners",
    "title": "Sega CD corner bounces",
    "about": "checkcornercoll's corner radius squared is $42 as on the Sega CD (the cartridge's $1000): a body-checked player near the boards gets the corner bounce almost anywhere in a corner zone. No ROM space.",
+   "recommended": true,
    "group": "segacd",
    "cost": {
     "lowBytes": 0,
@@ -1367,12 +1800,14 @@
      5.7
     ],
     "lines": 0.2
-   }
+   },
+   "section": "segacd-play"
   },
   {
    "name": "segacd-ealogo",
    "title": "Sega CD EA SPORTS logo and voice",
    "about": "The Sega CD's EA SPORTS screen in place of the cartridge's still splash: the logo goes up a piece at a time with the \"EA SPORTS, it's in the game\" voice, on the disc's timing (about 4 s); Start on pad 1 or 2 skips it (the disc has no skip). The voice plays through the cartridge's own sample player at the disc's rate. Needs STARTER.BIN from your own disc in cdbin/ (or SEGACD_DIR). About 70 KB.",
+   "recommended": true,
    "group": "segacd",
    "cost": {
     "lowBytes": 0,
@@ -1397,12 +1832,14 @@
      5.7
     ],
     "lines": 5
-   }
+   },
+   "section": "segacd-look"
   },
   {
    "name": "segacd-fourway-play-fix",
    "title": "4-way play bug fix",
    "about": "Fixes how a playoff password brings back which pads control which teams when you play without the 4-way adaptor: the cartridge turns pad layout 1 or 2 into layout 4, so a continued playoff can hand the pads to the wrong teams. Read the way the Sega CD reads it (ReadPassBits remaps layouts only with the adaptor: 1 to 3, 2 to 4; ContinuePlayoffs subtracts 2 only above layout 2). With the adaptor nothing changes. The stock code gets 28 bytes shorter; 44 bytes after the first MB.",
+   "recommended": true,
    "group": "segacd",
    "cost": {
     "lowBytes": -28,
@@ -1427,7 +1864,8 @@
      5.7
     ],
     "lines": 0
-   }
+   },
+   "section": "segacd-fixes"
   },
   {
    "name": "segacd-periodend",
@@ -1457,12 +1895,14 @@
      5.7
     ],
     "lines": 2.4
-   }
+   },
+   "section": "segacd-play"
   },
   {
    "name": "segacd-photos",
    "title": "Sega CD player photos",
    "about": "The Sega CD's photos for players the cartridge shows a generic picture for: Rick Tocchet (PIT, ASE) and Jari Kurri (LA, ASW), in the cartridge's portrait style. The disc has photos for every featured player, but the rest are the cartridge's own pictures or the disc's generic action shots, so those stay as they are. Needs GRAPH2.BIN and GTABLE.BIN from your own disc in cdbin/ (or SEGACD_DIR). About 2 KB.",
+   "recommended": true,
    "group": "segacd",
    "cost": {
     "lowBytes": 0,
@@ -1487,12 +1927,14 @@
      5.7
     ],
     "lines": 0
-   }
+   },
+   "section": "segacd-look"
   },
   {
    "name": "segacd-psbox",
    "title": "Sega CD penalty-shot box",
    "about": "While the PENALTY SHOT (or shootout) box is up, A is ignored and a d-pad press only shortens the box, as on the Sega CD; the cartridge passes the pad on to the player. A few bytes.",
+   "recommended": true,
    "group": "segacd",
    "cost": {
     "lowBytes": -18,
@@ -1517,7 +1959,8 @@
      5.7
     ],
     "lines": -1.8
-   }
+   },
+   "section": "segacd-play"
   },
   {
    "name": "segacd-rosters",
@@ -1550,12 +1993,14 @@
      5.7
     ],
     "lines": 6.9
-   }
+   },
+   "section": "segacd-look"
   },
   {
    "name": "segacd-screens",
    "title": "Sega CD opening pages",
    "about": "The Sega CD's opening pages in place of the cartridge's: the High Score Productions page, the title page with the disc's credits rolling up under it (its own timing and font), then the license page over the goalie before the menus (10 s or a button). The title song is the cartridge's. Needs STARTER.BIN and GRAPH2.BIN from your own disc in cdbin/ (or SEGACD_DIR). About 47 KB.",
+   "recommended": true,
    "group": "segacd",
    "cost": {
     "lowBytes": -84,
@@ -1580,12 +2025,14 @@
      5.7
     ],
     "lines": 3.9
-   }
+   },
+   "section": "segacd-look"
   },
   {
    "name": "segacd-script",
    "title": "Sega CD Ron Barr script (text)",
    "about": "The MATCHUPS screen types the Sega CD's own Ron Barr script in place of the cartridge's: the arena's welcome, \"Let's take a look at tonight's matchups\", a paragraph on each team, then one on each position's player, home then visitors, with the matchup page turning to that position as on the disc. Text only: the disc's voice (52 MB) does not fit a cartridge. The script is written for the disc's rosters, so this brings in segacd-rosters. Needs GRAPH2.BIN from your own disc in cdbin/ (or SEGACD_DIR). About 60 KB.",
+   "recommended": true,
    "needs": [
     "segacd-rosters"
    ],
@@ -1613,12 +2060,14 @@
      5.7
     ],
     "lines": 2.6
-   }
+   },
+   "section": "segacd-look"
   },
   {
    "name": "segacd-settings-fix",
    "title": "Settings bug fix",
    "about": "A playoff or season game's start clears the shot chart with ClearShotData, which on the cartridge clears 228 words instead of its own 114, running on into the temporary password bits (tpassbits) and the FM driver's channel tables. This clears only its own buffer, as the Sega CD does. No ROM space.",
+   "recommended": true,
    "group": "segacd",
    "cost": {
     "lowBytes": 0,
@@ -1643,12 +2092,14 @@
      5.7
     ],
     "lines": 0
-   }
+   },
+   "section": "segacd-fixes"
   },
   {
    "name": "segacd-skating",
    "title": "Sega CD skating",
    "about": "playeracc adds the crowd meter boost twice, as the Sega CD does (+4, not +2): every skater and goalie accelerates a little faster (about 2-6%). No ROM space.",
+   "recommended": false,
    "group": "segacd",
    "cost": {
     "lowBytes": 0,
@@ -1673,21 +2124,24 @@
      5.7
     ],
     "lines": 4.3
-   }
+   },
+   "section": "segacd-play"
   },
   {
    "name": "segacd-songs",
    "title": "Sega CD song timing",
    "about": "Songs start at once as on the Sega CD: the home goal song right away (the cartridge waits 120 frames) and the second-half faceoff song when the faceoff is set up (the cartridge queues it for the puck drop). The stock code gets 4 bytes shorter; 16 bytes after the first MB. Not recommended (Abdul 2026-12-07: a Sega CD-only difference); kept for completeness, off unless you pick it, and not ticked by the segacd mod.",
    "recommended": false,
-   "group": "segacd"
+   "group": "segacd",
+   "section": "segacd-sound"
   },
   {
    "name": "segacd-sounds",
    "title": "Sega CD sound choices",
    "about": "The disc's sound ids: the breakaway \"ding\" is SFXbeep2 (not SFXbeep1) in breakaway, asspuckc and assnearest, and a pass always plays SFXpass (not one of four by the puck's height). No ROM space. Not recommended (Abdul 2026-12-07: the disc's sound choices are inferior to the cartridge's); kept for completeness, off unless you pick it, and not ticked by the segacd mod.",
    "recommended": false,
-   "group": "segacd"
+   "group": "segacd",
+   "section": "segacd-sound"
   },
   {
    "name": "setuplines",
@@ -1702,12 +2156,14 @@
    "needs": [
     "moves",
     "pcsprites"
-   ]
+   ],
+   "section": "moves"
   },
   {
    "name": "speed",
-   "title": "Speed-ups (same game, fewer slowdowns)",
+   "title": "Performance enhancements",
    "about": "Faster versions of the game's busiest routines (addframe2's sprite loop, updateplayers, updatereplay, the collision checks), so fewer frames run long on real hardware. Each one gives the same result as the original, register for register and byte for byte (tools/speedrig replays real calls recorded in Genesis Plus GX through the fast copy). The hooks are put in by speedHooks.js after the other mods: a routine another mod changed keeps that mod's code (updateplayers' fast copy is written from it), and the build says which.",
+   "recommended": true,
    "cost": {
     "lowBytes": 0,
     "codeBytes": 2784,
@@ -1731,7 +2187,18 @@
      5.7
     ],
     "lines": -15.9
-   }
+   },
+   "section": "fixes"
+  },
+  {
+   "name": "ssffs",
+   "title": "SD card banks (ssf-fs, the 32 MB and unlimited ROMs)",
+   "about": "Built into the 32 MB and unlimited ROMs only (tools/build.js --sizes). krikzz's ssf-fs (MIT), written in 68000 for this build: on a Mega EverDrive Pro that can open its ROM file on the SD card, the 512 KB banks past 8 MB are loaded from the card into its 7 MB cache when paged in (about 100 ms each the first time); anywhere else the plain SSF2 mapper pages them as before, so emulators and other carts keep working. The PC sprites' template banks are paged only when the teams' jerseys are set (game setup, the jersey selector), never during play.",
+   "credits": "ssf-fs by krikzz, MIT licence (LICENSE-ssf-fs.txt): https://github.com/krikzz/mega-ed-pub/tree/master/ssf-fs",
+   "needs": [
+    "pcsprites"
+   ],
+   "hidden": true
   },
   {
    "name": "teamblock",
@@ -1760,20 +2227,134 @@
      5.7
     ],
     "lines": 6.3
-   }
+   },
+   "section": "developer"
   },
   {
    "name": "ticker",
    "title": "Ticker highlights from the pregame",
-   "about": "The other games on the score ticker can already be in their 3rd period when your game starts (the cartridge plays 0 to 2 of their periods before it, this plays 0 to 3), so a close one shows its highlight at the Start Game screen; and when no game is close then, one game is played on to its 3rd within a goal, so the pregame always has a highlight. The native port's Ticker highlights 'from the pregame', step for step. Changes the other games' scores. 4 bytes in the first MB."
+   "about": "The other games on the score ticker can already be in their 3rd period when your game starts (the cartridge plays 0 to 2 of their periods before it, this plays 0 to 3), so a close one shows its highlight at the Start Game screen; and when no game is close then, one game is played on to its 3rd within a goal, so the pregame always has a highlight. The native port's Ticker highlights 'from the pregame', step for step. Changes the other games' scores. 4 bytes in the first MB.",
+   "recommended": true,
+   "section": "scoreboard"
   }
  ],
  "presets": [
   {
    "name": "cartridge",
    "title": "Cartridge",
-   "about": "No mods: the stock NHL 94 ROM, byte for byte.",
+   "about": "No mods: the stock NHL 94 ROM (Cartridge rosters – 93–94 deadline), byte for byte. Picks the cartridge league row.",
+   "league": "",
    "mods": []
+  },
+  {
+   "name": "recommended-classic",
+   "title": "Recommended 93/94",
+   "aliases": [
+    "recommended"
+   ],
+   "era": "classic",
+   "about": "Abdul's recommended play, look and fix mods for a 1993-94 ROM: the cartridge's rosters (or pick Sega CD rosters in the League row; the Sega CD's Ron Barr script comes with them). Arena rinks, colour photos, NOSE4Web's rocket pass fix (in place of the drop pass: they conflict), shot block and the smarter CPU opponent.",
+   "league": "",
+   "mods": [
+    "season",
+    "fakeshot",
+    "shotblock",
+    "cpu",
+    "fourlines",
+    "fight",
+    "arenas",
+    "bench-floor",
+    "ice-white",
+    "rink-solid",
+    "colourcards",
+    "pcsprites",
+    "scorebox92",
+    "ticker",
+    "msu",
+    "organ",
+    "segacd-ealogo",
+    "segacd-screens",
+    "segacd-colours",
+    "segacd-photos",
+    "segacd-corners",
+    "segacd-psbox",
+    "segacd-fourway-play-fix",
+    "segacd-settings-fix",
+    "speed",
+    "nose4webaggression",
+    "nose4webassist",
+    "nose4webawareness",
+    "nose4webbcheck",
+    "nose4webbenchhop",
+    "nose4webcomeback",
+    "nose4webgreenfan",
+    "nose4webonetimerassist",
+    "nose4weborgan",
+    "nose4webpenaltyshot",
+    "nose4webpowerplay",
+    "nose4webpstable",
+    "nose4webregainassist",
+    "nose4webrepeatcheck",
+    "nose4webshorthanded",
+    "nose4webstickshots",
+    "nose4webweightfix",
+    "nose4webrocketpass"
+   ],
+   "whenLeague": {
+    "segacd": [
+     "segacd-script"
+    ]
+   }
+  },
+  {
+   "name": "recommended-current",
+   "title": "Recommended current",
+   "era": "modern",
+   "about": "Abdul's recommended mods for a ROM with today's teams: a current league (the NHL9X Studio's 2026-27 Current set, unless a current league is already picked), today's rink markings, faceoffs on the dots and hybrid icing, the league's photos in colour (art/photos/cart, in place of the grey ones), shot block, the smarter CPU opponent and the rocket pass fix. No Sega CD rosters, no arena rinks (both are 1993-94 things and can't be built with a league). No bench floor: with a league the code before $100000 has a fixed size, and the bench floor's 512 bytes there don't fit with the rest (398 bytes over, 2026-12-10). The Sega CD EA SPORTS logo and voice are in (its data is read only at power-on, so it sits past $300000); the Sega CD title and licence pages are not (Abdul, 2026-12-10).",
+   "league": "studio:current",
+   "mods": [
+    "season",
+    "fakeshot",
+    "shotblock",
+    "cpu",
+    "fourlines",
+    "fight",
+    "ice-white",
+    "rink-solid",
+    "rink-modern",
+    "colourcards",
+    "pcsprites",
+    "scorebox92",
+    "ticker",
+    "msu",
+    "organ",
+    "segacd-ealogo",
+    "segacd-corners",
+    "segacd-psbox",
+    "segacd-fourway-play-fix",
+    "segacd-settings-fix",
+    "speed",
+    "nose4webaggression",
+    "nose4webassist",
+    "nose4webawareness",
+    "nose4webbcheck",
+    "nose4webbenchhop",
+    "nose4webcomeback",
+    "nose4webgreenfan",
+    "nose4webonetimerassist",
+    "nose4weborgan",
+    "nose4webpenaltyshot",
+    "nose4webpowerplay",
+    "nose4webpstable",
+    "nose4webregainassist",
+    "nose4webrepeatcheck",
+    "nose4webshorthanded",
+    "nose4webstickshots",
+    "nose4webweightfix",
+    "nose4webrocketpass",
+    "nose4webfodots",
+    "nose4webhybridicing"
+   ]
   },
   {
    "name": "all-mods",
@@ -1793,10 +2374,184 @@
   {
    "name": "sega-cd",
    "title": "Sega CD",
-   "about": "The Sega CD's game on a cartridge: every Sega CD difference that fits (segacd ticks them).",
+   "about": "The Sega CD's game on a cartridge: every Sega CD difference that fits (segacd ticks them). In the mods menu, pick League → Sega CD rosters — 93–94 expansion draft so segacd-rosters is on and expansion is off.",
    "mods": [
     "segacd"
    ]
+  }
+ ],
+ "sections": [
+  {
+   "id": "rosters",
+   "title": "Rosters and season"
+  },
+  {
+   "id": "gameplay",
+   "title": "Gameplay"
+  },
+  {
+   "id": "moves",
+   "title": "Moves",
+   "parent": "gameplay"
+  },
+  {
+   "id": "lines",
+   "title": "Lines and controls",
+   "parent": "gameplay"
+  },
+  {
+   "id": "fighting",
+   "title": "Fighting",
+   "parent": "gameplay"
+  },
+  {
+   "id": "computer",
+   "title": "Computer",
+   "parent": "gameplay"
+  },
+  {
+   "id": "fixes",
+   "title": "Fixes"
+  },
+  {
+   "id": "cartbugs",
+   "title": "Cartridge bugs",
+   "parent": "fixes"
+  },
+  {
+   "id": "nose4web",
+   "title": "NOSE4Web",
+   "parent": "fixes"
+  },
+  {
+   "id": "n4w-scoring",
+   "title": "Scoring and assists",
+   "parent": "nose4web"
+  },
+  {
+   "id": "n4w-checking",
+   "title": "Checking",
+   "parent": "nose4web"
+  },
+  {
+   "id": "n4w-penalties",
+   "title": "Penalties",
+   "parent": "nose4web"
+  },
+  {
+   "id": "n4w-skating",
+   "title": "Skating and passing",
+   "parent": "nose4web"
+  },
+  {
+   "id": "n4w-teams",
+   "title": "Team ratings",
+   "parent": "nose4web"
+  },
+  {
+   "id": "n4w-sound",
+   "title": "Sound",
+   "parent": "nose4web"
+  },
+  {
+   "id": "n4w-league",
+   "title": "League rules",
+   "parent": "nose4web"
+  },
+  {
+   "id": "n4w-looks",
+   "title": "Looks",
+   "parent": "nose4web"
+  },
+  {
+   "id": "n4w-goalies",
+   "title": "Goalies",
+   "parent": "nose4web"
+  },
+  {
+   "id": "n4w-lines",
+   "title": "Lines",
+   "parent": "nose4web"
+  },
+  {
+   "id": "rink",
+   "title": "Rink and players"
+  },
+  {
+   "id": "rink-ice",
+   "title": "Ice and markings",
+   "parent": "rink"
+  },
+  {
+   "id": "rink-players",
+   "title": "Players",
+   "parent": "rink"
+  },
+  {
+   "id": "rink-screen",
+   "title": "Screen",
+   "parent": "rink"
+  },
+  {
+   "id": "scoreboard",
+   "title": "Scoreboard and presentation"
+  },
+  {
+   "id": "sound",
+   "title": "Sound"
+  },
+  {
+   "id": "sound-music",
+   "title": "Music and organ",
+   "parent": "sound"
+  },
+  {
+   "id": "sound-effects",
+   "title": "Effects",
+   "parent": "sound"
+  },
+  {
+   "id": "sound-crowd",
+   "title": "Crowd",
+   "parent": "sound"
+  },
+  {
+   "id": "sound-voice",
+   "title": "Voice",
+   "parent": "sound"
+  },
+  {
+   "id": "segacd",
+   "title": "Sega CD"
+  },
+  {
+   "id": "segacd-play",
+   "title": "Play changes",
+   "parent": "segacd"
+  },
+  {
+   "id": "segacd-look",
+   "title": "Look",
+   "parent": "segacd"
+  },
+  {
+   "id": "segacd-sound",
+   "title": "Sounds and songs",
+   "parent": "segacd"
+  },
+  {
+   "id": "segacd-movie",
+   "title": "Movie",
+   "parent": "segacd"
+  },
+  {
+   "id": "segacd-fixes",
+   "title": "Fixes",
+   "parent": "segacd"
+  },
+  {
+   "id": "developer",
+   "title": "Developer"
   }
  ]
 }

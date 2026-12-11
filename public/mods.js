@@ -6,7 +6,35 @@
   const M = window.NhlRomMods, $ = (id) => document.getElementById(id);
   const RINKS = { forward: [352346, 377864], reverse: [741760, 767214] };   // (IceRink94.map.jim, IceRink94Reverse.map.jim)
   const VIEW = { forward: [232, 512], reverse: [168, 448] };                // (map y: the centre ice and both blue lines)
-  const S = { useLeague: false, data: null, picks: new Set(), preset: null, rom: null, jims: null, league: null, home: '', looks: {}, settings: {} };
+  const CUSTOM_KEY = 'md.custom';
+  const S = { useLeague: false, data: null, picks: new Set(), preset: 'custom', rom: null, jims: null, league: null, home: '', looks: {}, settings: {} };
+  const saveCustom = () => { try { localStorage.setItem(CUSTOM_KEY, JSON.stringify({ mods: [...S.picks], settings: S.settings })); } catch (e) { /* private */ } };
+  const loadCustom = () => { try { return JSON.parse(localStorage.getItem(CUSTOM_KEY) || '{}'); } catch (e) { return {}; } };
+  const leagueTeamCount = () => (lg() ? lg().teams.length : 0);
+  function applyPreset(name) {
+    if (name === 'custom') {
+      const c = loadCustom();
+      S.picks = new Set((c.mods || []).filter((n) => S.data.mods.some((m) => m.name === n)));
+      S.settings = { ...(c.settings || {}) };
+      S.preset = 'custom';
+    } else if (name === 'cartridge') {
+      S.picks = new Set();
+      S.settings = {};
+      S.preset = 'cartridge';
+      S.useLeague = false;
+    } else if (name === 'recommended') {
+      const mods = M.presetMods(S.data, 'recommended', leagueArg(), leagueTeamCount());
+      S.picks = new Set(mods.filter((n) => S.data.mods.some((m) => m.name === n)));
+      S.settings = {};
+      S.preset = 'recommended';
+    } else {
+      const p = S.data.presets.concat(lgPresets().map((x) => ({ name: x.key, mods: x.mods.filter((n) => S.data.mods.some((m) => m.name === n)), settings: x.settings }))).find((x) => x.name === name);
+      if (!p) return;
+      S.preset = p.name; S.picks = new Set(p.mods); S.settings = { ...(p.settings || {}) };
+      S.useLeague = String(p.name).startsWith('league:') && S.picks.has('expansion');
+    }
+    renderLeaguePick(); renderList(); renderPics();
+  }
   const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   const status = (t) => { $('md-status').textContent = t; };
 
@@ -59,30 +87,80 @@
     for (const name of built) { const m = S.data.mods.find((x) => x.name === name); if (!m || m.hidden) continue; if (!m.cost) { n++; continue; } l += m.cost.lines || 0; b += m.cost.lowBytes + m.cost.codeBytes + m.cost.highBytes; }
     return built.length ? ' · about ' + ln(l) + ' raster lines a game tick, ' + kb(b) + (n ? ' (' + n + ' not measured)' : '') : '';
   }
+  /** the open league's own ROM presets (rosters.ini: its default set-up and rom_preset_<id> lines, from the League editor) */
+  function lgPresets() {
+    const L = S.league; if (!L || !L.files || !L.files['rosters.ini'] || !M.leaguePresets) return [];
+    const text = new TextDecoder('latin1').decode(L.files['rosters.ini']), def = M.leagueDefault(text);
+    return (def ? [{ key: 'league:default', title: 'League default', mods: def.mods, settings: def.settings }] : [])
+      .concat(M.leaguePresets(text).map((p) => ({ key: 'league:' + p.id, title: 'League: ' + p.title, mods: p.mods, settings: p.settings })));
+  }
+  function pushMdUsage(built) {
+    if (!window.NhlRomUsageBar || !window.NhlLeagueRomUsage) return;
+    let romMb = 4;
+    let files = {};
+    let teams = leagueTeamCount();
+    if (S.league && S.league.files) {
+      files = S.league.files;
+      if (S.league.files['rosters.ini'] && M.leagueDefault) {
+        const text = new TextDecoder('latin1').decode(S.league.files['rosters.ini']);
+        const def = M.leagueDefault(text);
+        if (def) romMb = def.mb;
+      }
+    }
+    window.NhlRomUsageBar.update({ teams, leagueFiles: files, romMods: S.data, builtMods: built || [], romMb, romMap: M.romMap });
+  }
+
   function renderList() {
     const D = S.data, by = M.pulled(D, [...S.picks]);
     const vis = D.mods.filter((m) => !m.hidden);
     let built = []; let err = '';
     try { built = M.resolve(D, [...S.picks]).map((m) => m.name); } catch (e) { err = e.message; }
-    $('md-list').innerHTML = vis.map((m) => {
+    // (folding groups, lib/rom-mods.js grouped: open as last left, else open when one of its mods is ticked)
+    const groupsOpen = (() => { try { return JSON.parse(localStorage.getItem('md.groups')) || {}; } catch (e) { return {}; } })();
+    // a built mod's settings (mod.json "settings": the fight mod's Who starts a fight, the expansion mod's Centre ice crest)
+    // sit under its own row (Abdul 2026-12-08: "it should just be part of the option")
+    const sets = M.settingsOf(D, built, S.settings);
+    const setsOf = (name) => sets.filter((st) => st.mod === name).map((st) => '<label class="md-modset" title="' + esc(st.env) + '">' + esc(st.title) + ' <select data-setting="' + esc(st.env) + '">' +
+      st.choices.map((c) => '<option value="' + esc(c.value) + '"' + (c.value === st.value ? ' selected' : '') + ' title="' + esc(c.about || '') + '">' + esc(c.title) + '</option>').join('') + '</select>' +
+      '<span class="muted">' + esc((st.choices.find((c) => c.value === st.value) || {}).about || '') + '</span></label>').join('');
+    const row = (m) => {
       const on = S.picks.has(m.name), via = by.get(m.name), cl = (m.conflicts || []).filter((c) => S.picks.has(c)).concat(D.mods.filter((x) => (x.conflicts || []).includes(m.name) && S.picks.has(x.name)).map((x) => x.name));
       return '<label class="md-mod' + (m.group ? ' sub' : '') + (cl.length && !on ? ' off' : '') + '" title="' + esc((m.about || '') + (m.credits ? '\n\nCredits: ' + m.credits : '')) + '"><input type="checkbox" data-mod="' + esc(m.name) + '"' + (on || via ? ' checked' : '') + (via && !on ? ' disabled' : '') + '>' +
         '<span><b>' + esc(m.title || m.name) + '</b> <span class="muted mono">' + esc(m.name) + '</span>' +
         (m.recommended === true ? ' <span class="md-rec yes">Recommended</span>' : m.recommended === false ? ' <span class="md-rec no">Not recommended</span>' : '') + costChip(m) +
         (via && !on ? ' <span class="why">with ' + esc(via.join(', ')) + '</span>' : '') + (cl.length && !on ? ' <span class="why">not with ' + esc(cl.join(', ')) + '</span>' : '') +
-        '<small>' + esc(m.about || '') + '</small>' + (m.credits ? '<small class="md-credits">Credits: ' + esc(m.credits) + '</small>' : '') + '</span></label>';
-    }).join('');
+        '</span></label>' + setsOf(m.name); // (what it does: the tooltip, and the box above the pictures while the mouse is on it)
+    };
+    // (nested as npm run mods' pages: a section's own mods (a family's switch first), then its sections; "X of Y on" counts a
+    // section's mods and those below it, a family's switch (parent) not counted)
+    const fold = (g) => {
+      const counted = g.mods.filter((m) => !m.parent);
+      const on = counted.filter((m) => S.picks.has(m.name) || by.get(m.name)).length, rec = counted.filter((m) => m.recommended === true).length;
+      const open = g.id in groupsOpen ? groupsOpen[g.id] : on > 0;
+      return '<details class="md-group" data-group="' + g.id + '"' + (open ? ' open' : '') + '><summary><b>' + esc(g.title) + '</b> <span class="muted">' + on + ' of ' + counted.length + ' on' +
+        (rec ? ' · ' + rec + ' recommended' : '') + '</span></summary>' + (g.own || g.mods).map(row).join('') + (g.sub || []).map(fold).join('') + '</details>';
+    };
+    $('md-list').innerHTML = M.grouped(vis, D).map(fold).join('');
+    $('md-list').querySelectorAll('details.md-group').forEach((d) => d.addEventListener('toggle', () => {
+      groupsOpen[d.dataset.group] = d.open; try { localStorage.setItem('md.groups', JSON.stringify(groupsOpen)); } catch (e) { /* private */ }
+    }));
+    if (window.NhlRomMap) NhlRomMap.into($('md-map'), D, built);
+    pushMdUsage(built);
     $('md-count').textContent = built.filter((n) => !(D.mods.find((m) => m.name === n) || {}).hidden).length + ' built' + costTotal(built);
-    $('md-presets').innerHTML = D.presets.map((p) => '<button type="button" class="ghost-btn" data-preset="' + esc(p.name) + '" aria-pressed="' + (S.preset === p.name) + '" title="' + esc(p.about || '') + '">' + esc(p.title) + '</button>').join('');
+    const menu = (M.MENU_PRESETS || [{ name: 'recommended', title: 'Recommended' }, { name: 'cartridge', title: 'Cartridge' }, { name: 'custom', title: 'Custom' }]);
+    $('md-presets').innerHTML = menu.map((mp) => {
+      const p = D.presets.find((x) => x.name === mp.name);
+      const about = mp.name === 'custom' ? 'Your last customized picks in this browser.' : (p && p.about) || '';
+      return '<button type="button" class="ghost-btn' + (mp.name === 'recommended' ? ' md-rec-btn' : '') + '" data-preset="' + esc(mp.name) + '" aria-pressed="' + (S.preset === mp.name) + '" title="' + esc(about) + '">' + esc(mp.title) + '</button>';
+    }).join('') +
+      '<button type="button" class="ghost-btn" id="md-recommended" title="Apply the Recommended preset">Enable recommended settings</button>' +
+      D.presets.filter((p) => !menu.some((m) => m.name === p.name)).map((p) => '<button type="button" class="ghost-btn" data-preset="' + esc(p.name) + '" aria-pressed="' + (S.preset === p.name) + '" title="' + esc(p.about || '') + '">' + esc(p.title) + '</button>').join('') +
+      lgPresets().map((p) => '<button type="button" class="ghost-btn md-lgpreset" data-preset="' + esc(p.key) + '" aria-pressed="' + (S.preset === p.key) + '" title="' + esc('Saved in the league (rosters.ini): ' + p.mods.join(', ')) + '">' + esc(p.title) + '</button>').join('');
     const names = [...S.picks].sort();
-    // the built mods' settings (mod.json "settings", such as the expansion mod's Centre ice crest): a select each
-    const sets = M.settingsOf(D, built, S.settings);
-    $('md-settings').innerHTML = sets.map((st) => '<label title="' + esc(st.mod + ': ' + st.env) + '">' + esc(st.title) + ' <select data-setting="' + esc(st.env) + '">' +
-      st.choices.map((c) => '<option value="' + esc(c.value) + '"' + (c.value === st.value ? ' selected' : '') + ' title="' + esc(c.about || '') + '">' + esc(c.title) + '</option>').join('') + '</select></label>').join('');
     const picked = Object.fromEntries(sets.map((st) => [st.env, st.value]));
     $('md-cmd').textContent = err ? err : M.command(names, picked, leagueArg()) + (S.preset && !Object.values(picked).some(Boolean) && !leagueArg() ? '\n# or: npm run mods -- --preset ' + S.preset : '') +
       (names.includes('expansion') && !leagueArg() ? '\n# the League from a roster set mod needs a league: pick one above (or --league NAME)' : '') +
-      (names.includes('pcsprites') ? '\n# PC sprites: two ROMs come out, the 4 MB cartridge and the same name with -ssf2 (10 MB, SSF2 mapper: more templates)' : '');
+      (names.includes('pcsprites') ? '\n# PC sprites: the ROM sizes come out, the 4 MB cartridge and the same name with -7mb, -10mb, -32mb and -unlimited (SSF2 mapper: more templates; add --sizes extended for 8 and 15 MB)' : '');
   }
   function tick(name, on) {
     // a pick that can't be built with this one, itself or through the mods it pulls in (segacd's segacd-rosters and
@@ -90,8 +168,9 @@
     if (on) { S.picks.add(name); for (const t of [...S.picks]) if (t !== name) { try { M.resolve(S.data, [name, t]); } catch (e) { S.picks.delete(t); } } } else S.picks.delete(name);
     if (name === 'expansion' && on) S.useLeague = !!S.league;
     if (!S.picks.has('expansion')) S.useLeague = false;   // (the league is built in by expansion: unticked, by hand or by a clash, the cartridge's)
+    S.preset = 'custom'; saveCustom();
     renderLeaguePick();
-    const p = S.data.presets.find((x) => x.name === S.preset);
+    const p = S.data.presets.concat(lgPresets().map((x) => ({ name: x.key, mods: x.mods.filter((n) => S.data.mods.some((m) => m.name === n)) }))).find((x) => x.name === S.preset);
     if (p && (p.mods.length !== S.picks.size || p.mods.some((m) => !S.picks.has(m)))) S.preset = null;
     renderList(); renderPics();
   }
@@ -376,22 +455,22 @@
     document.addEventListener('rinkart:ready', () => { S.looks = {}; renderPics(); });
     $('md-list').addEventListener('change', (e) => { const n = e.target.dataset.mod; if (n) tick(n, e.target.checked); });
     // before and after: on hover, and on keyboard focus (Tab through the mods)
-    const hover = (el) => { const l = el && el.closest('.md-mod'); const n = l && l.querySelector('[data-mod]'); showHover(n ? n.dataset.mod : '', l).catch(() => {}); };
+    const hover = (el) => { const l = el && el.closest('.md-mod'); const n = l && l.querySelector('[data-mod]'); if (window.NhlRomMap) NhlRomMap.mark($('md-map'), n ? n.dataset.mod : ''); showHover(n ? n.dataset.mod : '', l).catch(() => {}); };
     $('md-list').addEventListener('mouseover', (e) => hover(e.target));
     $('md-list').addEventListener('mouseleave', () => { if (!$('md-list').contains(document.activeElement)) showHover(''); });
     $('md-list').addEventListener('focusin', (e) => hover(e.target));
     $('md-list').addEventListener('focusout', (e) => { if (!$('md-list').contains(e.relatedTarget)) showHover(''); });
     document.addEventListener('keydown', (e) => { if (e.key === 'Escape') showHover(''); });
     $('md-presets').addEventListener('click', (e) => {
-      const b = e.target.closest('[data-preset]'); if (!b) return;
-      const p = S.data.presets.find((x) => x.name === b.dataset.preset); S.preset = p.name; S.picks = new Set(p.mods); S.settings = { ...(p.settings || {}) }; S.useLeague = false; renderLeaguePick(); renderList(); renderPics();
+      const b = e.target.closest('[data-preset]'); if (b) { applyPreset(b.dataset.preset); return; }
+      if (e.target.closest('#md-recommended')) applyPreset('recommended');
     });
     $('md-rom').addEventListener('click', () => { $('md-rom-file').value = ''; $('md-rom-file').click(); });
     $('md-rom-file').addEventListener('change', async (e) => { const f = e.target.files[0]; if (!f) return; try { useRom(new Uint8Array(await f.arrayBuffer()), f.name); } catch (err) { status(err.message); } });
     $('md-league').addEventListener('click', () => { $('md-league-dir').value = ''; $('md-league-dir').click(); });
     $('md-league-dir').addEventListener('change', async (e) => { if (e.target.files.length) try { await openLeague(e.target.files); } catch (err) { status(err.message); } });
-    $('md-settings').addEventListener('change', (e) => { const k = e.target.dataset.setting; if (!k) return; S.settings[k] = e.target.value; renderList(); renderPics(); });
-    $('md-leaguepick').addEventListener('change', (e) => pickLeague(e.target.value === '1'));
+    $('md-list').addEventListener('change', (e) => { const k = e.target.dataset.setting; if (!k) return; S.settings[k] = e.target.value; S.preset = 'custom'; saveCustom(); renderList(); renderPics(); });
+    $('md-leaguepick').addEventListener('change', (e) => { if (S.preset === 'recommended') applyPreset('recommended'); else pickLeague(e.target.value === '1'); });
     $('md-league2').addEventListener('click', () => $('md-league').click());
     $('md-home').addEventListener('change', (e) => { S.home = e.target.value; status(S.league.name + ': ' + S.league.teams.length + ' teams. Home team ' + S.home + '.'); renderPics(); });
     $('md-reverse').addEventListener('change', renderPics);

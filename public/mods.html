@@ -17,6 +17,7 @@
         Build an NHL 94 ROM
       </h1>
       <p id="md-status" class="jed-status">Pick a preset or tick mods: the picture shows what the look mods change, from your NHL 94 ROM.</p>
+      <p id="studio-usage-bar" class="studio-usage" hidden></p>
     </div>
   </header>
   <main class="md-main">
@@ -38,8 +39,8 @@
         <label>Home <select id="md-home"></select></label>
         <label class="check"><input type="checkbox" id="md-reverse"> Reverse angle</label>
         <label class="check"><input type="checkbox" id="md-compare" checked> Cartridge beside it</label>
-        <span id="md-settings" class="md-settings"></span>
       </div>
+      <div id="md-map" class="rom-map" aria-label="Where the mods go in the ROM, and missed frames"></div>
       <div id="md-hover" class="md-hover" hidden aria-live="polite"></div>
       <div id="md-pics" class="md-pics"></div>
       <p class="muted" id="md-looknote"></p>
@@ -54,7 +55,10 @@
   </main>
   <script src="button-icons.js"></script>
   <script src="lib/rom-mods.js"></script>
+  <script src="rom-map.js"></script>
   <script src="rink-art-loader.js"></script>
+  <script src="lib/league-rom-usage.js"></script>
+  <script src="rom-usage-bar.js"></script>
   <script src="mods.js"></script>
 </body>
 </html>

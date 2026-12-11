@@ -76,16 +76,60 @@ withBrowser('rjed', async ({ url, newPage }) => {
   await page.fill('#rset-hex', '102030');
   // a left click on another part paints it with the selected colour
   await page.locator('.rset-partname', { hasText: 'Sock' }).first().click();
-  assert.match(await page.inputValue('#rset-out'), /2026-27 AAA alt1 .*px\.\w\w=445464/);
+  assert.match(await page.inputValue('#rset-out'), /2026-27 AAA alt1 .*px\.\w\w=102030/);
   out = await page.inputValue('#rset-out');
-  assert.match(out, /px\.BE=263646 px\.BF=445464/, 'a dark part colour is lightened for its light shades, as the PC does');
+  assert.match(out, /px\.BE=0D1B28 px\.BF=102030/, 'a dark part colour stays dark (Abdul 2026-12-08): only its other shades go darker');
 
   // PC -> Genesis, Genesis -> PC
   await page.click('#rset-pc2gen');
   assert.match(await page.inputValue('#rset-out'), /gen\.(3|4|5|8|9|11|12|13)=/);
   await page.click('#rset-undo');
 
-  // export
+  // the palette: the jersey's colours; a palette colour changed changes every part painted with it; Flat / 95 PC shading
+  assert.ok(await page.locator('#rset-pal button[role="option"]').count() >= 3, 'a palette of the colours in use');
+  await page.locator('#rset-pal button[role="option"]').first().click();
+  const palHex = await page.inputValue('#rset-hex');
+  const zones = await page.evaluate(() => window.JedRosterSets.state.sel.zones.length);
+  assert.ok(zones >= 2, 'the most used colour paints several parts');
+  await page.fill('#rset-hex', '00FF00');
+  out = await page.inputValue('#rset-out');
+  assert.ok((out.match(/=00FF00/g) || []).length >= zones, 'every part of that colour is green now: ' + palHex);
+  await page.click('#rset-undo');
+  await page.click('[data-rstyle="flat"]');
+  assert.strictEqual(await page.getAttribute('[data-rstyle="flat"]', 'aria-pressed'), 'true');
+  // (each of the body's designs one colour: a zone whose numbers carry more than one design keeps them, Abdul 2026-12-10)
+  const flat = await page.evaluate(() => {
+    const R = NhlRosterJerseys, S = window.JedRosterSets.state, e = S.entries.find((x) => x.id === S.entry), pc = S.edits.get(e.id).pc;
+    const zs = (S.design.get(e.id) || {}).zones || R.zonesFor(pc);
+    return zs.filter((z) => z.id.split('~')[0] === 'body').every((z) => z.members.every(([v]) => R.hex6(pc[v - 0x90]) === R.hex6(pc[z.members[0][0] - 0x90])));
+  });
+  assert.ok(flat, 'flat: every shade of each body design its colour');
+  await page.click('#rset-undo');
+  await page.click('[data-rview="cart"]'); await page.click('[data-rview="both"]');
+
+  // Paint flat (Abdul 2026-12-09): each part one colour (its medium shade), the shades made from it; switching back and forth
+  // and painting a colour then its old one again change nothing
+  // (the fixture's body is four unrelated colours, four designs: give it one shaded colour first, a body as the jerseys have)
+  await page.locator('.rset-partname', { hasText: 'Body' }).click({ button: 'right' });
+  await page.fill('#rset-hex', 'B43C50');
+  const out0 = await page.inputValue('#rset-out');
+  await page.click('[data-rpaint="flat"]');
+  assert.strictEqual(await page.isVisible('[data-rview="flat"]'), true, 'the Flat sprite shows while painting flat');
+  assert.match(await page.textContent('#rset-stage'), /Flat/);
+  await page.locator('.rset-partname', { hasText: 'Body' }).click({ button: 'right' });
+  const bodyFlat = await page.inputValue('#rset-hex');
+  const medium = await page.evaluate(() => { const S = window.JedRosterSets.state, e = S.entries.find((x) => x.id === S.entry), pc = S.edits.get(e.id).pc, z = NhlRosterJerseys.zonesFor(pc).find((x) => x.id === 'body'); return NhlRosterJerseys.hex6(NhlRosterJerseys.zoneFlatColour(pc, z).rgb); });
+  assert.strictEqual(bodyFlat.toUpperCase(), medium, 'the body\'s flat colour as the rule reads it');
+  await page.fill('#rset-hex', '6080A0');
+  assert.match(await page.inputValue('#rset-out'), /px\.A6=6080A0/, 'the flat colour is the medium shade');
+  assert.match(await page.inputValue('#rset-out'), /px\.A5=6E93B8/, 'the light shade made from it (95 PC: medium 0.87 of light)');
+  await page.fill('#rset-hex', bodyFlat);
+  assert.strictEqual(await page.inputValue('#rset-out'), out0, 'its old colour again: its shades as they were');
+  await page.click('[data-rpaint="shaded"]'); await page.click('[data-rpaint="flat"]'); await page.click('[data-rpaint="shaded"]');
+  assert.strictEqual(await page.inputValue('#rset-out'), out0, 'switching changes nothing');
+
+  // export (roster sets opened here, not a league: the jersey fixes box)
+  await page.click('#rset-outbox summary');
   const [dl] = await Promise.all([page.waitForEvent('download'), page.click('#rset-export')]);
   assert.strictEqual(dl.suggestedFilename(), 'jerseyfixes-studio.txt');
   const exported = fs.readFileSync(await dl.path(), 'utf8');
@@ -107,8 +151,8 @@ withBrowser('rjed', async ({ url, newPage }) => {
   await page.locator('.rset-partname', { hasText: 'Helmet' }).click({ button: 'right' });
   await page.fill('#rset-hex', '102030');
   out = await page.inputValue('#rset-out');
-  assert.match(out, /\n2026-27 BBB home px\.BE=263646 px\.BF=445464\n/);
-  assert.match(out, /\n2025-26 BBB home px\.BE=263646 px\.BF=445464\n/);
+  assert.match(out, /\n2026-27 BBB home px\.BE=0D1B28 px\.BF=102030\n/);
+  assert.match(out, /\n2025-26 BBB home px\.BE=0D1B28 px\.BF=102030\n/);
 
   // reading the export back gives the same lines
   const before = await page.inputValue('#rset-out');
@@ -118,7 +162,7 @@ withBrowser('rjed', async ({ url, newPage }) => {
   assert.strictEqual(await page.inputValue('#rset-out'), before);
 
   // view switch and frame bar exist without sprites
-  await page.click('[data-rview="gen"]'); assert.match(await page.textContent('#rset-stage'), /NHL 94 ROM/);
+  assert.match(await page.textContent('#rset-stage'), /NHL 94 ROM/);
   await page.click('[data-rview="both"]');
 
   // one frame list: 94G frames with their PC frame, then 93G's own, then the PC's own; PC:369 (the anthem, its backport) first shown
@@ -130,5 +174,8 @@ withBrowser('rjed', async ({ url, newPage }) => {
   assert.strictEqual(await page.inputValue('#rset-frame'), 'PC:369');
   await page.fill('#rset-frame', '94G:12'); await page.press('#rset-frame', 'Enter');
   assert.strictEqual(await page.inputValue('#rset-frame'), '94G:12 PC:11');
+  // (each view button shows or hides its own sprite)
+  await page.click('[data-rview="gen"]'); assert.doesNotMatch(await page.textContent('#rset-stage'), /NHL 94 ROM/);
+  await page.click('[data-rview="gen"]'); assert.match(await page.textContent('#rset-stage'), /NHL 94 ROM/);
   if (process.env.NHL_RJED_SHOT) await page.screenshot({ path: process.env.NHL_RJED_SHOT, fullPage: true });
 });

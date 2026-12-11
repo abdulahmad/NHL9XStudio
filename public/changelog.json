@@ -1,6 +1,311 @@
 {
   "releases": [
     {
+      "version": "1.102.0",
+      "date": "2026-12-11",
+      "changes": [
+        "Centre ice importer: Style list (Abdul 2026-12-11): Recommended (ordered dither, solid letters), Flat (nearest colour), Stronger dither, Bold letters, Thin letters; the ranked builds follow the style; Apply saves it as centre_ice_TEAM_style"
+      ]
+    },
+    {
+      "version": "1.101.0",
+      "date": "2026-12-11",
+      "changes": [
+        "Centre ice: logo and text may take different palettes (team / rink) when the logo is not a full circle (it does not fill its circle out to the ring) and the two share no 8x8 tile (Abdul 2026-12-11); such builds are ranked with the others, the rink penalty in proportion to the tiles in the rink's palette. The importer's list names each build's palettes; rink-palette logos are marked preview-only (the cartridge build packs team-palette logos for now)"
+      ]
+    },
+    {
+      "version": "1.100.2",
+      "date": "2026-12-11",
+      "changes": [
+        "Centre ice: jerseyMap() (lib/genesis-centre-ice-auto.js): the crest is rendered once; worn with another jersey, each colour it uses is pointed at the nearest colour of that jersey (Abdul 2026-12-11: per-jersey fallback mapping, no re-render). Not yet read by the ROM, native port or the importer"
+      ]
+    },
+    {
+      "version": "1.100.1",
+      "date": "2026-12-11",
+      "changes": [
+        "Centre ice converter: a colour keeps about its own lightness when the hue check picks it (near-blacks no longer turn steel blue: Florida's panther); jersey slots 1-14 only (slot 15, the shared steel blue, washed out Philadelphia's ring and San Jose); bundled leagues' art/ice/full regenerated"
+      ]
+    },
+    {
+      "version": "1.100.0",
+      "date": "2026-12-11",
+      "changes": [
+        "Centre ice converter reworked to the quality of the handoff's best builds (Abdul 2026-12-11): anti-aliased edges of letters, logo and ring fade only into the actual ice colour, never to white or another colour (no more white halos over blue ice); ordered dither for the logo's shading; letters solid from half coverage; the logo's ring 96 x 76 like the handoff's builds (stepped down only to fit the tile budget); jersey colours incl. the skin and stick tans (Florida's panther); the team's big 164 x 130 centre ice is the source when the league has it",
+        "Centre ice: the tile budget is counted the way the cartridge packer packs it (rink-line tiles have their own 32); cells where the stock circle is cleared inside a bigger ring get a blank tile so the stock circle no longer shows through; the line band cut out of the big pictures is closed",
+        "Jersey editor palette: right-click a colour the jersey doesn't use and Delete it; drag a swatch onto another to overwrite it (a used colour merges into the one you drop)",
+        "All four bundled leagues' art/ice/full regenerated"
+      ]
+    },
+    {
+      "version": "1.99.0",
+      "date": "2026-12-11",
+      "changes": [
+        "Centre ice converter (Abdul 2026-12-11): the jersey's colours come first: a rink palette build is picked only when it is 5+ colour steps (dE) closer. Where the jersey has no red, the red line's tiles come from the rink's own line over the ice and the line stops at the logo; a borrowed tile never cuts a pale band through the crest",
+        "Centre ice: the rink palette is now the cartridge's real rink colours (line 0 of the rink); it was wrong before",
+        "Centre ice: the band cut out of a league's logo where the arena's red line ran is closed again from the logo above and below it",
+        "Centre ice tab loads the team's own full-colour centre ice (art/ice/rgba + art/ice/text) by itself; Apply saves art/ice/full, the real cartridge (ROM) full circle + arena text (LEAGUE_CREST=full), and no longer overwrites art/ice/rgba",
+        "node tools/ice-full.js LEAGUE makes art/ice/full for every team; the four bundled leagues have it"
+      ]
+    },
+    {
+      "version": "1.98.1",
+      "date": "2026-12-11",
+      "changes": [
+        "ROM mods: Colour player photos now work with any league (its art/photos/cart photos) and replace the grey ones, so the ROM holds one set; Recommended current has them on (NHL94Genesis #438). The league check no longer says colour photos never reach the cartridge",
+        "ROM sizes (NHL94Genesis #440): a PC sprites build writes 4, 7, 10 and 32 MB and unlimited (extended: 8 and 15 MB too), each with as many jersey templates as its banks hold; the 32 MB and unlimited ones load banks past 8 MB from the SD card on a Mega EverDrive Pro (krikzz's ssf-fs). The template picker's ROM size list has every size and what it runs on"
+      ]
+    },
+    {
+      "version": "1.98.0",
+      "date": "2026-12-11",
+      "changes": [
+        "League editor, Centre ice: new automatic converter (on by default when a logo is loaded). It builds the cartridge centre ice in the team palette and the rink palette, with and without an ice fallback, scales down a little when over the tile budget, scores each against the logo (Lab colour distance with a hue check) and lists them ranked; the top one is used and any other can be picked",
+        "Automatic converter: arena text is anti-aliased (Floyd-Steinberg) by default; the logo's ring is redrawn as one clean anti-aliased circle on the game's circle; the red line is drawn last by the team's line type (hollow, solid or patterned), so it can't be lost or filled in; Ice setting for the stock blue ice or the white ice mod ($EEC); near-white with no light colour in the palette can fall back to the ice colour; an optional arena text layer PNG",
+        "Centre ice importer now loads: its script was not served by the Studio server"
+      ]
+    },
+    {
+      "version": "1.97.3",
+      "date": "2026-12-11",
+      "changes": [
+        "League jerseys, colour by colour (Abdul 2026-12-11): a click on the sprite paints only that colour number, in its own shade of the colour (in Flat and Shaded), so a stripe can be drawn inside a part (Columbus, Colorado, Philadelphia arms); a part from the Parts list still paints the whole part. The palette is the jersey's colour families across the whole uniform (the crest keeps its own colours); changing one gives each of its numbers its shade of the new colour",
+        "League jerseys, clip rule: the painted colour is the medium shade; if the light shade would clip (6,6,7 or a 0,0,7 blue) it is the light shade and the others step down; black is the dark shade; channels at 0 stay 0",
+        "Header toolbar stays on one line beside the title from 1101 px wide (fits 1440)"
+      ]
+    },
+    {
+      "version": "1.97.2",
+      "date": "2026-12-11",
+      "changes": [
+        "League jerseys: shading is kept apart from design. A part whose light, medium and dark numbers carry different colours (Anaheim's angled home arm stripes, Columbus's sleeves, Philadelphia's arms) is now that many designs: Flat shows and paints each on its own, and restyling, palette changes and painting keep them apart (Abdul 2026-12-10)"
+      ]
+    },
+    {
+      "version": "1.97.1",
+      "date": "2026-12-11",
+      "changes": [
+        "ROM mods: synced from NHL94Genesis: the Sega CD EA SPORTS logo is back in Recommended current (its data is read only at power-on, so it sits past 3 MB), mods now drop the stock data they replace (league cards, logos, banners and rosters; the cartridge EA splash and title pictures; the player sprite tiles with PC sprites), and only the save RAM code must stay below 2 MB"
+      ]
+    },
+    {
+      "version": "1.97.0",
+      "date": "2026-12-10",
+      "changes": [
+        "League editor (Centre ice tab): Genesis centre-ice importer with live preview, league defaults and per-team overrides, logo/text palette modes, circle colour and thickness, embedded hollow red-line sources (Chicago-style), and ROM usage in the app header"
+      ]
+    },
+    {
+      "version": "1.96.8",
+      "date": "2026-12-09",
+      "changes": [
+        "ROM mods: The fan in green (nose4webgreenfan) is now recommended and included in the Recommended preset (synced from NHL94Genesis)"
+      ]
+    },
+    {
+      "version": "1.96.7",
+      "date": "2026-12-09",
+      "changes": [
+        "League editor rules: format.ini build and mods sections recognized (synced with NHL94Genesis ROM league check)"
+      ]
+    },
+    {
+      "version": "1.96.6",
+      "date": "2026-12-09",
+      "changes": [
+        "ROM mods list: nose4webgreenfan (The fan in green) and NOSE4Web > Looks section synced from NHL94Genesis main"
+      ]
+    },
+    {
+      "version": "1.96.5",
+      "date": "2026-12-09",
+      "changes": [
+        "ROM mods list (fight): Style setting with Hybrid as the default choice (93 / 92), synced from NHL94Genesis main after hybrid either-or"
+      ]
+    },
+    {
+      "version": "1.96.3",
+      "date": "2026-12-09",
+      "changes": [
+        "League editor: the 2013-today NHL format preset now turns on faceoffs on the dots (with hybrid icing)"
+      ]
+    },
+    {
+      "version": "1.96.4",
+      "date": "2026-12-09",
+      "changes": [
+        "Build ROM and League editor Mods (ROM): Recommended, Cartridge and Custom presets with Enable recommended settings; today's rink markings follow modern leagues only",
+        "ROM mods list matches NHL94Genesis: flat Fixes (no NOSE4Web sub-menu), Performance enhancements under Fixes"
+      ]
+    },
+    {
+      "version": "1.96.2",
+      "date": "2026-12-09",
+      "changes": [
+        "League editor, Mods (ROM): jersey previews use bundled NHL 95 PC sprite sheets out of the box (frames 369 and 605), with optional upgrade from Open game folder or server roms/nhl95pc; look-mod rink before/after when the ROM is served; Fallbacks copy clarifies Plain 4 MB vs SSF2 tabs"
+      ]
+    },
+    {
+      "version": "1.96.1",
+      "date": "2026-12-09",
+      "changes": [
+        "League editor, Centre ice: every other centre ice picture now says what it is and where it shows (Cartridge (ROM), Native port, or Extra: kept in the league, not drawn by either yet)"
+      ]
+    },
+    {
+      "version": "1.96.0",
+      "date": "2026-12-09",
+      "changes": [
+        "League editor: demo leagues come with Studio. Open ▾ → Demo leagues opens today's NHL (2026-27 Current and Opening Night, 2025-26 Trade Deadline and Opening Night) with its rosters, ratings, lines, jerseys, logos and photos, ready to edit"
+      ]
+    },
+    {
+      "version": "1.95.4",
+      "date": "2026-12-09",
+      "changes": [
+        "Jersey editor: the 1.95.3 change itself (Save while painting Flat goes back to Shaded): 1.95.3 shipped without it"
+      ]
+    },
+    {
+      "version": "1.95.3",
+      "date": "2026-12-09",
+      "changes": [
+        "Jersey editor: Save while painting Flat switches back to Shaded, showing the shaded jersey that was saved (a jersey is always saved with its shades)"
+      ]
+    },
+    {
+      "version": "1.95.2",
+      "date": "2026-12-09",
+      "changes": [
+        "Centre ice tab: each look has pills for where it shows: Cartridge (ROM) and/or Native port (the team logo: Source)"
+      ]
+    },
+    {
+      "version": "1.95.1",
+      "date": "2026-12-09",
+      "changes": [
+        "Painting flat: the yoke's lines are one colour in Flat and shaded top down when painted, light (collar), medium, dark, as most of NHL 94 PC's yokes; the shoulder patch's lines alike. Painting a part its own colour again shades it anew"
+      ]
+    },
+    {
+      "version": "1.95.0",
+      "date": "2026-12-09",
+      "changes": [
+        "Jersey editor, painting flat: a one-shade part (each yoke line, pants stripes) reads back as the part's colour, not its shade: a white yoke line drawn at 0.88 is white; painting one shades it like the rest",
+        "Shading: a Sprite mod style, as the NHL 94 sprite mod's jersey palette script: the part's colour is its medium shade, light one cartridge step (36) up, dark one down, a channel at 0 stays 0"
+      ]
+    },
+    {
+      "version": "1.94.1",
+      "date": "2026-12-09",
+      "changes": [
+        "Lines: a jersey number that blends into the body colour (contrast under 2:1) is drawn in the jersey's own colour that stands out most from it"
+      ]
+    },
+    {
+      "version": "1.94.0",
+      "date": "2026-12-09",
+      "changes": [
+        "Jersey editor: Paint Shaded / Flat. Flat shows and paints each part of the uniform as one colour: its medium shade, or its light shade when that has a channel at 255, or its dark shade when that has a channel at 0. A colour you paint makes the part's other shades in the Shading style (95 PC, Genesis steps or Flat). The crest stays as it is",
+        "Flat is lossless: switching between Shaded and Flat changes nothing, and painting a part back to its old flat colour gives back its shades exactly as they were",
+        "Jersey editor: the View buttons each show or hide their own sprite (Flat, PC, PC on cartridge, Genesis; All shows every one), kept between visits"
+      ]
+    },
+    {
+      "version": "1.93.0",
+      "date": "2026-12-09",
+      "changes": [
+        "League editor, Format: \"Tied after regulation\" has a third choice, a 5:00 overtime then a tie, where a tie or an overtime loss is a point (the NHL of 1999-2005; format.ini overtime = tie-otl)"
+      ]
+    },
+    {
+      "version": "1.92.0",
+      "date": "2026-12-09",
+      "changes": [
+        "Lines: dragging a player shows his jersey (his number on the jersey picked above), not the list's name bar",
+        "Lines: Undo (also Ctrl+Z) takes back the last change, one at a time; Reset to saved puts every team's lines back to lines.csv as last saved or opened (and can itself be undone)",
+        "Lines: the Jersey list leaves out the match-up screen's colours (matchup rows of colours.csv): they are not a jersey",
+        "League editor: on the Lines page the rules panel, folded to make room, still opens on hover, and its button pops it out over the page until clicked again"
+      ]
+    },
+    {
+      "version": "1.91.0",
+      "date": "2026-12-08",
+      "changes": [
+        "League editor, Lines: one page laid out as NHL 95 PC's line editor: forward lines 1-4, defence pairs 1-3, power play and penalty kill units, no line changes, goaltender and extra attackers, with the roster beside them. Click a jersey then a player (or a player then a jersey), drag a player onto a jersey, right-click a jersey to empty it",
+        "Lines: the jerseys are NHL 95 PC's own line editor jersey in the team's PC sprite colours (pick home, away or an alternate), its number in the game's font; read from the NHL 95 PC disc in roms/ (without it, a plain jersey in the same colours)",
+        "Lines: each player's overall beside his name, and his card (photo, overall, ratings, the lines he plays on) when you point at him on a jersey or in the list"
+      ]
+    },
+    {
+      "version": "1.90.0",
+      "date": "2026-12-08",
+      "changes": [
+        "ROM map: names on the blocks that have room and a hover box naming each block (mod, size, where); with PC sprites the last MB shows as the SSF2 windows (the home and visiting teams' templates are paged in there, so the rest ends below 3 MB)",
+        "Missed frames: one bar, the stock ROM's, pushed up by each mod that costs frames and taken back by those that save them (the speed-ups), ending at the estimate",
+        "Build ROM: a mod's settings (Who starts a fight, Centre ice crest) sit under its own row",
+        "League presets: the Mods (ROM) tab saves the set-up as one of the league's presets (rosters.ini rom_preset_<id>); the set-up shown is the league's default. Build ROM lists an open league's default and presets beside the built-in ones"
+      ]
+    },
+    {
+      "version": "1.90.0",
+      "date": "2026-12-08",
+      "changes": [
+        "Player photos: Photo… also makes the full-colour photo at the game's size (art/photos/full48, 48 x 48, every colour kept), with the native port's photo maker; the Photos tab shows Grey, 15 colours, Reduced colours, Full colour (game size) and the Master side by side"
+      ]
+    },
+    {
+      "version": "1.89.0",
+      "date": "2026-12-08",
+      "changes": [
+        "League jerseys: the anthem skater (PC:369) and the other backported frames now come from the backport's latest pictures (its idx PNGs); Studio had an older copy, with scrambled arm stripes",
+        "League jerseys: PC on cartridge draws the eyes, outlines and skin as the PC sprites ROM mod does (its fixed black, boot and skin slots): the eyes are black",
+        "League jerseys: each preview picture says what it is and where it runs (PC: the PC sprites in full colour; PC on cartridge: real cartridge (ROM) and native port with PC sprites on; Genesis: with them off)",
+        "Build ROM and Mods (ROM): a ROM map (where each mod's code and data go, the 2 MB code and 3 MB PC sprites limits, free room) and a missed-frames chart (each mod's change from the stock ROM, as measured); Build ROM's mods in one-line rows, its rink pictures side by side at half the pane"
+      ]
+    },
+    {
+      "version": "1.88.0",
+      "date": "2026-12-08",
+      "changes": [
+        "Build ROM and the League editor's Mods (ROM) tab: the mods in the same tree as npm run mods and the native port's Game page (NHL94Genesis mods/sections.json): sections inside sections (Fixes > NOSE4Web > Scoring and assists...), each saying how many of its mods are on; a family's switch (NOSE4Web fixes, Sega CD) first and not counted"
+      ]
+    },
+    {
+      "version": "1.87.0",
+      "date": "2026-12-08",
+      "changes": [
+        "League jerseys: a Palette of the colours each jersey is painted with (pick one, then click parts or the sprite to paint them; change it and every part using it changes, as NHL 95 PC's palette does). + adds a colour; right-click on the sprite picks its colour",
+        "League jerseys: Shading: Flat (each part one colour), 95 PC (medium 87%, dark 70% of the colour: measured on NHL 95 PC's own jerseys) or Genesis steps (whole cartridge steps), with Depth. A white stays white and a dark colour stays dark: only the shadows go darker",
+        "League jerseys: Save button (Ctrl+S) for the league; View: PC, PC on cartridge (the PC sprite in Genesis colours), Genesis or All; Genesis follows PC (optional); the jersey fixes import / export only for roster sets opened there",
+        "League editor and League jerseys: drag a pane's edge to make it wider or narrower (double-click: back to its width); the Jerseys list folds away",
+        "League editor: Cartridge jerseys is now Mods (ROM): the league's own ROM set-up (mods and size, kept in rosters.ini), the mods in folding groups with their Recommended marks, every section folds; picking base templates no longer opens the mods list",
+        "Build ROM: the mods in the same folding groups, with how many are on in each"
+      ]
+    },
+    {
+      "version": "1.86.2",
+      "date": "2026-12-08",
+      "changes": [
+        "Team tab: the to-scale centre ice circle (art/ice/big, for a bigger rink neither the cartridge nor the native port has) is kept in the league but no longer shown; the logo-colour pictures (art/ice/own) are gone from the leagues"
+      ]
+    },
+    {
+      "version": "1.86.1",
+      "date": "2026-12-08",
+      "changes": [
+        "Photos: the grey-with-colour column is Reduced colours (was Tinted grey) and comes third: Grey, 15 colours, Reduced colours, Full colour"
+      ]
+    },
+    {
+      "version": "1.86.0",
+      "date": "2026-12-08",
+      "changes": [
+        "League editor, Format tab: Tied after regulation is a choice now: a tie (the cartridge's 10:00 overtime) or a shootout (a 5:00 overtime, then a shootout; a loss in either is a point, the standings say W L OT). The 2013-today and Top 16 presets play shootouts."
+      ]
+    },
+    {
       "version": "1.85.0",
       "date": "2026-12-08",
       "changes": [

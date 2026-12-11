@@ -70,6 +70,60 @@ withBrowser('league', async ({ url, newPage }) => {
   await page.waitForFunction(() => NhlLeague.skinTones(JedLeague.state.L, 'KRA').length === 2);
   assert.strictEqual(await page.inputValue('table[data-file="players.csv"] tbody tr:nth-child(2) select[data-skin]'), '3');
   if (process.env.NHL_SKIN_SHOT) await page.screenshot({ path: process.env.NHL_SKIN_SHOT, clip: { x: 0, y: 0, width: 1500, height: 520 } });
+  // Lines: NHL 95 PC's line editor, one page. A jersey then a player, a player then a jersey, drag and drop, right-click empties,
+  // the card follows the pointer, the list shows each player's overall
+  await page.click('[data-lgtab="lines"]');
+  await page.waitForSelector('.ln95-j[data-ln="F2"][data-ls="C"]');
+  assert.strictEqual(await page.locator('.ln95-j').count(), 3 * 4 + 2 * 3 + 5 * 5 + 1 + 3, 'every slot of the 95 screen');
+  const sk = await page.evaluate(() => NhlLeague.people(JedLeague.state.L, 'players.csv', 'KRA').map((p) => [p.number, NhlLeague.overall(p, false)]));
+  assert.strictEqual(await page.textContent('.ln95-p[data-pnum="' + sk[0][0] + '"] .ov'), String(sk[0][1]));
+  const lineOf = (ln, ls) => page.evaluate(([l, s]) => String(NhlLeague.linesOf(JedLeague.state.L, 'KRA').rows[l][s] || ''), [ln, ls]);
+  await page.dispatchEvent('.ln95-j[data-ln="F2"][data-ls="C"]', 'click');
+  await page.waitForSelector('.ln95-j.sel[data-ln="F2"][data-ls="C"]');
+  await page.dispatchEvent('.ln95-p[data-pnum="' + sk[0][0] + '"]', 'click');
+  await page.waitForSelector('.ln95-j[data-ln="F2"][data-ls="C"][data-pnum="' + sk[0][0] + '"]');
+  assert.strictEqual(await lineOf('F2', 'C'), sk[0][0]);
+  assert.match(await page.evaluate(() => NhlLeague.files(JedLeague.state.L)['lines.csv']), /\nKRA,F1,/, 'written as today\'s rows');
+  await page.dispatchEvent('.ln95-p[data-pnum="' + sk[1][0] + '"]', 'click');
+  await page.dispatchEvent('.ln95-j[data-ln="PP1"][data-ls="RD"]', 'click');
+  await page.waitForSelector('.ln95-j[data-ln="PP1"][data-ls="RD"][data-pnum="' + sk[1][0] + '"]');
+  // (clicks sent to the element: the pane re-renders as the rules run, which moves things under a pointer between its move and its click)
+  // (drag and drop as the browser sends it: the board and the list need not both be on screen)
+  await page.evaluate(([from, to]) => {
+    const dt = new DataTransfer(), src = document.querySelector(from), dst = document.querySelector(to);
+    src.dispatchEvent(new DragEvent('dragstart', { bubbles: true, dataTransfer: dt }));
+    dst.dispatchEvent(new DragEvent('dragover', { bubbles: true, cancelable: true, dataTransfer: dt }));
+    dst.dispatchEvent(new DragEvent('drop', { bubbles: true, cancelable: true, dataTransfer: dt }));
+  }, ['.ln95-p[data-pnum="' + sk[2][0] + '"]', '.ln95-j[data-ln="F4"][data-ls="LW"]']);
+  await page.waitForSelector('.ln95-j[data-ln="F4"][data-ls="LW"][data-pnum="' + sk[2][0] + '"]');
+  await page.dispatchEvent('.ln95-j[data-ln="F4"][data-ls="LW"]', 'contextmenu');
+  await page.waitForSelector('.ln95-j.empty[data-ln="F4"][data-ls="LW"]');
+  const gn = await page.evaluate(() => NhlLeague.people(JedLeague.state.L, 'goalies.csv', 'KRA').slice(-1)[0].number);
+  await page.dispatchEvent('.ln95-j[data-ln="G*"]', 'click'); await page.dispatchEvent('.ln95-p[data-pnum="' + gn + '"]', 'click');
+  await page.waitForSelector('.ln95-j[data-ln="G*"][data-pnum="' + gn + '"]');
+  for (const l of ['F1', 'F2']) assert.strictEqual(await lineOf(l, 'G'), gn, l + ' takes the goaltender');
+  // Undo takes back one change at a time (the goaltender, then the emptied slot); Reset to saved goes back to the file as opened
+  await page.dispatchEvent('[data-lnundo]', 'click');
+  await page.waitForFunction((g) => !document.querySelector('.ln95-j[data-ln="G*"][data-pnum="' + g + '"]'), gn);
+  await page.dispatchEvent('[data-lnundo]', 'click');
+  await page.waitForSelector('.ln95-j[data-ln="F4"][data-ls="LW"][data-pnum="' + sk[2][0] + '"]');
+  await page.dispatchEvent('[data-lnreset]', 'click');
+  await page.waitForFunction(() => { const L = JedLeague.state.L, f = NhlLeague.files(L)['lines.csv'], o = L.raw.get('lines.csv'); return !L.dirty.has('lines.csv') && f === o; });
+  await page.waitForSelector('[data-makelines]');   // (this league's file had no KRA lines)
+  await page.dispatchEvent('[data-lnundo]', 'click');   // (the reset itself can be taken back)
+  await page.waitForSelector('.ln95-j[data-ln="F4"][data-ls="LW"][data-pnum="' + sk[2][0] + '"]');
+  // the jersey list has no match-up screen colours; a drag shows the player's jersey
+  assert.ok(!(await page.$$eval('[data-lnjersey] option', (o) => o.map((x) => x.textContent))).some((j) => /^matchup/i.test(j)), 'no matchup rows');
+  const dragSrc = await page.evaluate((n) => {
+    const src = document.querySelector('.ln95-p[data-pnum="' + n + '"]');
+    src.dispatchEvent(new MouseEvent('mousedown', { bubbles: true }));
+    const img = document.getElementById('ln95-dragimg'); return img && img.getAttribute('src');
+  }, sk[0][0]);
+  assert.match(dragSrc || '', /^data:image\/png/, 'the drag picture is the jersey');
+  await page.dispatchEvent('.ln95-p[data-pnum="' + sk[0][0] + '"]', 'mouseover');
+  await page.waitForFunction((n) => [...document.querySelectorAll('.ln95-card')].every((c) => /Line 2 C/.test(c.textContent) && c.textContent.includes(n)), sk[0][1] + 'OVR');
+  if (process.env.NHL_LINES_SHOT) await page.screenshot({ path: process.env.NHL_LINES_SHOT, fullPage: true });
+
   // Auto: the team rating from its players, then all its ratings, then every team's
   await page.click('[data-lgtab="team"]');
   await page.fill('[data-field="rating"]', '1'); await page.press('[data-field="rating"]', 'Tab');
@@ -117,6 +171,18 @@ withBrowser('league', async ({ url, newPage }) => {
   assert.strictEqual(await page.isVisible('#lg-list'), true);
   await page.click('#lg-left .lg-fold');
   assert.doesNotMatch(await page.getAttribute('#league-main', 'class'), /lg-fold-left/);
+  // the Lines page folds the rules itself (it needs the room): they still peek on hover, and their button pops them out
+  await page.click('[data-lgtab="lines"]');
+  await page.waitForFunction(() => document.getElementById('league-main').classList.contains('lg-fold-right'));
+  await page.hover('#lg-right .lg-rail');
+  await page.waitForSelector('#lg-right.lg-peek');
+  await page.click('#lg-right .lg-fold');
+  await page.mouse.move(400, 400); await page.waitForTimeout(500);
+  assert.ok(await page.$('#lg-right.lg-peek'), 'popped out: stays open with the pointer gone');
+  await page.click('#lg-right .lg-fold');
+  await page.mouse.move(400, 400); await page.waitForTimeout(500);
+  assert.ok(!(await page.$('#lg-right.lg-peek')), 'put away again');
+  await page.click('[data-lgtab="team"]');
 
   // jerseys: League jerseys has this league alone; an edit there comes back into colours.csv
   await page.click('.lg-item[data-abbr="TB"]');
@@ -129,12 +195,14 @@ withBrowser('league', async ({ url, newPage }) => {
   assert.strictEqual(entry[0], 44, 'the league\'s jerseys alone: 22 teams x home and away');
   assert.match(entry[1], /TB home/);
   assert.strictEqual(entry[2], 0, 'no built-in seasons mixed in');
+  assert.strictEqual(await page.isVisible('#rset-save'), true, 'the jersey editor has its own Save');
+  assert.strictEqual(await page.isVisible('#rset-outbox'), false, 'no jersey fixes import / export for a league');
   await page.evaluate(() => { const T = JedRosterSets.state, e = T.entries.find((x) => x.id === T.entry); T.edits.set(e.id, { pc: null, gen: Array(16).fill(0x0E00) }); });
   await page.click('#rset-back');
   await page.waitForFunction(() => /TB,home,0E00 0E00/.test(NhlLeague.files(JedLeague.state.L)['colours.csv']));
   assert.match(await page.textContent('#jed-status'), /1 jersey/);
 
-  // PC-style jerseys on the cartridge: the Cartridge jerseys tab picks the ROM's templates (option B's mods: 2 base templates,
+  // PC-style jerseys on the cartridge: the Mods (ROM) tab picks the ROM's templates (option B's mods: 2 base templates,
   // 12 in the SSF2 banks) and keeps the plan; then a jersey without a base template of its own falls back to one (Jerseys)
   // the sample league has no PC jerseys: give its teams the fit test's made-up ones (24 jerseys, team by team)
   const pcRows = fs.readFileSync(path.join(__dirname, '..', 'fixtures', 'pcs-fit', 'pcjerseys.csv'), 'utf8').trim().split('\n').slice(1)
@@ -145,9 +213,21 @@ withBrowser('league', async ({ url, newPage }) => {
   }, pcRows);
   await page.click('[data-lgtab="pcs"]');
   await page.waitForSelector('[data-pcs-keep]', { timeout: 60000 });
+  await page.waitForFunction(() => window.NhlPcsPicker && window.NhlPcsPreviewSprites, { timeout: 60000 });
+  const canvasW = await page.evaluate(() => {
+    const cv = document.querySelector('.pcs-row canvas[data-look]');
+    return cv ? cv.width : 0;
+  });
+  assert.ok(canvasW > 8, 'Mods (ROM) fallback previews use bundled sprite sheets, not swatches only');
   assert.match(await page.textContent('#lg-pane'), /2 base \+ 12 SSF2 templates/);
   await page.click('[data-pcs-keep]');
   await page.waitForFunction(() => NhlLeague.baseTemplates(JedLeague.state.L).length === 2);
+  // the ROM's set-up is the league's: rosters.ini rom_* once kept; picking a base set leaves the mod groups as they were
+  await page.click('[data-pcs-roomkeep]');
+  await page.waitForFunction(() => /rom_mods = .*pcsprites/.test(NhlLeague.files(JedLeague.state.L)['rosters.ini']) && /rom_size = 10/.test(NhlLeague.files(JedLeague.state.L)['rosters.ini']));
+  assert.strictEqual(await page.locator('details.pcs-group[open]').count(), 0);
+  if (await page.locator('[data-pcs-set]').count() > 1) await page.locator('[data-pcs-set]').nth(1).click();
+  assert.strictEqual(await page.locator('details.pcs-group[open]').count(), 0, 'Base sets does not open the mods');
   const plan = await page.evaluate(() => ({ tpl: NhlLeague.files(JedLeague.state.L)['pcsprites-templates.csv'], picks: NhlLeague.files(JedLeague.state.L)['pcsprites.csv'] || '' }));
   assert.match(plan.tpl, /^template,bank,jerseys\n/);
   assert.match(plan.tpl, /,8,/, 'an SSF2 template in bank 8');
@@ -162,7 +242,7 @@ withBrowser('league', async ({ url, newPage }) => {
   await page.click('[data-lgtab="jerseys"]');
   await page.evaluate(() => { const T = JedRosterSets.state; T.entry = T.entries.find((x) => /TB away/.test(x.id)).id; document.querySelector('#rset-list [data-id="' + T.entry + '"]').click(); });
   assert.ok(tb === null || tb, 'TB away');
-  assert.strictEqual(await page.locator('#rset-league-extra [data-rfallback]').count(), 0, 'the fallback is picked on Cartridge jerseys, not here');
+  assert.strictEqual(await page.locator('#rset-league-extra [data-rfallback]').count(), 0, 'the fallback is picked on Mods (ROM), not here');
   // the jersey's name (colours.csv name: the ROM's jersey pick shows it), at most 23 letters
   await page.fill('#rset-league-extra [data-rjname]', 'Hometown Remix, Reverse Retro');
   await page.press('#rset-league-extra [data-rjname]', 'Tab');
@@ -201,7 +281,7 @@ withBrowser('league', async ({ url, newPage }) => {
     fs.rmSync(tmp, { recursive: true, force: true });
   }
 
-  // a player's photo: one picture makes the grey, Genesis colour and full colour, the same pixels as the port's photo maker
+  // a player's photo: one picture makes the grey, Genesis colour, full colour (game size) and master, the same pixels as the port's photo maker
   {
     const LA = require('../../lib/league-art'), NP = require('../../lib/photoderive');
     const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'photo-'));
@@ -215,9 +295,9 @@ withBrowser('league', async ({ url, newPage }) => {
     await chooser.setFiles(path.join(tmp, 'head.png'));
     await page.waitForFunction(() => NhlLeague.pictures(JedLeague.state.L, 'TB').some((p) => /^[A-Za-z]/.test(p.picture) && NhlLeague.files(JedLeague.state.L)['art/photos/full/' + p.picture + '.png']));
     const got = await page.evaluate(() => { const L = JedLeague.state.L, n = NhlLeague.pictures(L, 'TB').find((p) => NhlLeague.files(L)['art/photos/full/' + p.picture + '.png']).picture, f = NhlLeague.files(L);
-      return ['art/photos/full/', 'art/photos/colour/', 'art/photos/', 'art/photos/cart/'].map((d) => Array.from(f[d + n + '.png'])).concat([n]); });
+      return ['art/photos/full/', 'art/photos/colour/', 'art/photos/', 'art/photos/cart/', 'art/photos/full48/'].map((d) => Array.from(f[d + n + '.png'])).concat([n]); });
     // (the backdrop's seed: the player's id for a P1234567 name, else a number from the name, as public/league.js)
-    const seed = NP.seedOf(got[4]);
+    const seed = NP.seedOf(got[5]);
     const full = NP.importPicture({ w: W, h: H, rgba: px }, null, seed), d = NP.derive(full, NP.FULL, seed);
     const pix = (b) => Buffer.from(NP.readPng(Buffer.from(b)).rgba).toString('hex');
     const rgba = (rgb) => { const o = Buffer.alloc(rgb.length / 3 * 4); for (let i = 0; i < rgb.length / 3; i++) { o[4 * i] = rgb[3 * i]; o[4 * i + 1] = rgb[3 * i + 1]; o[4 * i + 2] = rgb[3 * i + 2]; o[4 * i + 3] = 255; } return o.toString('hex'); };
@@ -225,6 +305,7 @@ withBrowser('league', async ({ url, newPage }) => {
     assert.strictEqual(pix(got[1]), pix(d.colour), 'Genesis colour: the port\'s pixels');
     assert.strictEqual(pix(got[2]), pix(d.grey), 'grey: the port\'s pixels');
     assert.strictEqual(pix(got[3]), pix(d.cart), 'cartridge colour: the port\'s pixels');
+    assert.strictEqual(pix(got[4]), pix(d.full48), 'full colour at the game\'s size: the port\'s pixels');
     fs.rmSync(tmp, { recursive: true, force: true });
   }
 
@@ -252,7 +333,7 @@ withBrowser('league', async ({ url, newPage }) => {
   const [dl] = await Promise.all([page.waitForEvent('download'), page.click('#lg-zipout')]);
   const zip = fs.readFileSync(await dl.path());
   const back = await page.evaluate(async (bytes) => { const f = await JedLeague.unzip(new Uint8Array(bytes).buffer); return [Object.keys(f).sort(), f['Test League/teams.csv'] || f[Object.keys(f).find((k) => k.endsWith('teams.csv'))]]; }, [...zip]);
-  assert.ok(back[0].every((k) => /^[^/]+\/(rosters\.ini|[a-z-]+\.csv|art\/[a-z/]+\/[A-Za-z0-9]+\.png)$/.test(k)), back[0].join(' '));
+  assert.ok(back[0].every((k) => /^[^/]+\/(rosters\.ini|[a-z-]+\.csv|art\/[a-z0-9/]+\/[A-Za-z0-9]+\.png)$/.test(k)), back[0].join(' '));
   assert.ok(back[0].some((k) => k.endsWith('/schedule.csv')) && back[0].some((k) => k.endsWith('/divisions.csv')));
   assert.match(back[1], /\nKRA,Seattle,Kraken,/);
 

@@ -569,6 +569,30 @@ const server = http.createServer((req, res) => {
     return;
   }
 
+  // the demo leagues that come with Studio (leagues/NAME: roster set folders, the native port's format): the list, and one
+  // as a .zip (stored) for the League editor's Open menu
+  if (pathname === '/api/league/demos') {
+    const dir = path.join(ROOT, 'leagues'), out = [];
+    if (fs.existsSync(dir)) for (const n of fs.readdirSync(dir).sort()) {
+      const ini = path.join(dir, n, 'rosters.ini'); if (!fs.existsSync(ini)) continue;
+      const t = fs.readFileSync(ini, 'latin1'), name = (/^name\s*=\s*(.+)$/m.exec(t) || [])[1] || n, order = Number((/^order\s*=\s*(\d+)/m.exec(t) || [])[1]) || 99;
+      out.push({ id: n, name: name.trim(), order });
+    }
+    out.sort((x, y) => y.order - x.order);
+    send(res, 200, JSON.stringify(out), MIME['.json']);
+    return;
+  }
+  const demo = /^\/api\/league\/demos\/([a-z0-9_-]+)\.zip$/.exec(pathname);
+  if (demo) {
+    const dir = path.join(ROOT, 'leagues', demo[1]);
+    if (!fs.existsSync(path.join(dir, 'rosters.ini'))) { send(res, 404, 'no such league', 'text/plain'); return; }
+    const entries = [], walk = (r) => { for (const e of fs.readdirSync(path.join(dir, r), { withFileTypes: true })) { const q = r ? r + '/' + e.name : e.name; if (e.isDirectory()) walk(q); else entries.push({ name: demo[1] + '/' + q, data: new Uint8Array(fs.readFileSync(path.join(dir, q))) }); } };
+    walk('');
+    const zip = require('./lib/zip-store').zipStore(entries);
+    res.writeHead(200, { 'Content-Type': 'application/zip', 'Content-Length': zip.length }); res.end(Buffer.from(zip));
+    return;
+  }
+
   // the league editor's "New from game" (lib/league-new.js: the native port's generator on the ROMs in roms/)
   if (pathname === '/api/league/sources') {
     const s = leagueNew.sources(ROOT, ROM_DIR, findRom(gameById('nhl94')));
@@ -883,7 +907,7 @@ const server = http.createServer((req, res) => {
     serveFile(res, file, req);
     return;
   }
-  if (pathname === '/viewer.js' || pathname === '/about.js' || pathname === '/button-icons.js' || pathname === '/loader.js' || pathname === '/skaters-data.js' || pathname === '/changelog.json' || pathname === '/viewer.css' || pathname === '/jed.html' || pathname === '/mods.html' || pathname === '/mods.js' || pathname === '/mods.css' || pathname === '/rink-art-loader.js' || pathname === '/jed.js' || pathname === '/ice.js' || pathname === '/fight.js' || pathname === '/rjed.js' || pathname === '/jed-gen.js' || pathname === '/league.js' || pathname === '/pcs-picker.js' || pathname === '/photo-loader.js' || pathname === '/jed-tabs.js' || pathname === '/pc-edit-tabs.js' || pathname === '/jed.css' || pathname === '/jim.html' || pathname === '/jim.js' || pathname === '/jim.css' || /^\/jed-pals\/[a-zA-Z]+\.act$/.test(pathname) || /^\/frame-pairs\/[a-z0-9]+\.(json|ppv)$/.test(pathname) || pathname === '/audio-engine.js' ||
+  if (pathname === '/viewer.js' || pathname === '/about.js' || pathname === '/button-icons.js' || pathname === '/loader.js' || pathname === '/skaters-data.js' || pathname === '/pcs-preview-sprites.js' || pathname === '/changelog.json' || pathname === '/viewer.css' || pathname === '/jed.html' || pathname === '/mods.html' || pathname === '/mods.js' || pathname === '/mods.css' || pathname === '/rink-art-loader.js' || pathname === '/jed.js' || pathname === '/ice.js' || pathname === '/fight.js' || pathname === '/rjed.js' || pathname === '/jed-gen.js' || pathname === '/league.js' || pathname === '/pcs-picker.js' || pathname === '/pane-resize.js' || pathname === '/gen-ice-import.js' || pathname === '/rom-usage-bar.js' || pathname === '/rom-map.js' || pathname === '/photo-loader.js' || pathname === '/jed-tabs.js' || pathname === '/pc-edit-tabs.js' || pathname === '/jed.css' || pathname === '/jim.html' || pathname === '/jim.js' || pathname === '/jim.css' || /^\/jed-pals\/[a-zA-Z]+\.act$/.test(pathname) || /^\/frame-pairs\/[a-z0-9]+\.(json|ppv)$/.test(pathname) || pathname === '/audio-engine.js' ||
       pathname === '/chip-lab.html' || pathname === '/chip-lab.js' || pathname === '/chip-lab.css' ||
       pathname === '/sound-test-view.js' || pathname === '/sound-test-pc94.js' || pathname === '/sound-instruments.js' || pathname === '/sound-roll-snes.js' || pathname === '/sound-test-snes.js' || pathname === '/sound-test-snes93.js' ||
       pathname === '/sound-roll.js' || pathname === '/sound-tools.js' || pathname === '/sound-tools-nx.js' || pathname === '/sound-editor-extras.js' || pathname === '/sound-patch-editor.js' || pathname === '/sound-tools-snes.js' || pathname === '/sound-snes-inst-editor.js') {

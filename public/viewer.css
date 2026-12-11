@@ -69,9 +69,22 @@ select:disabled, input:disabled { cursor: not-allowed; }
   height: 100dvh;
 }
 
+.studio-usage { font-size: 11px; color: var(--muted); margin: 0; flex: 0 1 auto; align-self: center; text-align: right; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: min(52vw, 520px); min-width: 0; }
+.genice-league { margin-bottom: 10px; font-size: 13px; }
+.genice-pals { display: flex; flex-wrap: wrap; gap: 12px 20px; margin: 8px 0; }
+.genice-mode { font-size: 13px; padding: 8px 10px; border-radius: 6px; margin: 8px 0; line-height: 1.4; }
+.genice-mode.mixed { border-left: 3px solid var(--amber); background: var(--raise-2); }
+.genice-mode.same { border-left: 3px solid #4caf7a; background: var(--raise); }
+.genice { margin-bottom: 16px; padding-bottom: 12px; border-bottom: 1px solid var(--line); }
+.genice-drop { border: 1px dashed var(--line); padding: 14px; border-radius: 8px; margin: 8px 0; text-align: center; }
+.genice-drop.on { border-color: var(--amber); background: var(--raise-2); }
+.genice-preview canvas { image-rendering: pixelated; border: 1px solid var(--line); background: #2a3340; max-width: 100%; height: auto; }
+.genice-adv { margin-top: 10px; font-size: 13px; }
+.genice-advbody { display: flex; flex-direction: column; gap: 8px; margin-top: 8px; }
 .head {
   grid-area: head;
   display: flex;
+  flex-wrap: wrap;
   justify-content: space-between;
   gap: 24px;
   align-items: center;
@@ -675,3 +688,19 @@ select:focus, input:focus, button:focus-visible {
 }
 .app.is-pcedit .modes { display: flex; flex-wrap: wrap; padding: 8px 12px; }
 .app.is-pcedit .modes button { min-width: 64px; }
+
+/* One-line header (Abdul 2026-12-10: the toolbar fits on one line beside the title at 1440 px and up): the title block
+   gives way (its tagline cut with an ellipsis) instead of the toolbar dropping under it; the toolbar's own gaps and its
+   select and slider widths are a little tighter. Narrow windows (max-width 1100px) still wrap. */
+@media (min-width: 1101px) {
+  .head { flex-wrap: nowrap; gap: 16px; }
+  .head .brand { flex: 1 1 auto; min-width: 190px; }
+  .head .brand > div { min-width: 0; }
+  .head .brand h1.product-name { white-space: nowrap; }
+  .head .brand .game-title, .head .brand p#tagline { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .head-controls { flex: 0 1 auto; flex-wrap: nowrap; gap: 10px; }
+  .head-controls > *, .head-controls .open-files > * { flex-shrink: 0; white-space: nowrap; }
+  .head-controls .open-files { gap: 5px; }
+  .head-controls .field select { max-width: 132px; }
+  .head-controls input[type="range"] { width: 110px; }
+}
