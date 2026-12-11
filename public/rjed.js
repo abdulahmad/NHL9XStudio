@@ -47,7 +47,8 @@
     const c = e && now(e); if (!c || !c.pc) return null;
     // (a jersey styled here keeps the colours it was painted from: reading them back from dark shades is not exact)
     const d = T.design.get(e.id);
-    if (d && R.ZONES.every((z) => z.members.every(([v, k]) => R.hex6(R.shadeAs(d.flats.get(z.id), k, d.style)) === R.hex6(c.pc[v - R.FIRST])))) return { style: d.style, hand: false, flats: d.flats };
+    const zs = (d && d.zones) || R.zonesFor(c.pc);
+    if (d && zs.every((z) => d.flats.has(z.id) && z.members.every(([v, k]) => R.hex6(R.shadeAs(d.flats.get(z.id), k, d.style)) === R.hex6(c.pc[v - R.FIRST])))) return { style: d.style, hand: false, flats: d.flats, zones: zs };
     if (d) T.design.delete(e.id);
     const k = c.pc.map(R.hex6).join('');
     let x = infoCache.get(e.id); if (!x || x.k !== k) { x = { k, info: R.shading(c.pc) }; infoCache.set(e.id, x); }
@@ -61,13 +62,18 @@
   /** the style edits are shaded in: the jersey's, but darks stay dark (never the scripts' lit-up darks) */
   const editStyle = (e = cur()) => { const x = styleOf(e); return { mode: x.mode, depth: x.depth || 1 }; };
   /** after a palette edit or a style: the jersey's colours are its zones' colours in one style (kept, see infoOf) */
-  function keepDesign(e, info, style) { T.design.set(e.id, { flats: new Map([...info.flats].map(([k, v]) => [k, v.slice()])), style }); }
-  const cloneDesign = (d) => d && { flats: new Map([...d.flats].map(([k, v]) => [k, v.slice()])), style: d.style };
+  function keepDesign(e, info, style) { T.design.set(e.id, { flats: new Map([...info.flats].map(([k, v]) => [k, v.slice()])), style, zones: info.zones }); }
+  const cloneDesign = (d) => d && { flats: new Map([...d.flats].map(([k, v]) => [k, v.slice()])), style: d.style, zones: d.zones };
   // ---- painting flat (Abdul 2026-12-09): each zone one colour, its shades made from it (lib/roster-jerseys.js paintFlat).
   // The jersey's colours stay shaded; Flat is a way of seeing and painting them, so switching back and forth changes
   // nothing. A zone's flat colour is the one last painted while its shades are still the ones that made (flatSet), else
   // read from its shades (zoneFlatColour). Painting a zone back to the flat colour it had when first painted gives back its
   // shades as they were (flatMemo): nothing is lost however often a colour is changed and changed back.
+  // (a zone whose numbers carry more than one design, as Anaheim's angled arm stripes, is its designs: R.zonesFor)
+  // (a jersey restyled or recoloured here keeps the designs it was made with, see infoOf)
+  const zonesOf = (e = cur()) => { const c = e && now(e), i = c && c.pc && infoOf(e); return (i && i.zones) || R.zonesFor(c && c.pc); };
+  const zoneAt = (v, e = cur()) => R.zoneIn(zonesOf(e), v);
+  const zoneById = (id, e = cur()) => zonesOf(e).find((z) => z.id === id) || null;
   const zoneShades = (pc, z) => z.members.map(([v]) => R.hex6(pc[v - R.FIRST])).join();
   function flatOf(e, z) {
     const pc = now(e).pc, s = (T.flatSet.get(e.id) || new Map()).get(z.id);
@@ -85,9 +91,9 @@
     let fs = T.flatSet.get(e.id); if (!fs) T.flatSet.set(e.id, (fs = new Map()));
     fs.set(z.id, { flat: r, shades: zoneShades(pc, z) });
   }
-  const flatInfo = (e) => ({ flats: new Map(R.ZONES.map((z) => [z.id, flatOf(e, z)])) });
-  const flatPcOf = (c, e = cur()) => R.flatPc(c.pc, (z) => flatOf(e, z));
-  const zonesOfPart = (part) => { const ns = new Set(R.partNumbers(part).map(([v]) => v)); return R.ZONES.filter((z) => z.members.some(([v]) => ns.has(v))); };
+  const flatInfo = (e) => { const zones = zonesOf(e); return { zones, flats: new Map(zones.map((z) => [z.id, flatOf(e, z)])) }; };
+  const flatPcOf = (c, e = cur()) => R.flatPc(c.pc, (z) => flatOf(e, z), zonesOf(e));
+  const zonesOfPart = (part) => { const ns = new Set(R.partNumbers(part).map(([v]) => v)); return zonesOf().filter((z) => z.members.some(([v]) => ns.has(v))); };
   const paletteOf = (e = cur()) => {
     if (T.paintFlat && e && now(e).pc) { const i = flatInfo(e); return R.palette(flatPcOf(now(e), e), i); }
     const i = infoOf(e); return i ? R.palette(now(e).pc, i) : [];
@@ -214,7 +220,7 @@
     if (T.sel.kind === 'pal') return T.sel.rgb;
     if (!c.pc) return [0, 0, 0];
     if (T.paintFlat) {
-      const z = T.sel.kind === 'pc' ? R.zoneOf(T.sel.v) : T.sel.kind === 'zone' ? R.ZONES.find((x) => x.id === T.sel.id) : T.sel.kind === 'part' ? zonesOfPart(T.sel.part)[0] : null;
+      const z = T.sel.kind === 'pc' ? zoneAt(T.sel.v) : T.sel.kind === 'zone' ? zoneById(T.sel.id) : T.sel.kind === 'part' ? zonesOfPart(T.sel.part)[0] : null;
       if (z) return flatOf(e, z);
     }
     if (T.sel.kind === 'pc') return c.pc[T.sel.v - R.FIRST];
@@ -236,8 +242,8 @@
     if (t.kind === 'gen') col.gen[t.n] = R.genOf(c);
     else if (T.paintFlat && (t.kind !== 'pal' || t.extra == null)) {
       // (painting flat: every zone it touches takes the colour as its flat one, its shades made from it; crest cells as they are)
-      const zs = t.kind === 'pal' ? t.zones.map((id) => R.ZONES.find((z) => z.id === id)) : t.kind === 'zone' ? [R.ZONES.find((z) => z.id === t.id)]
-        : t.kind === 'pc' ? [R.zoneOf(t.v)].filter(Boolean) : t.kind === 'part' ? zonesOfPart(t.part) : [];
+      const zs = (t.kind === 'pal' ? t.zones.map((id) => zoneById(id)) : t.kind === 'zone' ? [zoneById(t.id)]
+        : t.kind === 'pc' ? [zoneAt(t.v)] : t.kind === 'part' ? zonesOfPart(t.part) : []).filter(Boolean);
       for (const z of zs) setFlat(e, z, r);
       if (t.kind === 'pal') { for (const v of t.crest) col.pc[v - R.FIRST] = r.slice(); t.rgb = r; t.hex = R.hex6(r); }
       if (t.kind === 'pc' && !zs.length) col.pc[t.v - R.FIRST] = r;
@@ -245,7 +251,7 @@
     else if (t.kind === 'pal' && t.extra != null) { const xs = T.extra.get(e.id) || []; xs[t.extra] = r; T.extra.set(e.id, xs); t.rgb = r; t.hex = R.hex6(r); }
     else if (t.kind === 'pal') { const had = T.design.has(e.id), i = infoOf(e); R.recolour(col.pc, i, t, r, editStyle(e)); if (had) keepDesign(e, i, editStyle(e)); t.rgb = r; t.hex = R.hex6(r); }
     else if (t.kind === 'zone') {
-      const had = T.design.has(e.id), i = infoOf(e), z = R.ZONES.find((x) => x.id === t.id);
+      const had = T.design.has(e.id), i = infoOf(e), z = zoneById(t.id); if (!z) return;
       for (const [v, k] of z.members) col.pc[v - R.FIRST] = R.shadeAs(r, k, editStyle(e));
       if (had) { i.flats.set(z.id, r.slice()); keepDesign(e, i, editStyle(e)); }
     }
@@ -258,7 +264,7 @@
   /** a click on a part, crest cell, Genesis colour or sprite pixel: paint it with the selected colour, or select it */
   function clickTarget(t, ev) {
     // (a palette colour paints a whole spot: every shade of the zone a sprite pixel is in, as JED paints)
-    if (paints(ev) && T.sel.kind === 'pal' && t.kind === 'pc') { const z = R.zoneOf(t.v); if (z) t = { kind: 'zone', id: z.id }; }
+    if (paints(ev) && T.sel.kind === 'pal' && t.kind === 'pc') { const z = zoneAt(t.v); if (z) t = { kind: 'zone', id: z.id }; }
     if (paints(ev) && t.kind === 'pal') { select(t); return; }
     if (paints(ev) && !(t.kind === T.sel.kind && (t.v === T.sel.v && t.part === T.sel.part && t.n === T.sel.n))) {
       setTarget(t, selColour());
@@ -269,13 +275,14 @@
   /** right-click (JED's pick): the palette colour of what was clicked, else the thing itself */
   function pickFrom(t) {
     if (t.kind === 'gen') { select(t); return; }
-    const z = t.kind === 'pc' ? R.zoneOf(t.v) : null, cell = t.kind === 'pc' && R.CREST.flat().includes(t.v) ? t.v : null;
-    const zid = z ? z.id : t.kind === 'part' ? (R.ZONES.find((x) => R.partNumbers(t.part).some(([v]) => x.members.some((m) => m[0] === v))) || {}).id : null;
+    const z = t.kind === 'pc' ? zoneAt(t.v) : null, cell = t.kind === 'pc' && R.CREST.flat().includes(t.v) ? t.v : null;
+    const zid = z ? z.id : t.kind === 'part' ? (zonesOf().find((x) => R.partNumbers(t.part).some(([v]) => x.members.some((m) => m[0] === v))) || {}).id : null;
     const p = paletteOf().find((x) => (zid && x.zones.includes(zid)) || (cell != null && x.crest.includes(cell)));
     if (p) { select(Object.assign({ kind: 'pal' }, p)); X.status('Picked ' + p.hex + ': ' + palUse(p)); } else select(t);
   }
   const ZONE_NAMES = { 'yoke.9F': 'Shoulder patch (line 3)', 'yoke.A0': 'Shoulder patch (line 2)', 'yoke.A1': 'Yoke line 3', 'yoke.A2': 'Yoke line 1 (collar)', 'yoke.A3': 'Yoke line 2' };
-  const zoneLabel = (id) => ZONE_NAMES[id] || partLabel(id);
+  // (a zone's second or third design, as Anaheim's angled arm stripes: 'sC~2')
+  const zoneLabel = (id) => { const [b, n] = id.split('~'); return (ZONE_NAMES[b] || partLabel(b)) + (n ? ' (design ' + n + ')' : ''); };
   /** what a palette entry paints, in words */
   function palUse(p) {
     const parts = p.zones.map(zoneLabel), n = p.crest ? p.crest.length : 0;
@@ -372,7 +379,7 @@
       b.dataset.tip = '#' + p.hex + ' · ' + (i != null ? 'added, not used yet: pick it, then click parts' : palUse(p)) + '\nClick: pick it (then click parts or the sprite to paint them) · the sliders change it everywhere it is used';
       b.addEventListener('click', () => select(i != null ? { kind: 'pal', hex: p.hex, rgb: p.rgb.slice(), zones: [], crest: [], extra: i } : Object.assign({ kind: 'pal' }, p, { rgb: p.rgb.slice() })));
       if (p.zones || p.crest) {
-        const nums = (p.zones || []).flatMap((id) => R.ZONES.find((z) => z.id === id).members.map((m) => m[0])).concat(p.crest || []);
+        const nums = (p.zones || []).flatMap((id) => (zoneById(id) || { members: [] }).members.map((m) => m[0])).concat(p.crest || []);
         b.addEventListener('mouseenter', () => hoverOn(nums)); b.addEventListener('mouseleave', () => hoverOff(nums));
       }
       return b;
