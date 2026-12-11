@@ -1,6 +1,13 @@
 {
   "releases": [
     {
+      "version": "1.97.1",
+      "date": "2026-12-11",
+      "changes": [
+        "ROM mods: synced from NHL94Genesis: the Sega CD EA SPORTS logo is back in Recommended current (its data is read only at power-on, so it sits past 3 MB), mods now drop the stock data they replace (league cards, logos, banners and rosters; the cartridge EA splash and title pictures; the player sprite tiles with PC sprites), and only the save RAM code must stay below 2 MB"
+      ]
+    },
+    {
       "version": "1.97.0",
       "date": "2026-12-10",
       "changes": [
