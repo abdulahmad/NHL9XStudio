@@ -156,15 +156,38 @@
     };
   }
 
-  function autoOn() { return !!(A && S.auto && S.logo); }
+  function autoOn() { return !!(A && S.auto && (S.logo || S.leagueArt)); }
+
+  // the team's own full-colour centre ice (art/ice/rgba + art/ice/text, 116 x 94) from the league, decoded once a team
+  function pngRgba(bytes) {
+    return createImageBitmap(new Blob([bytes], { type: 'image/png' })).then((bm) => {
+      const c = document.createElement('canvas'); c.width = bm.width; c.height = bm.height;
+      const g = c.getContext('2d'); g.drawImage(bm, 0, 0);
+      return { w: bm.width, h: bm.height, rgba: g.getImageData(0, 0, bm.width, bm.height).data };
+    });
+  }
+  async function loadLeagueArt() {
+    const L = league(), abbr = team();
+    S.leagueArt = null;
+    if (!L || !abbr || !L.raw) return;
+    const lp = 'art/ice/rgba/' + abbr + '.png', tp = 'art/ice/text/' + abbr + '.png';
+    if (!L.raw.has(lp)) return;
+    try {
+      const logo = await pngRgba(L.raw.get(lp)), text = L.raw.has(tp) ? await pngRgba(L.raw.get(tp)) : null;
+      if (team() === abbr) { S.leagueArt = { abbr, logo, text }; S.logoSeq = (S.logoSeq || 0) + 1; renderPreview(); }
+    } catch (err) { console.error(err); }
+  }
+  function autoLogo() { return S.logo || (S.leagueArt && S.leagueArt.logo); }
+  function autoText() { return S.logo ? S.textLayer : (S.textLayer || (S.leagueArt && S.leagueArt.text)); }
 
   // ranked builds for the loaded logo (+ text layer), re-run only when the inputs change
   function autoBuilds() {
     const abbr = team() || 'TOR';
-    const key = [abbr, S.autoIce, S.logo && S.logo.w, S.logo && S.logo.h, S.textLayer ? S.textLayer.w : 0, S.logoSeq || 0].join('|');
+    const lg = autoLogo(), tx = autoText();
+    const key = [abbr, S.autoIce, lg.w, lg.h, tx ? tx.w : 0, S.logoSeq || 0].join('|');
     if (S.autoKey !== key) {
-      const empty = { w: S.logo.w, h: S.logo.h, rgba: new Uint8ClampedArray(S.logo.w * S.logo.h * 4) };
-      S.autoBuilds = A.auto({ logo: S.logo, text: S.textLayer || empty, words: homeWords(abbr), ice: S.autoIce, line: A.lineType(abbr) });
+      const empty = { w: lg.w, h: lg.h, rgba: new Uint8ClampedArray(lg.w * lg.h * 4) };
+      S.autoBuilds = A.auto({ logo: lg, text: tx || empty, words: homeWords(abbr), ice: S.autoIce, line: A.lineType(abbr) });
       S.autoKey = key; S.autoPick = 0;
     }
     return S.autoBuilds;
@@ -178,9 +201,10 @@
 
   function renderAutoList() {
     const box = $('genice-auto-list'); if (!box) return;
-    if (!autoOn()) { box.innerHTML = '<p class="muted">' + (S.logo ? 'Automatic converter off.' : 'Drop a logo to see the automatic picks.') + '</p>'; return; }
+    if (!autoOn()) { box.innerHTML = '<p class="muted">' + (autoLogo() ? 'Automatic converter off.' : 'This team has no art/ice/rgba picture: drop a logo to see the automatic picks.') + '</p>'; return; }
     const bs = autoBuilds();
-    box.innerHTML = bs.slice(0, 8).map((b, i) => '<label class="check"><input type="radio" name="genice-auto-pick" value="' + i + '"' + (i === S.autoPick ? ' checked' : '') + '> ' + esc(autoLabel(b, i)) + '</label>').join('');
+    box.innerHTML = '<p class="muted">' + (S.logo ? 'From the dropped logo.' : 'From the team\'s full-colour centre ice (art/ice/rgba, art/ice/text).') +
+      ' Apply saves art/ice/full (the ROM\'s full circle, LEAGUE_CREST=full) from this build, or from the best team palette build when this one is the rink palette (the ROM draws the crest in the home jersey\'s colours, the red line in the rink\'s).</p>' + bs.slice(0, 8).map((b, i) => '<label class="check"><input type="radio" name="genice-auto-pick" value="' + i + '"' + (i === S.autoPick ? ' checked' : '') + '> ' + esc(autoLabel(b, i)) + '</label>').join('');
     box.querySelectorAll('input').forEach((el) => el.addEventListener('change', () => { S.autoPick = Number(el.value); renderPreview(); }));
   }
 
@@ -266,7 +290,11 @@
     const png = LA.encodePngRgba(G.W, G.H, rgba);
     if (e.enabled) {
       NL.setArt(L, exportPath('ownFull'), png);
-      NL.setArt(L, exportPath('rgba'), png);
+      // (art/ice/rgba is the team's full-colour picture, 116 x 94, that the native port and the converter read: never overwritten)
+      // (the ROM's picture from this build, or from the best team palette build when this one is the rink's)
+      const romB = b && (b.lock !== 'rink' ? b : autoBuilds().find((x) => x.lock !== 'rink' && x.fits));
+      const rom = romB && A.toRom(romB, homeWords(abbr));
+      if (rom) NL.setArt(L, 'art/ice/full/' + abbr + '.png', LA.encodePng8({ width: rom.w, height: rom.h, indices: rom.indices, palette: rom.palette }));
     }
     writeIni(L, abbr, 'team', 'override', S.team.useDefaults ? '0' : '1');
     if (!S.team.useDefaults) {
@@ -553,6 +581,7 @@
     if (!G || !container) return;
     container.innerHTML = panelHtml();
     bind(container);
+    if (!S.leagueArt || S.leagueArt.abbr !== team()) loadLeagueArt();
   }
 
   window.NhlGenIceImport = { mount, renderPreview, loadStateFromLeague, S };

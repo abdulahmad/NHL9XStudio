@@ -732,6 +732,8 @@
   const ICE_LOOKS = [
     { key: 'cart', where: ['cart', 'port'], file: 'art/ice/', title: 'Cartridge', option: 'Centre ice logo: Cartridge', size: '48 x 32, the home jersey\'s 16 colours',
       note: 'The cartridge\'s own centre ice size. Made from the team logo below, in the home palette of colours.csv.' },
+    { key: 'full', where: ['cart'], file: 'art/ice/full/', title: 'Realistic + arena text (cartridge)', option: 'ROM: Centre ice crest = Full circle + text', size: '128 x 96, the home jersey\'s 16 colours (+ the rink\'s for its red line)',
+      note: 'Realistic with the arena text in cartridge pixels, made from the two pictures below by the automatic converter (Centre ice tab above, Apply; or node tools/ice-full.js LEAGUE). The jersey\'s colours first; where the jersey has no red the line stops at the logo.' },
     { key: 'real', where: ['port'], file: 'art/ice/rgba/', title: 'Realistic', option: 'Centre ice logo: Realistic', size: '116 x 94, full colour',
       note: 'The centre ice as the team paints it, in full colour, round the game\'s own faceoff circle (84 x 68).' },
     { key: 'text', where: ['port'], file: 'art/ice/text/', title: 'Realistic + arena text', option: 'Centre ice logo: Realistic, Centre ice arena text: On', size: '116 x 94, over Realistic',
@@ -746,7 +748,7 @@
     ['art/ice/turned/', 'Cartridge, turned as arena', ['cart', 'port'], '48 x 32, the home jersey\'s 16 colours', 'The logo turned the way the team\'s arena paints it. ROM: Centre ice crest = Turned as arena.', 1],
     ['art/ice/own/upright/', 'Cartridge, upright in logo colours', ['extra'], '48 x 32, the logo\'s own colours', 'Each pixel one flat logo colour on the cartridge\'s colour steps.', 1],
     ['art/ice/own/turned/', 'Cartridge, turned in logo colours', ['extra'], '48 x 32, the logo\'s own colours', 'Turned as the arena paints it, in the logo\'s own colours.', 1],
-    ['art/ice/own/full/', 'Cartridge, full circle with arena text', ['extra'], '116 x 94, the logo\'s own colours', 'Realistic + arena text in cartridge pixels. Not on the cartridge yet: it needs a ROM mod that loads its tiles into spare video memory.', 1],
+    ['art/ice/own/full/', 'Cartridge, full circle with arena text', ['extra'], '116 x 94, the logo\'s own colours', 'Realistic + arena text in the logo\'s own colours (an older study). The cartridge draws art/ice/full instead.', 1],
     ['art/ice/own/fullbig/', 'Cartridge pixels, full circle to scale', ['extra'], '164 x 130', 'A true 30 ft circle for a bigger rink. Too many tiles for the cartridge.', 1],
     ['art/ice/big/text/', 'Arena text, to scale', ['extra'], '164 x 130', 'Drawn over the to-scale circle.', 0],
     ['art/ice/big/', 'Realistic, to scale', ['extra'], '164 x 130, full colour', 'A true 30 ft circle for a bigger rink.', 0]
