@@ -23,8 +23,10 @@ for (const f of fs.readdirSync(rgbaDir).filter((f) => /\.png$/i.test(f)).sort())
   const row = rows.find((r) => r[0] === t && r[1] === 'home');
   if (!row) { console.log(t + ': no home row in colours.csv, skipped'); continue; }
   const words = row[2].trim().split(/\s+/).map((w) => parseInt(w, 16));
-  const tp = path.join(dir, 'art/ice/text', f);
-  const builds = A.auto({ logo: readPng(fs.readFileSync(path.join(rgbaDir, f))), text: fs.existsSync(tp) ? readPng(fs.readFileSync(tp)) : null, words, ice: 'cyan', line: A.lineType(t) });
+  // (the big picture (164 x 130) when there is one: more detail to supersample from, as the importer does)
+  const bp = path.join(dir, 'art/ice/big', f), big = fs.existsSync(bp);
+  const tp = path.join(dir, big ? 'art/ice/big/text' : 'art/ice/text', f);
+  const builds = A.auto({ logo: readPng(fs.readFileSync(big ? bp : path.join(rgbaDir, f))), text: fs.existsSync(tp) ? readPng(fs.readFileSync(tp)) : null, words, ice: 'cyan', line: A.lineType(t) });
   const b = builds.find((x) => x.lock !== 'rink' && x.fits);
   if (!b) { console.log(t + ': no team palette build fits the tile budget, skipped'); continue; }
   const R = A.toRom(b, words);
