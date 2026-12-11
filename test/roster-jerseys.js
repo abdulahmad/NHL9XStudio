@@ -135,8 +135,8 @@ console.log('roster-jerseys: PC <-> Genesis, seasons, entries ok');
   // recolouring a palette entry changes every zone painted with it
   const info = R.shading(pc), pal = R.palette(pc, info), top = pal[0];
   R.recolour(pc, info, top, [0, 255, 0], { mode: 'flat' });
-  for (const id of top.zones) for (const [v] of info.zones.find((z) => z.id === id).members) assert.strictEqual(R.hex6(pc[v - R.FIRST]), '00FF00');
-  assert.ok(R.palette(pc).some((p) => p.hex === '00FF00' && p.zones.length === top.zones.length));
+  for (const v of top.nums) assert.strictEqual(R.hex6(pc[v - R.FIRST]), '00FF00');
+  assert.ok(R.palette(pc).some((p) => p.hex === '00FF00' && p.nums.length >= top.nums.length));
 }
 console.log('roster-jerseys: palette and shading ok');
 
@@ -151,7 +151,10 @@ console.log('roster-jerseys: palette and shading ok');
   put(body, [[255, 255, 255], [230, 230, 230], [222, 222, 222], [178, 178, 178]]);
   assert.strictEqual(R.zoneFlatColour(pc, body).k, 1, 'a 255 channel: the light shade');
   put(body, [[0, 50, 110], [0, 45, 99], [0, 44, 96], [0, 35, 77]]);
-  assert.deepStrictEqual(R.zoneFlatColour(pc, body), { rgb: [0, 35, 77], k: 0.7 }, 'a 0 channel: the dark shade');
+  // (a channel at 0 is dead (Abdul 2026-12-10): it never clips, so a navy with no red is its medium shade)
+  assert.deepStrictEqual(R.zoneFlatColour(pc, body), { rgb: [0, 44, 96], k: 0.87 }, 'a 0 channel is dead: the medium shade');
+  put(body, [[0, 0, 0], [0, 0, 0], [0, 0, 0], [0, 0, 0]]);
+  assert.strictEqual(R.zoneFlatColour(pc, body).k, 0.7, 'black: the dark shade');
   put(pants, [[90, 90, 200], [70, 70, 150]]);
   assert.strictEqual(R.zoneFlatColour(pc, pants).k, 1, 'two shades: the light one');
   for (const style of [{ mode: 'pc', depth: 1 }, { mode: 'pc', depth: 1.3 }, { mode: 'gen', depth: 1 }, { mode: 'flat' }, { mode: 'mod' }])
@@ -195,8 +198,46 @@ console.log('roster-jerseys: painting flat ok');
   R.restyle(p3, info, { mode: 'pc', depth: 1 });
   assert.ok(R.lum(p3[0x93 - R.FIRST]) > 200 && R.lum(p3[0x94 - R.FIRST]) < 140, 'restyled: still white over bronze');
   const pal = R.palette(pc, info);
-  assert.ok(pal.some((e) => e.zones.includes('sC')) && pal.some((e) => e.zones.includes('sC~2')), 'palette lists both designs');
+  assert.ok(pal.find((e) => e.nums.includes(0x93)) !== pal.find((e) => e.nums.includes(0x94)), 'palette: the white and the bronze are two colours');
   // a plain jersey (one design a zone) keeps the fixed zones
   assert.strictEqual(R.zonesFor(Array.from({ length: R.COUNT }, () => [200, 30, 40])), R.ZONES);
 }
 console.log('roster-jerseys: designs apart from shading ok');
+
+// the clip rule (Abdul 2026-12-10): the colour painted is the medium; light one step up, dark one step down; a step past the
+// top makes it the light, below 0 (black) the dark; a channel at 0 is dead and stays 0
+{
+  const L = (r, g, b) => [r, g, b].map((x) => x * 36), body = R.ZONES.find((z) => z.id === 'body');
+  for (const mode of ['mod', 'gen']) {
+    const st = { mode, depth: 1 };
+    assert.strictEqual(R.clipAnchor(L(6, 6, 7), st), 1, mode + ': 6,6,7 clips going up: it is the light shade');
+    assert.strictEqual(R.clipAnchor(L(0, 0, 7), st), 1, mode + ': 0,0,7 blue: the 7 clips');
+    assert.strictEqual(R.clipAnchor(L(1, 1, 5), st), 0.87, mode + ': 1,1,5: the medium shade');
+    assert.strictEqual(R.clipAnchor([0, 0, 0], st), 0.7, mode + ': black: the dark shade');
+    const pc = Array.from({ length: R.COUNT }, () => [0, 0, 0]);
+    R.paintFlat(pc, body, L(0, 0, 7), st);
+    const lv = (v) => pc[v - R.FIRST].map((x) => Math.round(x / 36));
+    assert.deepStrictEqual([lv(0xA5), lv(0xA6), lv(0xA7)], [[0, 0, 7], [0, 0, 6], [0, 0, 5]], mode + ': blue 7 light, 6 medium, 5 dark, red and green dead');
+    R.paintFlat(pc, body, L(6, 6, 7), st);
+    assert.deepStrictEqual([lv(0xA5), lv(0xA6), lv(0xA7)], [[6, 6, 7], [5, 5, 6], [4, 4, 5]], mode + ': 6,6,7 light, then down');
+  }
+  assert.strictEqual(R.clipAnchor([252, 76, 2], { mode: 'pc', depth: 1 }), 1, '95 PC: an orange at 252 would pass 255 a step up');
+  assert.strictEqual(R.clipAnchor([200, 34, 52], { mode: 'pc', depth: 1 }), 0.87);
+}
+console.log('roster-jerseys: clip rule ok');
+
+// colour by colour (Abdul 2026-12-11): one number painted alone; families across the jersey; flat and shaded round trip
+{
+  const st = { mode: 'pc', depth: 1 }, pc = Array.from({ length: R.COUNT }, () => [0, 0, 0]);
+  for (const v of Object.keys(R.PARTS).map(Number)) R.paintNum(pc, v, [200, 40, 60], st);
+  const one = R.families(pc, st); assert.strictEqual(one.length, 1, 'one colour painted everywhere: one family');
+  assert.strictEqual(one[0].hex, 'C8283C');
+  R.paintNum(pc, 0x9C, [255, 255, 255], st);               // the upper arm's light number white: an angled stripe
+  assert.strictEqual(R.hex6(pc[0x9D - R.FIRST]), R.hex6(R.shadeFrom([200, 40, 60], 0.87, 0.87, st)), 'the rest of the upper arm stays');
+  const fams = R.families(pc, st), w = fams.find((f) => f.nums.includes(0x9C));
+  assert.deepStrictEqual([w.hex, w.nums], ['FFFFFF', [0x9C]], 'the white is a family of its own');
+  // flat -> shaded -> flat: the same colours
+  const back = pc.map((c) => c.slice()); for (const f of fams) for (const v of f.nums) R.paintNum(back, v, f.rgb, st);
+  assert.deepStrictEqual(back.map(R.hex6), pc.map(R.hex6), 'shading the flat colours again gives the same jersey');
+}
+console.log('roster-jerseys: colour by colour ok');

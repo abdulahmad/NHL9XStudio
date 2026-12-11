@@ -1146,7 +1146,7 @@
   {
    "name": "pcsprites",
    "title": "PC player sprites (experimental)",
-   "about": "EXPERIMENTAL. The players drawn with NHL 95 PC's pictures (and PC-style pictures for the cartridge's own frames, NHLPA 93's fights and bleeding, NHL 95 PC's shot blocks) in shared jersey templates with a 15-colour palette per jersey (1993-94 uniforms) and a crest sprite in each jersey's colours. 7 templates on a 4 MB cartridge; with the SSF2 mapper 12 more, one per 512 KB bank. The build writes both cartridges: the 4 MB ROM and NAME-ssf2.bin (10 MB). With the season mod, the controller setup gets a jersey selector (Home, Away and each team's alternates, with the jersey's name and a skater in it). A boot screen shows what the cartridge check found. Needs the data made by the jersey-templates scripts in output/pcs/ (see docs/README.md).",
+   "about": "EXPERIMENTAL. The players drawn with NHL 95 PC's pictures (and PC-style pictures for the cartridge's own frames, NHLPA 93's fights and bleeding, NHL 95 PC's shot blocks) in shared jersey templates with a 15-colour palette per jersey (1993-94 uniforms) and a crest sprite in each jersey's colours. 7 templates on a 4 MB cartridge; with the SSF2 mapper 12 more, one per 512 KB bank. The build writes the ROM sizes: the 4 MB ROM, NAME-10mb.bin and NAME-32mb.bin (--sizes extended adds 7, 8 and 15 MB; docs/MODS.md \"ROM sizes\"). With the season mod, the controller setup gets a jersey selector (Home, Away and each team's alternates, with the jersey's name and a skater in it). A boot screen shows what the cartridge check found. Needs the data made by the jersey-templates scripts in output/pcs/ (see docs/README.md).",
    "recommended": true,
    "cost": {
     "lowBytes": 30,
@@ -1841,6 +1841,16 @@
     "lines": -15.9
    },
    "section": "fixes"
+  },
+  {
+   "name": "ssffs",
+   "title": "SD card banks (ssf-fs, the 32 MB and unlimited ROMs)",
+   "about": "Built into the 32 MB and unlimited ROMs only (tools/build.js --sizes). krikzz's ssf-fs (MIT), written in 68000 for this build: on a Mega EverDrive Pro that can open its ROM file on the SD card, the 512 KB banks past 8 MB are loaded from the card into its 7 MB cache when paged in (about 100 ms each the first time); anywhere else the plain SSF2 mapper pages them as before, so emulators and other carts keep working. The PC sprites' template banks are paged only when the teams' jerseys are set (game setup, the jersey selector), never during play.",
+   "credits": "ssf-fs by krikzz, MIT licence (LICENSE-ssf-fs.txt): https://github.com/krikzz/mega-ed-pub/tree/master/ssf-fs",
+   "needs": [
+    "pcsprites"
+   ],
+   "hidden": true
   },
   {
    "name": "teamblock",

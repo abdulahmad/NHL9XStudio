@@ -1,10 +1,29 @@
 {
   "releases": [
     {
+      "version": "1.98.1",
+      "date": "2026-12-11",
+      "changes": [
+        "ROM mods: Colour player photos now work with any league (its art/photos/cart photos) and replace the grey ones, so the ROM holds one set; Recommended current has them on (NHL94Genesis #438). The league check no longer says colour photos never reach the cartridge",
+        "ROM sizes (NHL94Genesis #440): a PC sprites build writes 4, 7, 10 and 32 MB and unlimited (extended: 8 and 15 MB too), each with as many jersey templates as its banks hold; the 32 MB and unlimited ones load banks past 8 MB from the SD card on a Mega EverDrive Pro (krikzz's ssf-fs). The template picker's ROM size list has every size and what it runs on"
+      ]
+    },
+    {
+      "version": "1.98.0",
+      "date": "2026-12-11",
+      "changes": [
+        "League editor, Centre ice: new automatic converter (on by default when a logo is loaded). It builds the cartridge centre ice in the team palette and the rink palette, with and without an ice fallback, scales down a little when over the tile budget, scores each against the logo (Lab colour distance with a hue check) and lists them ranked; the top one is used and any other can be picked",
+        "Automatic converter: arena text is anti-aliased (Floyd-Steinberg) by default; the logo's ring is redrawn as one clean anti-aliased circle on the game's circle; the red line is drawn last by the team's line type (hollow, solid or patterned), so it can't be lost or filled in; Ice setting for the stock blue ice or the white ice mod ($EEC); near-white with no light colour in the palette can fall back to the ice colour; an optional arena text layer PNG",
+        "Centre ice importer now loads: its script was not served by the Studio server"
+      ]
+    },
+    {
       "version": "1.97.3",
       "date": "2026-12-11",
       "changes": [
-        "ROM mods: Colour player photos now work with any league (its art/photos/cart photos) and replace the grey ones, so the ROM holds one set; Recommended current has them on (NHL94Genesis #438). The league check no longer says colour photos never reach the cartridge"
+        "League jerseys, colour by colour (Abdul 2026-12-11): a click on the sprite paints only that colour number, in its own shade of the colour (in Flat and Shaded), so a stripe can be drawn inside a part (Columbus, Colorado, Philadelphia arms); a part from the Parts list still paints the whole part. The palette is the jersey's colour families across the whole uniform (the crest keeps its own colours); changing one gives each of its numbers its shade of the new colour",
+        "League jerseys, clip rule: the painted colour is the medium shade; if the light shade would clip (6,6,7 or a 0,0,7 blue) it is the light shade and the others step down; black is the dark shade; channels at 0 stay 0",
+        "Header toolbar stays on one line beside the title from 1101 px wide (fits 1440)"
       ]
     },
     {
