@@ -1,6 +1,13 @@
 {
   "releases": [
     {
+      "version": "1.100.2",
+      "date": "2026-12-11",
+      "changes": [
+        "Centre ice: jerseyMap() (lib/genesis-centre-ice-auto.js): the crest is rendered once; worn with another jersey, each colour it uses is pointed at the nearest colour of that jersey (Abdul 2026-12-11: per-jersey fallback mapping, no re-render). Not yet read by the ROM, native port or the importer"
+      ]
+    },
+    {
       "version": "1.100.1",
       "date": "2026-12-11",
       "changes": [
