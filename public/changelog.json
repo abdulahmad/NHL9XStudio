@@ -1,6 +1,13 @@
 {
   "releases": [
     {
+      "version": "1.97.3",
+      "date": "2026-12-11",
+      "changes": [
+        "ROM mods: Colour player photos now work with any league (its art/photos/cart photos) and replace the grey ones, so the ROM holds one set; Recommended current has them on (NHL94Genesis #438). The league check no longer says colour photos never reach the cartridge"
+      ]
+    },
+    {
       "version": "1.97.2",
       "date": "2026-12-11",
       "changes": [

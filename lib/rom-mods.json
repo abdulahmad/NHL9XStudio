@@ -81,7 +81,7 @@
   {
    "name": "colourcards",
    "title": "Colour player photos",
-   "about": "The cartridge's 144 grey player photos in colour (15 colours each), on the game setup screen, the matchups and the player cards. Made at build from the faces in EA-NHL-Tools' NHL94-colored-faces (COLORED_FACES_DIR, or that folder beside this repo). A player with no photo keeps the grey generic picture. About 170 KB, laid after every other mod.",
+   "about": "The player photos in colour (15 colours each), on the game setup screen, the matchups and the player cards, as the only set: each colour photo takes the place of its grey one in the ROM. The cartridge's 144 come from EA-NHL-Tools' NHL94-colored-faces (COLORED_FACES_DIR, or that folder beside this repo); a league's come from its art/photos/cart (the league's own grey photo where it has none). About 45 KB more than the grey ones for the cartridge's.",
    "recommended": true,
    "cost": {
     "lowBytes": -32,
@@ -1952,7 +1952,7 @@
    "name": "recommended-current",
    "title": "Recommended current",
    "era": "modern",
-   "about": "Abdul's recommended mods for a ROM with today's teams: a current league (the NHL9X Studio's 2026-27 Current set, unless a current league is already picked), today's rink markings, faceoffs on the dots and hybrid icing, shot block, the smarter CPU opponent and the rocket pass fix. No Sega CD rosters, no arena rinks (both are 1993-94 things and can't be built with a league). No bench floor: with a league the code before $100000 has a fixed size, and the bench floor's 512 bytes there don't fit with the rest (398 bytes over, 2026-12-10). The Sega CD EA SPORTS logo and voice are in (its data is read only at power-on, so it sits past $300000); the Sega CD title and licence pages are not (Abdul, 2026-12-10).",
+   "about": "Abdul's recommended mods for a ROM with today's teams: a current league (the NHL9X Studio's 2026-27 Current set, unless a current league is already picked), today's rink markings, faceoffs on the dots and hybrid icing, the league's photos in colour (art/photos/cart, in place of the grey ones), shot block, the smarter CPU opponent and the rocket pass fix. No Sega CD rosters, no arena rinks (both are 1993-94 things and can't be built with a league). No bench floor: with a league the code before $100000 has a fixed size, and the bench floor's 512 bytes there don't fit with the rest (398 bytes over, 2026-12-10). The Sega CD EA SPORTS logo and voice are in (its data is read only at power-on, so it sits past $300000); the Sega CD title and licence pages are not (Abdul, 2026-12-10).",
    "league": "studio:current",
    "mods": [
     "season",
@@ -1964,6 +1964,7 @@
     "ice-white",
     "rink-solid",
     "rink-modern",
+    "colourcards",
     "pcsprites",
     "scorebox92",
     "ticker",
