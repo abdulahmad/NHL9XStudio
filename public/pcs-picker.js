@@ -335,7 +335,7 @@
     // 1. the ROM
     h += sec('rom', '1. The ROM', 'this league\'s ROM: which mods, how big (saved in the league: rosters.ini)', '<div class="pcs-room">' +
       '<label>Mods <select data-pcs-preset>' + presets.map(([k, t]) => '<option value="' + k + '"' + (r.preset === k ? ' selected' : '') + '>' + esc(t) + '</option>').join('') + '</select></label>' +
-      '<label>ROM size <select data-pcs-mb>' + R.ROM_SIZES.map((s) => '<option value="' + s.mb + '"' + (s.mb === r.mb ? ' selected' : '') + '>' + s.mb + ' MB' + (s.banks ? ' (SSF2, ' + s.banks + ' banks)' : ' (plain cartridge)') + '</option>').join('') + '</select></label>' +
+      '<label>ROM size <select data-pcs-mb>' + R.ROM_SIZES.map((s) => '<option value="' + s.mb + '"' + (s.mb === r.mb ? ' selected' : '') + '>' + (s.mb === 999 ? 'Unlimited' : s.mb + ' MB') + (s.banks ? ' (SSF2, ' + s.banks + ' banks)' : ' (plain cartridge)') + '</option>').join('') + '</select></label>' +
       '<span class="pcs-big"><b>' + room.base + '</b> base + <b>' + room.ssf2 + '</b> SSF2 templates</span></div>' +
       (r.inLeague ? '' : '<p class="muted"><b>Not in the league yet:</b> this is the last ROM set-up used here. <button type="button" class="ghost-btn" data-pcs-roomkeep>Keep it in the league</button></p>') +
       // (the league's own presets: rosters.ini rom_preset_<id>; the set-up shown is the league's default, rom_mods / rom_size)
@@ -343,13 +343,13 @@
       '<input type="text" data-pcs-psname placeholder="Preset name" size="18" maxlength="40" value="' + esc(String(r.preset).startsWith('lg:') ? ((leagueSaved(ctx).find((p) => 'lg:' + p.id === r.preset) || {}).title || '') : '') + '">' +
       '<button type="button" class="ghost-btn" data-pcs-pssave>Save as a league preset</button>' +
       (String(r.preset).startsWith('lg:') ? '<button type="button" class="ghost-btn" data-pcs-psdel>Delete this preset</button>' : '') + '</div>' +
-      romMapHtml(ctx, r.mods) + (room.ssf2 ? '<p class="muted rm-note">Past these 4 MB: ' + room.ssf2 + ' SSF2 banks of 512 KB, one template each (' + r.mb + ' MB in all).</p>' : '') +
+      romMapHtml(ctx, r.mods) + (room.ssf2 ? '<p class="muted rm-note">Past these 4 MB: ' + room.ssf2 + ' SSF2 banks of 512 KB, one template each (' + (r.mb === 999 ? 'unlimited: as many MB as the league needs' : r.mb + ' MB in all') + ').</p>' : '') +
       '<div class="pcs-lookpics"></div>' +
       '<div class="pcs-groups">' + groupsHtml + '</div>' +
       '<button type="button" class="ghost-btn" data-pcs-recommended>Enable recommended settings</button>' +
       '<p class="muted">' + r.mods.length + ' mods: ' + esc(r.mods.join(', ')) + '. Green <span class="md-rec yes">Recommended</span> marks match the Recommended preset.</p>' +
       '<p class="muted">Base templates live in every cartridge\'s 4 MB: after the mods (code ends at $' + room.codeEnd.toString(16).toUpperCase() + ', the templates start at $' + room.poolAt.toString(16).toUpperCase() + '), ' + Math.round(room.free / 1024) + ' KB left. ' +
-      (room.ssf2 ? r.mb + ' MB runs on ' + esc(room.runs) + '.' : 'Without SSF2 banks every jersey that is not a template falls back to a base template.') +
+      (room.ssf2 ? (r.mb === 999 ? 'Unlimited' : r.mb + ' MB') + ' runs on ' + esc(room.runs) + '.' : 'Without SSF2 banks every jersey that is not a template falls back to a base template.') +
       (room.unmeasured.length ? ' <b>Not measured yet</b> (counted as 0): ' + esc(room.unmeasured.join(', ')) + '; the build says the real room.' : '') + (room.over ? ' <b>Too much code:</b> the mods end past $200000.' : '') + '</p>' +
       '<p class="muted">This league: ' + P.js.length + ' PC jerseys, ' + P.ts.length + ' templates would give every one its own look.</p>');
     // 2. base templates
@@ -375,7 +375,7 @@
     if (!tiers.some(([k]) => k === P.tier)) P.tier = 'base';
     const list = need(P.tier).filter((j) => !P.onlyFar || pickOf(P.tier, j).dE > 6).sort((a, b) => pickOf(P.tier, b).dE - pickOf(P.tier, a).dE);
     h += sec('fallbacks', (room.ssf2 ? 4 : 3) + '. Fallbacks', 'jerseys with no template of their own on this ROM', '' +
-      (room.ssf2 ? '<p class="muted">One section: the tabs are <b>Plain 4 MB cartridge</b> vs <b>With the SSF2 banks</b> — two ROM builds (4 MB only vs ' + r.mb + ' MB with SSF2), not a second fallback block.</p>' : '') +
+      (room.ssf2 ? '<p class="muted">One section: the tabs are <b>Plain 4 MB cartridge</b> vs <b>With the SSF2 banks</b> — two ROM builds (4 MB only vs ' + (r.mb === 999 ? 'unlimited' : r.mb + ' MB') + ' with SSF2), not a second fallback block.</p>' : '') +
       '<nav class="jed-tabs pcs-tiers">' + tiers.map(([k, t]) => '<button type="button" role="tab" data-pcs-tier="' + k + '" aria-selected="' + (k === P.tier) + '">' + t + ' <span class="muted">' + exactAll(k) + ' exact · ' + need(k).length + ' fall back · ' + far(k) + ' look different</span></button>').join('') + '</nav>' +
       '<label class="check"><input type="checkbox" data-pcs-far' + (P.onlyFar ? ' checked' : '') + '> Hide the close ones (dE 6 or under)</label>' +
       '<div class="pcs-list">' + (list.length ? list.map((j) => rowHtml(P.tier, j)).join('') : '<p class="muted">None: every jersey here has its own template or a close one.</p>') + '</div>');

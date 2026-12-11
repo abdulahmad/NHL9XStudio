@@ -1,6 +1,14 @@
 {
   "releases": [
     {
+      "version": "1.98.1",
+      "date": "2026-12-11",
+      "changes": [
+        "ROM mods: Colour player photos now work with any league (its art/photos/cart photos) and replace the grey ones, so the ROM holds one set; Recommended current has them on (NHL94Genesis #438). The league check no longer says colour photos never reach the cartridge",
+        "ROM sizes (NHL94Genesis #440): a PC sprites build writes 4, 7, 10 and 32 MB and unlimited (extended: 8 and 15 MB too), each with as many jersey templates as its banks hold; the 32 MB and unlimited ones load banks past 8 MB from the SD card on a Mega EverDrive Pro (krikzz's ssf-fs). The template picker's ROM size list has every size and what it runs on"
+      ]
+    },
+    {
       "version": "1.98.0",
       "date": "2026-12-11",
       "changes": [
