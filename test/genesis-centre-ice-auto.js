@@ -1,0 +1,42 @@
+// Genesis centre ice automatic converter (lib/genesis-centre-ice-auto.js): fits the tile budget, red line drawn last
+// (hollow rails red, Vancouver's line never lost), white-ice setting, ice fallback, ranked builds.
+'use strict';
+const assert = require('assert');
+const fs = require('fs');
+const path = require('path');
+const A = require('../lib/genesis-centre-ice-auto');
+const { readPng } = require('../lib/photoderive');
+
+const N = path.join(__dirname, '..', 'docs/centre-ice-handoff/tooling/native/natives_png');
+const rows = fs.readFileSync(path.join(__dirname, '..', 'leagues/current/colours.csv'), 'utf8').trim().split('\n').slice(1).map((l) => l.split(','));
+const home = (t) => rows.find((r) => r[0] === t && r[1] === 'home')[2].trim().split(' ').map((w) => parseInt(w, 16));
+const art = (k, t) => readPng(fs.readFileSync(path.join(N, k, t + '.png')));
+const at = (rgb, x, y) => [rgb[(y * 128 + x) * 3], rgb[(y * 128 + x) * 3 + 1], rgb[(y * 128 + x) * 3 + 2]];
+const reddish = (c) => c[0] > c[1] + 60 && c[0] > c[2] + 40;
+
+for (const t of ['DAL', 'VAN', 'SJS', 'BOS']) {
+  const bs = A.auto({ logo: art('rgba', t), text: art('text', t), words: home(t), ice: 'cyan', line: A.lineType(t) });
+  assert.ok(bs.length >= 2, t + ': ranked builds');
+  assert.ok(bs[0].fits, t + ': automatic pick fits the tile budget (' + bs[0].tiles + ')');
+  for (let i = 1; i < bs.length; i++) assert.ok(!bs[i].fits || !bs[0].fits || bs[i].score >= bs[0].score - 1e-9, t + ': ranked by score');
+  // the red line: across the frame outside the logo, on its rails (hollow) or rows (solid/patterned)
+  const b = bs[0];
+  const ys = A.lineType(t) === 'hollow' ? [45, 46, 49, 50] : [45, 46, 47, 48, 49, 50];
+  const red = ys.some((y) => reddish(at(b.rgb, 64, y)));
+  assert.ok(red, t + ': red line drawn over the logo at the centre');
+  if (A.lineType(t) === 'hollow') assert.ok(!reddish(at(b.rgb, 64, 47)) || !reddish(at(b.rgb, 64, 48)), t + ': hollow line stays hollow');
+}
+// white ice: the ice outside the circle is $EEC
+{
+  const b = A.build({ logo: art('rgba', 'DAL'), text: art('text', 'DAL'), words: home('DAL'), lock: 'team', ice: 'white', line: 'hollow' });
+  assert.deepStrictEqual(at(b.rgb, 2, 2), A.ICE.white);
+  const c = A.build({ logo: art('rgba', 'DAL'), text: art('text', 'DAL'), words: home('DAL'), lock: 'team', ice: 'cyan', line: 'hollow' });
+  assert.deepStrictEqual(at(c.rgb, 2, 2), A.ICE.cyan);
+}
+// palette picking keeps hue: a saturated red never maps to a grey when the palette has a red
+{
+  const pal = A.paletteOf(home('DAL').map((w, i) => (i === 9 ? 0x00E : w)), A.TEAM_SLOTS, A.ICE.cyan);
+  const p = A.pick(A.lab([220, 20, 30]), pal, false, 45);
+  assert.ok(reddish(p.rgb), 'red stays red: ' + p.rgb);
+}
+console.log('genesis-centre-ice-auto: ok');

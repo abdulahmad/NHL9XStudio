@@ -1,6 +1,15 @@
 {
   "releases": [
     {
+      "version": "1.98.0",
+      "date": "2026-12-11",
+      "changes": [
+        "League editor, Centre ice: new automatic converter (on by default when a logo is loaded). It builds the cartridge centre ice in the team palette and the rink palette, with and without an ice fallback, scales down a little when over the tile budget, scores each against the logo (Lab colour distance with a hue check) and lists them ranked; the top one is used and any other can be picked",
+        "Automatic converter: arena text is anti-aliased (Floyd-Steinberg) by default; the logo's ring is redrawn as one clean anti-aliased circle on the game's circle; the red line is drawn last by the team's line type (hollow, solid or patterned), so it can't be lost or filled in; Ice setting for the stock blue ice or the white ice mod ($EEC); near-white with no light colour in the palette can fall back to the ice colour; an optional arena text layer PNG",
+        "Centre ice importer now loads: its script was not served by the Studio server"
+      ]
+    },
+    {
       "version": "1.97.3",
       "date": "2026-12-11",
       "changes": [
