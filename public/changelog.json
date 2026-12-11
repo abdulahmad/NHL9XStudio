@@ -1,6 +1,13 @@
 {
   "releases": [
     {
+      "version": "1.97.2",
+      "date": "2026-12-11",
+      "changes": [
+        "League jerseys: shading is kept apart from design. A part whose light, medium and dark numbers carry different colours (Anaheim's angled home arm stripes, Columbus's sleeves, Philadelphia's arms) is now that many designs: Flat shows and paints each on its own, and restyling, palette changes and painting keep them apart (Abdul 2026-12-10)"
+      ]
+    },
+    {
       "version": "1.97.1",
       "date": "2026-12-11",
       "changes": [

@@ -120,7 +120,7 @@ console.log('roster-jerseys: PC <-> Genesis, seasons, entries ok');
   for (const style of [{ mode: 'flat', depth: 1 }, { mode: 'pc', depth: 1 }, { mode: 'gen', depth: 1 }]) {
     const info = R.shading(pc), p = pc.map((c) => c.slice());
     R.restyle(p, info, style);
-    const back = R.shading(p);
+    const back = R.shading(p, info.zones);
     assert.strictEqual(back.hand, false, style.mode);
     assert.strictEqual(back.style.mode, style.mode, style.mode + ' reads back');
   }
@@ -135,7 +135,7 @@ console.log('roster-jerseys: PC <-> Genesis, seasons, entries ok');
   // recolouring a palette entry changes every zone painted with it
   const info = R.shading(pc), pal = R.palette(pc, info), top = pal[0];
   R.recolour(pc, info, top, [0, 255, 0], { mode: 'flat' });
-  for (const id of top.zones) for (const [v] of R.ZONES.find((z) => z.id === id).members) assert.strictEqual(R.hex6(pc[v - R.FIRST]), '00FF00');
+  for (const id of top.zones) for (const [v] of info.zones.find((z) => z.id === id).members) assert.strictEqual(R.hex6(pc[v - R.FIRST]), '00FF00');
   assert.ok(R.palette(pc).some((p) => p.hex === '00FF00' && p.zones.length === top.zones.length));
 }
 console.log('roster-jerseys: palette and shading ok');
@@ -176,3 +176,27 @@ console.log('roster-jerseys: palette and shading ok');
   for (const z of R.ZONES) assert.ok(z.members.every(([v]) => R.hex6(fp[v - R.FIRST]) === R.hex6(fp[z.members[0][0] - R.FIRST])), 'flat: one colour a zone');
 }
 console.log('roster-jerseys: painting flat ok');
+
+// design apart from shading (Abdul 2026-12-10): Anaheim's home arm stripes are angled, so stripe C's light number is
+// white and its medium and dark bronze. Flat keeps both designs; painting one leaves the other; restyling keeps them.
+{
+  const row = require('fs').readFileSync(require('path').join(__dirname, '..', 'leagues', 'current', 'pcjerseys.csv'), 'utf8')
+    .split('\n').find((l) => l.startsWith('ANA,home,'));
+  const pc = row.split(',')[3].trim().split(' ').map(R.parseHex6);
+  const zs = R.zonesFor(pc), sC = zs.filter((z) => z.id.split('~')[0] === 'sC');
+  assert.deepStrictEqual(sC.map((z) => z.members.map(([v]) => v)), [[0x93], [0x94, 0x95]], 'stripe C: white light number, bronze medium + dark');
+  const fp = R.flatPc(pc);
+  assert.notStrictEqual(R.hex6(fp[0x93 - R.FIRST]), R.hex6(fp[0x94 - R.FIRST]), 'flat keeps the angled stripe');
+  assert.strictEqual(R.hex6(fp[0x94 - R.FIRST]), R.hex6(fp[0x95 - R.FIRST]), 'one design: one flat colour');
+  const p2 = pc.map((c) => c.slice());
+  R.paintFlat(p2, sC[1], [0, 120, 120], { mode: 'pc', depth: 1 });
+  assert.strictEqual(R.hex6(p2[0x93 - R.FIRST]), 'FFFFF6', 'painting the bronze leaves the white');
+  const info = R.shading(pc), p3 = pc.map((c) => c.slice());
+  R.restyle(p3, info, { mode: 'pc', depth: 1 });
+  assert.ok(R.lum(p3[0x93 - R.FIRST]) > 200 && R.lum(p3[0x94 - R.FIRST]) < 140, 'restyled: still white over bronze');
+  const pal = R.palette(pc, info);
+  assert.ok(pal.some((e) => e.zones.includes('sC')) && pal.some((e) => e.zones.includes('sC~2')), 'palette lists both designs');
+  // a plain jersey (one design a zone) keeps the fixed zones
+  assert.strictEqual(R.zonesFor(Array.from({ length: R.COUNT }, () => [200, 30, 40])), R.ZONES);
+}
+console.log('roster-jerseys: designs apart from shading ok');

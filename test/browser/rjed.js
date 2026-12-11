@@ -97,20 +97,28 @@ withBrowser('rjed', async ({ url, newPage }) => {
   await page.click('#rset-undo');
   await page.click('[data-rstyle="flat"]');
   assert.strictEqual(await page.getAttribute('[data-rstyle="flat"]', 'aria-pressed'), 'true');
-  const flat = await page.evaluate(() => { const S = window.JedRosterSets.state, e = S.entries.find((x) => x.id === S.entry), pc = S.edits.get(e.id).pc; return NhlRosterJerseys.partNumbers('body').every(([v]) => NhlRosterJerseys.hex6(pc[v - 0x90]) === NhlRosterJerseys.hex6(pc[0xA5 - 0x90])); });
-  assert.ok(flat, 'flat: every shade of the body its colour');
+  // (each of the body's designs one colour: a zone whose numbers carry more than one design keeps them, Abdul 2026-12-10)
+  const flat = await page.evaluate(() => {
+    const R = NhlRosterJerseys, S = window.JedRosterSets.state, e = S.entries.find((x) => x.id === S.entry), pc = S.edits.get(e.id).pc;
+    const zs = (S.design.get(e.id) || {}).zones || R.zonesFor(pc);
+    return zs.filter((z) => z.id.split('~')[0] === 'body').every((z) => z.members.every(([v]) => R.hex6(pc[v - 0x90]) === R.hex6(pc[z.members[0][0] - 0x90])));
+  });
+  assert.ok(flat, 'flat: every shade of each body design its colour');
   await page.click('#rset-undo');
   await page.click('[data-rview="cart"]'); await page.click('[data-rview="both"]');
 
   // Paint flat (Abdul 2026-12-09): each part one colour (its medium shade), the shades made from it; switching back and forth
   // and painting a colour then its old one again change nothing
+  // (the fixture's body is four unrelated colours, four designs: give it one shaded colour first, a body as the jerseys have)
+  await page.locator('.rset-partname', { hasText: 'Body' }).click({ button: 'right' });
+  await page.fill('#rset-hex', 'B43C50');
   const out0 = await page.inputValue('#rset-out');
   await page.click('[data-rpaint="flat"]');
   assert.strictEqual(await page.isVisible('[data-rview="flat"]'), true, 'the Flat sprite shows while painting flat');
   assert.match(await page.textContent('#rset-stage'), /Flat/);
   await page.locator('.rset-partname', { hasText: 'Body' }).click({ button: 'right' });
   const bodyFlat = await page.inputValue('#rset-hex');
-  const medium = await page.evaluate(() => { const S = window.JedRosterSets.state, e = S.entries.find((x) => x.id === S.entry), pc = S.edits.get(e.id).pc, z = NhlRosterJerseys.ZONES.find((x) => x.id === 'body'); return NhlRosterJerseys.hex6(NhlRosterJerseys.zoneFlatColour(pc, z).rgb); });
+  const medium = await page.evaluate(() => { const S = window.JedRosterSets.state, e = S.entries.find((x) => x.id === S.entry), pc = S.edits.get(e.id).pc, z = NhlRosterJerseys.zonesFor(pc).find((x) => x.id === 'body'); return NhlRosterJerseys.hex6(NhlRosterJerseys.zoneFlatColour(pc, z).rgb); });
   assert.strictEqual(bodyFlat.toUpperCase(), medium, 'the body\'s flat colour as the rule reads it');
   await page.fill('#rset-hex', '6080A0');
   assert.match(await page.inputValue('#rset-out'), /px\.A6=6080A0/, 'the flat colour is the medium shade');
