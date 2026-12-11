@@ -1,6 +1,17 @@
 {
   "releases": [
     {
+      "version": "1.99.0",
+      "date": "2026-12-11",
+      "changes": [
+        "Centre ice converter (Abdul 2026-12-11): the jersey's colours come first: a rink palette build is picked only when it is 5+ colour steps (dE) closer. Where the jersey has no red, the red line's tiles come from the rink's own line over the ice and the line stops at the logo; a borrowed tile never cuts a pale band through the crest",
+        "Centre ice: the rink palette is now the cartridge's real rink colours (line 0 of the rink); it was wrong before",
+        "Centre ice: the band cut out of a league's logo where the arena's red line ran is closed again from the logo above and below it",
+        "Centre ice tab loads the team's own full-colour centre ice (art/ice/rgba + art/ice/text) by itself; Apply saves art/ice/full, the real cartridge (ROM) full circle + arena text (LEAGUE_CREST=full), and no longer overwrites art/ice/rgba",
+        "node tools/ice-full.js LEAGUE makes art/ice/full for every team; the four bundled leagues have it"
+      ]
+    },
+    {
       "version": "1.98.1",
       "date": "2026-12-11",
       "changes": [
