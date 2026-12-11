@@ -647,3 +647,9 @@ details.pcs-sec > summary h3 { display: inline; }
 .pcs-presets input { background: var(--raise-2); border: 1px solid var(--line); border-radius: 6px; padding: 3px 6px; color: inherit; }
 #lg-demos { display: flex; flex-direction: column; align-items: stretch; }
 #lg-demos > button { text-align: left; }
+/* palette: a colour dragged onto another (merge), the right-click menu */
+.rset-pal button.drop { outline: 2px dashed var(--amber); outline-offset: 2px; }
+.rset-pal-menu { position: fixed; z-index: 1000; display: flex; flex-direction: column; gap: 4px; padding: 6px; background: var(--raise-2); border: 1px solid var(--line); border-radius: 6px; box-shadow: 0 4px 14px rgba(0,0,0,.4); font-size: 12px; }
+.rset-pal-menu button { text-align: left; padding: 4px 10px; background: none; border: 0; color: var(--text); border-radius: 4px; cursor: pointer; }
+.rset-pal-menu button:hover:not(:disabled) { background: var(--raise); }
+.rset-pal-menu button:disabled { color: var(--muted); cursor: default; }
