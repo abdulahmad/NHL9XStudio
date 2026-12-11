@@ -683,6 +683,24 @@
    "section": "n4w-skating"
   },
   {
+   "name": "nose4webchoppyice",
+   "title": "Choppy ice",
+   "about": "The ice wears through each period: the puck slows a little more as the period goes on, up to a quarter more at its end, and the ice is fresh after each intermission. Skaters as before. A few bytes of code, run each frame for each object on the ice.",
+   "credits": "An option in NOSE4Web by Tickenest (github.com/nhl94dotcom/NOSE4Web), with the NHL94 Match Viewer project (github.com/nhl94dotcom/NHL94MatchViewer); our own code.",
+   "recommended": false,
+   "group": "nose4web",
+   "section": "n4w-skating"
+  },
+  {
+   "name": "nose4webclutch",
+   "title": "Clutch time",
+   "about": "In the last 2:00 of a close third period (within a goal) everyone on the ice plays half a rating point better, Aggression aside. It starts and ends at the next faceoff or change. A few bytes of code, run as a player's ratings are set.",
+   "credits": "An option in NOSE4Web by Tickenest (github.com/nhl94dotcom/NOSE4Web), with the NHL94 Match Viewer project (github.com/nhl94dotcom/NHL94MatchViewer); our own code.",
+   "recommended": false,
+   "group": "nose4web",
+   "section": "n4w-skating"
+  },
+  {
    "name": "nose4webcomeback",
    "title": "Comeback bonus fix",
    "about": "A team tied or behind in the third period gets its comeback boost in the second half of the period, as meant. The cartridge tests the clock the wrong way round (bgt for blt), so the boost comes while more than half the period is left and goes for the rest. Overtime is not affected. In place, no ROM space.",
@@ -1608,6 +1626,15 @@
     "lines": 0.2
    },
    "section": "cartbugs"
+  },
+  {
+   "name": "nose4webrestedlines",
+   "title": "Computer's most rested line",
+   "about": "With line changes on, at even strength the computer sends out whichever of its three lines has the most energy (on a tie the lower line), whatever the other team has on. The cartridge's home team matches the other team's line and the visitors take Sc1, else Sc2, so the Chk line hardly plays. Power plays and penalty kills as before. A few bytes of code, at a line change.",
+   "credits": "An option in NOSE4Web by Tickenest (github.com/nhl94dotcom/NOSE4Web), from a league's report and the NHL94 Match Viewer project (github.com/nhl94dotcom/NHL94MatchViewer); our own code.",
+   "recommended": false,
+   "group": "nose4web",
+   "section": "n4w-lines"
   },
   {
    "name": "nose4webrocketpass",
