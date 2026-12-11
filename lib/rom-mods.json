@@ -565,6 +565,40 @@
    "section": "cartbugs"
   },
   {
+   "name": "nose4webbaseweight",
+   "title": "Base weight",
+   "about": "The weight in pounds a player's lightest weight value stands for: the screens show it plus 8 lb a step (140 to 260 in the cartridge). For rosters of another era. The screens only: play uses the steps as ever. Number only, in place.",
+   "credits": "An option in NOSE4Web by Tickenest (github.com/nhl94dotcom/NOSE4Web); our own code.",
+   "recommended": false,
+   "group": "nose4web",
+   "settings": [
+    {
+     "env": "N4W_BASE_WEIGHT",
+     "title": "Lightest weight",
+     "choices": [
+      {
+       "value": "",
+       "title": "140 lb",
+       "about": "the cartridge's"
+      },
+      {
+       "value": "150",
+       "title": "150 lb"
+      },
+      {
+       "value": "160",
+       "title": "160 lb"
+      },
+      {
+       "value": "170",
+       "title": "170 lb"
+      }
+     ]
+    }
+   ],
+   "section": "n4w-teams"
+  },
+  {
    "name": "nose4webbcheck",
    "title": "B-checks with penalties off",
    "about": "With penalties off, a pad player's B-check (the sweep) trips as it does with penalties on. The cartridge's Penalties Off adds an extra roll that makes most of them do nothing. Nothing changes with penalties on. In place, no ROM space.",
@@ -631,6 +665,42 @@
    "section": "cartbugs"
   },
   {
+   "name": "nose4webblindring",
+   "title": "Five-hole blind spot fix",
+   "about": "A loose puck 8 to 14 from a goalie's blade touched nothing: in reach of the stick, so the body was never tested, but too far for the stick to play it. Butterfly and kick saves put the blade just that far to the side, so pucks went through the five-hole. The goalie's body now stops them. A few bytes of code, run only when the puck is in a stick's reach.",
+   "credits": "Found and fixed in NOSE4Web by Tickenest (github.com/nhl94dotcom/NOSE4Web), with the NHL94 Match Viewer project (github.com/nhl94dotcom/NHL94MatchViewer); our own code.",
+   "recommended": false,
+   "group": "nose4web",
+   "section": "n4w-goalies"
+  },
+  {
+   "name": "nose4webcentredefence",
+   "title": "Computer centre's defence fix",
+   "about": "Outside its own zone a computer centre on defence skates to between the puck and its own slot. For the team shooting at the bottom net the cartridge worked that out mirrored, so the centre backed in as the puck went up the ice and came out as it came at him. Teams change ends each period, so each team had it in turn. One instruction changed, in place.",
+   "credits": "Found by chaos (NHL94 forums); fixed in NOSE4Web by Tickenest (github.com/nhl94dotcom/NOSE4Web); our own code.",
+   "recommended": false,
+   "group": "nose4web",
+   "section": "n4w-skating"
+  },
+  {
+   "name": "nose4webchoppyice",
+   "title": "Choppy ice",
+   "about": "The ice wears through each period: the puck slows a little more as the period goes on, up to a quarter more at its end, and the ice is fresh after each intermission. Skaters as before. A few bytes of code, run each frame for each object on the ice.",
+   "credits": "An option in NOSE4Web by Tickenest (github.com/nhl94dotcom/NOSE4Web), with the NHL94 Match Viewer project (github.com/nhl94dotcom/NHL94MatchViewer); our own code.",
+   "recommended": false,
+   "group": "nose4web",
+   "section": "n4w-skating"
+  },
+  {
+   "name": "nose4webclutch",
+   "title": "Clutch time",
+   "about": "In the last 2:00 of a close third period (within a goal) everyone on the ice plays half a rating point better, Aggression aside. It starts and ends at the next faceoff or change. A few bytes of code, run as a player's ratings are set.",
+   "credits": "An option in NOSE4Web by Tickenest (github.com/nhl94dotcom/NOSE4Web), with the NHL94 Match Viewer project (github.com/nhl94dotcom/NHL94MatchViewer); our own code.",
+   "recommended": false,
+   "group": "nose4web",
+   "section": "n4w-skating"
+  },
+  {
    "name": "nose4webcomeback",
    "title": "Comeback bonus fix",
    "about": "A team tied or behind in the third period gets its comeback boost in the second half of the period, as meant. The cartridge tests the clock the wrong way round (bgt for blt), so the boost comes while more than half the period is left and goes for the rest. Overtime is not affected. In place, no ROM space.",
@@ -662,6 +732,15 @@
     "lines": 0
    },
    "section": "cartbugs"
+  },
+  {
+   "name": "nose4webcrowd",
+   "title": "Crowd bonus fix",
+   "about": "When the crowd meter passes its record, skaters are meant to get +2 Agility and Speed while it lasts. A flag the cartridge always sets gave the bonus all game. It now comes only while the crowd is past its record (about 3/4 of play). With Sega CD skating its doubled bonus follows the meter too. In place: no ROM space.",
+   "credits": "Found and fixed in NOSE4Web by Tickenest (github.com/nhl94dotcom/NOSE4Web), with the NHL94 Match Viewer project (github.com/nhl94dotcom/NHL94MatchViewer); our own code.",
+   "recommended": false,
+   "group": "nose4web",
+   "section": "n4w-skating"
   },
   {
    "name": "nose4webenergy",
@@ -764,6 +843,38 @@
       {
        "value": "100",
        "title": "100 (longer slide)"
+      }
+     ]
+    },
+    {
+     "env": "N4W_STAMINA",
+     "title": "Unlimited stamina",
+     "choices": [
+      {
+       "value": "",
+       "title": "Off",
+       "about": "the cartridge's"
+      },
+      {
+       "value": "1",
+       "title": "On",
+       "about": "no energy is ever lost: skating, hits and holds"
+      }
+     ]
+    },
+    {
+     "env": "N4W_SKATE_DRAIN",
+     "title": "Skating costs energy",
+     "choices": [
+      {
+       "value": "",
+       "title": "Yes",
+       "about": "the cartridge's"
+      },
+      {
+       "value": "0",
+       "title": "No",
+       "about": "hits, holds and bursts still cost energy"
       }
      ]
     }
@@ -889,8 +1000,53 @@
        "title": "140 (farther)"
       }
      ]
+    },
+    {
+     "env": "N4W_GOALIE_DELAY",
+     "title": "Hold B to take the goalie",
+     "choices": [
+      {
+       "value": "",
+       "title": "17",
+       "about": "the cartridge's count"
+      },
+      {
+       "value": "8",
+       "title": "8 (sooner)"
+      },
+      {
+       "value": "12",
+       "title": "12"
+      },
+      {
+       "value": "24",
+       "title": "24"
+      },
+      {
+       "value": "34",
+       "title": "34 (later)"
+      }
+     ]
     }
    ],
+   "section": "n4w-goalies"
+  },
+  {
+   "name": "nose4webgoalieblade",
+   "title": "Bottom goalie's stick fix",
+   "about": "The bottom goalie's stick blade now sits where the top goalie's does, mirrored. In the cartridge his facing-up frames keep the blade nearer his body (4 to the side where the top goalie's is 11), so low shots beat him differently. Data only, from your ROM at build time: no ROM space.",
+   "credits": "Found and fixed in NOSE4Web by Tickenest (github.com/nhl94dotcom/NOSE4Web), with the NHL94 Match Viewer project (github.com/nhl94dotcom/NHL94MatchViewer); our own code.",
+   "recommended": false,
+   "group": "nose4web",
+   "section": "n4w-goalies"
+  },
+  {
+   "name": "nose4webgoalieturn",
+   "title": "Goalie turning fix",
+   "about": "A computer goalie turning toward the puck is meant never to turn round through his own net. The cartridge checks that only from the top goalie's side, so the bottom goalie, with the puck going behind his net, could turn the long way, through it. One number changed, in place.",
+   "credits": "Found and fixed in NOSE4Web by Tickenest (github.com/nhl94dotcom/NOSE4Web), with the NHL94 Match Viewer project (github.com/nhl94dotcom/NHL94MatchViewer); our own code.",
+   "recommended": false,
+   "group": "nose4web",
    "section": "n4w-goalies"
   },
   {
@@ -901,6 +1057,62 @@
    "recommended": true,
    "group": "nose4web",
    "section": "n4w-looks"
+  },
+  {
+   "name": "nose4webhitenergy",
+   "title": "Energy lost to hits",
+   "about": "With line changes on, a skater knocked down, or caught by a hold or hook, loses energy (the cartridge: none). For leagues that want hits to wear players down. A few bytes of code, run on a knockdown or a hold.",
+   "credits": "An option in NOSE4Web by Tickenest (github.com/nhl94dotcom/NOSE4Web), amounts measured by the NHL94 Match Viewer project (github.com/nhl94dotcom/NHL94MatchViewer); our own code.",
+   "recommended": false,
+   "group": "nose4web",
+   "settings": [
+    {
+     "env": "N4W_HIT_ENERGY",
+     "title": "A knockdown costs",
+     "choices": [
+      {
+       "value": "",
+       "title": "5% of full",
+       "about": "a speed burst's cost"
+      },
+      {
+       "value": "410",
+       "title": "10%"
+      },
+      {
+       "value": "1365",
+       "title": "A third"
+      },
+      {
+       "value": "0",
+       "title": "Nothing"
+      }
+     ]
+    },
+    {
+     "env": "N4W_HOLD_ENERGY",
+     "title": "A hold or hook costs",
+     "choices": [
+      {
+       "value": "",
+       "title": "2.5% of full"
+      },
+      {
+       "value": "204",
+       "title": "5%"
+      },
+      {
+       "value": "682",
+       "title": "A sixth"
+      },
+      {
+       "value": "0",
+       "title": "Nothing"
+      }
+     ]
+    }
+   ],
+   "section": "n4w-skating"
   },
   {
    "name": "nose4webhotcold",
@@ -944,6 +1156,43 @@
    "recommended": false,
    "group": "nose4web",
    "section": "cartbugs"
+  },
+  {
+   "name": "nose4webinjuries",
+   "title": "Injuries",
+   "about": "What a hit that would injure does: the cartridge's (the checker's Fighting rating picks the period or the game), never an injury (just a fall), every injury for the period, every injury for the game, or the penalty with no injury (the player lies down a while and skates on). Branches only, in place.",
+   "credits": "An option in NOSE4Web by Tickenest (github.com/nhl94dotcom/NOSE4Web), from chaos (NHL94 forums) and the NHL94 Match Viewer project (github.com/nhl94dotcom/NHL94MatchViewer); our own code.",
+   "recommended": false,
+   "group": "nose4web",
+   "settings": [
+    {
+     "env": "N4W_INJURIES",
+     "title": "Injuries",
+     "choices": [
+      {
+       "value": "",
+       "title": "As the cartridge"
+      },
+      {
+       "value": "never",
+       "title": "Never"
+      },
+      {
+       "value": "period",
+       "title": "For the period"
+      },
+      {
+       "value": "game",
+       "title": "For the game"
+      },
+      {
+       "value": "penalty",
+       "title": "Penalty, no injury"
+      }
+     ]
+    }
+   ],
+   "section": "n4w-checking"
   },
   {
    "name": "nose4webinstigator",
@@ -1219,6 +1468,106 @@
    "section": "cartbugs"
   },
   {
+   "name": "nose4webpuckfriction",
+   "title": "Puck friction",
+   "about": "How fast the puck slows on the ice: it loses 1/512 of its speed a frame in the cartridge (a pass receiver and a sliding skater the same). Nothing in the air. Number only, in place: no ROM space.",
+   "credits": "An option in NOSE4Web by Tickenest (github.com/nhl94dotcom/NOSE4Web), from chaos's forum post; our own code.",
+   "recommended": false,
+   "group": "nose4web",
+   "settings": [
+    {
+     "env": "N4W_PUCK_FRICTION",
+     "title": "The puck slides",
+     "choices": [
+      {
+       "value": "",
+       "title": "As the cartridge",
+       "about": "1/512 of its speed lost a frame"
+      },
+      {
+       "value": "8",
+       "title": "Less far",
+       "about": "1/256 a frame"
+      },
+      {
+       "value": "10",
+       "title": "Farther",
+       "about": "1/1024 a frame"
+      },
+      {
+       "value": "11",
+       "title": "Much farther",
+       "about": "1/2048 a frame"
+      }
+     ]
+    }
+   ],
+   "section": "n4w-skating"
+  },
+  {
+   "name": "nose4webrealtime",
+   "title": "Real-time clock",
+   "about": "The game clock, the penalty clocks and the shootout clock count true seconds (60 frames a second), not the cartridge's 2.5 times as fast: a 20-minute period takes 20 minutes. Numbers only, in place.",
+   "credits": "An option in NOSE4Web by Tickenest (github.com/nhl94dotcom/NOSE4Web), from the NHL94 forums; our own code.",
+   "recommended": false,
+   "group": "nose4web",
+   "section": "n4w-league"
+  },
+  {
+   "name": "nose4webreferees",
+   "title": "Referees",
+   "about": "How strict the referee is with holding, hooking, tripping, charging, roughing and goalie interference (every player's Aggression counting as before), and whether a team can be called while the other team's penalty is delayed (the cartridge never calls it: a known bug). Numbers and one branch, in place.",
+   "credits": "Options in NOSE4Web by Tickenest (github.com/nhl94dotcom/NOSE4Web); the delayed penalty bug found by the NHL94 Match Viewer project (github.com/nhl94dotcom/NHL94MatchViewer); our own code.",
+   "recommended": false,
+   "group": "nose4web",
+   "settings": [
+    {
+     "env": "N4W_REFEREES",
+     "title": "Referee",
+     "choices": [
+      {
+       "value": "",
+       "title": "As the cartridge"
+      },
+      {
+       "value": "26",
+       "title": "Very lenient",
+       "about": "about half the calls"
+      },
+      {
+       "value": "17",
+       "title": "Lenient"
+      },
+      {
+       "value": "9",
+       "title": "Strict"
+      },
+      {
+       "value": "6",
+       "title": "Very strict",
+       "about": "about twice the calls"
+      }
+     ]
+    },
+    {
+     "env": "N4W_DELAYED_CALLS",
+     "title": "Calls on a delayed penalty",
+     "choices": [
+      {
+       "value": "",
+       "title": "Never",
+       "about": "the cartridge's: the other team cannot be called"
+      },
+      {
+       "value": "1",
+       "title": "As at any time"
+      }
+     ]
+    }
+   ],
+   "section": "n4w-penalties"
+  },
+  {
    "name": "nose4webregainassist",
    "title": "Regained puck assist fix",
    "about": "A player who wins the puck back himself and then passes to the scorer gets his assist. Winning the puck starts a new list in which the next touch only replaces the last one; when the player who won it was already the last touch, that state was never cleared, so his own pass wiped him off the list.",
@@ -1288,6 +1637,15 @@
    "section": "cartbugs"
   },
   {
+   "name": "nose4webrestedlines",
+   "title": "Computer's most rested line",
+   "about": "With line changes on, at even strength the computer sends out whichever of its three lines has the most energy (on a tie the lower line), whatever the other team has on. The cartridge's home team matches the other team's line and the visitors take Sc1, else Sc2, so the Chk line hardly plays. Power plays and penalty kills as before. A few bytes of code, at a line change.",
+   "credits": "An option in NOSE4Web by Tickenest (github.com/nhl94dotcom/NOSE4Web), from a league's report and the NHL94 Match Viewer project (github.com/nhl94dotcom/NHL94MatchViewer); our own code.",
+   "recommended": false,
+   "group": "nose4web",
+   "section": "n4w-lines"
+  },
+  {
    "name": "nose4webrocketpass",
    "title": "Rocket pass fix",
    "about": "Passes travel at their proper speed. The cartridge works out the time to the receiver in whole eighths of a second, cut down, and then sends the puck fast enough to arrive in that time: a pass due in 1.9 eighths was sent at nearly twice its speed (the rocket pass). The time is now worked out in 1/64 s.",
@@ -1354,6 +1712,15 @@
    "section": "cartbugs"
   },
   {
+   "name": "nose4webshootoutsc1",
+   "title": "Shootout shooters from Sc1",
+   "about": "A shootout's shooters come from each team's Sc1 line (the roster's, as Set Original Lines gives it), not the NLC line. Two bytes more code, in place.",
+   "credits": "An option in NOSE4Web by Tickenest (github.com/nhl94dotcom/NOSE4Web); our own code.",
+   "recommended": false,
+   "group": "nose4web",
+   "section": "n4w-lines"
+  },
+  {
    "name": "nose4webshorthanded",
    "title": "Short-handed lineup fix",
    "about": "A team always keeps at least three skaters, however many of its players go to the box. When no player on the ice was free for a change, setpersonel's search ran on through memory (its count wrapped) and put the player on a random object, and a penalty ending with six already on the ice searched past the team. Both searches now stop where they should.",
@@ -1385,6 +1752,24 @@
     "lines": 0.6
    },
    "section": "cartbugs"
+  },
+  {
+   "name": "nose4webshotscatter",
+   "title": "Bottom net shot aim fix",
+   "about": "A shot that is not dead on gets a random change to its aim. For shots at the bottom net the cartridge halved the up-and-down part, so they missed less than shots at the top net. Both nets now get the same. One instruction removed, in place.",
+   "credits": "Found and fixed in NOSE4Web by Tickenest (github.com/nhl94dotcom/NOSE4Web), with the NHL94 Match Viewer project (github.com/nhl94dotcom/NHL94MatchViewer); our own code.",
+   "recommended": false,
+   "group": "nose4web",
+   "section": "n4w-scoring"
+  },
+  {
+   "name": "nose4websniping",
+   "title": "Pulled-goalie sniping fix",
+   "about": "With a team's own goalie off the ice (a delayed penalty, or pulled late in the game), its shots from close in were always dead on target. They now take the usual accuracy roll. Some leagues like the sniping, so it is off in every preset. One instruction removed, in place: no ROM space.",
+   "credits": "Found and fixed in NOSE4Web by Tickenest (github.com/nhl94dotcom/NOSE4Web), with the NHL94 Match Viewer project (github.com/nhl94dotcom/NHL94MatchViewer); our own code.",
+   "recommended": false,
+   "group": "nose4web",
+   "section": "n4w-scoring"
   },
   {
    "name": "nose4webstickshots",
