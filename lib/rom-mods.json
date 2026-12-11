@@ -460,7 +460,7 @@
     ],
     "lines": 7.4
    },
-   "section": "nose4web"
+   "section": "cartbugs"
   },
   {
    "name": "nose4webaggression",
@@ -1280,6 +1280,12 @@
    "section": "rink-ice"
   },
   {
+   "name": "savemap",
+   "title": "Save RAM map (any modded ROM over 2 MB)",
+   "about": "Built into every ROM with at least one mod. A cartridge over 2 MB has the ROM and the battery save RAM at the same addresses ($200000 up): the Sega mapper register $A130F1 picks one. This keeps the ROM there and maps the save RAM in only while the game reads or writes a save (the stock save routines, the season mod's save code), so mod code and data may sit anywhere up to 4 MB. VBlank always runs with the ROM mapped and puts back what the main code had. A ROM of 2 MB or less never touches the mapper.",
+   "hidden": true
+  },
+  {
    "name": "scorebox92",
    "title": "NHL 92 score box",
    "about": "NHL 92's score box: the cartridge's squared frame with the two teams' logos in place of their names, each team's score under its logo (visitors left, home right). Each logo is 16 x 16 in the cartridge's colours, made at build: for the cartridge's teams from the NHL's 1993-94 logos (mods/scorebox92/logos, the all-star teams from the cartridge's own), with the expansion mod from each league folder's logos (art/logos/score, else its full-colour logo). 8 VRAM tiles and about 8 KB of ROM.",
@@ -1883,13 +1889,19 @@
    "mods": []
   },
   {
-   "name": "recommended",
-   "title": "Recommended",
-   "about": "Abdul's recommended play, look and fix mods. Today's rink markings are added only when the league uses modern rosters (current seasons). Drop pass is on but not NOSE4Web's rocket pass fix (they conflict).",
+   "name": "recommended-classic",
+   "title": "Recommended 93/94",
+   "aliases": [
+    "recommended"
+   ],
+   "era": "classic",
+   "about": "Abdul's recommended play, look and fix mods for a 1993-94 ROM: the cartridge's rosters (or pick Sega CD rosters in the League row; the Sega CD's Ron Barr script comes with them). Arena rinks, colour photos, NOSE4Web's rocket pass fix (in place of the drop pass: they conflict), shot block and the smarter CPU opponent.",
+   "league": "",
    "mods": [
     "season",
-    "droppass",
     "fakeshot",
+    "shotblock",
+    "cpu",
     "fourlines",
     "fight",
     "arenas",
@@ -1906,7 +1918,6 @@
     "segacd-screens",
     "segacd-colours",
     "segacd-photos",
-    "segacd-script",
     "segacd-corners",
     "segacd-psbox",
     "segacd-fourway-play-fix",
@@ -1928,10 +1939,62 @@
     "nose4webrepeatcheck",
     "nose4webshorthanded",
     "nose4webstickshots",
-    "nose4webweightfix"
+    "nose4webweightfix",
+    "nose4webrocketpass"
    ],
-   "whenModernLeague": [
-    "rink-modern"
+   "whenLeague": {
+    "segacd": [
+     "segacd-script"
+    ]
+   }
+  },
+  {
+   "name": "recommended-current",
+   "title": "Recommended current",
+   "era": "modern",
+   "about": "Abdul's recommended mods for a ROM with today's teams: a current league (the NHL9X Studio's 2026-27 Current set, unless a current league is already picked), today's rink markings, faceoffs on the dots and hybrid icing, shot block, the smarter CPU opponent and the rocket pass fix. No Sega CD rosters, no arena rinks (both are 1993-94 things and can't be built with a league). No bench floor: with a league the code before $100000 has a fixed size, and the bench floor's 512 bytes there don't fit with the rest (398 bytes over, 2026-12-10). The Sega CD EA SPORTS logo and voice are in (its data is read only at power-on, so it sits past $300000); the Sega CD title and licence pages are not (Abdul, 2026-12-10).",
+   "league": "studio:current",
+   "mods": [
+    "season",
+    "fakeshot",
+    "shotblock",
+    "cpu",
+    "fourlines",
+    "fight",
+    "ice-white",
+    "rink-solid",
+    "rink-modern",
+    "pcsprites",
+    "scorebox92",
+    "ticker",
+    "msu",
+    "organ",
+    "segacd-ealogo",
+    "segacd-corners",
+    "segacd-psbox",
+    "segacd-fourway-play-fix",
+    "segacd-settings-fix",
+    "speed",
+    "nose4webaggression",
+    "nose4webassist",
+    "nose4webawareness",
+    "nose4webbcheck",
+    "nose4webbenchhop",
+    "nose4webcomeback",
+    "nose4webgreenfan",
+    "nose4webonetimerassist",
+    "nose4weborgan",
+    "nose4webpenaltyshot",
+    "nose4webpowerplay",
+    "nose4webpstable",
+    "nose4webregainassist",
+    "nose4webrepeatcheck",
+    "nose4webshorthanded",
+    "nose4webstickshots",
+    "nose4webweightfix",
+    "nose4webrocketpass",
+    "nose4webfodots",
+    "nose4webhybridicing"
    ]
   },
   {
