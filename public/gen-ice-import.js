@@ -158,7 +158,7 @@
 
   function autoOn() { return !!(A && S.auto && (S.logo || S.leagueArt)); }
 
-  // the team's own full-colour centre ice (art/ice/rgba + art/ice/text, 116 x 94) from the league, decoded once a team
+  // the team's own full-colour centre ice (art/ice/big + big/text 164 x 130, else art/ice/rgba + art/ice/text 116 x 94) from the league, decoded once a team
   function pngRgba(bytes) {
     return createImageBitmap(new Blob([bytes], { type: 'image/png' })).then((bm) => {
       const c = document.createElement('canvas'); c.width = bm.width; c.height = bm.height;
@@ -170,7 +170,9 @@
     const L = league(), abbr = team();
     S.leagueArt = null;
     if (!L || !abbr || !L.raw) return;
-    const lp = 'art/ice/rgba/' + abbr + '.png', tp = 'art/ice/text/' + abbr + '.png';
+    // (the big pictures (164 x 130) when the league has them: more detail to supersample from, as the handoff's builds did)
+    const big = L.raw.has('art/ice/big/' + abbr + '.png');
+    const lp = 'art/ice/' + (big ? 'big/' : 'rgba/') + abbr + '.png', tp = 'art/ice/' + (big ? 'big/text/' : 'text/') + abbr + '.png';
     if (!L.raw.has(lp)) return;
     try {
       const logo = await pngRgba(L.raw.get(lp)), text = L.raw.has(tp) ? await pngRgba(L.raw.get(tp)) : null;
