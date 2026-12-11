@@ -1505,6 +1505,15 @@
    "section": "n4w-skating"
   },
   {
+   "name": "nose4webrealtime",
+   "title": "Real-time clock",
+   "about": "The game clock, the penalty clocks and the shootout clock count true seconds (60 frames a second), not the cartridge's 2.5 times as fast: a 20-minute period takes 20 minutes. Numbers only, in place.",
+   "credits": "An option in NOSE4Web by Tickenest (github.com/nhl94dotcom/NOSE4Web), from the NHL94 forums; our own code.",
+   "recommended": false,
+   "group": "nose4web",
+   "section": "n4w-league"
+  },
+  {
    "name": "nose4webreferees",
    "title": "Referees",
    "about": "How strict the referee is with holding, hooking, tripping, charging, roughing and goalie interference (every player's Aggression counting as before), and whether a team can be called while the other team's penalty is delayed (the cartridge never calls it: a known bug). Numbers and one branch, in place.",
