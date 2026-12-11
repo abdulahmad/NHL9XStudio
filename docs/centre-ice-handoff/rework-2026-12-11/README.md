@@ -142,3 +142,33 @@ I also re-ran the rework's own `auto()` on ANA, SJS, VGK and NYR twice: once wit
 8. Per-element team/rink picks with the tile-divide check, as `decide()`.
 9. Compare like for like: render the rework with the same PC-matched palettes (`../tooling/palettes/colours_pc_matched.csv`) as the handoff sets and re-make these sheets, one jersey per row and the same crop, before drawing conclusions.
 10. Show the actual packed cartridge build, not the rink-lock winner, as the main panel.
+
+### D. Reference implementation map (full source of the earlier pipeline)
+
+The complete Python source of the earlier pipeline is now in `../tooling/reference/` (105 scripts, folder layout kept, plus `../tooling/reference/REFERENCE.md` with the function map, the two pipelines and the data files needed to run them). Already-committed pieces stay where they are: `../tooling/shared/rec.py` (gap recovery), `../tooling/shared/sheets_v2.py` (review sheets), `../tooling/palettes/de_pick*.py`, `de_ice.py`, `de_pick_core.py`. Paths below are relative to `../tooling/reference/`.
+
+| Cited in the feedback | File and function |
+|---|---|
+| Circle sizing, source geometry, `axis_scales` | `chi/chi_lib.py` (`axis_scales`, `sample_src`, source circle `SO`) |
+| Team mode 96 x 76 (times `SCALE`), stock ring erased | `<team>/<team>_build.py` `build_team`, `ring_covs(False)`; `SCALE` / `set_scale` |
+| Rink mode 86 x 68 | `<team>/<team>_build.py` `build_rink`: `rsx,rsy=CL.axis_scales(86,68)`, then uniform `S_logo`. Correction to section B.1: the 0.90 default is only in ANA, DAL and DET; BOS, BUF, FLA, NYR, SJS, VAN and VGK default to 1.0. In the v2 teams the rink build also clears the stock ring (`out[RING]=ICE`) and `aa_rink_ring` (`<team>_run2.py`) redraws it as an anti-aliased ring in the source ring colour, so "stock circle kept" is not exact for them. |
+| 8 x 8 bilinear, premultiplied, linear-light resampling, slight unsharp | `chi/chi_lib.py` `sample_src`; `v12/lib12.py` `shrink` (sigma .8, amount .5) |
+| Composite over the ice in linear light | `v12/methods12.py` `target_over_ice` (ice `ICE=(144,255,255)`) |
+| Ordered 2 x 2 Bayer dither | `v12/methods12.py` `m4`; with flat-area exemption (Lab squared <= 30) and opaque-never-ice: `m4n` in the v2 `<team>_build.py`. ANA, DAL, DET use plain `m4`. |
+| Logo slot cap | `<team>/<team>_build.py` `pick_slots(cap=8, min_share=0.02)` |
+| Per-element palette choice | `<team>/<team>_build.py` `decide`, `score`, `score_n`; hue-aware `nearest_slot` in `<team>_pal.py` |
+| In-palette AA of ring and text edges (`aa_pixel`, OKLab segment rule) | `aa/aa_lib.py` (`aa_pixel` limit 0.10, `ring_cov` 8 x 8, `oklab`, `blend`); overridden with limit 0.16 in every build except DAL |
+| Text coverage (16 x bicubic, gain 4), squeeze along the curve, nudge | `<team>/<team>_text.py` `cov_adj`, `text_cov`, `text_render` |
+| Text classes grey / orange, key colours | top of `<team>/<team>_build.py` (`ta_g`, `ta_o`, `KEY`) |
+| Text quantising and orange hue limit 45 | `<team>/<team>_build.py` `_quant2`, `HUE_AA` |
+| Force-mirror (similarity 0.85), tile snap | `<team>/snap.py` `symmetrise_cov`, `snap_tiles` |
+| Ladder: force-mirror, nudge, scale | `det/ladder_chi.py` `ladder`; per-team flags `SYM_BY` in `<team>_run2.py`; `set_scale(0.94)` FLA and SJS, `set_scale(0.97)` VAN and VGK |
+| Hollow line, line colours, ring gap factor | `<team>/<team>_build.py` `draw_a1`, `a1_colours`, `gapfac`; pattern table `REPN` and shift `SH=3` in `opt3.py` |
+| Patterned line continued (period 24) | `det/pattern_line.py`, `dal/pattern_line.py`, `det/patterned/pattern_line.py`, applied in `det_run2.py` / `dal_run.py` |
+| Solid line with ice squares (NYR) | `nyr/nyr_build.py` `draw_a1` |
+| Line over the circle | `<team>/line_over.py`; `LINE_OVER` in `<team>_run2.py` |
+| Tile count with flip dedupe, conflicts, roles | `v15/lib15.py` `analyse`; `<team>_build.py` `conflicts`, `tile_roles` |
+| Text AA fix, ring retiling, rink-mode AA ring | `<team>_build.py` `fix_text_aa`; `<team>_run2.py` `retile_ring`, `aa_rink_ring` |
+| dE score, auto-pick, ice fallback | `../palettes/de_pick_core.py`, `de_pick.py`, `de_pick_el.py`, `de_ice.py` |
+
+Data the scripts read that is not committed: the stock rink base `base128.png`, the older TOR leaf arrays, the magenta tile reference, and thefaceoff.net photos. The rink palette words and the source-art locations are listed in `../tooling/reference/REFERENCE.md`. The red-line repeat image is the repo's `data/genesis-centre-ice/red-line-repeat.png`.
