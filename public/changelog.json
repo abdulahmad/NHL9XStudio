@@ -1,10 +1,17 @@
 {
   "releases": [
     {
+      "version": "1.100.1",
+      "date": "2026-12-11",
+      "changes": [
+        "Centre ice converter: a colour keeps about its own lightness when the hue check picks it (near-blacks no longer turn steel blue: Florida's panther); jersey slots 1-14 only (slot 15, the shared steel blue, washed out Philadelphia's ring and San Jose); bundled leagues' art/ice/full regenerated"
+      ]
+    },
+    {
       "version": "1.100.0",
       "date": "2026-12-11",
       "changes": [
-        "Centre ice converter reworked to the quality of the handoff's best builds (Abdul 2026-12-11): anti-aliased edges of letters, logo and ring fade only into the actual ice colour, never to white or another colour (no more white halos over blue ice); ordered dither for the logo's shading; letters solid from half coverage; the logo's ring 96 x 76 like the handoff's builds (stepped down only to fit the tile budget); all 15 jersey colours may be used (Florida's tan); the team's big 164 x 130 centre ice is the source when the league has it",
+        "Centre ice converter reworked to the quality of the handoff's best builds (Abdul 2026-12-11): anti-aliased edges of letters, logo and ring fade only into the actual ice colour, never to white or another colour (no more white halos over blue ice); ordered dither for the logo's shading; letters solid from half coverage; the logo's ring 96 x 76 like the handoff's builds (stepped down only to fit the tile budget); jersey colours incl. the skin and stick tans (Florida's panther); the team's big 164 x 130 centre ice is the source when the league has it",
         "Centre ice: the tile budget is counted the way the cartridge packer packs it (rink-line tiles have their own 32); cells where the stock circle is cleared inside a bigger ring get a blank tile so the stock circle no longer shows through; the line band cut out of the big pictures is closed",
         "Jersey editor palette: right-click a colour the jersey doesn't use and Delete it; drag a swatch onto another to overwrite it (a used colour merges into the one you drop)",
         "All four bundled leagues' art/ice/full regenerated"
