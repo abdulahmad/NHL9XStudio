@@ -1,6 +1,15 @@
 {
   "releases": [
     {
+      "version": "1.97.3",
+      "date": "2026-12-11",
+      "changes": [
+        "League jerseys, colour by colour (Abdul 2026-12-11): a click on the sprite paints only that colour number, in its own shade of the colour (in Flat and Shaded), so a stripe can be drawn inside a part (Columbus, Colorado, Philadelphia arms); a part from the Parts list still paints the whole part. The palette is the jersey's colour families across the whole uniform (the crest keeps its own colours); changing one gives each of its numbers its shade of the new colour",
+        "League jerseys, clip rule: the painted colour is the medium shade; if the light shade would clip (6,6,7 or a 0,0,7 blue) it is the light shade and the others step down; black is the dark shade; channels at 0 stay 0",
+        "Header toolbar stays on one line beside the title from 1101 px wide (fits 1440)"
+      ]
+    },
+    {
       "version": "1.97.2",
       "date": "2026-12-11",
       "changes": [

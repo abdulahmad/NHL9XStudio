@@ -74,29 +74,51 @@
   const zonesOf = (e = cur()) => { const c = e && now(e), i = c && c.pc && infoOf(e); return (i && i.zones) || R.zonesFor(c && c.pc); };
   const zoneAt = (v, e = cur()) => R.zoneIn(zonesOf(e), v);
   const zoneById = (id, e = cur()) => zonesOf(e).find((z) => z.id === id) || null;
-  const zoneShades = (pc, z) => z.members.map(([v]) => R.hex6(pc[v - R.FIRST])).join();
-  function flatOf(e, z) {
-    const pc = now(e).pc, s = (T.flatSet.get(e.id) || new Map()).get(z.id);
-    return s && s.shades === zoneShades(pc, z) ? s.flat : R.zoneFlatColour(pc, z).rgb;
+  // ---- colour by colour (Abdul 2026-12-11): a sprite click paints one colour number, in its own shade of the colour; a
+  // part from the Parts list paints all its numbers; a palette colour is a colour family across the jersey (crest apart).
+  // A number's flat colour is the one last painted on it while its shade is still the one that made (flatSet), else read
+  // from its shade (R.numFlat); painting it back to the flat colour it had at first gives back its shade (flatMemo).
+  const flatStyle = (e) => editStyle(e);
+  function flatNum(e, v) {
+    const pc = now(e).pc, s = (T.flatSet.get(e.id) || new Map()).get(v);
+    return s && s.shade === R.hex6(pc[v - R.FIRST]) ? s.flat : R.numFlat(pc, v, flatStyle(e));
   }
-  function setFlat(e, z, c) {
-    const pc = now(e).pc, r = c.map((x) => Math.round(x));
+  /** a zone's flat colour (selection, the Parts list): its medium number's */
+  const flatOf = (e, z) => flatNum(e, (z.members.find(([, k]) => k >= 0.8 && k <= 0.9) || z.members[0])[0]);
+  function setFlatNums(e, nums, c) {
+    const pc = now(e).pc, r = c.map((x) => Math.round(x)), st = flatStyle(e);
     let memo = T.flatMemo.get(e.id); if (!memo) T.flatMemo.set(e.id, (memo = new Map()));
-    if (!memo.has(z.id)) memo.set(z.id, { flat: flatOf(e, z).slice(), pcs: z.members.map(([v]) => pc[v - R.FIRST].slice()) });
-    const m = memo.get(z.id);
-    // (its old flat colour again after a change: its shades as they were; the same colour on an unchanged zone shades it anew)
-    const changed = z.members.some(([v], i) => R.hex6(pc[v - R.FIRST]) !== R.hex6(m.pcs[i]));
-    if (changed && R.hex6(r) === R.hex6(m.flat)) z.members.forEach(([v], i) => { pc[v - R.FIRST] = m.pcs[i].slice(); });
-    else R.paintFlat(pc, z, r, editStyle(e));
     let fs = T.flatSet.get(e.id); if (!fs) T.flatSet.set(e.id, (fs = new Map()));
-    fs.set(z.id, { flat: r, shades: zoneShades(pc, z) });
+    for (const v of nums) {
+      if (!memo.has(v)) memo.set(v, { flat: flatNum(e, v).slice(), pc: pc[v - R.FIRST].slice() });
+      const m = memo.get(v);
+      if (R.hex6(r) === R.hex6(m.flat)) pc[v - R.FIRST] = m.pc.slice(); else R.paintNum(pc, v, r, st);
+      fs.set(v, { flat: r, shade: R.hex6(pc[v - R.FIRST]) });
+    }
   }
-  const flatInfo = (e) => { const zones = zonesOf(e); return { zones, flats: new Map(zones.map((z) => [z.id, flatOf(e, z)])) }; };
-  const flatPcOf = (c, e = cur()) => R.flatPc(c.pc, (z) => flatOf(e, z), zonesOf(e));
+  const setFlat = (e, z, c) => setFlatNums(e, z.members.map(([v]) => v), c);
+  const flatPcOf = (c, e = cur()) => {
+    const out = c.pc.map((x) => x.slice()), fams = familiesOf(e);
+    for (const f of fams) for (const v of f.nums) out[v - R.FIRST] = f.rgb.slice();
+    return out;
+  };
+  /** the jersey's colour families, a number's own painted flat colour winning (lib/roster-jerseys.js families) */
+  function familiesOf(e = cur()) {
+    const pc = now(e).pc, fams = R.families(pc, flatStyle(e)), fs = T.flatSet.get(e.id);
+    if (!fs) return fams;
+    // (numbers painted here: their painted colour, the family of it)
+    const out = []; const put = (rgb, v) => { const h = R.hex6(rgb); let f = out.find((x) => x.hex === h); if (!f) out.push((f = { hex: h, rgb: rgb.slice(), nums: [] })); f.nums.push(v); };
+    for (const f of fams) for (const v of f.nums) { const s = fs.get(v); put(s && s.shade === R.hex6(pc[v - R.FIRST]) ? s.flat : f.rgb, v); }
+    return out.sort((a, b) => b.nums.length - a.nums.length);
+  }
   const zonesOfPart = (part) => { const ns = new Set(R.partNumbers(part).map(([v]) => v)); return zonesOf().filter((z) => z.members.some(([v]) => ns.has(v))); };
   const paletteOf = (e = cur()) => {
-    if (T.paintFlat && e && now(e).pc) { const i = flatInfo(e); return R.palette(flatPcOf(now(e), e), i); }
-    const i = infoOf(e); return i ? R.palette(now(e).pc, i) : [];
+    const c = e && now(e); if (!c || !c.pc) return [];
+    const i = infoOf(e), pal = R.palette(c.pc, i);
+    if (!T.flatSet.get(e.id)) return pal;
+    // (flat colours painted here: the families as painted)
+    const zones = zonesOf(e), crest = pal.filter((p) => !p.nums.length);
+    return familiesOf(e).map((f) => ({ hex: f.hex, rgb: f.rgb.slice(), nums: f.nums, crest: [], zones: zones.filter((z) => z.members.some(([v]) => f.nums.includes(v))).map((z) => z.id) })).concat(crest);
   };
   /** the PC colours changed: the Genesis row made again from them when Genesis follows PC is on */
   function follow(col) { if ($('rset-follow').checked && col.pc && col.gen) col.gen = R.pcToGen(col.pc, col.gen); }
@@ -220,7 +242,8 @@
     if (T.sel.kind === 'pal') return T.sel.rgb;
     if (!c.pc) return [0, 0, 0];
     if (T.paintFlat) {
-      const z = T.sel.kind === 'pc' ? zoneAt(T.sel.v) : T.sel.kind === 'zone' ? zoneById(T.sel.id) : T.sel.kind === 'part' ? zonesOfPart(T.sel.part)[0] : null;
+      if (T.sel.kind === 'pc' && R.PARTS[T.sel.v]) return flatNum(e, T.sel.v);
+      const z = T.sel.kind === 'zone' ? zoneById(T.sel.id) : T.sel.kind === 'part' ? zonesOfPart(T.sel.part)[0] : null;
       if (z) return flatOf(e, z);
     }
     if (T.sel.kind === 'pc') return c.pc[T.sel.v - R.FIRST];
@@ -242,9 +265,11 @@
     if (t.kind === 'gen') col.gen[t.n] = R.genOf(c);
     else if (T.paintFlat && (t.kind !== 'pal' || t.extra == null)) {
       // (painting flat: every zone it touches takes the colour as its flat one, its shades made from it; crest cells as they are)
-      const zs = (t.kind === 'pal' ? t.zones.map((id) => zoneById(id)) : t.kind === 'zone' ? [zoneById(t.id)]
-        : t.kind === 'pc' ? [zoneAt(t.v)] : t.kind === 'part' ? zonesOfPart(t.part) : []).filter(Boolean);
-      for (const z of zs) setFlat(e, z, r);
+      // (a sprite click: that one number; a part: all its numbers; a palette colour: its family)
+      const nums = t.kind === 'pal' ? (t.nums || []) : t.kind === 'zone' ? ((zoneById(t.id) || { members: [] }).members.map(([v]) => v))
+        : t.kind === 'pc' || t.kind === 'num' ? (R.PARTS[t.v] ? [t.v] : []) : t.kind === 'part' ? R.partNumbers(t.part).map(([v]) => v) : [];
+      setFlatNums(e, nums, r);
+      const zs = nums;
       if (t.kind === 'pal') { for (const v of t.crest) col.pc[v - R.FIRST] = r.slice(); t.rgb = r; t.hex = R.hex6(r); }
       if (t.kind === 'pc' && !zs.length) col.pc[t.v - R.FIRST] = r;
     }
@@ -255,6 +280,7 @@
       for (const [v, k] of z.members) col.pc[v - R.FIRST] = R.shadeAs(r, k, editStyle(e));
       if (had) { i.flats.set(z.id, r.slice()); keepDesign(e, i, editStyle(e)); }
     }
+    else if (t.kind === 'num') R.paintNum(col.pc, t.v, r, editStyle(e));
     else if (t.kind === 'pc') col.pc[t.v - R.FIRST] = r;
     else R.paintPartAs(col.pc, t.part, r, editStyle(e));
     if (t.kind !== 'gen') follow(col);
@@ -264,20 +290,21 @@
   /** a click on a part, crest cell, Genesis colour or sprite pixel: paint it with the selected colour, or select it */
   function clickTarget(t, ev) {
     // (a palette colour paints a whole spot: every shade of the zone a sprite pixel is in, as JED paints)
-    if (paints(ev) && T.sel.kind === 'pal' && t.kind === 'pc') { const z = zoneAt(t.v); if (z) t = { kind: 'zone', id: z.id }; }
+    // (a palette colour on the sprite paints that one colour number, in its own shade of it: stripes inside a part)
+    if (paints(ev) && T.sel.kind === 'pal' && t.kind === 'pc' && R.PARTS[t.v]) t = { kind: 'num', v: t.v };
     if (paints(ev) && t.kind === 'pal') { select(t); return; }
     if (paints(ev) && !(t.kind === T.sel.kind && (t.v === T.sel.v && t.part === T.sel.part && t.n === T.sel.n))) {
       setTarget(t, selColour());
       X.status(targetName(t) + ' painted ' + R.hex6(selColour()));
     } else select(t);
   }
-  function targetName(t) { return t.kind === 'gen' ? 'Genesis colour ' + t.n : t.kind === 'pc' ? 'PC colour ' + t.v.toString(16).toUpperCase() : t.kind === 'zone' ? zoneLabel(t.id) : t.kind === 'pal' ? 'palette colour' : partLabel(t.part); }
+  function targetName(t) { return t.kind === 'gen' ? 'Genesis colour ' + t.n : t.kind === 'pc' || t.kind === 'num' ? 'PC colour ' + t.v.toString(16).toUpperCase() : t.kind === 'zone' ? zoneLabel(t.id) : t.kind === 'pal' ? 'palette colour' : partLabel(t.part); }
   /** right-click (JED's pick): the palette colour of what was clicked, else the thing itself */
   function pickFrom(t) {
     if (t.kind === 'gen') { select(t); return; }
     const z = t.kind === 'pc' ? zoneAt(t.v) : null, cell = t.kind === 'pc' && R.CREST.flat().includes(t.v) ? t.v : null;
     const zid = z ? z.id : t.kind === 'part' ? (zonesOf().find((x) => R.partNumbers(t.part).some(([v]) => x.members.some((m) => m[0] === v))) || {}).id : null;
-    const p = paletteOf().find((x) => (zid && x.zones.includes(zid)) || (cell != null && x.crest.includes(cell)));
+    const p = paletteOf().find((x) => (t.kind === 'pc' && x.nums && x.nums.includes(t.v)) || (t.kind !== 'pc' && zid && x.zones.includes(zid)) || (cell != null && x.crest.includes(cell)));
     if (p) { select(Object.assign({ kind: 'pal' }, p)); X.status('Picked ' + p.hex + ': ' + palUse(p)); } else select(t);
   }
   const ZONE_NAMES = { 'yoke.9F': 'Shoulder patch (line 3)', 'yoke.A0': 'Shoulder patch (line 2)', 'yoke.A1': 'Yoke line 3', 'yoke.A2': 'Yoke line 1 (collar)', 'yoke.A3': 'Yoke line 2' };
@@ -369,24 +396,24 @@
     if (Array.isArray(T.hover)) { T.hover = null; drawOverlays(); }   // (the swatch under the pointer is drawn again: no mouseleave)
     if (!e || !now(e).pc) return;
     const list = paletteOf(e), extra = (T.extra.get(e.id) || []).filter((c) => c && !list.some((p) => p.hex === R.hex6(c)));
-    const s = T.sel, isSel = (p) => s.kind === 'pal' && s.extra == null && (s.hex === p.hex || (s.zones && s.zones.length && p.zones.includes(s.zones[0])) || (!(s.zones || []).length && s.crest && s.crest.length && p.crest.includes(s.crest[0])));
+    const s = T.sel, isSel = (p) => s.kind === 'pal' && s.extra == null && (s.hex === p.hex || (s.nums && s.nums.length && p.nums && p.nums.includes(s.nums[0])) || (!(s.zones || []).length && s.crest && s.crest.length && p.crest.includes(s.crest[0])));
     let crestStarted = false;
     const sw = (p, cls, i) => {
       const b = document.createElement('button'); b.type = 'button'; b.className = cls || ''; b.style.background = rgb(p.rgb);
       b.setAttribute('role', 'option');
       b.setAttribute('aria-selected', String(i != null ? s.kind === 'pal' && s.extra === i : isSel(p)));
-      if (p.zones && p.zones.length) { const n = document.createElement('small'); n.textContent = p.zones.length; b.appendChild(n); }
+      if (p.nums && p.nums.length) { const n = document.createElement('small'); n.textContent = p.nums.length; b.appendChild(n); }
       b.dataset.tip = '#' + p.hex + ' · ' + (i != null ? 'added, not used yet: pick it, then click parts' : palUse(p)) + '\nClick: pick it (then click parts or the sprite to paint them) · the sliders change it everywhere it is used';
       b.addEventListener('click', () => select(i != null ? { kind: 'pal', hex: p.hex, rgb: p.rgb.slice(), zones: [], crest: [], extra: i } : Object.assign({ kind: 'pal' }, p, { rgb: p.rgb.slice() })));
       if (p.zones || p.crest) {
-        const nums = (p.zones || []).flatMap((id) => (zoneById(id) || { members: [] }).members.map((m) => m[0])).concat(p.crest || []);
+        const nums = (p.nums || []).concat(p.crest || []);
         b.addEventListener('mouseenter', () => hoverOn(nums)); b.addEventListener('mouseleave', () => hoverOff(nums));
       }
       return b;
     };
     for (const p of list) {
-      if (!p.zones.length && !crestStarted) { crestStarted = true; const d = document.createElement('span'); d.className = 'rset-pal-sep'; d.title = 'The crest\'s own colours'; box.appendChild(d); }
-      box.appendChild(sw(p, p.zones.length ? '' : 'crest-only'));
+      if (!(p.nums || []).length && !crestStarted) { crestStarted = true; const d = document.createElement('span'); d.className = 'rset-pal-sep'; d.title = 'The crest\'s own colours'; box.appendChild(d); }
+      box.appendChild(sw(p, (p.nums || []).length ? '' : 'crest-only'));
     }
     const all = T.extra.get(e.id) || [];
     all.forEach((c, i) => { if (c && extra.includes(c)) box.appendChild(sw({ hex: R.hex6(c), rgb: c }, 'extra', i)); });
