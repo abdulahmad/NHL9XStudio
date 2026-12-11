@@ -718,12 +718,9 @@
   {
    "name": "nose4webcrowd",
    "title": "Crowd bonus fix",
-   "about": "When the crowd meter passes its record, skaters are meant to get +2 Agility and Speed while it lasts. A flag the cartridge always sets gave the bonus all game. It now comes only while the crowd is past its record (about 3/4 of play). Not with Sega CD skating, which doubles the bonus. In place: no ROM space.",
+   "about": "When the crowd meter passes its record, skaters are meant to get +2 Agility and Speed while it lasts. A flag the cartridge always sets gave the bonus all game. It now comes only while the crowd is past its record (about 3/4 of play). With Sega CD skating its doubled bonus follows the meter too. In place: no ROM space.",
    "credits": "Found and fixed in NOSE4Web by Tickenest (github.com/nhl94dotcom/NOSE4Web), with the NHL94 Match Viewer project (github.com/nhl94dotcom/NHL94MatchViewer); our own code.",
    "recommended": false,
-   "conflicts": [
-    "segacd-skating"
-   ],
    "group": "nose4web",
    "section": "n4w-skating"
   },
@@ -1042,6 +1039,62 @@
    "recommended": true,
    "group": "nose4web",
    "section": "n4w-looks"
+  },
+  {
+   "name": "nose4webhitenergy",
+   "title": "Energy lost to hits",
+   "about": "With line changes on, a skater knocked down, or caught by a hold or hook, loses energy (the cartridge: none). For leagues that want hits to wear players down. A few bytes of code, run on a knockdown or a hold.",
+   "credits": "An option in NOSE4Web by Tickenest (github.com/nhl94dotcom/NOSE4Web), amounts measured by the NHL94 Match Viewer project (github.com/nhl94dotcom/NHL94MatchViewer); our own code.",
+   "recommended": false,
+   "group": "nose4web",
+   "settings": [
+    {
+     "env": "N4W_HIT_ENERGY",
+     "title": "A knockdown costs",
+     "choices": [
+      {
+       "value": "",
+       "title": "5% of full",
+       "about": "a speed burst's cost"
+      },
+      {
+       "value": "410",
+       "title": "10%"
+      },
+      {
+       "value": "1365",
+       "title": "A third"
+      },
+      {
+       "value": "0",
+       "title": "Nothing"
+      }
+     ]
+    },
+    {
+     "env": "N4W_HOLD_ENERGY",
+     "title": "A hold or hook costs",
+     "choices": [
+      {
+       "value": "",
+       "title": "2.5% of full"
+      },
+      {
+       "value": "204",
+       "title": "5%"
+      },
+      {
+       "value": "682",
+       "title": "A sixth"
+      },
+      {
+       "value": "0",
+       "title": "Nothing"
+      }
+     ]
+    }
+   ],
+   "section": "n4w-skating"
   },
   {
    "name": "nose4webhotcold",
@@ -1397,6 +1450,60 @@
    "section": "n4w-skating"
   },
   {
+   "name": "nose4webreferees",
+   "title": "Referees",
+   "about": "How strict the referee is with holding, hooking, tripping, charging, roughing and goalie interference (every player's Aggression counting as before), and whether a team can be called while the other team's penalty is delayed (the cartridge never calls it: a known bug). Numbers and one branch, in place.",
+   "credits": "Options in NOSE4Web by Tickenest (github.com/nhl94dotcom/NOSE4Web); the delayed penalty bug found by the NHL94 Match Viewer project (github.com/nhl94dotcom/NHL94MatchViewer); our own code.",
+   "recommended": false,
+   "group": "nose4web",
+   "settings": [
+    {
+     "env": "N4W_REFEREES",
+     "title": "Referee",
+     "choices": [
+      {
+       "value": "",
+       "title": "As the cartridge"
+      },
+      {
+       "value": "26",
+       "title": "Very lenient",
+       "about": "about half the calls"
+      },
+      {
+       "value": "17",
+       "title": "Lenient"
+      },
+      {
+       "value": "9",
+       "title": "Strict"
+      },
+      {
+       "value": "6",
+       "title": "Very strict",
+       "about": "about twice the calls"
+      }
+     ]
+    },
+    {
+     "env": "N4W_DELAYED_CALLS",
+     "title": "Calls on a delayed penalty",
+     "choices": [
+      {
+       "value": "",
+       "title": "Never",
+       "about": "the cartridge's: the other team cannot be called"
+      },
+      {
+       "value": "1",
+       "title": "As at any time"
+      }
+     ]
+    }
+   ],
+   "section": "n4w-penalties"
+  },
+  {
    "name": "nose4webregainassist",
    "title": "Regained puck assist fix",
    "about": "A player who wins the puck back himself and then passes to the scorer gets his assist. Winning the puck starts a new list in which the next touch only replaces the last one; when the player who won it was already the last touch, that state was never cleared, so his own pass wiped him off the list.",
@@ -1530,6 +1637,15 @@
     "lines": 4.6
    },
    "section": "cartbugs"
+  },
+  {
+   "name": "nose4webshootoutsc1",
+   "title": "Shootout shooters from Sc1",
+   "about": "A shootout's shooters come from each team's Sc1 line (the roster's, as Set Original Lines gives it), not the NLC line. Two bytes more code, in place.",
+   "credits": "An option in NOSE4Web by Tickenest (github.com/nhl94dotcom/NOSE4Web); our own code.",
+   "recommended": false,
+   "group": "nose4web",
+   "section": "n4w-lines"
   },
   {
    "name": "nose4webshorthanded",
