@@ -172,8 +172,9 @@
     S.leagueArt = null;
     if (!L || !abbr || !L.raw) return;
     // (the big pictures (164 x 130) when the league has them: more detail to supersample from, as the handoff's builds did)
-    const big = L.raw.has('art/ice/big/' + abbr + '.png');
-    const lp = 'art/ice/' + (big ? 'big/' : 'rgba/') + abbr + '.png', tp = 'art/ice/' + (big ? 'big/text/' : 'text/') + abbr + '.png';
+    // (big/filled: the big logo with the red line's gap rebuilt from the thefaceoff photo, the handoff's shared/rec.py)
+    const big = L.raw.has('art/ice/big/' + abbr + '.png'), filled = big && L.raw.has('art/ice/big/filled/' + abbr + '.png');
+    const lp = 'art/ice/' + (filled ? 'big/filled/' : big ? 'big/' : 'rgba/') + abbr + '.png', tp = 'art/ice/' + (big ? 'big/text/' : 'text/') + abbr + '.png';
     if (!L.raw.has(lp)) return;
     try {
       const logo = await pngRgba(L.raw.get(lp)), text = L.raw.has(tp) ? await pngRgba(L.raw.get(tp)) : null;
@@ -190,7 +191,7 @@
     const key = [abbr, S.autoIce, S.autoStyle, lg.w, lg.h, tx ? tx.w : 0, S.logoSeq || 0].join('|');
     if (S.autoKey !== key) {
       const empty = { w: lg.w, h: lg.h, rgba: new Uint8ClampedArray(lg.w * lg.h * 4) };
-      S.autoBuilds = A.auto(Object.assign({ logo: lg, text: tx || empty, words: homeWords(abbr), ice: S.autoIce, line: A.lineType(abbr) }, A.styleOpts(S.autoStyle)));
+      S.autoBuilds = A.auto(Object.assign({ team: abbr, logo: lg, text: tx || empty, words: homeWords(abbr), ice: S.autoIce, line: A.lineType(abbr) }, A.styleOpts(S.autoStyle)));
       S.autoKey = key; S.autoPick = 0;
     }
     return S.autoBuilds;

@@ -1,6 +1,16 @@
 {
   "releases": [
     {
+      "version": "1.103.0",
+      "date": "2026-12-11",
+      "changes": [
+        "Centre ice converter: the handoff's reference pipeline ported one for one (lib/genesis-centre-ice-v2.js, from docs/centre-ice-handoff/tooling/reference): 8x8 linear-light resampling, the logo's 8 most used jersey colours, in-palette anti-aliasing of the ring and text edges, 16x text coverage, the stock hollow line over the circle, one palette per build, the ladder (text mirror, then scale). Gives the reference's own pictures pixel for pixel (test/genesis-centre-ice-v2.js)",
+        "Teams the reference did not cover get its settings measured from their art (ring colour and edge, two text colour classes)",
+        "art/ice/big/filled: Boston, Buffalo, Florida, San Jose, Vancouver and Vegas logos with the red line's gap rebuilt from the thefaceoff.net photo (the reference's shared/rec.py); the importer and tools/ice-full.js use them",
+        "Importer Style list: Recommended is the reference pipeline; the 1.100 converter and its variants stay selectable. League ROM centre ice (art/ice/full) regenerated"
+      ]
+    },
+    {
       "version": "1.102.3",
       "date": "2026-12-11",
       "changes": [
