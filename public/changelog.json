@@ -1,6 +1,13 @@
 {
   "releases": [
     {
+      "version": "1.109.2",
+      "date": "2026-12-12",
+      "changes": [
+        "ROM mods list synced: PC sprites now brings the rink art part, which gives the visitors' bench its own tiles so each bench shows its own team's colours"
+      ]
+    },
+    {
       "version": "1.109.1",
       "date": "2026-12-12",
       "changes": [
