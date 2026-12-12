@@ -426,9 +426,9 @@
   },
   {
    "name": "msu",
-   "title": "CD music (MSU-MD)",
+   "title": "CD music (MSU-MD or MD+)",
    "code": "MSUMD",
-   "about": "Plays the Sega CD's audio tracks through MSU-MD (MegaSD and others) in place of the FM songs: in-game organ, title, intermission, scouting, and the crowd bed. A CD Music line on the options screen switches between CD and FM. Needs the NHL '94 Sega CD disc image set up as the MSU cue. Driver: krikzz's msu-md (MIT).",
+   "about": "Plays the Sega CD's audio tracks through MegaSD MD+ (no Mega CD needed) or MSU-MD (Mega CD with a MegaSD or Mega EverDrive Pro) in place of the FM songs; the ROM finds which one is there at boot: in-game organ, title, intermission, scouting, and the crowd bed. A CD Music line on the options screen switches between CD and FM. Needs the NHL '94 Sega CD disc image next to the ROM under the ROM's name (npm run msu:cue makes the MD+ cue). Driver: krikzz's msu-md (MIT).",
    "recommended": true,
    "needs": [
     "setuplines"
@@ -456,7 +456,7 @@
     "ownLines": 0.5
    },
    "section": "sound-music",
-   "source": "The Sega CD's music (your disc), played through MSU-MD"
+   "source": "The Sega CD's music (your disc), played through MSU-MD or MegaSD MD+"
   },
   {
    "name": "nose4web",
