@@ -359,9 +359,13 @@
   async function picture(rink, mods, opt = {}) {
     const drawn = drawnJim(rink, mods), base = drawn ? M.parseJim(drawn) : S.jims[rink];
     const j = { ...base, tiles: base.tiles.slice(), map: base.map.slice() }, pal = base.pal.slice();
-    const homeAbbr = opt.home || S.home;
-    const home = teamPal(homeAbbr, 'home'), away = lg() && (S.away && S.away !== homeAbbr ? S.away : lg().teams.find((t) => t !== homeAbbr));
-    const aw = teamPal(away, 'away');
+    // (the two team lines: the league's colours, else the cartridge's own teams' palettes from the ROM, LA at MTL as the
+    // previews play; never the rink picture's placeholder greens, which the bench floor's dark slot would show as green)
+    const homeAbbr = opt.home || S.home || 'MTL';
+    const away = lg() ? (S.away && S.away !== homeAbbr ? S.away : lg().teams.find((t) => t !== homeAbbr)) : (homeAbbr === 'LA' ? 'MTL' : 'LA');
+    const cartPal = (abbr, which) => (!lg() && S.rom && SB92.pal[abbr] != null ? romWords(SB92.pal[abbr] + (which === 'away' ? 32 : 0), 16) : null);
+    const home = teamPal(homeAbbr, 'home') || cartPal(homeAbbr, 'home');
+    const aw = teamPal(away, 'away') || cartPal(away, 'away');
     if (home) for (let k = 1; k < 16; k++) pal[32 + k] = home[k];
     if (aw) for (let k = 1; k < 16; k++) pal[48 + k] = aw[k];
     if (opt.map) { j.map = opt.map.cells; j.w = opt.map.w; j.h = opt.map.h; }
