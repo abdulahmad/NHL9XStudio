@@ -232,6 +232,27 @@
        "about": "Only the game's tables and pictures: a tool reading the ROM gets the league back from them, without what they don't keep (positions, conferences, PC jerseys, the schedule's dates)."
       }
      ]
+    },
+    {
+     "env": "LEAGUE_PHOTO_SET",
+     "title": "Player photos",
+     "choices": [
+      {
+       "value": "",
+       "title": "Starters (all on unlimited)",
+       "about": "Each team's first line (goalie and five skaters) gets its own photo; everyone else shows the cartridge's own stand-in photos (NoPicSkater/NoPicGoalie, by hand), as NHL 94 does for a player without a card. The unlimited ROM keeps every photo."
+      },
+      {
+       "value": "starters",
+       "title": "Starters",
+       "about": "Each team's first line gets its own photo on every ROM size, the unlimited one too; everyone else shows the cartridge's stand-ins."
+      },
+      {
+       "value": "all",
+       "title": "Every player",
+       "about": "Every player with a photo in the league folder gets it, on every ROM size (about 0.85 KB a grey photo, 0.6 KB a packed colour one)."
+      }
+     ]
     }
    ],
    "cost": {
@@ -2945,6 +2966,9 @@
    "code": "PCSPRITE",
    "about": "EXPERIMENTAL. The players drawn with NHL 95 PC's pictures (and PC-style pictures for the cartridge's own frames, NHLPA 93's fights and bleeding, NHL 95 PC's shot blocks) in shared jersey templates with a 15-colour palette per jersey (1993-94 uniforms) and a crest sprite in each jersey's colours. 7 templates on a 4 MB cartridge; with the SSF2 mapper 12 more, one per 512 KB bank. The build writes the ROM sizes: the 4 MB ROM, NAME-10mb.bin and NAME-32mb.bin (--sizes extended adds 7, 8 and 15 MB; docs/MODS.md \"ROM sizes\"). With the season mod, the controller setup gets a jersey selector (Home, Away and each team's alternates, with the jersey's name and a skater in it). A boot screen shows what the cartridge check found. Needs the data made by the jersey-templates scripts in output/pcs/ (see docs/README.md).",
    "recommended": true,
+   "needs": [
+    "rink-art"
+   ],
    "cost": {
     "lowBytes": -260034,
     "codeBytes": -5350,
