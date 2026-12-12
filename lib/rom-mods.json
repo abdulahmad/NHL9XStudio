@@ -15,15 +15,15 @@
    ],
    "cost": {
     "lowBytes": 4,
-    "codeBytes": 50848,
+    "codeBytes": 50878,
     "highBytes": 0,
     "frames": 18000,
     "seeds": [
      1,
      7
     ],
-    "measured": "2026-12-11",
-    "commit": "f3d6456",
+    "measured": "2026-12-12",
+    "commit": "d7c1f57",
     "missedPct": [
      10.5,
      9
@@ -48,25 +48,25 @@
     "rink-art"
    ],
    "cost": {
-    "lowBytes": 516,
-    "codeBytes": 0,
+    "lowBytes": 132,
+    "codeBytes": 30,
     "highBytes": 0,
     "frames": 18000,
     "seeds": [
      1,
      7
     ],
-    "measured": "2026-12-11",
-    "commit": "f3d6456",
+    "measured": "2026-12-12",
+    "commit": "d7c1f57",
     "missedPct": [
-     5.6,
-     5.7
+     6.5,
+     6.2
     ],
     "missedStockPct": [
      6.6,
      7.8
     ],
-    "lines": -4,
+    "lines": -5.3,
     "ownLines": 0
    },
    "section": "rink-ice",
@@ -85,25 +85,25 @@
    "about": "The player photos in colour (15 colours each), on the game setup screen, the matchups and the player cards, as the only set: each colour photo takes the place of its grey one in the ROM. The cartridge's 144 come from EA-NHL-Tools' NHL94-colored-faces (COLORED_FACES_DIR, or that folder beside this repo); a league's come from its art/photos/cart (the league's own grey photo where it has none). About 45 KB more than the grey ones for the cartridge's.",
    "recommended": true,
    "cost": {
-    "lowBytes": 44548,
-    "codeBytes": 384,
+    "lowBytes": 5652,
+    "codeBytes": 3820,
     "highBytes": 0,
     "frames": 18000,
     "seeds": [
      1,
      7
     ],
-    "measured": "2026-12-11",
-    "commit": "f3d6456",
+    "measured": "2026-12-12",
+    "commit": "d7c1f57",
     "missedPct": [
-     6.4,
-     7
+     6.9,
+     6.1
     ],
     "missedStockPct": [
      6.6,
      7.8
     ],
-    "lines": -7.1,
+    "lines": -9.2,
     "ownLines": 0
    },
    "section": "rink-players",
@@ -119,15 +119,15 @@
    ],
    "cost": {
     "lowBytes": 50,
-    "codeBytes": 2458,
+    "codeBytes": 2488,
     "highBytes": 0,
     "frames": 18000,
     "seeds": [
      1,
      7
     ],
-    "measured": "2026-12-11",
-    "commit": "f3d6456",
+    "measured": "2026-12-12",
+    "commit": "d7c1f57",
     "missedPct": [
      6.5,
      7
@@ -156,15 +156,15 @@
    ],
    "cost": {
     "lowBytes": 0,
-    "codeBytes": 1718,
+    "codeBytes": 1746,
     "highBytes": 0,
     "frames": 18000,
     "seeds": [
      1,
      7
     ],
-    "measured": "2026-12-11",
-    "commit": "f3d6456",
+    "measured": "2026-12-12",
+    "commit": "d7c1f57",
     "missedPct": [
      7.3,
      7.1
@@ -235,25 +235,25 @@
     }
    ],
    "cost": {
-    "lowBytes": -204102,
-    "codeBytes": 826516,
-    "highBytes": 22,
+    "lowBytes": -203702,
+    "codeBytes": 821830,
+    "highBytes": 54848,
     "frames": 18000,
     "seeds": [
      1,
      7
     ],
-    "measured": "2026-12-11",
-    "commit": "f3d6456",
+    "measured": "2026-12-12",
+    "commit": "876738b",
     "missedPct": [
-     7.1,
-     6.9
+     6.4,
+     5.8
     ],
     "missedStockPct": [
      6.6,
      7.8
     ],
-    "lines": -6.7,
+    "lines": -6.2,
     "ownLines": 0.5
    },
    "section": "rosters",
@@ -270,15 +270,15 @@
    ],
    "cost": {
     "lowBytes": 0,
-    "codeBytes": 1676,
+    "codeBytes": 1704,
     "highBytes": 0,
     "frames": 18000,
     "seeds": [
      1,
      7
     ],
-    "measured": "2026-12-11",
-    "commit": "f3d6456",
+    "measured": "2026-12-12",
+    "commit": "d7c1f57",
     "missedPct": [
      8,
      7.3
@@ -327,25 +327,25 @@
    ],
    "cost": {
     "lowBytes": 36,
-    "codeBytes": 16044,
+    "codeBytes": 16068,
     "highBytes": 0,
     "frames": 18000,
     "seeds": [
      1,
      7
     ],
-    "measured": "2026-12-11",
-    "commit": "f3d6456",
+    "measured": "2026-12-12",
+    "commit": "d7c1f57",
     "missedPct": [
-     7.8,
-     8.1
+     8,
+     8.8
     ],
     "missedStockPct": [
      6.6,
      7.8
     ],
-    "lines": 0.2,
-    "ownLines": 4.7
+    "lines": 0.9,
+    "ownLines": 4.8
    },
    "section": "fighting",
    "source": "From NHLPA Hockey '93 and NHL Hockey (1991), EA; needs your NHLPA 93 cartridge"
@@ -361,15 +361,15 @@
    ],
    "cost": {
     "lowBytes": 76,
-    "codeBytes": 4136,
+    "codeBytes": 4168,
     "highBytes": 0,
     "frames": 18000,
     "seeds": [
      1,
      7
     ],
-    "measured": "2026-12-11",
-    "commit": "f3d6456",
+    "measured": "2026-12-12",
+    "commit": "d7c1f57",
     "missedPct": [
      6.5,
      7.6
@@ -395,15 +395,15 @@
    ],
    "cost": {
     "lowBytes": 4,
-    "codeBytes": 0,
+    "codeBytes": 18,
     "highBytes": 0,
     "frames": 18000,
     "seeds": [
      1,
      7
     ],
-    "measured": "2026-12-11",
-    "commit": "f3d6456",
+    "measured": "2026-12-12",
+    "commit": "d7c1f57",
     "missedPct": [
      6.7,
      6.5
@@ -435,15 +435,15 @@
    ],
    "cost": {
     "lowBytes": 118,
-    "codeBytes": 4326,
+    "codeBytes": 4560,
     "highBytes": 0,
     "frames": 18000,
     "seeds": [
      1,
      7
     ],
-    "measured": "2026-12-11",
-    "commit": "f3d6456",
+    "measured": "2026-12-12",
+    "commit": "d7c1f57",
     "missedPct": [
      7,
      7.3
@@ -486,15 +486,15 @@
    "parent": true,
    "cost": {
     "lowBytes": -86,
-    "codeBytes": 180,
+    "codeBytes": 716,
     "highBytes": 0,
     "frames": 18000,
     "seeds": [
      1,
      7
     ],
-    "measured": "2026-12-11",
-    "commit": "f3d6456",
+    "measured": "2026-12-12",
+    "commit": "d7c1f57",
     "missedPct": [
      6.8,
      6.3
@@ -519,15 +519,15 @@
    "group": "nose4web",
    "cost": {
     "lowBytes": 0,
-    "codeBytes": 0,
+    "codeBytes": 28,
     "highBytes": 0,
     "frames": 18000,
     "seeds": [
      1,
      7
     ],
-    "measured": "2026-12-11",
-    "commit": "f3d6456",
+    "measured": "2026-12-12",
+    "commit": "d7c1f57",
     "missedPct": [
      7.5,
      7.6
@@ -555,15 +555,15 @@
    "group": "nose4web",
    "cost": {
     "lowBytes": -50,
-    "codeBytes": 68,
+    "codeBytes": 94,
     "highBytes": 0,
     "frames": 18000,
     "seeds": [
      1,
      7
     ],
-    "measured": "2026-12-11",
-    "commit": "f3d6456",
+    "measured": "2026-12-12",
+    "commit": "d7c1f57",
     "missedPct": [
      7.8,
      5.9
@@ -588,15 +588,15 @@
    "group": "nose4web",
    "cost": {
     "lowBytes": 0,
-    "codeBytes": 0,
+    "codeBytes": 36,
     "highBytes": 0,
     "frames": 18000,
     "seeds": [
      1,
      7
     ],
-    "measured": "2026-12-11",
-    "commit": "f3d6456",
+    "measured": "2026-12-12",
+    "commit": "d7c1f57",
     "missedPct": [
      6.3,
      7.8
@@ -644,6 +644,28 @@
      ]
     }
    ],
+   "cost": {
+    "lowBytes": 0,
+    "codeBytes": 20,
+    "highBytes": 0,
+    "frames": 18000,
+    "seeds": [
+     1,
+     7
+    ],
+    "measured": "2026-12-12",
+    "commit": "d7c1f57",
+    "missedPct": [
+     6.6,
+     7.8
+    ],
+    "missedStockPct": [
+     6.6,
+     7.8
+    ],
+    "lines": 0,
+    "ownLines": 0
+   },
    "section": "n4w-teams",
    "source": "Option in NOSE4Web (Tickenest)"
   },
@@ -657,15 +679,15 @@
    "group": "nose4web",
    "cost": {
     "lowBytes": 0,
-    "codeBytes": 0,
+    "codeBytes": 36,
     "highBytes": 0,
     "frames": 18000,
     "seeds": [
      1,
      7
     ],
-    "measured": "2026-12-11",
-    "commit": "f3d6456",
+    "measured": "2026-12-12",
+    "commit": "d7c1f57",
     "missedPct": [
      6.2,
      7.5
@@ -690,15 +712,15 @@
    "group": "nose4web",
    "cost": {
     "lowBytes": 10,
-    "codeBytes": 0,
+    "codeBytes": 32,
     "highBytes": 0,
     "frames": 18000,
     "seeds": [
      1,
      7
     ],
-    "measured": "2026-12-11",
-    "commit": "f3d6456",
+    "measured": "2026-12-12",
+    "commit": "d7c1f57",
     "missedPct": [
      6.9,
      7.8
@@ -721,6 +743,28 @@
    "credits": "Found and fixed in NOSE4Web by Tickenest (github.com/nhl94dotcom/NOSE4Web), with the NHL94 Match Viewer project (github.com/nhl94dotcom/NHL94MatchViewer); our own code.",
    "recommended": false,
    "group": "nose4web",
+   "cost": {
+    "lowBytes": 2,
+    "codeBytes": 80,
+    "highBytes": 0,
+    "frames": 18000,
+    "seeds": [
+     1,
+     7
+    ],
+    "measured": "2026-12-12",
+    "commit": "d7c1f57",
+    "missedPct": [
+     7.2,
+     7.7
+    ],
+    "missedStockPct": [
+     6.6,
+     7.8
+    ],
+    "lines": 8.3,
+    "ownLines": 0
+   },
    "section": "n4w-goalies",
    "source": "Found and fixed in NOSE4Web (Tickenest)"
   },
@@ -732,6 +776,28 @@
    "credits": "Found by chaos (NHL94 forums); fixed in NOSE4Web by Tickenest (github.com/nhl94dotcom/NOSE4Web); our own code.",
    "recommended": false,
    "group": "nose4web",
+   "cost": {
+    "lowBytes": -2,
+    "codeBytes": 38,
+    "highBytes": 0,
+    "frames": 18000,
+    "seeds": [
+     1,
+     7
+    ],
+    "measured": "2026-12-12",
+    "commit": "d7c1f57",
+    "missedPct": [
+     7.2,
+     7.3
+    ],
+    "missedStockPct": [
+     6.6,
+     7.8
+    ],
+    "lines": -6.2,
+    "ownLines": 0
+   },
    "section": "n4w-skating",
    "source": "Found by chaos (NHL94 forums); fixed in NOSE4Web (Tickenest)"
   },
@@ -743,6 +809,28 @@
    "credits": "An option in NOSE4Web by Tickenest (github.com/nhl94dotcom/NOSE4Web), with the NHL94 Match Viewer project (github.com/nhl94dotcom/NHL94MatchViewer); our own code.",
    "recommended": false,
    "group": "nose4web",
+   "cost": {
+    "lowBytes": 6,
+    "codeBytes": 106,
+    "highBytes": 0,
+    "frames": 18000,
+    "seeds": [
+     1,
+     7
+    ],
+    "measured": "2026-12-12",
+    "commit": "d7c1f57",
+    "missedPct": [
+     7.7,
+     8.6
+    ],
+    "missedStockPct": [
+     6.6,
+     7.8
+    ],
+    "lines": 9,
+    "ownLines": 1.9
+   },
    "section": "n4w-energy",
    "source": "Option in NOSE4Web (Tickenest)"
   },
@@ -754,6 +842,28 @@
    "credits": "An option in NOSE4Web by Tickenest (github.com/nhl94dotcom/NOSE4Web), with the NHL94 Match Viewer project (github.com/nhl94dotcom/NHL94MatchViewer); our own code.",
    "recommended": false,
    "group": "nose4web",
+   "cost": {
+    "lowBytes": 6,
+    "codeBytes": 80,
+    "highBytes": 0,
+    "frames": 18000,
+    "seeds": [
+     1,
+     7
+    ],
+    "measured": "2026-12-12",
+    "commit": "d7c1f57",
+    "missedPct": [
+     6.2,
+     7.2
+    ],
+    "missedStockPct": [
+     6.6,
+     7.8
+    ],
+    "lines": -5.8,
+    "ownLines": 0
+   },
    "section": "n4w-energy",
    "source": "Option in NOSE4Web (Tickenest)"
   },
@@ -767,15 +877,15 @@
    "group": "nose4web",
    "cost": {
     "lowBytes": 0,
-    "codeBytes": 0,
+    "codeBytes": 28,
     "highBytes": 0,
     "frames": 18000,
     "seeds": [
      1,
      7
     ],
-    "measured": "2026-12-11",
-    "commit": "f3d6456",
+    "measured": "2026-12-12",
+    "commit": "d7c1f57",
     "missedPct": [
      6.6,
      7.8
@@ -798,6 +908,28 @@
    "credits": "Found and fixed in NOSE4Web by Tickenest (github.com/nhl94dotcom/NOSE4Web), with the NHL94 Match Viewer project (github.com/nhl94dotcom/NHL94MatchViewer); our own code.",
    "recommended": false,
    "group": "nose4web",
+   "cost": {
+    "lowBytes": -4,
+    "codeBytes": 24,
+    "highBytes": 0,
+    "frames": 18000,
+    "seeds": [
+     1,
+     7
+    ],
+    "measured": "2026-12-12",
+    "commit": "d7c1f57",
+    "missedPct": [
+     6.6,
+     7.4
+    ],
+    "missedStockPct": [
+     6.6,
+     7.8
+    ],
+    "lines": -3.3,
+    "ownLines": 0
+   },
    "section": "n4w-energy",
    "source": "Found and fixed in NOSE4Web (Tickenest)"
   },
@@ -941,15 +1073,15 @@
    ],
    "cost": {
     "lowBytes": 0,
-    "codeBytes": 0,
+    "codeBytes": 28,
     "highBytes": 0,
     "frames": 18000,
     "seeds": [
      1,
      7
     ],
-    "measured": "2026-12-11",
-    "commit": "f3d6456",
+    "measured": "2026-12-12",
+    "commit": "d7c1f57",
     "missedPct": [
      6.6,
      7.8
@@ -1104,6 +1236,28 @@
      ]
     }
    ],
+   "cost": {
+    "lowBytes": 36,
+    "codeBytes": 16294,
+    "highBytes": 0,
+    "frames": 18000,
+    "seeds": [
+     1,
+     7
+    ],
+    "measured": "2026-12-12",
+    "commit": "d7c1f57",
+    "missedPct": [
+     8,
+     8.8
+    ],
+    "missedStockPct": [
+     6.6,
+     7.8
+    ],
+    "lines": 0.9,
+    "ownLines": 4.8
+   },
    "section": "fighting",
    "source": "Option in NOSE4Web (Tickenest)"
   },
@@ -1117,15 +1271,15 @@
    "group": "nose4web",
    "cost": {
     "lowBytes": -2,
-    "codeBytes": 108,
+    "codeBytes": 138,
     "highBytes": 0,
     "frames": 18000,
     "seeds": [
      1,
      7
     ],
-    "measured": "2026-12-11",
-    "commit": "f3d6456",
+    "measured": "2026-12-12",
+    "commit": "d7c1f57",
     "missedPct": [
      7.1,
      6.7
@@ -1282,15 +1436,15 @@
    ],
    "cost": {
     "lowBytes": 0,
-    "codeBytes": 0,
+    "codeBytes": 22,
     "highBytes": 0,
     "frames": 18000,
     "seeds": [
      1,
      7
     ],
-    "measured": "2026-12-11",
-    "commit": "f3d6456",
+    "measured": "2026-12-12",
+    "commit": "d7c1f57",
     "missedPct": [
      6.6,
      7.8
@@ -1313,6 +1467,28 @@
    "credits": "Found and fixed in NOSE4Web by Tickenest (github.com/nhl94dotcom/NOSE4Web), with the NHL94 Match Viewer project (github.com/nhl94dotcom/NHL94MatchViewer); our own code.",
    "recommended": false,
    "group": "nose4web",
+   "cost": {
+    "lowBytes": 0,
+    "codeBytes": 34,
+    "highBytes": 0,
+    "frames": 18000,
+    "seeds": [
+     1,
+     7
+    ],
+    "measured": "2026-12-12",
+    "commit": "d7c1f57",
+    "missedPct": [
+     6.2,
+     7.3
+    ],
+    "missedStockPct": [
+     6.6,
+     7.8
+    ],
+    "lines": -5.9,
+    "ownLines": 0
+   },
    "section": "n4w-goalies",
    "source": "Found and fixed in NOSE4Web (Tickenest)"
   },
@@ -1324,6 +1500,28 @@
    "credits": "Found and fixed in NOSE4Web by Tickenest (github.com/nhl94dotcom/NOSE4Web), with the NHL94 Match Viewer project (github.com/nhl94dotcom/NHL94MatchViewer); our own code.",
    "recommended": false,
    "group": "nose4web",
+   "cost": {
+    "lowBytes": 0,
+    "codeBytes": 28,
+    "highBytes": 0,
+    "frames": 18000,
+    "seeds": [
+     1,
+     7
+    ],
+    "measured": "2026-12-12",
+    "commit": "d7c1f57",
+    "missedPct": [
+     6.7,
+     8.2
+    ],
+    "missedStockPct": [
+     6.6,
+     7.8
+    ],
+    "lines": 6.3,
+    "ownLines": 0
+   },
    "section": "n4w-goalies",
    "source": "Found and fixed in NOSE4Web (Tickenest)"
   },
@@ -1337,15 +1535,15 @@
    "group": "nose4web",
    "cost": {
     "lowBytes": 0,
-    "codeBytes": 0,
+    "codeBytes": 26,
     "highBytes": 0,
     "frames": 18000,
     "seeds": [
      1,
      7
     ],
-    "measured": "2026-12-11",
-    "commit": "f3d6456",
+    "measured": "2026-12-12",
+    "commit": "d7c1f57",
     "missedPct": [
      6.6,
      7.8
@@ -1415,6 +1613,28 @@
      ]
     }
    ],
+   "cost": {
+    "lowBytes": 12,
+    "codeBytes": 76,
+    "highBytes": 0,
+    "frames": 18000,
+    "seeds": [
+     1,
+     7
+    ],
+    "measured": "2026-12-12",
+    "commit": "d7c1f57",
+    "missedPct": [
+     7.3,
+     6.9
+    ],
+    "missedStockPct": [
+     6.6,
+     7.8
+    ],
+    "lines": 8.2,
+    "ownLines": 0
+   },
    "section": "n4w-energy",
    "source": "Option in NOSE4Web (Tickenest)"
   },
@@ -1453,15 +1673,15 @@
    ],
    "cost": {
     "lowBytes": 0,
-    "codeBytes": 0,
+    "codeBytes": 28,
     "highBytes": 0,
     "frames": 18000,
     "seeds": [
      1,
      7
     ],
-    "measured": "2026-12-11",
-    "commit": "f3d6456",
+    "measured": "2026-12-12",
+    "commit": "d7c1f57",
     "missedPct": [
      6.6,
      7.8
@@ -1486,15 +1706,15 @@
    "group": "nose4web",
    "cost": {
     "lowBytes": -2,
-    "codeBytes": 148,
+    "codeBytes": 170,
     "highBytes": 0,
     "frames": 18000,
     "seeds": [
      1,
      7
     ],
-    "measured": "2026-12-11",
-    "commit": "f3d6456",
+    "measured": "2026-12-12",
+    "commit": "d7c1f57",
     "missedPct": [
      7.2,
      7.4
@@ -1545,6 +1765,28 @@
      ]
     }
    ],
+   "cost": {
+    "lowBytes": 0,
+    "codeBytes": 18,
+    "highBytes": 0,
+    "frames": 18000,
+    "seeds": [
+     1,
+     7
+    ],
+    "measured": "2026-12-12",
+    "commit": "d7c1f57",
+    "missedPct": [
+     6.6,
+     7.8
+    ],
+    "missedStockPct": [
+     6.6,
+     7.8
+    ],
+    "lines": 0,
+    "ownLines": 0
+   },
    "section": "n4w-checking",
    "source": "Option in NOSE4Web (Tickenest), from chaos (NHL94 forums)"
   },
@@ -1556,6 +1798,28 @@
    "credits": "An option in NOSE4Web by Tickenest (github.com/nhl94dotcom/NOSE4Web); our own code.",
    "recommended": false,
    "group": "nose4web",
+   "cost": {
+    "lowBytes": 102,
+    "codeBytes": 48,
+    "highBytes": 0,
+    "frames": 18000,
+    "seeds": [
+     1,
+     7
+    ],
+    "measured": "2026-12-12",
+    "commit": "d7c1f57",
+    "missedPct": [
+     6.1,
+     6.9
+    ],
+    "missedStockPct": [
+     6.6,
+     7.8
+    ],
+    "lines": -7.1,
+    "ownLines": 0
+   },
    "section": "n4w-penalties",
    "source": "Option in NOSE4Web (Tickenest)"
   },
@@ -1572,25 +1836,25 @@
    "group": "nose4web",
    "cost": {
     "lowBytes": 36,
-    "codeBytes": 16068,
+    "codeBytes": 16128,
     "highBytes": 0,
     "frames": 18000,
     "seeds": [
      1,
      7
     ],
-    "measured": "2026-12-11",
-    "commit": "f3d6456",
+    "measured": "2026-12-12",
+    "commit": "d7c1f57",
     "missedPct": [
-     7.8,
-     8.1
+     8,
+     8.8
     ],
     "missedStockPct": [
      6.6,
      7.8
     ],
-    "lines": 0.2,
-    "ownLines": 4.7
+    "lines": 0.9,
+    "ownLines": 4.8
    },
    "section": "fighting",
    "source": "Option in NOSE4Web (Tickenest)"
@@ -1630,15 +1894,15 @@
    ],
    "cost": {
     "lowBytes": 0,
-    "codeBytes": 0,
+    "codeBytes": 30,
     "highBytes": 0,
     "frames": 18000,
     "seeds": [
      1,
      7
     ],
-    "measured": "2026-12-11",
-    "commit": "f3d6456",
+    "measured": "2026-12-12",
+    "commit": "d7c1f57",
     "missedPct": [
      6.6,
      7.8
@@ -1666,15 +1930,15 @@
    "group": "nose4web",
    "cost": {
     "lowBytes": 0,
-    "codeBytes": 0,
+    "codeBytes": 18,
     "highBytes": 0,
     "frames": 18000,
     "seeds": [
      1,
      7
     ],
-    "measured": "2026-12-11",
-    "commit": "f3d6456",
+    "measured": "2026-12-12",
+    "commit": "d7c1f57",
     "missedPct": [
      8.7,
      7.4
@@ -1699,15 +1963,15 @@
    "group": "nose4web",
    "cost": {
     "lowBytes": 6,
-    "codeBytes": 0,
+    "codeBytes": 30,
     "highBytes": 0,
     "frames": 18000,
     "seeds": [
      1,
      7
     ],
-    "measured": "2026-12-11",
-    "commit": "f3d6456",
+    "measured": "2026-12-12",
+    "commit": "d7c1f57",
     "missedPct": [
      6.3,
      5.8
@@ -1735,15 +1999,15 @@
    "group": "nose4web",
    "cost": {
     "lowBytes": -50,
-    "codeBytes": 48,
+    "codeBytes": 78,
     "highBytes": 0,
     "frames": 18000,
     "seeds": [
      1,
      7
     ],
-    "measured": "2026-12-11",
-    "commit": "f3d6456",
+    "measured": "2026-12-12",
+    "commit": "d7c1f57",
     "missedPct": [
      8.3,
      5.8
@@ -1768,15 +2032,15 @@
    "group": "nose4web",
    "cost": {
     "lowBytes": 0,
-    "codeBytes": 204,
+    "codeBytes": 238,
     "highBytes": 0,
     "frames": 18000,
     "seeds": [
      1,
      7
     ],
-    "measured": "2026-12-11",
-    "commit": "f3d6456",
+    "measured": "2026-12-12",
+    "commit": "d7c1f57",
     "missedPct": [
      6.6,
      7.8
@@ -1844,6 +2108,28 @@
      ]
     }
    ],
+   "cost": {
+    "lowBytes": 0,
+    "codeBytes": 144,
+    "highBytes": 0,
+    "frames": 18000,
+    "seeds": [
+     1,
+     7
+    ],
+    "measured": "2026-12-12",
+    "commit": "d7c1f57",
+    "missedPct": [
+     6.6,
+     7.8
+    ],
+    "missedStockPct": [
+     6.6,
+     7.8
+    ],
+    "lines": 0,
+    "ownLines": 0
+   },
    "section": "n4w-league",
    "source": "Option in NOSE4Web (Tickenest)"
   },
@@ -1857,15 +2143,15 @@
    "group": "nose4web",
    "cost": {
     "lowBytes": -12,
-    "codeBytes": 0,
+    "codeBytes": 28,
     "highBytes": 0,
     "frames": 18000,
     "seeds": [
      1,
      7
     ],
-    "measured": "2026-12-11",
-    "commit": "f3d6456",
+    "measured": "2026-12-12",
+    "commit": "d7c1f57",
     "missedPct": [
      6.6,
      7.8
@@ -1919,15 +2205,15 @@
    ],
    "cost": {
     "lowBytes": 0,
-    "codeBytes": 0,
+    "codeBytes": 22,
     "highBytes": 0,
     "frames": 18000,
     "seeds": [
      1,
      7
     ],
-    "measured": "2026-12-11",
-    "commit": "f3d6456",
+    "measured": "2026-12-12",
+    "commit": "d7c1f57",
     "missedPct": [
      6.6,
      7.8
@@ -1952,15 +2238,15 @@
    "group": "nose4web",
    "cost": {
     "lowBytes": 0,
-    "codeBytes": 0,
+    "codeBytes": 36,
     "highBytes": 0,
     "frames": 18000,
     "seeds": [
      1,
      7
     ],
-    "measured": "2026-12-11",
-    "commit": "f3d6456",
+    "measured": "2026-12-12",
+    "commit": "d7c1f57",
     "missedPct": [
      6.6,
      7.8
@@ -1985,15 +2271,15 @@
    "group": "nose4web",
    "cost": {
     "lowBytes": 0,
-    "codeBytes": 0,
+    "codeBytes": 32,
     "highBytes": 0,
     "frames": 18000,
     "seeds": [
      1,
      7
     ],
-    "measured": "2026-12-11",
-    "commit": "f3d6456",
+    "measured": "2026-12-12",
+    "commit": "d7c1f57",
     "missedPct": [
      6.6,
      7.8
@@ -2044,6 +2330,28 @@
      ]
     }
    ],
+   "cost": {
+    "lowBytes": 0,
+    "codeBytes": 22,
+    "highBytes": 0,
+    "frames": 18000,
+    "seeds": [
+     1,
+     7
+    ],
+    "measured": "2026-12-12",
+    "commit": "d7c1f57",
+    "missedPct": [
+     6.6,
+     7.8
+    ],
+    "missedStockPct": [
+     6.6,
+     7.8
+    ],
+    "lines": 0,
+    "ownLines": 0
+   },
    "section": "n4w-skating",
    "source": "Option in NOSE4Web (Tickenest), from chaos (NHL94 forums)"
   },
@@ -2055,6 +2363,28 @@
    "credits": "An option in NOSE4Web by Tickenest (github.com/nhl94dotcom/NOSE4Web), from the NHL94 forums; our own code.",
    "recommended": false,
    "group": "nose4web",
+   "cost": {
+    "lowBytes": 0,
+    "codeBytes": 24,
+    "highBytes": 0,
+    "frames": 18000,
+    "seeds": [
+     1,
+     7
+    ],
+    "measured": "2026-12-12",
+    "commit": "d7c1f57",
+    "missedPct": [
+     5.9,
+     6.4
+    ],
+    "missedStockPct": [
+     6.6,
+     7.8
+    ],
+    "lines": -13.4,
+    "ownLines": 0
+   },
    "section": "n4w-league",
    "source": "Option in NOSE4Web (Tickenest), from the NHL94 forums"
   },
@@ -2111,6 +2441,28 @@
      ]
     }
    ],
+   "cost": {
+    "lowBytes": 0,
+    "codeBytes": 18,
+    "highBytes": 0,
+    "frames": 18000,
+    "seeds": [
+     1,
+     7
+    ],
+    "measured": "2026-12-12",
+    "commit": "d7c1f57",
+    "missedPct": [
+     6.6,
+     7.8
+    ],
+    "missedStockPct": [
+     6.6,
+     7.8
+    ],
+    "lines": 0,
+    "ownLines": 0
+   },
    "section": "n4w-penalties",
    "source": "Option in NOSE4Web (Tickenest)"
   },
@@ -2127,15 +2479,15 @@
    "group": "nose4web",
    "cost": {
     "lowBytes": -50,
-    "codeBytes": 68,
+    "codeBytes": 102,
     "highBytes": 0,
     "frames": 18000,
     "seeds": [
      1,
      7
     ],
-    "measured": "2026-12-11",
-    "commit": "f3d6456",
+    "measured": "2026-12-12",
+    "commit": "d7c1f57",
     "missedPct": [
      7.8,
      7.8
@@ -2160,15 +2512,15 @@
    "group": "nose4web",
    "cost": {
     "lowBytes": 8,
-    "codeBytes": 0,
+    "codeBytes": 28,
     "highBytes": 0,
     "frames": 18000,
     "seeds": [
      1,
      7
     ],
-    "measured": "2026-12-11",
-    "commit": "f3d6456",
+    "measured": "2026-12-12",
+    "commit": "d7c1f57",
     "missedPct": [
      7.6,
      7.1
@@ -2191,6 +2543,28 @@
    "credits": "An option in NOSE4Web by Tickenest (github.com/nhl94dotcom/NOSE4Web), from a league's report and the NHL94 Match Viewer project (github.com/nhl94dotcom/NHL94MatchViewer); our own code.",
    "recommended": false,
    "group": "nose4web",
+   "cost": {
+    "lowBytes": 2,
+    "codeBytes": 88,
+    "highBytes": 0,
+    "frames": 18000,
+    "seeds": [
+     1,
+     7
+    ],
+    "measured": "2026-12-12",
+    "commit": "d7c1f57",
+    "missedPct": [
+     6.4,
+     7.5
+    ],
+    "missedStockPct": [
+     6.6,
+     7.8
+    ],
+    "lines": -2.2,
+    "ownLines": 0
+   },
    "section": "n4w-lines",
    "source": "Option in NOSE4Web (Tickenest)"
   },
@@ -2204,15 +2578,15 @@
    "group": "nose4web",
    "cost": {
     "lowBytes": -54,
-    "codeBytes": 74,
+    "codeBytes": 98,
     "highBytes": 0,
     "frames": 18000,
     "seeds": [
      1,
      7
     ],
-    "measured": "2026-12-11",
-    "commit": "f3d6456",
+    "measured": "2026-12-12",
+    "commit": "d7c1f57",
     "missedPct": [
      7.2,
      6.6
@@ -2237,15 +2611,15 @@
    "group": "nose4web",
    "cost": {
     "lowBytes": 0,
-    "codeBytes": 30,
+    "codeBytes": 56,
     "highBytes": 0,
     "frames": 18000,
     "seeds": [
      1,
      7
     ],
-    "measured": "2026-12-11",
-    "commit": "f3d6456",
+    "measured": "2026-12-12",
+    "commit": "d7c1f57",
     "missedPct": [
      7.1,
      7
@@ -2268,6 +2642,28 @@
    "credits": "An option in NOSE4Web by Tickenest (github.com/nhl94dotcom/NOSE4Web); our own code.",
    "recommended": false,
    "group": "nose4web",
+   "cost": {
+    "lowBytes": 6,
+    "codeBytes": 128,
+    "highBytes": 0,
+    "frames": 18000,
+    "seeds": [
+     1,
+     7
+    ],
+    "measured": "2026-12-12",
+    "commit": "d7c1f57",
+    "missedPct": [
+     6.6,
+     7.8
+    ],
+    "missedStockPct": [
+     6.6,
+     7.8
+    ],
+    "lines": 0,
+    "ownLines": 0
+   },
    "section": "n4w-scoring",
    "source": "Option in NOSE4Web (Tickenest)"
   },
@@ -2279,6 +2675,28 @@
    "credits": "An option in NOSE4Web by Tickenest (github.com/nhl94dotcom/NOSE4Web); our own code.",
    "recommended": false,
    "group": "nose4web",
+   "cost": {
+    "lowBytes": 0,
+    "codeBytes": 36,
+    "highBytes": 0,
+    "frames": 18000,
+    "seeds": [
+     1,
+     7
+    ],
+    "measured": "2026-12-12",
+    "commit": "d7c1f57",
+    "missedPct": [
+     6.6,
+     7.8
+    ],
+    "missedStockPct": [
+     6.6,
+     7.8
+    ],
+    "lines": 0,
+    "ownLines": 0
+   },
    "section": "n4w-lines",
    "source": "Option in NOSE4Web (Tickenest)"
   },
@@ -2292,15 +2710,15 @@
    "group": "nose4web",
    "cost": {
     "lowBytes": 6,
-    "codeBytes": 0,
+    "codeBytes": 32,
     "highBytes": 0,
     "frames": 18000,
     "seeds": [
      1,
      7
     ],
-    "measured": "2026-12-11",
-    "commit": "f3d6456",
+    "measured": "2026-12-12",
+    "commit": "d7c1f57",
     "missedPct": [
      6.9,
      7.8
@@ -2323,6 +2741,28 @@
    "credits": "Found and fixed in NOSE4Web by Tickenest (github.com/nhl94dotcom/NOSE4Web), with the NHL94 Match Viewer project (github.com/nhl94dotcom/NHL94MatchViewer); our own code.",
    "recommended": false,
    "group": "nose4web",
+   "cost": {
+    "lowBytes": -2,
+    "codeBytes": 32,
+    "highBytes": 0,
+    "frames": 18000,
+    "seeds": [
+     1,
+     7
+    ],
+    "measured": "2026-12-12",
+    "commit": "d7c1f57",
+    "missedPct": [
+     6.1,
+     7.4
+    ],
+    "missedStockPct": [
+     6.6,
+     7.8
+    ],
+    "lines": 0.4,
+    "ownLines": 0
+   },
    "section": "n4w-scoring",
    "source": "Found and fixed in NOSE4Web (Tickenest)"
   },
@@ -2334,6 +2774,28 @@
    "credits": "Found and fixed in NOSE4Web by Tickenest (github.com/nhl94dotcom/NOSE4Web), with the NHL94 Match Viewer project (github.com/nhl94dotcom/NHL94MatchViewer); our own code.",
    "recommended": false,
    "group": "nose4web",
+   "cost": {
+    "lowBytes": -4,
+    "codeBytes": 34,
+    "highBytes": 0,
+    "frames": 18000,
+    "seeds": [
+     1,
+     7
+    ],
+    "measured": "2026-12-12",
+    "commit": "d7c1f57",
+    "missedPct": [
+     6.3,
+     6.7
+    ],
+    "missedStockPct": [
+     6.6,
+     7.8
+    ],
+    "lines": 0.5,
+    "ownLines": 0
+   },
    "section": "n4w-scoring",
    "source": "Found and fixed in NOSE4Web (Tickenest)"
   },
@@ -2347,15 +2809,15 @@
    "group": "nose4web",
    "cost": {
     "lowBytes": 6,
-    "codeBytes": 46,
+    "codeBytes": 82,
     "highBytes": 0,
     "frames": 18000,
     "seeds": [
      1,
      7
     ],
-    "measured": "2026-12-11",
-    "commit": "f3d6456",
+    "measured": "2026-12-12",
+    "commit": "d7c1f57",
     "missedPct": [
      8.6,
      6
@@ -2389,15 +2851,15 @@
    "group": "nose4web",
    "cost": {
     "lowBytes": 0,
-    "codeBytes": 0,
+    "codeBytes": 36,
     "highBytes": 0,
     "frames": 18000,
     "seeds": [
      1,
      7
     ],
-    "measured": "2026-12-11",
-    "commit": "f3d6456",
+    "measured": "2026-12-12",
+    "commit": "d7c1f57",
     "missedPct": [
      6.2,
      7.8
@@ -2419,25 +2881,25 @@
    "about": "In-game organ tunes on a Hammond-style FM patch with a hardware FM echo (each note again 18 frames later at 45% velocity, only on a free FM voice). About 66 KB of new sound data. The streams go after every other mod and may pass 2 MB (up to 4 MB, through the Sega mapper).",
    "recommended": true,
    "cost": {
-    "lowBytes": 4,
-    "codeBytes": 104,
+    "lowBytes": -25922,
+    "codeBytes": -5234,
     "highBytes": 192246,
     "frames": 18000,
     "seeds": [
      1,
      7
     ],
-    "measured": "2026-12-11",
-    "commit": "f3d6456",
+    "measured": "2026-12-12",
+    "commit": "d7c1f57",
     "missedPct": [
-     6.4,
-     6.7
+     6.7,
+     6
     ],
     "missedStockPct": [
      6.6,
      7.8
     ],
-    "lines": -2.9,
+    "lines": -7.1,
     "ownLines": 0.8
    },
    "section": "sound-music",
@@ -2452,6 +2914,28 @@
    "conflicts": [
     "expansion"
    ],
+   "cost": {
+    "lowBytes": -49746,
+    "codeBytes": -5350,
+    "highBytes": 0,
+    "frames": 18000,
+    "seeds": [
+     1,
+     7
+    ],
+    "measured": "2026-12-12",
+    "commit": "d7c1f57",
+    "missedPct": [
+     6,
+     7.6
+    ],
+    "missedStockPct": [
+     6.6,
+     7.8
+    ],
+    "lines": -2.8,
+    "ownLines": 0
+   },
    "section": "fixes",
    "source": "Our own, with EA's own tile packing (the cartridge already unpacks it)"
   },
@@ -2463,25 +2947,25 @@
    "recommended": true,
    "cost": {
     "lowBytes": -260034,
-    "codeBytes": 92974,
-    "highBytes": 942158,
+    "codeBytes": -5350,
+    "highBytes": 908892,
     "frames": 18000,
     "seeds": [
      1,
      7
     ],
-    "measured": "2026-12-11",
-    "commit": "f3d6456",
+    "measured": "2026-12-12",
+    "commit": "d7c1f57",
     "missedPct": [
-     8.7,
-     9.6
+     9.5,
+     9.1
     ],
     "missedStockPct": [
      6.6,
      7.8
     ],
-    "lines": 21.9,
-    "ownLines": 10.6
+    "lines": 3.6,
+    "ownLines": 10.3
    },
    "section": "rink-players",
    "source": "NHL 95 PC player pictures (your disc) in our own jersey templates"
@@ -2496,15 +2980,15 @@
    ],
    "cost": {
     "lowBytes": -6,
-    "codeBytes": 5584,
+    "codeBytes": 6138,
     "highBytes": 0,
     "frames": 18000,
     "seeds": [
      1,
      7
     ],
-    "measured": "2026-12-11",
-    "commit": "f3d6456",
+    "measured": "2026-12-12",
+    "commit": "d7c1f57",
     "note": "its overlay cannot be measured with perfprobe: speed not measured"
    },
    "section": "developer",
@@ -2537,15 +3021,15 @@
    ],
    "cost": {
     "lowBytes": 324,
-    "codeBytes": 0,
+    "codeBytes": 30,
     "highBytes": 0,
     "frames": 18000,
     "seeds": [
      1,
      7
     ],
-    "measured": "2026-12-11",
-    "commit": "f3d6456",
+    "measured": "2026-12-12",
+    "commit": "d7c1f57",
     "missedPct": [
      6.1,
      7.6
@@ -2571,15 +3055,15 @@
    ],
    "cost": {
     "lowBytes": 4,
-    "codeBytes": 0,
+    "codeBytes": 26,
     "highBytes": 0,
     "frames": 18000,
     "seeds": [
      1,
      7
     ],
-    "measured": "2026-12-11",
-    "commit": "f3d6456",
+    "measured": "2026-12-12",
+    "commit": "d7c1f57",
     "missedPct": [
      6.7,
      7.3
@@ -2608,15 +3092,15 @@
    "recommended": true,
    "cost": {
     "lowBytes": -30,
-    "codeBytes": 7856,
+    "codeBytes": 7882,
     "highBytes": 0,
     "frames": 18000,
     "seeds": [
      1,
      7
     ],
-    "measured": "2026-12-11",
-    "commit": "f3d6456",
+    "measured": "2026-12-12",
+    "commit": "d7c1f57",
     "missedPct": [
      7.4,
      7
@@ -2639,15 +3123,15 @@
    "recommended": true,
    "cost": {
     "lowBytes": 922,
-    "codeBytes": 206538,
+    "codeBytes": 207472,
     "highBytes": 0,
     "frames": 18000,
     "seeds": [
      1,
      7
     ],
-    "measured": "2026-12-11",
-    "commit": "f3d6456",
+    "measured": "2026-12-12",
+    "commit": "d7c1f57",
     "missedPct": [
      6.3,
      6.5
@@ -2682,24 +3166,24 @@
    "parent": true,
    "cost": {
     "lowBytes": -31886,
-    "codeBytes": 115572,
+    "codeBytes": 89218,
     "highBytes": 69520,
     "frames": 18000,
     "seeds": [
      1,
      7
     ],
-    "measured": "2026-12-11",
-    "commit": "f3d6456",
+    "measured": "2026-12-12",
+    "commit": "d7c1f57",
     "missedPct": [
-     7.3,
-     6.7
+     6.7,
+     7.3
     ],
     "missedStockPct": [
      6.6,
      7.8
     ],
-    "lines": -4.7,
+    "lines": -7.3,
     "ownLines": 0.1
    },
    "section": "segacd"
@@ -2713,15 +3197,15 @@
    "group": "segacd",
    "cost": {
     "lowBytes": 0,
-    "codeBytes": 0,
+    "codeBytes": 30,
     "highBytes": 0,
     "frames": 18000,
     "seeds": [
      1,
      7
     ],
-    "measured": "2026-12-11",
-    "commit": "f3d6456",
+    "measured": "2026-12-12",
+    "commit": "d7c1f57",
     "missedPct": [
      6.6,
      7.8
@@ -2745,15 +3229,15 @@
    "group": "segacd",
    "cost": {
     "lowBytes": 0,
-    "codeBytes": 0,
+    "codeBytes": 32,
     "highBytes": 0,
     "frames": 18000,
     "seeds": [
      1,
      7
     ],
-    "measured": "2026-12-11",
-    "commit": "f3d6456",
+    "measured": "2026-12-12",
+    "commit": "d7c1f57",
     "missedPct": [
      7.3,
      6.6
@@ -2777,15 +3261,15 @@
    "group": "segacd",
    "cost": {
     "lowBytes": -3878,
-    "codeBytes": 464,
+    "codeBytes": -254,
     "highBytes": 69520,
     "frames": 18000,
     "seeds": [
      1,
      7
     ],
-    "measured": "2026-12-11",
-    "commit": "f3d6456",
+    "measured": "2026-12-12",
+    "commit": "d7c1f57",
     "missedPct": [
      6.4,
      7
@@ -2809,15 +3293,15 @@
    "group": "segacd",
    "cost": {
     "lowBytes": -28,
-    "codeBytes": 38,
+    "codeBytes": 66,
     "highBytes": 0,
     "frames": 18000,
     "seeds": [
      1,
      7
     ],
-    "measured": "2026-12-11",
-    "commit": "f3d6456",
+    "measured": "2026-12-12",
+    "commit": "d7c1f57",
     "missedPct": [
      6.4,
      7.5
@@ -2840,15 +3324,15 @@
    "group": "segacd",
    "cost": {
     "lowBytes": -32,
-    "codeBytes": 0,
+    "codeBytes": 28,
     "highBytes": 0,
     "frames": 18000,
     "seeds": [
      1,
      7
     ],
-    "measured": "2026-12-11",
-    "commit": "f3d6456",
+    "measured": "2026-12-12",
+    "commit": "d7c1f57",
     "missedPct": [
      7,
      7.5
@@ -2872,15 +3356,15 @@
    "group": "segacd",
    "cost": {
     "lowBytes": 0,
-    "codeBytes": 1748,
+    "codeBytes": 1778,
     "highBytes": 0,
     "frames": 18000,
     "seeds": [
      1,
      7
     ],
-    "measured": "2026-12-11",
-    "commit": "f3d6456",
+    "measured": "2026-12-12",
+    "commit": "d7c1f57",
     "missedPct": [
      6.6,
      7.8
@@ -2904,15 +3388,15 @@
    "group": "segacd",
    "cost": {
     "lowBytes": -18,
-    "codeBytes": 46,
+    "codeBytes": 80,
     "highBytes": 0,
     "frames": 18000,
     "seeds": [
      1,
      7
     ],
-    "measured": "2026-12-11",
-    "commit": "f3d6456",
+    "measured": "2026-12-12",
+    "commit": "d7c1f57",
     "missedPct": [
      8,
      7
@@ -2938,15 +3422,15 @@
    "group": "segacd",
    "cost": {
     "lowBytes": -702,
-    "codeBytes": 0,
+    "codeBytes": -266,
     "highBytes": 0,
     "frames": 18000,
     "seeds": [
      1,
      7
     ],
-    "measured": "2026-12-11",
-    "commit": "f3d6456",
+    "measured": "2026-12-12",
+    "commit": "d7c1f57",
     "missedPct": [
      7.7,
      6.9
@@ -2970,24 +3454,24 @@
    "group": "segacd",
    "cost": {
     "lowBytes": -27164,
-    "codeBytes": 53342,
+    "codeBytes": 29284,
     "highBytes": 0,
     "frames": 18000,
     "seeds": [
      1,
      7
     ],
-    "measured": "2026-12-11",
-    "commit": "f3d6456",
+    "measured": "2026-12-12",
+    "commit": "d7c1f57",
     "missedPct": [
      6.1,
-     7
+     6.8
     ],
     "missedStockPct": [
      6.6,
      7.8
     ],
-    "lines": -11.4,
+    "lines": -14.3,
     "ownLines": 0
    },
    "section": "segacd-look",
@@ -3005,15 +3489,15 @@
    "group": "segacd",
    "cost": {
     "lowBytes": -798,
-    "codeBytes": 59934,
+    "codeBytes": 59702,
     "highBytes": 0,
     "frames": 18000,
     "seeds": [
      1,
      7
     ],
-    "measured": "2026-12-11",
-    "commit": "f3d6456",
+    "measured": "2026-12-12",
+    "commit": "d7c1f57",
     "missedPct": [
      8,
      7
@@ -3037,15 +3521,15 @@
    "group": "segacd",
    "cost": {
     "lowBytes": 0,
-    "codeBytes": 0,
+    "codeBytes": 26,
     "highBytes": 0,
     "frames": 18000,
     "seeds": [
      1,
      7
     ],
-    "measured": "2026-12-11",
-    "commit": "f3d6456",
+    "measured": "2026-12-12",
+    "commit": "d7c1f57",
     "missedPct": [
      6.6,
      7.8
@@ -3069,15 +3553,15 @@
    "group": "segacd",
    "cost": {
     "lowBytes": 0,
-    "codeBytes": 0,
+    "codeBytes": 24,
     "highBytes": 0,
     "frames": 18000,
     "seeds": [
      1,
      7
     ],
-    "measured": "2026-12-11",
-    "commit": "f3d6456",
+    "measured": "2026-12-12",
+    "commit": "d7c1f57",
     "missedPct": [
      7.2,
      6.7
@@ -3101,15 +3585,15 @@
    "group": "segacd",
    "cost": {
     "lowBytes": -4,
-    "codeBytes": 18,
+    "codeBytes": 46,
     "highBytes": 0,
     "frames": 18000,
     "seeds": [
      1,
      7
     ],
-    "measured": "2026-12-11",
-    "commit": "f3d6456",
+    "measured": "2026-12-12",
+    "commit": "d7c1f57",
     "missedPct": [
      7,
      8.1
@@ -3133,15 +3617,15 @@
    "group": "segacd",
    "cost": {
     "lowBytes": 0,
-    "codeBytes": 0,
+    "codeBytes": 30,
     "highBytes": 0,
     "frames": 18000,
     "seeds": [
      1,
      7
     ],
-    "measured": "2026-12-11",
-    "commit": "f3d6456",
+    "measured": "2026-12-12",
+    "commit": "d7c1f57",
     "missedPct": [
      5.6,
      7.4
@@ -3173,25 +3657,25 @@
    ],
    "cost": {
     "lowBytes": -260034,
-    "codeBytes": 95794,
-    "highBytes": 939338,
+    "codeBytes": -5350,
+    "highBytes": 908892,
     "frames": 18000,
     "seeds": [
      1,
      7
     ],
-    "measured": "2026-12-11",
-    "commit": "f3d6456",
+    "measured": "2026-12-12",
+    "commit": "d7c1f57",
     "missedPct": [
      11.2,
-     12
+     10.3
     ],
     "missedStockPct": [
      6.6,
      7.8
     ],
-    "lines": 15.2,
-    "ownLines": 14.5
+    "lines": 19.5,
+    "ownLines": 14.3
    },
    "section": "moves",
    "source": "From NHL 95 PC (EA, 1994), ported from its code"
@@ -3204,25 +3688,25 @@
    "recommended": true,
    "cost": {
     "lowBytes": 0,
-    "codeBytes": 2784,
+    "codeBytes": 5268,
     "highBytes": 0,
     "frames": 18000,
     "seeds": [
      1,
      7
     ],
-    "measured": "2026-12-11",
-    "commit": "f3d6456",
+    "measured": "2026-12-12",
+    "commit": "d7c1f57",
     "missedPct": [
-     1.9,
+     1.3,
      1.6
     ],
     "missedStockPct": [
      6.6,
      7.8
     ],
-    "lines": -25.3,
-    "ownLines": 102.8
+    "lines": -20.9,
+    "ownLines": 136.3
    },
    "section": "fixes",
    "source": "Our own"
@@ -3244,15 +3728,15 @@
    "about": "Loads only the two playing teams' banner tiles instead of copying all 501 to a VRAM scratch area that overruns plane B, the sprite table and plane A. Lifts the 33-40 team limit for adding teams. Costs about 35 KB of ROM for 28 teams. Check: node mods/teamblock/test.js after the build.",
    "cost": {
     "lowBytes": -22,
-    "codeBytes": 36402,
+    "codeBytes": 36428,
     "highBytes": 0,
     "frames": 18000,
     "seeds": [
      1,
      7
     ],
-    "measured": "2026-12-11",
-    "commit": "f3d6456",
+    "measured": "2026-12-12",
+    "commit": "d7c1f57",
     "missedPct": [
      8,
      5.8
@@ -3275,15 +3759,15 @@
    "recommended": true,
    "cost": {
     "lowBytes": 4,
-    "codeBytes": 244,
+    "codeBytes": 288,
     "highBytes": 0,
     "frames": 18000,
     "seeds": [
      1,
      7
     ],
-    "measured": "2026-12-11",
-    "commit": "f3d6456",
+    "measured": "2026-12-12",
+    "commit": "d7c1f57",
     "missedPct": [
      7.1,
      4.9
