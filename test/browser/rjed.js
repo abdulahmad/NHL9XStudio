@@ -45,6 +45,12 @@ withBrowser('rjed', async ({ url, newPage }) => {
   assert.match(await page.textContent('#rset-list'), /Home \(2026-27\)/);
   assert.strictEqual(await page.locator('#rset-crest .rset-cell').count(), 20);
   assert.match(await page.textContent('#rset-count'), /nothing edited/);
+  // Flat is the default paint mode (Abdul 2026-12-11), Flat left of Shaded, the Flat sprite shown from the start
+  assert.strictEqual(await page.getAttribute('[data-rpaint="flat"]', 'aria-pressed'), 'true');
+  assert.deepStrictEqual(await page.$$eval('[data-rpaint]', (bs) => bs.map((b) => b.dataset.rpaint)), ['flat', 'shaded']);
+  assert.strictEqual(await page.isVisible('[data-rview="flat"]'), true);
+  // (the edits below paint the shades themselves)
+  await page.click('[data-rpaint="shaded"]');
 
   // AAA alt1: select sleeve stripe B, type red (the whole part, in shades); crest cell 3 = the body; Genesis colour 10 red
   await page.locator('#rset-list .item', { hasText: 'Retro' }).first().click(); // AAA
@@ -127,6 +133,26 @@ withBrowser('rjed', async ({ url, newPage }) => {
   assert.strictEqual(await page.inputValue('#rset-out'), out0, 'its old colour again: its shades as they were');
   await page.click('[data-rpaint="shaded"]'); await page.click('[data-rpaint="flat"]'); await page.click('[data-rpaint="shaded"]');
   assert.strictEqual(await page.inputValue('#rset-out'), out0, 'switching changes nothing');
+
+  // .ACT out and back in (Abdul 2026-12-11, Photoshop): 772 bytes, sprite space; the same file in changes nothing; one entry
+  // edited changes that colour number
+  {
+    const [da] = await Promise.all([page.waitForEvent('download'), page.click('#rset-act-out')]);
+    assert.match(da.suggestedFilename(), /\.act$/);
+    const act = fs.readFileSync(await da.path()); assert.strictEqual(act.length, 772);
+    const before = await page.inputValue('#rset-out'), dir = fs.mkdtempSync(path.join(require('os').tmpdir(), 'act-'));
+    fs.writeFileSync(path.join(dir, 'same.act'), act);
+    await page.setInputFiles('#rset-act-file', path.join(dir, 'same.act'));
+    await page.waitForFunction(() => /same\.act: 0 colour/.test(document.getElementById('jed-status').textContent));
+    assert.strictEqual(await page.inputValue('#rset-out'), before, 'the same .ACT back: nothing changes');
+    const ed = Buffer.from(act); ed[0xA6 * 3] = 0x12; ed[0xA6 * 3 + 1] = 0x34; ed[0xA6 * 3 + 2] = 0x56;
+    fs.writeFileSync(path.join(dir, 'edited.act'), ed);
+    await page.setInputFiles('#rset-act-file', path.join(dir, 'edited.act'));
+    await page.waitForFunction(() => /edited\.act: 1 colour/.test(document.getElementById('jed-status').textContent));
+    assert.match(await page.inputValue('#rset-out'), /px\.A6=123456/);
+    await page.click('#rset-undo');
+    assert.strictEqual(await page.inputValue('#rset-out'), before, 'Undo takes the import back');
+  }
 
   // export (roster sets opened here, not a league: the jersey fixes box)
   await page.click('#rset-outbox summary');

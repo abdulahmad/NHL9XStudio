@@ -1,6 +1,15 @@
 {
   "releases": [
     {
+      "version": "1.107.0",
+      "date": "2026-12-11",
+      "changes": [
+        "League jerseys: Paint opens in Flat (Flat now left of Shaded) with the Flat sprite shown from the start, so you paint flat colours and switch to Shaded to see and edit the shades",
+        "League jerseys: hovering a colour outlines it on the sprites without tinting it, so the colour you painted shows as it is",
+        "League jerseys: Export .ACT / Import .ACT (sprite-colour space, for Photoshop): the PC palette (256), or the Genesis in-play colours while editing Genesis; an import changes only the colours that differ, Undo takes it back. The PC jerseys tab already had both"
+      ]
+    },
+    {
       "version": "1.106.0",
       "date": "2026-12-11",
       "changes": [
