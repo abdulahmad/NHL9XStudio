@@ -1,6 +1,13 @@
 {
   "releases": [
     {
+      "version": "1.111.1",
+      "date": "2026-12-12",
+      "changes": [
+        "Rink previews synced: with PC sprites and bench floor, the tunnel's grey floor fades to the benches' black, and the old painted stick blades by the bench men's feet are gone"
+      ]
+    },
+    {
       "version": "1.111.0",
       "date": "2026-12-12",
       "changes": [
