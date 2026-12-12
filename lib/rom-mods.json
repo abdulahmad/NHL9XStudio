@@ -3103,6 +3103,17 @@
    "source": "Our own"
   },
   {
+   "name": "rosters",
+   "title": "Several rosters in one ROM (Roster line)",
+   "about": "A part of the league mod, ticked by the build when LEAGUE_SET names more than one league (npm run mods --also): each extra roster in a 512 KB SSF2 bank of its own, swapped in on the game setup menu's Roster line. The save belongs to one roster and the game starts on it. Another roster plays without the save's lines and playoffs, and before anything that writes the save (User Records On, the playoffs, the season) a page asks to erase the save's season, playoffs, lines and player records (team and user records stay). ROM only: the native port keeps a save file per roster.",
+   "needs": [
+    "expansion",
+    "setuplines"
+   ],
+   "hidden": true,
+   "source": "Our own"
+  },
+  {
    "name": "savemap",
    "title": "Save RAM map (any modded ROM over 2 MB)",
    "about": "Built into every ROM with at least one mod. A cartridge over 2 MB has the ROM and the battery save RAM at the same addresses ($200000 up): the Sega mapper register $A130F1 picks one. This keeps the ROM there and maps the save RAM in only while the game reads or writes a save (the stock save routines, the season mod's save code), so mod code and data may sit anywhere up to 4 MB. VBlank always runs with the ROM mapped and puts back what the main code had. A ROM of 2 MB or less never touches the mapper.",
