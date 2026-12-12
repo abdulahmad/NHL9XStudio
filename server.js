@@ -606,6 +606,32 @@ const server = http.createServer((req, res) => {
     return;
   }
 
+  // the Build page's mod pictures (one list, for the rows' thumbnails and the preview pane): the NHL 94 source's capture
+  // script writes output/previews/MOD/{rom,native}/before.png and after.png (+ about.txt); the older output/shots/MOD
+  // (npm run mods:shots) count as the cartridge's. Made from the user's own ROM: never in this repo or the source's.
+  const modPrev = /^\/api\/mods\/previews(?:\/([a-z0-9-]+)\/(rom|native)\/(before|after)\.png)?$/.exec(pathname);
+  if (modPrev) {
+    const src = process.env.NHL94G_DIR || path.join(ROOT, '..', 'NHL94Genesis');
+    const pdir = path.join(src, 'output', 'previews'), sdir = process.env.MOD_SHOTS_DIR || path.join(src, 'output', 'shots');
+    if (modPrev[1]) {
+      const a = path.join(pdir, modPrev[1], modPrev[2], modPrev[3] + '.png');
+      serveFile(res, fs.existsSync(a) || modPrev[2] !== 'rom' ? a : path.join(sdir, modPrev[1], modPrev[3] + '.png'), req);
+      return;
+    }
+    const out = {}, both = (d) => fs.existsSync(path.join(d, 'before.png')) && fs.existsSync(path.join(d, 'after.png'));
+    const about = (d) => (fs.existsSync(path.join(d, 'about.txt')) ? fs.readFileSync(path.join(d, 'about.txt'), 'utf8').trim() : '');
+    const names = new Set([pdir, sdir].filter((d) => fs.existsSync(d)).flatMap((d) => fs.readdirSync(d).filter((n) => /^[a-z0-9-]+$/.test(n))));
+    for (const n of names) {
+      const o = {};
+      for (const side of ['rom', 'native']) {
+        const d = path.join(pdir, n, side), d2 = side === 'rom' ? path.join(sdir, n) : '';
+        if (both(d) || (d2 && both(d2))) o[side] = { before: 'api/mods/previews/' + n + '/' + side + '/before.png', after: 'api/mods/previews/' + n + '/' + side + '/after.png', about: about(both(d) ? d : d2) };
+      }
+      if (o.rom || o.native) { o.thumb = (o.rom || o.native).after; out[n] = o; }
+    }
+    send(res, 200, JSON.stringify(out), MIME['.json']);
+    return;
+  }
   // the ROM mods page's before and after pictures: screenshots the NHL 94 source's npm run mods:shots makes in an
   // emulator (MOD_SHOTS_DIR/MOD/, else NHL94G_DIR or NHL94Genesis next to this checkout: output/shots/MOD/before.png, after.png,
   // about.txt or the folder's captions.json { MOD: text }: the screen they show). Retail art: never in this repo.

@@ -13,30 +13,29 @@
     "expansion"
    ],
    "cost": {
-    "lowBytes": 0,
+    "lowBytes": 4,
     "codeBytes": 50848,
     "highBytes": 0,
     "frames": 18000,
     "seeds": [
      1,
-     3,
      7
     ],
-    "measured": "2026-12-08",
-    "commit": "cf1786a",
+    "measured": "2026-12-11",
+    "commit": "f3d6456",
     "missedPct": [
-     9.2,
-     10.9,
-     9.8
+     10.5,
+     9
     ],
     "missedStockPct": [
-     6.7,
-     6.7,
-     5.7
+     6.6,
+     7.8
     ],
-    "lines": 16.4
+    "lines": 5,
+    "ownLines": 12
    },
-   "section": "rink-ice"
+   "section": "rosterpack",
+   "source": "1993-94 rink sizes (Boston Garden, Buffalo Aud, Chicago Stadium); our own code"
   },
   {
    "name": "bench-floor",
@@ -47,30 +46,29 @@
     "rink-art"
    ],
    "cost": {
-    "lowBytes": 512,
+    "lowBytes": 516,
     "codeBytes": 0,
     "highBytes": 0,
     "frames": 18000,
     "seeds": [
      1,
-     3,
      7
     ],
-    "measured": "2026-12-08",
-    "commit": "cf1786a",
+    "measured": "2026-12-11",
+    "commit": "f3d6456",
     "missedPct": [
-     7.9,
-     6.2,
-     7.3
-    ],
-    "missedStockPct": [
-     6.7,
-     6.7,
+     5.6,
      5.7
     ],
-    "lines": 5.2
+    "missedStockPct": [
+     6.6,
+     7.8
+    ],
+    "lines": -4,
+    "ownLines": 0
    },
-   "section": "rink-ice"
+   "section": "rink-ice",
+   "source": "Our own"
   },
   {
    "name": "bootinfo",
@@ -84,30 +82,29 @@
    "about": "The player photos in colour (15 colours each), on the game setup screen, the matchups and the player cards, as the only set: each colour photo takes the place of its grey one in the ROM. The cartridge's 144 come from EA-NHL-Tools' NHL94-colored-faces (COLORED_FACES_DIR, or that folder beside this repo); a league's come from its art/photos/cart (the league's own grey photo where it has none). About 45 KB more than the grey ones for the cartridge's.",
    "recommended": true,
    "cost": {
-    "lowBytes": -32,
-    "codeBytes": 1500,
-    "highBytes": 170496,
+    "lowBytes": 44548,
+    "codeBytes": 384,
+    "highBytes": 0,
     "frames": 18000,
     "seeds": [
      1,
-     3,
      7
     ],
-    "measured": "2026-12-08",
-    "commit": "cf1786a",
+    "measured": "2026-12-11",
+    "commit": "f3d6456",
     "missedPct": [
-     6.7,
-     5.4,
-     7.7
+     6.4,
+     7
     ],
     "missedStockPct": [
-     6.7,
-     6.7,
-     5.7
+     6.6,
+     7.8
     ],
-    "lines": -5.4
+    "lines": -7.1,
+    "ownLines": 0
    },
-   "section": "rink-players"
+   "section": "rink-players",
+   "source": "Our own colouring of the cartridge's photos; a league's own photos"
   },
   {
    "name": "cpu",
@@ -117,30 +114,29 @@
     "setuplines"
    ],
    "cost": {
-    "lowBytes": 44,
-    "codeBytes": 2340,
+    "lowBytes": 50,
+    "codeBytes": 2458,
     "highBytes": 0,
     "frames": 18000,
     "seeds": [
      1,
-     3,
      7
     ],
-    "measured": "2026-12-08",
-    "commit": "cf1786a",
+    "measured": "2026-12-11",
+    "commit": "f3d6456",
     "missedPct": [
-     6.7,
-     7.1,
-     7.4
+     6.5,
+     7
     ],
     "missedStockPct": [
-     6.7,
-     6.7,
-     5.7
+     6.6,
+     7.8
     ],
-    "lines": 8
+    "lines": -2.2,
+    "ownLines": 0.4
    },
-   "section": "computer"
+   "section": "computer",
+   "source": "Our own"
   },
   {
    "name": "droppass",
@@ -153,7 +149,30 @@
    "conflicts": [
     "nose4webrocketpass"
    ],
-   "section": "moves"
+   "cost": {
+    "lowBytes": 0,
+    "codeBytes": 1718,
+    "highBytes": 0,
+    "frames": 18000,
+    "seeds": [
+     1,
+     7
+    ],
+    "measured": "2026-12-11",
+    "commit": "f3d6456",
+    "missedPct": [
+     7.3,
+     7.1
+    ],
+    "missedStockPct": [
+     6.6,
+     7.8
+    ],
+    "lines": -1.2,
+    "ownLines": 1.5
+   },
+   "section": "moves",
+   "source": "From NHL 95 (Genesis, EA 1994)"
   },
   {
    "name": "expansion",
@@ -210,30 +229,29 @@
     }
    ],
    "cost": {
-    "lowBytes": 4,
-    "codeBytes": 811388,
+    "lowBytes": -204102,
+    "codeBytes": 826516,
     "highBytes": 22,
     "frames": 18000,
     "seeds": [
      1,
-     3,
      7
     ],
-    "measured": "2026-12-08",
-    "commit": "cf1786a",
+    "measured": "2026-12-11",
+    "commit": "f3d6456",
     "missedPct": [
-     5.6,
-     5.9,
-     6.6
+     7.1,
+     6.9
     ],
     "missedStockPct": [
-     6.7,
-     6.7,
-     5.7
+     6.6,
+     7.8
     ],
-    "lines": 1.2
+    "lines": -6.7,
+    "ownLines": 0.5
    },
-   "section": "rosters"
+   "section": "rosters",
+   "source": "Our own; a league folder (Studio's master leagues or your own)"
   },
   {
    "name": "fakeshot",
@@ -243,7 +261,30 @@
    "needs": [
     "moves"
    ],
-   "section": "moves"
+   "cost": {
+    "lowBytes": 0,
+    "codeBytes": 1676,
+    "highBytes": 0,
+    "frames": 18000,
+    "seeds": [
+     1,
+     7
+    ],
+    "measured": "2026-12-11",
+    "commit": "f3d6456",
+    "missedPct": [
+     8,
+     7.3
+    ],
+    "missedStockPct": [
+     6.6,
+     7.8
+    ],
+    "lines": -2.2,
+    "ownLines": 1.5
+   },
+   "section": "moves",
+   "source": "From NHL 95 (Genesis, EA 1994)"
   },
   {
    "name": "fight",
@@ -261,46 +302,45 @@
       {
        "value": "",
        "title": "Hybrid",
-       "about": "NHL 93's hard-hit test or NHL 92's roll (Abdul 2026-12-08): either can start a fight. Default and the native port's Recommended."
+       "about": "Either game's way starts a fight: NHL 93's, else NHL 92's, each with its own game's tests. Default and the native port's Recommended."
       },
       {
        "value": "93",
        "title": "NHL 93",
-       "about": "NHLPA 93's way: a hit of 10 or more on both, then each player's fighting rating against how many checks there have been."
+       "about": "NHLPA 93's way: a hit of 10 or more on both while the clock runs, no one knocked down, then each player's fighting rating against how many checks there have been."
       },
       {
        "value": "92",
        "title": "NHL 92",
-       "about": "NHL 92's way: any hit can start one, more likely the harder the hit and the more aggressive the two players (their aggression ratings). A shoulder checker who starts it sends a teammate to serve the instigator's minor."
+       "about": "NHL 92's way: any hit can start one, also after the whistle and with a knocked down player, more likely the harder the hit and the more aggressive the two players (their aggression ratings). A shoulder checker who starts it sends a teammate to serve the instigator's minor."
       }
      ]
     }
    ],
    "cost": {
-    "lowBytes": 30,
-    "codeBytes": 15624,
+    "lowBytes": 36,
+    "codeBytes": 16044,
     "highBytes": 0,
     "frames": 18000,
     "seeds": [
      1,
-     3,
      7
     ],
-    "measured": "2026-12-08",
-    "commit": "cf1786a",
+    "measured": "2026-12-11",
+    "commit": "f3d6456",
     "missedPct": [
-     8.9,
-     6,
-     6.5
+     7.8,
+     8.1
     ],
     "missedStockPct": [
-     6.7,
-     6.7,
-     5.7
+     6.6,
+     7.8
     ],
-    "lines": -1.3
+    "lines": 0.2,
+    "ownLines": 4.7
    },
-   "section": "fighting"
+   "section": "fighting",
+   "source": "From NHLPA Hockey '93 and NHL Hockey (1991), EA; needs your NHLPA 93 cartridge"
   },
   {
    "name": "fourlines",
@@ -311,30 +351,29 @@
     "setuplines"
    ],
    "cost": {
-    "lowBytes": 70,
-    "codeBytes": 4028,
+    "lowBytes": 76,
+    "codeBytes": 4136,
     "highBytes": 0,
     "frames": 18000,
     "seeds": [
      1,
-     3,
      7
     ],
-    "measured": "2026-12-08",
-    "commit": "f55ba4b",
+    "measured": "2026-12-11",
+    "commit": "f3d6456",
     "missedPct": [
-     8,
-     6.6,
-     5.6
+     6.5,
+     7.6
     ],
     "missedStockPct": [
-     7.2,
      6.6,
-     5.7
+     7.8
     ],
-    "lines": 2.9
+    "lines": -12.5,
+    "ownLines": 0
    },
-   "section": "lines"
+   "section": "rosterpack",
+   "source": "From NHL 95 PC (EA, 1994)"
   },
   {
    "name": "ice-white",
@@ -345,30 +384,29 @@
     "rink-art"
    ],
    "cost": {
-    "lowBytes": 0,
+    "lowBytes": 4,
     "codeBytes": 0,
     "highBytes": 0,
     "frames": 18000,
     "seeds": [
      1,
-     3,
      7
     ],
-    "measured": "2026-12-08",
-    "commit": "cf1786a",
+    "measured": "2026-12-11",
+    "commit": "f3d6456",
     "missedPct": [
-     6.6,
-     8.4,
-     6.3
+     6.7,
+     6.5
     ],
     "missedStockPct": [
-     6.7,
-     6.7,
-     5.7
+     6.6,
+     7.8
     ],
-    "lines": 6.6
+    "lines": -4.7,
+    "ownLines": 0
    },
-   "section": "rink-ice"
+   "section": "rink-ice",
+   "source": "Our own"
   },
   {
    "name": "moves",
@@ -385,30 +423,29 @@
     "setuplines"
    ],
    "cost": {
-    "lowBytes": 112,
-    "codeBytes": 3762,
+    "lowBytes": 118,
+    "codeBytes": 4326,
     "highBytes": 0,
     "frames": 18000,
     "seeds": [
      1,
-     3,
      7
     ],
-    "measured": "2026-12-08",
-    "commit": "cf1786a",
+    "measured": "2026-12-11",
+    "commit": "f3d6456",
     "missedPct": [
-     7.2,
      7,
-     6.7
+     7.3
     ],
     "missedStockPct": [
-     6.7,
-     6.7,
-     5.7
+     6.6,
+     7.8
     ],
-    "lines": -0.8
+    "lines": -0.5,
+    "ownLines": 0.5
    },
-   "section": "sound-music"
+   "section": "sound-music",
+   "source": "The Sega CD's music (your disc), played through MSU-MD"
   },
   {
    "name": "nose4web",
@@ -438,29 +475,28 @@
    "parent": true,
    "cost": {
     "lowBytes": -86,
-    "codeBytes": 394,
+    "codeBytes": 180,
     "highBytes": 0,
     "frames": 18000,
     "seeds": [
      1,
-     3,
      7
     ],
-    "measured": "2026-12-08",
-    "commit": "99af593",
+    "measured": "2026-12-11",
+    "commit": "f3d6456",
     "missedPct": [
-     8,
-     6.1,
-     7.7
+     6.8,
+     6.3
     ],
     "missedStockPct": [
-     7.2,
      6.6,
-     5.7
+     7.8
     ],
-    "lines": 7.4
+    "lines": -11.4,
+    "ownLines": 0
    },
-   "section": "cartbugs"
+   "section": "cartbugs",
+   "source": "NOSE4Web (Tickenest); fixes found by the NHL94 Match Viewer project and others"
   },
   {
    "name": "nose4webaggression",
@@ -471,29 +507,28 @@
    "group": "nose4web",
    "cost": {
     "lowBytes": 0,
-    "codeBytes": 20,
+    "codeBytes": 0,
     "highBytes": 0,
     "frames": 18000,
     "seeds": [
      1,
-     3,
      7
     ],
-    "measured": "2026-12-08",
-    "commit": "99af593",
+    "measured": "2026-12-11",
+    "commit": "f3d6456",
     "missedPct": [
-     6.6,
-     8.3,
-     6.1
+     7.5,
+     7.6
     ],
     "missedStockPct": [
-     7.2,
      6.6,
-     5.7
+     7.8
     ],
-    "lines": 4.6
+    "lines": 9.7,
+    "ownLines": 0
    },
-   "section": "cartbugs"
+   "section": "n4w-checking",
+   "source": "Found by the NHL94 Match Viewer project; brought to ROMs by NOSE4Web (Tickenest)"
   },
   {
    "name": "nose4webassist",
@@ -507,29 +542,28 @@
    "group": "nose4web",
    "cost": {
     "lowBytes": -50,
-    "codeBytes": 84,
+    "codeBytes": 68,
     "highBytes": 0,
     "frames": 18000,
     "seeds": [
      1,
-     3,
      7
     ],
-    "measured": "2026-12-08",
-    "commit": "99af593",
+    "measured": "2026-12-11",
+    "commit": "f3d6456",
     "missedPct": [
-     8,
-     6.5,
-     7.2
+     7.8,
+     5.9
     ],
     "missedStockPct": [
-     7.2,
      6.6,
-     5.7
+     7.8
     ],
-    "lines": 8.6
+    "lines": 0,
+    "ownLines": 0
    },
-   "section": "cartbugs"
+   "section": "n4w-scoring",
+   "source": "Found by the NHL94 Match Viewer project; brought to ROMs by NOSE4Web (Tickenest)"
   },
   {
    "name": "nose4webawareness",
@@ -540,29 +574,28 @@
    "group": "nose4web",
    "cost": {
     "lowBytes": 0,
-    "codeBytes": 18,
+    "codeBytes": 0,
     "highBytes": 0,
     "frames": 18000,
     "seeds": [
      1,
-     3,
      7
     ],
-    "measured": "2026-12-08",
-    "commit": "99af593",
+    "measured": "2026-12-11",
+    "commit": "f3d6456",
     "missedPct": [
-     6.4,
-     7.8,
-     7
+     6.3,
+     7.8
     ],
     "missedStockPct": [
-     7.2,
      6.6,
-     5.7
+     7.8
     ],
-    "lines": 2.1
+    "lines": -0.4,
+    "ownLines": 0
    },
-   "section": "cartbugs"
+   "section": "n4w-skating",
+   "source": "Found by the NHL94 Match Viewer project; brought to ROMs by NOSE4Web (Tickenest)"
   },
   {
    "name": "nose4webbaseweight",
@@ -596,7 +629,8 @@
      ]
     }
    ],
-   "section": "n4w-teams"
+   "section": "n4w-teams",
+   "source": "Option in NOSE4Web (Tickenest)"
   },
   {
    "name": "nose4webbcheck",
@@ -607,29 +641,28 @@
    "group": "nose4web",
    "cost": {
     "lowBytes": 0,
-    "codeBytes": 16,
+    "codeBytes": 0,
     "highBytes": 0,
     "frames": 18000,
     "seeds": [
      1,
-     3,
      7
     ],
-    "measured": "2026-12-08",
-    "commit": "99af593",
+    "measured": "2026-12-11",
+    "commit": "f3d6456",
     "missedPct": [
-     6.6,
-     6.6,
-     7.4
+     6.2,
+     7.5
     ],
     "missedStockPct": [
-     7.2,
      6.6,
-     5.7
+     7.8
     ],
-    "lines": 9
+    "lines": -3.5,
+    "ownLines": 0
    },
-   "section": "cartbugs"
+   "section": "n4w-checking",
+   "source": "Found by CoachMac and the NHL94 Match Viewer project; brought to ROMs by NOSE4Web"
   },
   {
    "name": "nose4webbenchhop",
@@ -640,29 +673,28 @@
    "group": "nose4web",
    "cost": {
     "lowBytes": 10,
-    "codeBytes": 18,
+    "codeBytes": 0,
     "highBytes": 0,
     "frames": 18000,
     "seeds": [
      1,
-     3,
      7
     ],
-    "measured": "2026-12-08",
-    "commit": "99af593",
+    "measured": "2026-12-11",
+    "commit": "f3d6456",
     "missedPct": [
-     7,
-     6.6,
-     5.8
+     6.9,
+     7.8
     ],
     "missedStockPct": [
-     7.2,
      6.6,
-     5.7
+     7.8
     ],
-    "lines": 0
+    "lines": 0,
+    "ownLines": 0
    },
-   "section": "cartbugs"
+   "section": "n4w-penalties",
+   "source": "Found by the NHL94 Match Viewer project; brought to ROMs by NOSE4Web (Tickenest)"
   },
   {
    "name": "nose4webblindring",
@@ -671,7 +703,8 @@
    "credits": "Found and fixed in NOSE4Web by Tickenest (github.com/nhl94dotcom/NOSE4Web), with the NHL94 Match Viewer project (github.com/nhl94dotcom/NHL94MatchViewer); our own code.",
    "recommended": false,
    "group": "nose4web",
-   "section": "n4w-goalies"
+   "section": "n4w-goalies",
+   "source": "Found and fixed in NOSE4Web (Tickenest)"
   },
   {
    "name": "nose4webcentredefence",
@@ -680,7 +713,8 @@
    "credits": "Found by chaos (NHL94 forums); fixed in NOSE4Web by Tickenest (github.com/nhl94dotcom/NOSE4Web); our own code.",
    "recommended": false,
    "group": "nose4web",
-   "section": "n4w-skating"
+   "section": "n4w-skating",
+   "source": "Found by chaos (NHL94 forums); fixed in NOSE4Web (Tickenest)"
   },
   {
    "name": "nose4webchoppyice",
@@ -689,7 +723,8 @@
    "credits": "An option in NOSE4Web by Tickenest (github.com/nhl94dotcom/NOSE4Web), with the NHL94 Match Viewer project (github.com/nhl94dotcom/NHL94MatchViewer); our own code.",
    "recommended": false,
    "group": "nose4web",
-   "section": "n4w-skating"
+   "section": "n4w-energy",
+   "source": "Option in NOSE4Web (Tickenest)"
   },
   {
    "name": "nose4webclutch",
@@ -698,7 +733,8 @@
    "credits": "An option in NOSE4Web by Tickenest (github.com/nhl94dotcom/NOSE4Web), with the NHL94 Match Viewer project (github.com/nhl94dotcom/NHL94MatchViewer); our own code.",
    "recommended": false,
    "group": "nose4web",
-   "section": "n4w-skating"
+   "section": "n4w-energy",
+   "source": "Option in NOSE4Web (Tickenest)"
   },
   {
    "name": "nose4webcomeback",
@@ -709,29 +745,28 @@
    "group": "nose4web",
    "cost": {
     "lowBytes": 0,
-    "codeBytes": 18,
+    "codeBytes": 0,
     "highBytes": 0,
     "frames": 18000,
     "seeds": [
      1,
-     3,
      7
     ],
-    "measured": "2026-12-08",
-    "commit": "99af593",
+    "measured": "2026-12-11",
+    "commit": "f3d6456",
     "missedPct": [
-     7.2,
      6.6,
-     5.7
+     7.8
     ],
     "missedStockPct": [
-     7.2,
      6.6,
-     5.7
+     7.8
     ],
-    "lines": 0
+    "lines": 0,
+    "ownLines": 0
    },
-   "section": "cartbugs"
+   "section": "n4w-scoring",
+   "source": "Found by the NHL94 Match Viewer project; brought to ROMs by NOSE4Web (Tickenest)"
   },
   {
    "name": "nose4webcrowd",
@@ -740,7 +775,8 @@
    "credits": "Found and fixed in NOSE4Web by Tickenest (github.com/nhl94dotcom/NOSE4Web), with the NHL94 Match Viewer project (github.com/nhl94dotcom/NHL94MatchViewer); our own code.",
    "recommended": false,
    "group": "nose4web",
-   "section": "n4w-skating"
+   "section": "n4w-energy",
+   "source": "Found and fixed in NOSE4Web (Tickenest)"
   },
   {
    "name": "nose4webenergy",
@@ -879,7 +915,172 @@
      ]
     }
    ],
-   "section": "n4w-skating"
+   "cost": {
+    "lowBytes": 0,
+    "codeBytes": 0,
+    "highBytes": 0,
+    "frames": 18000,
+    "seeds": [
+     1,
+     7
+    ],
+    "measured": "2026-12-11",
+    "commit": "f3d6456",
+    "missedPct": [
+     6.6,
+     7.8
+    ],
+    "missedStockPct": [
+     6.6,
+     7.8
+    ],
+    "lines": 0,
+    "ownLines": 0
+   },
+   "section": "n4w-energy",
+   "source": "Option in NOSE4Web (Tickenest)"
+  },
+  {
+   "name": "nose4webfightrules",
+   "title": "Fight rules",
+   "about": "With the fight mod: who gets the instigator's minor, how many fights a player may have in a game, how often the loser is hurt, how long fighters sit, whether fights leave the teams 4 on 4, and a lift for the winner's team. Every setting's first choice is the fight mod's own, and nothing changes then.",
+   "credits": "Options in NOSE4Web by Tickenest (github.com/nhl94dotcom/NOSE4Web); our own code.",
+   "recommended": false,
+   "needs": [
+    "fight"
+   ],
+   "group": "nose4web",
+   "settings": [
+    {
+     "env": "N4W_INSTIGATOR",
+     "title": "Instigator minor",
+     "choices": [
+      {
+       "value": "",
+       "title": "Sometimes",
+       "about": "the fight mod's: 1 fight in 4 (NHL 93), or the shoulder checker who starts it (NHL 92)"
+      },
+      {
+       "value": "always",
+       "title": "Every fight",
+       "about": "the player who started it"
+      },
+      {
+       "value": "never",
+       "title": "Never"
+      }
+     ]
+    },
+    {
+     "env": "N4W_FIGHT_LIMIT",
+     "title": "Fights a game",
+     "choices": [
+      {
+       "value": "",
+       "title": "No limit",
+       "about": "the fight mod's"
+      },
+      {
+       "value": "1",
+       "title": "One",
+       "about": "a player who has fought fights no more that game"
+      },
+      {
+       "value": "2",
+       "title": "Two"
+      },
+      {
+       "value": "3",
+       "title": "Three"
+      }
+     ]
+    },
+    {
+     "env": "N4W_FIGHT_INJURIES",
+     "title": "Loser hurt",
+     "choices": [
+      {
+       "value": "",
+       "title": "By checking",
+       "about": "the fight mod's: the winner's Checking out of 60"
+      },
+      {
+       "value": "often",
+       "title": "Twice as often"
+      },
+      {
+       "value": "always",
+       "title": "Always"
+      },
+      {
+       "value": "never",
+       "title": "Never"
+      }
+     ]
+    },
+    {
+     "env": "N4W_FIGHT_SECONDS",
+     "title": "Fighters sit",
+     "choices": [
+      {
+       "value": "",
+       "title": "5 minutes",
+       "about": "the fight mod's major"
+      },
+      {
+       "value": "180",
+       "title": "3 minutes"
+      },
+      {
+       "value": "120",
+       "title": "2 minutes"
+      },
+      {
+       "value": "60",
+       "title": "1 minute"
+      }
+     ]
+    },
+    {
+     "env": "N4W_FIGHTS_FOUR",
+     "title": "While they sit",
+     "choices": [
+      {
+       "value": "",
+       "title": "Full teams",
+       "about": "the fight mod's: the majors cancel out"
+      },
+      {
+       "value": "1",
+       "title": "4 on 4",
+       "about": "each team a skater short while its fighter is in the box"
+      }
+     ]
+    },
+    {
+     "env": "N4W_FIGHT_MOMENTUM",
+     "title": "Winner's team",
+     "choices": [
+      {
+       "value": "",
+       "title": "As before",
+       "about": "the fight mod's"
+      },
+      {
+       "value": "1",
+       "title": "+1 Agility and Speed",
+       "about": "for 90 seconds of game clock"
+      },
+      {
+       "value": "2",
+       "title": "+2 Agility and Speed",
+       "about": "for 90 seconds (NOSE4Web's)"
+      }
+     ]
+    }
+   ],
+   "section": "fighting",
+   "source": "Option in NOSE4Web (Tickenest)"
   },
   {
    "name": "nose4webfodots",
@@ -888,7 +1089,30 @@
    "credits": "An option in NOSE4Web by Tickenest (github.com/nhl94dotcom/NOSE4Web); our own code.",
    "recommended": false,
    "group": "nose4web",
-   "section": "cartbugs"
+   "cost": {
+    "lowBytes": -2,
+    "codeBytes": 108,
+    "highBytes": 0,
+    "frames": 18000,
+    "seeds": [
+     1,
+     7
+    ],
+    "measured": "2026-12-11",
+    "commit": "f3d6456",
+    "missedPct": [
+     7.1,
+     6.7
+    ],
+    "missedStockPct": [
+     6.6,
+     7.8
+    ],
+    "lines": -2.5,
+    "ownLines": 0
+   },
+   "section": "rosterpack",
+   "source": "Option in NOSE4Web (Tickenest)"
   },
   {
    "name": "nose4webgoalie",
@@ -1029,7 +1253,30 @@
      ]
     }
    ],
-   "section": "n4w-goalies"
+   "cost": {
+    "lowBytes": 0,
+    "codeBytes": 0,
+    "highBytes": 0,
+    "frames": 18000,
+    "seeds": [
+     1,
+     7
+    ],
+    "measured": "2026-12-11",
+    "commit": "f3d6456",
+    "missedPct": [
+     6.6,
+     7.8
+    ],
+    "missedStockPct": [
+     6.6,
+     7.8
+    ],
+    "lines": 0,
+    "ownLines": 0
+   },
+   "section": "n4w-goalies",
+   "source": "Option in NOSE4Web (Tickenest)"
   },
   {
    "name": "nose4webgoalieblade",
@@ -1038,7 +1285,8 @@
    "credits": "Found and fixed in NOSE4Web by Tickenest (github.com/nhl94dotcom/NOSE4Web), with the NHL94 Match Viewer project (github.com/nhl94dotcom/NHL94MatchViewer); our own code.",
    "recommended": false,
    "group": "nose4web",
-   "section": "n4w-goalies"
+   "section": "n4w-goalies",
+   "source": "Found and fixed in NOSE4Web (Tickenest)"
   },
   {
    "name": "nose4webgoalieturn",
@@ -1047,7 +1295,8 @@
    "credits": "Found and fixed in NOSE4Web by Tickenest (github.com/nhl94dotcom/NOSE4Web), with the NHL94 Match Viewer project (github.com/nhl94dotcom/NHL94MatchViewer); our own code.",
    "recommended": false,
    "group": "nose4web",
-   "section": "n4w-goalies"
+   "section": "n4w-goalies",
+   "source": "Found and fixed in NOSE4Web (Tickenest)"
   },
   {
    "name": "nose4webgreenfan",
@@ -1056,7 +1305,30 @@
    "credits": "Found and fixed in NOSE4Web by Tickenest (github.com/nhl94dotcom/NOSE4Web); our own code.",
    "recommended": true,
    "group": "nose4web",
-   "section": "n4w-looks"
+   "cost": {
+    "lowBytes": 0,
+    "codeBytes": 0,
+    "highBytes": 0,
+    "frames": 18000,
+    "seeds": [
+     1,
+     7
+    ],
+    "measured": "2026-12-11",
+    "commit": "f3d6456",
+    "missedPct": [
+     6.6,
+     7.8
+    ],
+    "missedStockPct": [
+     6.6,
+     7.8
+    ],
+    "lines": 0,
+    "ownLines": 0
+   },
+   "section": "n4w-looks",
+   "source": "Found and fixed in NOSE4Web (Tickenest)"
   },
   {
    "name": "nose4webhitenergy",
@@ -1112,7 +1384,8 @@
      ]
     }
    ],
-   "section": "n4w-skating"
+   "section": "n4w-energy",
+   "source": "Option in NOSE4Web (Tickenest)"
   },
   {
    "name": "nose4webhotcold",
@@ -1146,7 +1419,30 @@
      ]
     }
    ],
-   "section": "n4w-teams"
+   "cost": {
+    "lowBytes": 0,
+    "codeBytes": 0,
+    "highBytes": 0,
+    "frames": 18000,
+    "seeds": [
+     1,
+     7
+    ],
+    "measured": "2026-12-11",
+    "commit": "f3d6456",
+    "missedPct": [
+     6.6,
+     7.8
+    ],
+    "missedStockPct": [
+     6.6,
+     7.8
+    ],
+    "lines": 0,
+    "ownLines": 0
+   },
+   "section": "n4w-teams",
+   "source": "Option in NOSE4Web (Tickenest)"
   },
   {
    "name": "nose4webhybridicing",
@@ -1155,7 +1451,30 @@
    "credits": "An option in NOSE4Web by Tickenest (github.com/nhl94dotcom/NOSE4Web); our own code.",
    "recommended": false,
    "group": "nose4web",
-   "section": "cartbugs"
+   "cost": {
+    "lowBytes": -2,
+    "codeBytes": 148,
+    "highBytes": 0,
+    "frames": 18000,
+    "seeds": [
+     1,
+     7
+    ],
+    "measured": "2026-12-11",
+    "commit": "f3d6456",
+    "missedPct": [
+     7.2,
+     7.4
+    ],
+    "missedStockPct": [
+     6.6,
+     7.8
+    ],
+    "lines": -8.7,
+    "ownLines": 0
+   },
+   "section": "rosterpack",
+   "source": "Option in NOSE4Web (Tickenest)"
   },
   {
    "name": "nose4webinjuries",
@@ -1192,7 +1511,18 @@
      ]
     }
    ],
-   "section": "n4w-checking"
+   "section": "n4w-checking",
+   "source": "Option in NOSE4Web (Tickenest), from chaos (NHL94 forums)"
+  },
+  {
+   "name": "nose4webinjurynames",
+   "title": "Injury penalty names",
+   "about": "A hit that injures a player is called Elbowing, Kneeing or Boarding, at random, not always Roughing. The same 2 minutes; the statistics show the name. A few bytes of code and three penalty texts.",
+   "credits": "An option in NOSE4Web by Tickenest (github.com/nhl94dotcom/NOSE4Web); our own code.",
+   "recommended": false,
+   "group": "nose4web",
+   "section": "n4w-penalties",
+   "source": "Option in NOSE4Web (Tickenest)"
   },
   {
    "name": "nose4webinstigator",
@@ -1204,7 +1534,30 @@
     "fight"
    ],
    "group": "nose4web",
-   "section": "fighting"
+   "cost": {
+    "lowBytes": 36,
+    "codeBytes": 16068,
+    "highBytes": 0,
+    "frames": 18000,
+    "seeds": [
+     1,
+     7
+    ],
+    "measured": "2026-12-11",
+    "commit": "f3d6456",
+    "missedPct": [
+     7.8,
+     8.1
+    ],
+    "missedStockPct": [
+     6.6,
+     7.8
+    ],
+    "lines": 0.2,
+    "ownLines": 4.7
+   },
+   "section": "fighting",
+   "source": "Option in NOSE4Web (Tickenest)"
   },
   {
    "name": "nose4weblinebox",
@@ -1238,7 +1591,30 @@
      ]
     }
    ],
-   "section": "n4w-lines"
+   "cost": {
+    "lowBytes": 0,
+    "codeBytes": 0,
+    "highBytes": 0,
+    "frames": 18000,
+    "seeds": [
+     1,
+     7
+    ],
+    "measured": "2026-12-11",
+    "commit": "f3d6456",
+    "missedPct": [
+     6.6,
+     7.8
+    ],
+    "missedStockPct": [
+     6.6,
+     7.8
+    ],
+    "lines": 0,
+    "ownLines": 0
+   },
+   "section": "n4w-lines",
+   "source": "Option in NOSE4Web (Tickenest)"
   },
   {
    "name": "nose4webnoicing",
@@ -1250,7 +1626,30 @@
     "nose4webhybridicing"
    ],
    "group": "nose4web",
-   "section": "n4w-league"
+   "cost": {
+    "lowBytes": 0,
+    "codeBytes": 0,
+    "highBytes": 0,
+    "frames": 18000,
+    "seeds": [
+     1,
+     7
+    ],
+    "measured": "2026-12-11",
+    "commit": "f3d6456",
+    "missedPct": [
+     8.7,
+     7.4
+    ],
+    "missedStockPct": [
+     6.6,
+     7.8
+    ],
+    "lines": 19.7,
+    "ownLines": 0
+   },
+   "section": "n4w-league",
+   "source": "Option in NOSE4Web (Tickenest)"
   },
   {
    "name": "nose4webofflinesc1",
@@ -1259,7 +1658,30 @@
    "credits": "An option in NOSE4Web by Tickenest (github.com/nhl94dotcom/NOSE4Web); our own code.",
    "recommended": false,
    "group": "nose4web",
-   "section": "n4w-lines"
+   "cost": {
+    "lowBytes": 6,
+    "codeBytes": 0,
+    "highBytes": 0,
+    "frames": 18000,
+    "seeds": [
+     1,
+     7
+    ],
+    "measured": "2026-12-11",
+    "commit": "f3d6456",
+    "missedPct": [
+     6.3,
+     5.8
+    ],
+    "missedStockPct": [
+     6.6,
+     7.8
+    ],
+    "lines": -8.5,
+    "ownLines": 0
+   },
+   "section": "n4w-lines",
+   "source": "Option in NOSE4Web (Tickenest)"
   },
   {
    "name": "nose4webonetimerassist",
@@ -1273,29 +1695,28 @@
    "group": "nose4web",
    "cost": {
     "lowBytes": -50,
-    "codeBytes": 72,
+    "codeBytes": 48,
     "highBytes": 0,
     "frames": 18000,
     "seeds": [
      1,
-     3,
      7
     ],
-    "measured": "2026-12-08",
-    "commit": "99af593",
+    "measured": "2026-12-11",
+    "commit": "f3d6456",
     "missedPct": [
-     6,
-     7.1,
-     6.5
+     8.3,
+     5.8
     ],
     "missedStockPct": [
-     7.2,
      6.6,
-     5.7
+     7.8
     ],
-    "lines": -4.5
+    "lines": -14,
+    "ownLines": 0
    },
-   "section": "cartbugs"
+   "section": "n4w-scoring",
+   "source": "Found by the NHL94 Match Viewer project; brought to ROMs by NOSE4Web (Tickenest)"
   },
   {
    "name": "nose4weborgan",
@@ -1306,29 +1727,83 @@
    "group": "nose4web",
    "cost": {
     "lowBytes": 0,
-    "codeBytes": 218,
+    "codeBytes": 204,
     "highBytes": 0,
     "frames": 18000,
     "seeds": [
      1,
-     3,
      7
     ],
-    "measured": "2026-12-08",
-    "commit": "99af593",
+    "measured": "2026-12-11",
+    "commit": "f3d6456",
     "missedPct": [
-     7.2,
      6.6,
-     5.7
+     7.8
     ],
     "missedStockPct": [
-     7.2,
      6.6,
-     5.7
+     7.8
     ],
-    "lines": 0
+    "lines": 0,
+    "ownLines": 0
    },
-   "section": "cartbugs"
+   "section": "n4w-sound",
+   "source": "Found and fixed in NOSE4Web (Tickenest)"
+  },
+  {
+   "name": "nose4webovertime",
+   "title": "Overtime",
+   "about": "Overtime with fewer skaters (4 on 4 or 3 on 3; a penalty takes one more off, never below 3) and how long a regular season overtime lasts (the cartridge's 10:00; playoff overtime stays a full period). Every setting's first choice is the cartridge's, and nothing changes then.",
+   "credits": "Options in NOSE4Web by Tickenest (github.com/nhl94dotcom/NOSE4Web); our own code.",
+   "recommended": false,
+   "group": "nose4web",
+   "settings": [
+    {
+     "env": "N4W_OT_SKATERS",
+     "title": "Overtime skaters",
+     "choices": [
+      {
+       "value": "",
+       "title": "5 on 5",
+       "about": "the cartridge's"
+      },
+      {
+       "value": "4",
+       "title": "4 on 4"
+      },
+      {
+       "value": "3",
+       "title": "3 on 3",
+       "about": "a penalty gives no power play: 3 is the fewest"
+      }
+     ]
+    },
+    {
+     "env": "N4W_OT_LENGTH",
+     "title": "Regular season overtime",
+     "choices": [
+      {
+       "value": "",
+       "title": "10:00",
+       "about": "the cartridge's"
+      },
+      {
+       "value": "300",
+       "title": "5:00"
+      },
+      {
+       "value": "180",
+       "title": "3:00"
+      },
+      {
+       "value": "1200",
+       "title": "20:00"
+      }
+     ]
+    }
+   ],
+   "section": "n4w-league",
+   "source": "Option in NOSE4Web (Tickenest)"
   },
   {
    "name": "nose4webpenaltyshot",
@@ -1339,29 +1814,28 @@
    "group": "nose4web",
    "cost": {
     "lowBytes": -12,
-    "codeBytes": 20,
+    "codeBytes": 0,
     "highBytes": 0,
     "frames": 18000,
     "seeds": [
      1,
-     3,
      7
     ],
-    "measured": "2026-12-08",
-    "commit": "99af593",
+    "measured": "2026-12-11",
+    "commit": "f3d6456",
     "missedPct": [
-     7,
      6.6,
-     5.7
+     7.8
     ],
     "missedStockPct": [
-     7.2,
      6.6,
-     5.7
+     7.8
     ],
-    "lines": 0.6
+    "lines": 0,
+    "ownLines": 0
    },
-   "section": "cartbugs"
+   "section": "n4w-penalties",
+   "source": "Found by the NHL94 Match Viewer project; brought to ROMs by NOSE4Web (Tickenest)"
   },
   {
    "name": "nose4webpenaltytime",
@@ -1399,7 +1873,30 @@
      ]
     }
    ],
-   "section": "n4w-penalties"
+   "cost": {
+    "lowBytes": 0,
+    "codeBytes": 0,
+    "highBytes": 0,
+    "frames": 18000,
+    "seeds": [
+     1,
+     7
+    ],
+    "measured": "2026-12-11",
+    "commit": "f3d6456",
+    "missedPct": [
+     6.6,
+     7.8
+    ],
+    "missedStockPct": [
+     6.6,
+     7.8
+    ],
+    "lines": 0,
+    "ownLines": 0
+   },
+   "section": "n4w-penalties",
+   "source": "Option in NOSE4Web (Tickenest)"
   },
   {
    "name": "nose4webpowerplay",
@@ -1410,29 +1907,28 @@
    "group": "nose4web",
    "cost": {
     "lowBytes": 0,
-    "codeBytes": 18,
+    "codeBytes": 0,
     "highBytes": 0,
     "frames": 18000,
     "seeds": [
      1,
-     3,
      7
     ],
-    "measured": "2026-12-08",
-    "commit": "99af593",
+    "measured": "2026-12-11",
+    "commit": "f3d6456",
     "missedPct": [
-     7.2,
      6.6,
-     5.7
+     7.8
     ],
     "missedStockPct": [
-     7.2,
      6.6,
-     5.7
+     7.8
     ],
-    "lines": 0
+    "lines": 0,
+    "ownLines": 0
    },
-   "section": "cartbugs"
+   "section": "n4w-teams",
+   "source": "Found by the NHL94 Match Viewer project; brought to ROMs by NOSE4Web (Tickenest)"
   },
   {
    "name": "nose4webpstable",
@@ -1443,29 +1939,28 @@
    "group": "nose4web",
    "cost": {
     "lowBytes": 0,
-    "codeBytes": 16,
+    "codeBytes": 0,
     "highBytes": 0,
     "frames": 18000,
     "seeds": [
      1,
-     3,
      7
     ],
-    "measured": "2026-12-08",
-    "commit": "99af593",
+    "measured": "2026-12-11",
+    "commit": "f3d6456",
     "missedPct": [
-     7.2,
      6.6,
-     5.7
+     7.8
     ],
     "missedStockPct": [
-     7.2,
      6.6,
-     5.7
+     7.8
     ],
-    "lines": 0
+    "lines": 0,
+    "ownLines": 0
    },
-   "section": "cartbugs"
+   "section": "n4w-penalties",
+   "source": "Found by the NHL94 Match Viewer project; brought to ROMs by NOSE4Web (Tickenest)"
   },
   {
    "name": "nose4webpuckfriction",
@@ -1502,7 +1997,8 @@
      ]
     }
    ],
-   "section": "n4w-skating"
+   "section": "n4w-skating",
+   "source": "Option in NOSE4Web (Tickenest), from chaos (NHL94 forums)"
   },
   {
    "name": "nose4webrealtime",
@@ -1511,7 +2007,8 @@
    "credits": "An option in NOSE4Web by Tickenest (github.com/nhl94dotcom/NOSE4Web), from the NHL94 forums; our own code.",
    "recommended": false,
    "group": "nose4web",
-   "section": "n4w-league"
+   "section": "n4w-league",
+   "source": "Option in NOSE4Web (Tickenest), from the NHL94 forums"
   },
   {
    "name": "nose4webreferees",
@@ -1565,7 +2062,8 @@
      ]
     }
    ],
-   "section": "n4w-penalties"
+   "section": "n4w-penalties",
+   "source": "Option in NOSE4Web (Tickenest)"
   },
   {
    "name": "nose4webregainassist",
@@ -1579,29 +2077,28 @@
    "group": "nose4web",
    "cost": {
     "lowBytes": -50,
-    "codeBytes": 90,
+    "codeBytes": 68,
     "highBytes": 0,
     "frames": 18000,
     "seeds": [
      1,
-     3,
      7
     ],
-    "measured": "2026-12-08",
-    "commit": "99af593",
+    "measured": "2026-12-11",
+    "commit": "f3d6456",
     "missedPct": [
-     6.8,
-     6.2,
-     5.5
+     7.8,
+     7.8
     ],
     "missedStockPct": [
-     7.2,
      6.6,
-     5.7
+     7.8
     ],
-    "lines": 0.9
+    "lines": 14.3,
+    "ownLines": 0.1
    },
-   "section": "cartbugs"
+   "section": "n4w-scoring",
+   "source": "Found by the NHL94 Match Viewer project; brought to ROMs by NOSE4Web (Tickenest)"
   },
   {
    "name": "nose4webrepeatcheck",
@@ -1612,29 +2109,28 @@
    "group": "nose4web",
    "cost": {
     "lowBytes": 8,
-    "codeBytes": 20,
+    "codeBytes": 0,
     "highBytes": 0,
     "frames": 18000,
     "seeds": [
      1,
-     3,
      7
     ],
-    "measured": "2026-12-08",
-    "commit": "99af593",
+    "measured": "2026-12-11",
+    "commit": "f3d6456",
     "missedPct": [
-     7,
-     6.9,
-     5.7
+     7.6,
+     7.1
     ],
     "missedStockPct": [
-     7.2,
      6.6,
-     5.7
+     7.8
     ],
-    "lines": 0.2
+    "lines": -4.2,
+    "ownLines": 0
    },
-   "section": "cartbugs"
+   "section": "n4w-checking",
+   "source": "Found by the NHL94 Match Viewer project; brought to ROMs by NOSE4Web (Tickenest)"
   },
   {
    "name": "nose4webrestedlines",
@@ -1643,7 +2139,8 @@
    "credits": "An option in NOSE4Web by Tickenest (github.com/nhl94dotcom/NOSE4Web), from a league's report and the NHL94 Match Viewer project (github.com/nhl94dotcom/NHL94MatchViewer); our own code.",
    "recommended": false,
    "group": "nose4web",
-   "section": "n4w-lines"
+   "section": "n4w-lines",
+   "source": "Option in NOSE4Web (Tickenest)"
   },
   {
    "name": "nose4webrocketpass",
@@ -1654,29 +2151,28 @@
    "group": "nose4web",
    "cost": {
     "lowBytes": -54,
-    "codeBytes": 94,
+    "codeBytes": 74,
     "highBytes": 0,
     "frames": 18000,
     "seeds": [
      1,
-     3,
      7
     ],
-    "measured": "2026-12-08",
-    "commit": "99af593",
+    "measured": "2026-12-11",
+    "commit": "f3d6456",
     "missedPct": [
-     6.4,
-     6.7,
-     5.9
+     7.2,
+     6.6
     ],
     "missedStockPct": [
-     7.2,
      6.6,
-     5.7
+     7.8
     ],
-    "lines": -3.2
+    "lines": 3.1,
+    "ownLines": 0
    },
-   "section": "cartbugs"
+   "section": "n4w-skating",
+   "source": "Found by the NHL94 Match Viewer project; brought to ROMs by NOSE4Web (Tickenest)"
   },
   {
    "name": "nose4webrunaway",
@@ -1687,29 +2183,38 @@
    "group": "nose4web",
    "cost": {
     "lowBytes": 0,
-    "codeBytes": 46,
+    "codeBytes": 30,
     "highBytes": 0,
     "frames": 18000,
     "seeds": [
      1,
-     3,
      7
     ],
-    "measured": "2026-12-08",
-    "commit": "99af593",
+    "measured": "2026-12-11",
+    "commit": "f3d6456",
     "missedPct": [
-     7.2,
-     6.2,
-     6.8
+     7.1,
+     7
     ],
     "missedStockPct": [
-     7.2,
      6.6,
-     5.7
+     7.8
     ],
-    "lines": 4.6
+    "lines": -8.9,
+    "ownLines": 0
    },
-   "section": "cartbugs"
+   "section": "n4w-skating",
+   "source": "Found by the NHL94 Match Viewer project; brought to ROMs by NOSE4Web (Tickenest)"
+  },
+  {
+   "name": "nose4webshootoutinj",
+   "title": "Injured sit out the shootout",
+   "about": "A skater out injured is not one of his team's shootout shooters: the same place on the next line takes his turn. A few bytes of code, run as the shootout starts.",
+   "credits": "An option in NOSE4Web by Tickenest (github.com/nhl94dotcom/NOSE4Web); our own code.",
+   "recommended": false,
+   "group": "nose4web",
+   "section": "n4w-scoring",
+   "source": "Option in NOSE4Web (Tickenest)"
   },
   {
    "name": "nose4webshootoutsc1",
@@ -1718,7 +2223,8 @@
    "credits": "An option in NOSE4Web by Tickenest (github.com/nhl94dotcom/NOSE4Web); our own code.",
    "recommended": false,
    "group": "nose4web",
-   "section": "n4w-lines"
+   "section": "n4w-lines",
+   "source": "Option in NOSE4Web (Tickenest)"
   },
   {
    "name": "nose4webshorthanded",
@@ -1729,29 +2235,28 @@
    "group": "nose4web",
    "cost": {
     "lowBytes": 6,
-    "codeBytes": 20,
+    "codeBytes": 0,
     "highBytes": 0,
     "frames": 18000,
     "seeds": [
      1,
-     3,
      7
     ],
-    "measured": "2026-12-08",
-    "commit": "99af593",
+    "measured": "2026-12-11",
+    "commit": "f3d6456",
     "missedPct": [
-     7,
-     6.6,
-     5.8
+     6.9,
+     7.8
     ],
     "missedStockPct": [
-     7.2,
      6.6,
-     5.7
+     7.8
     ],
-    "lines": 0.6
+    "lines": 0,
+    "ownLines": 0
    },
-   "section": "cartbugs"
+   "section": "n4w-penalties",
+   "source": "Found by the NHL94 Match Viewer project; brought to ROMs by NOSE4Web (Tickenest)"
   },
   {
    "name": "nose4webshotscatter",
@@ -1760,7 +2265,8 @@
    "credits": "Found and fixed in NOSE4Web by Tickenest (github.com/nhl94dotcom/NOSE4Web), with the NHL94 Match Viewer project (github.com/nhl94dotcom/NHL94MatchViewer); our own code.",
    "recommended": false,
    "group": "nose4web",
-   "section": "n4w-scoring"
+   "section": "n4w-scoring",
+   "source": "Found and fixed in NOSE4Web (Tickenest)"
   },
   {
    "name": "nose4websniping",
@@ -1769,7 +2275,8 @@
    "credits": "Found and fixed in NOSE4Web by Tickenest (github.com/nhl94dotcom/NOSE4Web), with the NHL94 Match Viewer project (github.com/nhl94dotcom/NHL94MatchViewer); our own code.",
    "recommended": false,
    "group": "nose4web",
-   "section": "n4w-scoring"
+   "section": "n4w-scoring",
+   "source": "Found and fixed in NOSE4Web (Tickenest)"
   },
   {
    "name": "nose4webstickshots",
@@ -1780,29 +2287,28 @@
    "group": "nose4web",
    "cost": {
     "lowBytes": 6,
-    "codeBytes": 66,
+    "codeBytes": 46,
     "highBytes": 0,
     "frames": 18000,
     "seeds": [
      1,
-     3,
      7
     ],
-    "measured": "2026-12-08",
-    "commit": "99af593",
+    "measured": "2026-12-11",
+    "commit": "f3d6456",
     "missedPct": [
-     6.9,
-     6.7,
-     4.8
+     8.6,
+     6
     ],
     "missedStockPct": [
-     7.2,
      6.6,
-     5.7
+     7.8
     ],
-    "lines": -2.4
+    "lines": 5,
+    "ownLines": 0
    },
-   "section": "cartbugs"
+   "section": "n4w-scoring",
+   "source": "Found by the NHL94 Match Viewer project; brought to ROMs by NOSE4Web (Tickenest)"
   },
   {
    "name": "nose4webtouch",
@@ -1810,7 +2316,8 @@
    "about": "A part of the nose4web assist fixes: a2touchpuck's and onetimershot's touch lists go through one routine (N4WTouchList) that each assist fix switches a piece of. Alone it does what the cartridge does.",
    "credits": "Brought to NHL 94 ROMs by NOSE4Web (Tickenest, github.com/nhl94dotcom/NOSE4Web); our own code.",
    "group": "nose4web",
-   "hidden": true
+   "hidden": true,
+   "source": "Brought to ROMs by NOSE4Web (Tickenest)"
   },
   {
    "name": "nose4webweightfix",
@@ -1821,29 +2328,28 @@
    "group": "nose4web",
    "cost": {
     "lowBytes": 0,
-    "codeBytes": 18,
+    "codeBytes": 0,
     "highBytes": 0,
     "frames": 18000,
     "seeds": [
      1,
-     3,
      7
     ],
-    "measured": "2026-12-08",
-    "commit": "99af593",
+    "measured": "2026-12-11",
+    "commit": "f3d6456",
     "missedPct": [
-     6.7,
-     7.1,
-     6.3
+     6.2,
+     7.8
     ],
     "missedStockPct": [
-     7.2,
      6.6,
-     5.7
+     7.8
     ],
-    "lines": 0.6
+    "lines": 0,
+    "ownLines": 0
    },
-   "section": "cartbugs"
+   "section": "cartbugs",
+   "source": "C-then-B found by smozoma; fix by the NHL94 Match Viewer project"
   },
   {
    "name": "organ",
@@ -1852,29 +2358,28 @@
    "recommended": true,
    "cost": {
     "lowBytes": 4,
-    "codeBytes": 86,
+    "codeBytes": 104,
     "highBytes": 192246,
     "frames": 18000,
     "seeds": [
      1,
-     3,
      7
     ],
-    "measured": "2026-12-08",
-    "commit": "cf1786a",
+    "measured": "2026-12-11",
+    "commit": "f3d6456",
     "missedPct": [
-     6.7,
-     6.7,
-     5.8
+     6.4,
+     6.7
     ],
     "missedStockPct": [
-     6.7,
-     6.7,
-     5.7
+     6.6,
+     7.8
     ],
-    "lines": -5.7
+    "lines": -2.9,
+    "ownLines": 0.8
    },
-   "section": "sound-music"
+   "section": "sound-music",
+   "source": "Our own Hammond-style FM patch"
   },
   {
    "name": "pcsprites",
@@ -1882,30 +2387,29 @@
    "about": "EXPERIMENTAL. The players drawn with NHL 95 PC's pictures (and PC-style pictures for the cartridge's own frames, NHLPA 93's fights and bleeding, NHL 95 PC's shot blocks) in shared jersey templates with a 15-colour palette per jersey (1993-94 uniforms) and a crest sprite in each jersey's colours. 7 templates on a 4 MB cartridge; with the SSF2 mapper 12 more, one per 512 KB bank. The build writes the ROM sizes: the 4 MB ROM, NAME-10mb.bin and NAME-32mb.bin (--sizes extended adds 7, 8 and 15 MB; docs/MODS.md \"ROM sizes\"). With the season mod, the controller setup gets a jersey selector (Home, Away and each team's alternates, with the jersey's name and a skater in it). A boot screen shows what the cartridge check found. Needs the data made by the jersey-templates scripts in output/pcs/ (see docs/README.md).",
    "recommended": true,
    "cost": {
-    "lowBytes": 30,
-    "codeBytes": 2938,
-    "highBytes": 862930,
+    "lowBytes": -260034,
+    "codeBytes": 92974,
+    "highBytes": 942158,
     "frames": 18000,
     "seeds": [
      1,
-     3,
      7
     ],
-    "measured": "2026-12-08",
-    "commit": "c98b2d6",
+    "measured": "2026-12-11",
+    "commit": "f3d6456",
     "missedPct": [
-     8.5,
-     9.5,
-     8.6
+     8.7,
+     9.6
     ],
     "missedStockPct": [
-     7.2,
      6.6,
-     5.7
+     7.8
     ],
-    "lines": 25.6
+    "lines": 21.9,
+    "ownLines": 10.6
    },
-   "section": "rink-players"
+   "section": "rink-players",
+   "source": "NHL 95 PC player pictures (your disc) in our own jersey templates"
   },
   {
    "name": "perf",
@@ -1916,19 +2420,19 @@
    ],
    "cost": {
     "lowBytes": -6,
-    "codeBytes": 870,
+    "codeBytes": 5584,
     "highBytes": 0,
     "frames": 18000,
     "seeds": [
      1,
-     3,
      7
     ],
-    "measured": "2026-12-08",
-    "commit": "cf1786a",
+    "measured": "2026-12-11",
+    "commit": "f3d6456",
     "note": "its overlay cannot be measured with perfprobe: speed not measured"
    },
-   "section": "developer"
+   "section": "developer",
+   "source": "Our own (developer tool)"
   },
   {
    "name": "perfprobe",
@@ -1937,7 +2441,8 @@
    "conflicts": [
     "perf"
    ],
-   "section": "developer"
+   "section": "developer",
+   "source": "Our own (developer tool)"
   },
   {
    "name": "rink-art",
@@ -1953,30 +2458,29 @@
     "rink-art"
    ],
    "cost": {
-    "lowBytes": 320,
+    "lowBytes": 324,
     "codeBytes": 0,
     "highBytes": 0,
     "frames": 18000,
     "seeds": [
      1,
-     3,
      7
     ],
-    "measured": "2026-12-08",
-    "commit": "cf1786a",
+    "measured": "2026-12-11",
+    "commit": "f3d6456",
     "missedPct": [
-     7.2,
-     7.5,
-     6.7
+     6.1,
+     7.6
     ],
     "missedStockPct": [
-     6.7,
-     6.7,
-     5.7
+     6.6,
+     7.8
     ],
-    "lines": 5.3
+    "lines": -2.2,
+    "ownLines": 0
    },
-   "section": "rink-ice"
+   "section": "rosterpack",
+   "source": "Today's NHL rink markings; our own art"
   },
   {
    "name": "rink-solid",
@@ -1987,30 +2491,29 @@
     "rink-art"
    ],
    "cost": {
-    "lowBytes": 0,
+    "lowBytes": 4,
     "codeBytes": 0,
     "highBytes": 0,
     "frames": 18000,
     "seeds": [
      1,
-     3,
      7
     ],
-    "measured": "2026-12-08",
-    "commit": "cf1786a",
+    "measured": "2026-12-11",
+    "commit": "f3d6456",
     "missedPct": [
      6.7,
-     6.7,
-     5.7
+     7.3
     ],
     "missedStockPct": [
-     6.7,
-     6.7,
-     5.7
+     6.6,
+     7.8
     ],
-    "lines": 0
+    "lines": -6,
+    "ownLines": 0
    },
-   "section": "rink-ice"
+   "section": "rink-ice",
+   "source": "Our own"
   },
   {
    "name": "savemap",
@@ -2024,30 +2527,29 @@
    "about": "NHL 92's score box: the cartridge's squared frame with the two teams' logos in place of their names, each team's score under its logo (visitors left, home right). Each logo is 16 x 16 in the cartridge's colours, made at build: for the cartridge's teams from the NHL's 1993-94 logos (mods/scorebox92/logos, the all-star teams from the cartridge's own), with the expansion mod from each league folder's logos (art/logos/score, else its full-colour logo). 8 VRAM tiles and about 8 KB of ROM.",
    "recommended": true,
    "cost": {
-    "lowBytes": -28,
-    "codeBytes": 7862,
+    "lowBytes": -30,
+    "codeBytes": 7856,
     "highBytes": 0,
     "frames": 18000,
     "seeds": [
      1,
-     3,
      7
     ],
-    "measured": "2026-12-08",
-    "commit": "cf1786a",
+    "measured": "2026-12-11",
+    "commit": "f3d6456",
     "missedPct": [
-     6.4,
-     7.1,
-     6.9
+     7.4,
+     7
     ],
     "missedStockPct": [
-     6.7,
-     6.7,
-     5.7
+     6.6,
+     7.8
     ],
-    "lines": 7.5
+    "lines": 2.7,
+    "ownLines": 0
    },
-   "section": "scoreboard"
+   "section": "scoreboard",
+   "source": "From NHL Hockey (NHL 92, EA 1991)"
   },
   {
    "name": "season",
@@ -2056,29 +2558,28 @@
    "recommended": true,
    "cost": {
     "lowBytes": 922,
-    "codeBytes": 205252,
+    "codeBytes": 206538,
     "highBytes": 0,
     "frames": 18000,
     "seeds": [
      1,
-     3,
      7
     ],
-    "measured": "2026-12-08",
-    "commit": "cf1786a",
+    "measured": "2026-12-11",
+    "commit": "f3d6456",
     "missedPct": [
-     6.9,
-     6.9,
-     7.3
+     6.3,
+     6.5
     ],
     "missedStockPct": [
-     6.7,
-     6.7,
-     5.7
+     6.6,
+     7.8
     ],
-    "lines": 3.3
+    "lines": -7.4,
+    "ownLines": 0
    },
-   "section": "rosters"
+   "section": "rosters",
+   "source": "From NHL 95 (Genesis, EA 1994); needs your NHL 95 cartridge"
   },
   {
    "name": "segacd",
@@ -2099,28 +2600,26 @@
    ],
    "parent": true,
    "cost": {
-    "lowBytes": -928,
-    "codeBytes": 185040,
-    "highBytes": 0,
+    "lowBytes": -31886,
+    "codeBytes": 115572,
+    "highBytes": 69520,
     "frames": 18000,
     "seeds": [
      1,
-     3,
      7
     ],
-    "measured": "2026-12-08",
-    "commit": "cf1786a",
+    "measured": "2026-12-11",
+    "commit": "f3d6456",
     "missedPct": [
-     7.8,
-     7.8,
-     7
+     7.3,
+     6.7
     ],
     "missedStockPct": [
-     6.7,
-     6.7,
-     5.7
+     6.6,
+     7.8
     ],
-    "lines": 12.8
+    "lines": -4.7,
+    "ownLines": 0.1
    },
    "section": "segacd"
   },
@@ -2137,24 +2636,23 @@
     "frames": 18000,
     "seeds": [
      1,
-     3,
      7
     ],
-    "measured": "2026-12-08",
-    "commit": "cf1786a",
+    "measured": "2026-12-11",
+    "commit": "f3d6456",
     "missedPct": [
-     6.7,
-     6.7,
-     5.7
+     6.6,
+     7.8
     ],
     "missedStockPct": [
-     6.7,
-     6.7,
-     5.7
+     6.6,
+     7.8
     ],
-    "lines": 0
+    "lines": 0,
+    "ownLines": 0
    },
-   "section": "segacd-look"
+   "section": "segacd-look",
+   "source": "From NHL '94 on Sega CD (EA, 1994)"
   },
   {
    "name": "segacd-corners",
@@ -2169,24 +2667,23 @@
     "frames": 18000,
     "seeds": [
      1,
-     3,
      7
     ],
-    "measured": "2026-12-08",
-    "commit": "cf1786a",
+    "measured": "2026-12-11",
+    "commit": "f3d6456",
     "missedPct": [
-     6.4,
-     7.1,
-     6.7
+     7.3,
+     6.6
     ],
     "missedStockPct": [
-     6.7,
-     6.7,
-     5.7
+     6.6,
+     7.8
     ],
-    "lines": 0.2
+    "lines": -1.9,
+    "ownLines": 0
    },
-   "section": "segacd-play"
+   "section": "segacd-play",
+   "source": "From NHL '94 on Sega CD (EA, 1994)"
   },
   {
    "name": "segacd-ealogo",
@@ -2195,30 +2692,29 @@
    "recommended": true,
    "group": "segacd",
    "cost": {
-    "lowBytes": 0,
-    "codeBytes": 69932,
-    "highBytes": 0,
+    "lowBytes": -3878,
+    "codeBytes": 464,
+    "highBytes": 69520,
     "frames": 18000,
     "seeds": [
      1,
-     3,
      7
     ],
-    "measured": "2026-12-08",
-    "commit": "cf1786a",
+    "measured": "2026-12-11",
+    "commit": "f3d6456",
     "missedPct": [
-     6.9,
-     7.9,
-     6.8
+     6.4,
+     7
     ],
     "missedStockPct": [
-     6.7,
-     6.7,
-     5.7
+     6.6,
+     7.8
     ],
-    "lines": 5
+    "lines": -7.1,
+    "ownLines": 0
    },
-   "section": "segacd-look"
+   "section": "segacd-look",
+   "source": "From NHL '94 on Sega CD (EA, 1994); needs your disc"
   },
   {
    "name": "segacd-fourway-play-fix",
@@ -2233,24 +2729,23 @@
     "frames": 18000,
     "seeds": [
      1,
-     3,
      7
     ],
-    "measured": "2026-12-08",
-    "commit": "cf1786a",
+    "measured": "2026-12-11",
+    "commit": "f3d6456",
     "missedPct": [
-     6.7,
-     6.7,
-     5.7
+     6.4,
+     7.5
     ],
     "missedStockPct": [
-     6.7,
-     6.7,
-     5.7
+     6.6,
+     7.8
     ],
-    "lines": 0
+    "lines": -2.2,
+    "ownLines": 0
    },
-   "section": "segacd-fixes"
+   "section": "segacd-fixes",
+   "source": "Fixed on NHL '94 Sega CD (EA, 1994)"
   },
   {
    "name": "segacd-periodend",
@@ -2264,24 +2759,23 @@
     "frames": 18000,
     "seeds": [
      1,
-     3,
      7
     ],
-    "measured": "2026-12-08",
-    "commit": "cf1786a",
+    "measured": "2026-12-11",
+    "commit": "f3d6456",
     "missedPct": [
-     6.8,
-     6.6,
-     6.3
+     7,
+     7.5
     ],
     "missedStockPct": [
-     6.7,
-     6.7,
-     5.7
+     6.6,
+     7.8
     ],
-    "lines": 2.4
+    "lines": -6.3,
+    "ownLines": 0
    },
-   "section": "segacd-play"
+   "section": "segacd-play",
+   "source": "From NHL '94 on Sega CD (EA, 1994)"
   },
   {
    "name": "segacd-photos",
@@ -2296,24 +2790,23 @@
     "frames": 18000,
     "seeds": [
      1,
-     3,
      7
     ],
-    "measured": "2026-12-08",
-    "commit": "cf1786a",
+    "measured": "2026-12-11",
+    "commit": "f3d6456",
     "missedPct": [
-     6.7,
-     6.7,
-     5.7
+     6.6,
+     7.8
     ],
     "missedStockPct": [
-     6.7,
-     6.7,
-     5.7
+     6.6,
+     7.8
     ],
-    "lines": 0
+    "lines": 0,
+    "ownLines": 0
    },
-   "section": "segacd-look"
+   "section": "segacd-look",
+   "source": "From NHL '94 on Sega CD (EA, 1994); needs your disc"
   },
   {
    "name": "segacd-psbox",
@@ -2328,24 +2821,23 @@
     "frames": 18000,
     "seeds": [
      1,
-     3,
      7
     ],
-    "measured": "2026-12-08",
-    "commit": "cf1786a",
+    "measured": "2026-12-11",
+    "commit": "f3d6456",
     "missedPct": [
-     6.5,
-     6.2,
-     8.1
+     8,
+     7
     ],
     "missedStockPct": [
-     6.7,
-     6.7,
-     5.7
+     6.6,
+     7.8
     ],
-    "lines": -1.8
+    "lines": 4.8,
+    "ownLines": 0.1
    },
-   "section": "segacd-play"
+   "section": "segacd-play",
+   "source": "From NHL '94 on Sega CD (EA, 1994)"
   },
   {
    "name": "segacd-rosters",
@@ -2362,24 +2854,23 @@
     "frames": 18000,
     "seeds": [
      1,
-     3,
      7
     ],
-    "measured": "2026-12-08",
-    "commit": "cf1786a",
+    "measured": "2026-12-11",
+    "commit": "f3d6456",
     "missedPct": [
-     7.9,
-     7.9,
-     5.2
+     7.7,
+     6.9
     ],
     "missedStockPct": [
-     6.7,
-     6.7,
-     5.7
+     6.6,
+     7.8
     ],
-    "lines": 6.9
+    "lines": 16.4,
+    "ownLines": 0
    },
-   "section": "segacd-look"
+   "section": "segacd-look",
+   "source": "From NHL '94 on Sega CD (EA, 1994)"
   },
   {
    "name": "segacd-screens",
@@ -2388,30 +2879,29 @@
    "recommended": true,
    "group": "segacd",
    "cost": {
-    "lowBytes": -84,
+    "lowBytes": -27164,
     "codeBytes": 53342,
     "highBytes": 0,
     "frames": 18000,
     "seeds": [
      1,
-     3,
      7
     ],
-    "measured": "2026-12-08",
-    "commit": "cf1786a",
+    "measured": "2026-12-11",
+    "commit": "f3d6456",
     "missedPct": [
-     6.3,
-     6.6,
-     7.3
+     6.1,
+     7
     ],
     "missedStockPct": [
-     6.7,
-     6.7,
-     5.7
+     6.6,
+     7.8
     ],
-    "lines": 3.9
+    "lines": -11.4,
+    "ownLines": 0
    },
-   "section": "segacd-look"
+   "section": "segacd-look",
+   "source": "From NHL '94 on Sega CD (EA, 1994); needs your disc"
   },
   {
    "name": "segacd-script",
@@ -2429,24 +2919,23 @@
     "frames": 18000,
     "seeds": [
      1,
-     3,
      7
     ],
-    "measured": "2026-12-08",
-    "commit": "cf1786a",
+    "measured": "2026-12-11",
+    "commit": "f3d6456",
     "missedPct": [
-     7.5,
-     6.1,
-     6.6
+     8,
+     7
     ],
     "missedStockPct": [
-     6.7,
-     6.7,
-     5.7
+     6.6,
+     7.8
     ],
-    "lines": 2.6
+    "lines": 6.8,
+    "ownLines": 0
    },
-   "section": "segacd-look"
+   "section": "segacd-look",
+   "source": "From NHL '94 on Sega CD (EA, 1994)"
   },
   {
    "name": "segacd-settings-fix",
@@ -2461,24 +2950,23 @@
     "frames": 18000,
     "seeds": [
      1,
-     3,
      7
     ],
-    "measured": "2026-12-08",
-    "commit": "cf1786a",
+    "measured": "2026-12-11",
+    "commit": "f3d6456",
     "missedPct": [
-     6.7,
-     6.7,
-     5.7
+     6.6,
+     7.8
     ],
     "missedStockPct": [
-     6.7,
-     6.7,
-     5.7
+     6.6,
+     7.8
     ],
-    "lines": 0
+    "lines": 0,
+    "ownLines": 0
    },
-   "section": "segacd-fixes"
+   "section": "segacd-fixes",
+   "source": "Fixed on NHL '94 Sega CD (EA, 1994)"
   },
   {
    "name": "segacd-skating",
@@ -2493,24 +2981,23 @@
     "frames": 18000,
     "seeds": [
      1,
-     3,
      7
     ],
-    "measured": "2026-12-08",
-    "commit": "cf1786a",
+    "measured": "2026-12-11",
+    "commit": "f3d6456",
     "missedPct": [
-     6.2,
-     6.1,
-     6.8
+     7.2,
+     6.7
     ],
     "missedStockPct": [
-     6.7,
-     6.7,
-     5.7
+     6.6,
+     7.8
     ],
-    "lines": 4.3
+    "lines": -4.1,
+    "ownLines": 0
    },
-   "section": "segacd-play"
+   "section": "segacd-play",
+   "source": "From NHL '94 on Sega CD (EA, 1994)"
   },
   {
    "name": "segacd-songs",
@@ -2518,7 +3005,30 @@
    "about": "Songs start at once as on the Sega CD: the home goal song right away (the cartridge waits 120 frames) and the second-half faceoff song when the faceoff is set up (the cartridge queues it for the puck drop). The stock code gets 4 bytes shorter; 16 bytes after the first MB. Not recommended (Abdul 2026-12-07: a Sega CD-only difference); kept for completeness, off unless you pick it, and not ticked by the segacd mod.",
    "recommended": false,
    "group": "segacd",
-   "section": "segacd-sound"
+   "cost": {
+    "lowBytes": -4,
+    "codeBytes": 18,
+    "highBytes": 0,
+    "frames": 18000,
+    "seeds": [
+     1,
+     7
+    ],
+    "measured": "2026-12-11",
+    "commit": "f3d6456",
+    "missedPct": [
+     7,
+     8.1
+    ],
+    "missedStockPct": [
+     6.6,
+     7.8
+    ],
+    "lines": 0,
+    "ownLines": 0
+   },
+   "section": "segacd-sound",
+   "source": "From NHL '94 on Sega CD (EA, 1994)"
   },
   {
    "name": "segacd-sounds",
@@ -2526,7 +3036,30 @@
    "about": "The disc's sound ids: the breakaway \"ding\" is SFXbeep2 (not SFXbeep1) in breakaway, asspuckc and assnearest, and a pass always plays SFXpass (not one of four by the puck's height). No ROM space. Not recommended (Abdul 2026-12-07: the disc's sound choices are inferior to the cartridge's); kept for completeness, off unless you pick it, and not ticked by the segacd mod.",
    "recommended": false,
    "group": "segacd",
-   "section": "segacd-sound"
+   "cost": {
+    "lowBytes": 0,
+    "codeBytes": 0,
+    "highBytes": 0,
+    "frames": 18000,
+    "seeds": [
+     1,
+     7
+    ],
+    "measured": "2026-12-11",
+    "commit": "f3d6456",
+    "missedPct": [
+     5.6,
+     7.4
+    ],
+    "missedStockPct": [
+     6.6,
+     7.8
+    ],
+    "lines": -2.7,
+    "ownLines": 0
+   },
+   "section": "segacd-sound",
+   "source": "From NHL '94 on Sega CD (EA, 1994)"
   },
   {
    "name": "setuplines",
@@ -2542,12 +3075,35 @@
     "moves",
     "pcsprites"
    ],
-   "section": "moves"
+   "cost": {
+    "lowBytes": -260034,
+    "codeBytes": 95794,
+    "highBytes": 939338,
+    "frames": 18000,
+    "seeds": [
+     1,
+     7
+    ],
+    "measured": "2026-12-11",
+    "commit": "f3d6456",
+    "missedPct": [
+     11.2,
+     12
+    ],
+    "missedStockPct": [
+     6.6,
+     7.8
+    ],
+    "lines": 15.2,
+    "ownLines": 14.5
+   },
+   "section": "moves",
+   "source": "From NHL 95 PC (EA, 1994), ported from its code"
   },
   {
    "name": "speed",
    "title": "Performance enhancements",
-   "about": "Faster versions of the game's busiest routines (addframe2's sprite loop, updateplayers, updatereplay, the collision checks), so fewer frames run long on real hardware. Each one gives the same result as the original, register for register and byte for byte (tools/speedrig replays real calls recorded in Genesis Plus GX through the fast copy). The hooks are put in by speedHooks.js after the other mods: a routine another mod changed keeps that mod's code (updateplayers' fast copy is written from it), and the build says which.",
+   "about": "Faster versions of the game's busiest routines (addframe2's sprite loop, updateplayers, updatereplay, the collision checks, the crowd's sprites), so fewer frames run long on real hardware. Each one gives the same result as the original, register for register and byte for byte (tools/speedrig replays real calls recorded in Genesis Plus GX through the fast copy). The hooks are put in by speedHooks.js after the other mods: a routine another mod changed keeps that mod's code (updateplayers' fast copy is written from it), and the build says which.",
    "recommended": true,
    "cost": {
     "lowBytes": 0,
@@ -2556,24 +3112,23 @@
     "frames": 18000,
     "seeds": [
      1,
-     3,
      7
     ],
-    "measured": "2026-12-08",
-    "commit": "cf1786a",
+    "measured": "2026-12-11",
+    "commit": "f3d6456",
     "missedPct": [
-     1.7,
-     2.1,
-     2
+     1.9,
+     1.6
     ],
     "missedStockPct": [
-     6.7,
-     6.7,
-     5.7
+     6.6,
+     7.8
     ],
-    "lines": -15.9
+    "lines": -25.3,
+    "ownLines": 102.8
    },
-   "section": "fixes"
+   "section": "fixes",
+   "source": "Our own"
   },
   {
    "name": "ssffs",
@@ -2596,31 +3151,53 @@
     "frames": 18000,
     "seeds": [
      1,
-     3,
      7
     ],
-    "measured": "2026-12-08",
-    "commit": "cf1786a",
+    "measured": "2026-12-11",
+    "commit": "f3d6456",
     "missedPct": [
-     6.9,
-     6.9,
-     7.1
+     8,
+     5.8
     ],
     "missedStockPct": [
-     6.7,
-     6.7,
-     5.7
+     6.6,
+     7.8
     ],
-    "lines": 6.3
+    "lines": -4.3,
+    "ownLines": 0
    },
-   "section": "developer"
+   "section": "developer",
+   "source": "Our own (developer tool)"
   },
   {
    "name": "ticker",
    "title": "Ticker highlights from the pregame",
    "about": "The other games on the score ticker can already be in their 3rd period when your game starts (the cartridge plays 0 to 2 of their periods before it, this plays 0 to 3), so a close one shows its highlight at the Start Game screen; and when no game is close then, one game is played on to its 3rd within a goal, so the pregame always has a highlight. The native port's Ticker highlights 'from the pregame', step for step. Changes the other games' scores. 4 bytes in the first MB.",
    "recommended": true,
-   "section": "scoreboard"
+   "cost": {
+    "lowBytes": 4,
+    "codeBytes": 244,
+    "highBytes": 0,
+    "frames": 18000,
+    "seeds": [
+     1,
+     7
+    ],
+    "measured": "2026-12-11",
+    "commit": "f3d6456",
+    "missedPct": [
+     7.1,
+     4.9
+    ],
+    "missedStockPct": [
+     6.6,
+     7.8
+    ],
+    "lines": -16,
+    "ownLines": 0
+   },
+   "section": "scoreboard",
+   "source": "Our own"
   }
  ],
  "presets": [
@@ -2771,6 +3348,12 @@
    "title": "Rosters and season"
   },
   {
+   "id": "rosterpack",
+   "title": "Comes with the roster",
+   "parent": "rosters",
+   "about": "Rules, rinks and lines of the roster's era: a league's format.ini [rules] and era tick them (the native port's League's rows)."
+  },
+  {
    "id": "gameplay",
    "title": "Gameplay"
   },
@@ -2826,6 +3409,11 @@
   {
    "id": "n4w-skating",
    "title": "Skating and passing",
+   "parent": "nose4web"
+  },
+  {
+   "id": "n4w-energy",
+   "title": "Energy and momentum",
    "parent": "nose4web"
   },
   {

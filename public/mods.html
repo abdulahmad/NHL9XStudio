@@ -8,7 +8,7 @@
   <link rel="stylesheet" href="jed.css">
   <link rel="stylesheet" href="mods.css">
 </head>
-<body class="jed">
+<body class="jed md-page">
   <header class="jed-head">
     <div>
       <h1 class="product-name studio-title">
@@ -16,40 +16,58 @@
         <span class="studio-title-sep" aria-hidden="true">|</span>
         Build an NHL 94 ROM
       </h1>
-      <p id="md-status" class="jed-status">Pick a preset or tick mods: the picture shows what the look mods change, from your NHL 94 ROM.</p>
+      <p id="md-status" class="jed-status">Pick a league and a preset, then change any mod: each one shows what it changes on the right.</p>
       <p id="studio-usage-bar" class="studio-usage" hidden></p>
     </div>
   </header>
+  <!-- the top bar: league, preset, ROM sizes and Build (the same choices as npm run mods and the native port's Mods) -->
+  <section class="md-top" aria-label="League, preset, sizes and build">
+    <div class="md-topcell">
+      <span class="md-toplabel">League</span>
+      <select id="md-leaguepick" title="The league the ROM is built with: its teams, players, ratings, lines, jerseys, logos, banners, centre ice and photos (the League from a roster set mod, npm run mods --league)"><option value="">NHL '94 (the cartridge's)</option></select>
+      <button type="button" id="md-league" class="ghost-btn" title="A league folder (from the League editor, or npm run league:new)">Open…</button>
+      <input type="file" id="md-league-dir" hidden multiple webkitdirectory>
+    </div>
+    <div class="md-topcell">
+      <span class="md-toplabel">Preset</span>
+      <div id="md-presets" class="md-presets" role="group" aria-label="Preset"></div>
+      <select id="md-lgpresets" hidden title="The league's own ROM set-ups (rosters.ini)"></select>
+    </div>
+    <div class="md-topcell">
+      <span class="md-toplabel" title="With the PC sprites mod, the build writes the same game in each size: past 4 MB the SSF2 mapper pages in one more jersey template per 512 KB bank">ROM sizes</span>
+      <div id="md-sizes" class="md-sizes" role="group" aria-label="ROM sizes"></div>
+    </div>
+    <div class="md-topcell md-buildcell">
+      <button type="button" id="md-copy" class="primary-btn" title="The npm run mods command with these picks, to paste in your NHL94Genesis folder (the NHL 94 source): the ROM comes out in its output/ folder">Copy build command</button>
+      <button type="button" id="md-config" class="ghost-btn" title="The same picks as mods.config.json: put it in your NHL94Genesis folder, then npm run mods -- --saved">Settings file</button>
+      <button type="button" id="md-savedefault" class="ghost-btn" hidden title="Write these picks and sizes into the league's rosters.ini (rom_preset, rom_mods, rom_size, rom_settings): the league's default ROM set-up">Save as this league's default</button>
+    </div>
+  </section>
+  <!-- the ROM strip: the base 4 MB and, with the PC sprites, one cell per SSF2 bank of the biggest size picked -->
+  <section class="md-strip" aria-label="ROM space">
+    <div id="md-map" class="rom-map" aria-label="Where the mods go in the ROM, and missed frames"></div>
+    <div id="md-banks" class="md-banks" hidden></div>
+  </section>
   <main class="md-main">
-    <section class="jed-col md-pick" aria-label="Mods">
-      <h2>League</h2>
-      <div class="md-presets"><select id="md-leaguepick" title="The league the ROM is built with: its teams, players, ratings, lines, jerseys, logos, banners, centre ice and photos. A league folder is built in with the League from a roster set mod (npm run mods --league)"><option value="">NHL '94 (the cartridge's)</option></select>
-        <button type="button" id="md-league2" class="ghost-btn" title="A league folder (from the League editor, or npm run league:new)">Open league folder…</button></div>
-      <h2>Presets</h2>
-      <div id="md-presets" class="md-presets"></div>
-      <h2>Mods <span class="muted" id="md-count"></span></h2>
+    <nav id="md-nav" class="md-nav" aria-label="Mod sections"></nav>
+    <section class="md-pagecol" aria-label="Mods">
+      <div class="md-pagehead"><h2 id="md-pagetitle">Mods</h2><span class="muted" id="md-count"></span></div>
       <div id="md-list" class="md-list"></div>
+      <pre id="md-cmd" class="md-cmd mono" title="Run it in your NHL94Genesis folder: the ROM comes out as output/nhl94-….bin, named by its mods"></pre>
     </section>
-    <section class="jed-col md-view" aria-label="Preview">
-      <div class="md-bar">
-        <button type="button" id="md-rom" class="ghost-btn" title="Your NHL 94 Genesis ROM (retail, any file name). Under node server.js the one in roms/ is found by itself.">Open NHL 94 ROM…</button>
-        <input type="file" id="md-rom-file" hidden>
-        <button type="button" id="md-league" class="ghost-btn" title="A league folder: its teams' colours and centre ice on the rink">Open league folder…</button>
-        <input type="file" id="md-league-dir" hidden multiple webkitdirectory>
-        <label>Home <select id="md-home"></select></label>
-        <label class="check"><input type="checkbox" id="md-reverse"> Reverse angle</label>
-        <label class="check"><input type="checkbox" id="md-compare" checked> Cartridge beside it</label>
-      </div>
-      <div id="md-map" class="rom-map" aria-label="Where the mods go in the ROM, and missed frames"></div>
+    <section class="md-view" aria-label="Preview">
       <div id="md-hover" class="md-hover" hidden aria-live="polite"></div>
-      <div id="md-pics" class="md-pics"></div>
-      <p class="muted" id="md-looknote"></p>
-      <h2>Build the ROM</h2>
-      <p class="muted md-buildnote">This page does not make the ROM and does not change your league. It writes the build command (or the same picks as a settings file): run it in your NHL94Genesis folder (the NHL 94 source) and the ROM comes out as <span class="mono">output/nhl94-…bin</span>, named by its mods without the <span class="mono">segacd-</span> or <span class="mono">nose4web</span> prefix or dashes (a preset by its name, for example <span class="mono">nhl94-allmods.bin</span>; a long list as <span class="mono">nhl94-&lt;N&gt;mods-&lt;hash&gt;.bin</span> with the mods listed in a .txt beside it). With PC sprites ticked you get two: the 4 MB ROM, which runs on any flash cart or emulator, and the same name ending <span class="mono">-ssf2.bin</span> (10 MB, for flash carts and emulators with the SSF2 mapper, with more jersey templates). To change teams or jerseys, edit and save the league in the <a href="jed.html#league">League editor</a> first.</p>
-      <pre id="md-cmd" class="md-cmd mono"></pre>
-      <div class="lg-btns">
-        <button type="button" id="md-copy" class="ghost-btn" title="The npm run mods command with these picks, to paste in your NHL94Genesis folder">Copy build command</button>
-        <button type="button" id="md-config" class="ghost-btn" title="The same picks as mods.config.json: put it in your NHL94Genesis folder, then npm run mods -- --saved">Download build settings (mods.config.json)</button>
+      <div id="md-picks">
+        <h2>Your ROM with these picks</h2>
+        <div class="md-bar">
+          <button type="button" id="md-rom" class="ghost-btn" title="Your NHL 94 Genesis ROM (retail, any file name). Under node server.js the one in roms/ is found by itself.">Open NHL 94 ROM…</button>
+          <input type="file" id="md-rom-file" hidden>
+          <label>Home <select id="md-home"></select></label>
+          <label class="check"><input type="checkbox" id="md-reverse"> Reverse angle</label>
+          <label class="check"><input type="checkbox" id="md-compare" checked> Cartridge beside it</label>
+        </div>
+        <div id="md-pics" class="md-pics"></div>
+        <p class="muted" id="md-looknote"></p>
       </div>
     </section>
   </main>

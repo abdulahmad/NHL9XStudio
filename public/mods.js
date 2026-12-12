@@ -7,7 +7,13 @@
   const RINKS = { forward: [352346, 377864], reverse: [741760, 767214] };   // (IceRink94.map.jim, IceRink94Reverse.map.jim)
   const VIEW = { forward: [232, 512], reverse: [168, 448] };                // (map y: the centre ice and both blue lines)
   const CUSTOM_KEY = 'md.custom';
-  const S = { useLeague: false, data: null, picks: new Set(), preset: 'custom', rom: null, jims: null, league: null, home: '', looks: {}, settings: {} };
+  const S = { useLeague: false, data: null, picks: new Set(), preset: 'custom', rom: null, jims: null, league: null, home: '', looks: {}, settings: {},
+    page: '', sel: '', sizes: (M.DEFAULT_SIZES || ['4']).slice(), extended: false, side: 'rom' };
+  const SIZES_KEY = 'md.sizes';
+  try { const z = JSON.parse(localStorage.getItem(SIZES_KEY) || 'null'); if (z && Array.isArray(z.sizes)) { S.sizes = z.sizes; S.extended = !!z.extended; } } catch (e) { /* private */ }
+  const saveSizes = () => { try { localStorage.setItem(SIZES_KEY, JSON.stringify({ sizes: S.sizes, extended: S.extended })); } catch (e) { /* private */ } };
+  // each mod's pictures from the NHL 94 source (node server.js beside it: api/mods/previews): { MOD: { thumb, rom, native } }
+  let previews = {};
   const saveCustom = () => { try { localStorage.setItem(CUSTOM_KEY, JSON.stringify({ mods: [...S.picks], settings: S.settings })); } catch (e) { /* private */ } };
   const loadCustom = () => { try { return JSON.parse(localStorage.getItem(CUSTOM_KEY) || '{}'); } catch (e) { return {}; } };
   const leagueTeamCount = () => (lg() ? lg().teams.length : 0);
@@ -22,11 +28,15 @@
       S.settings = {};
       S.preset = 'cartridge';
       S.useLeague = false;
-    } else if (name === 'recommended') {
-      const mods = M.presetMods(S.data, 'recommended', leagueArg(), leagueTeamCount());
+    } else if (name === 'recommended' || name === 'sega-cd' || name === 'all-mods') {
+      const mods = M.presetMods(S.data, name, leagueArg(), leagueTeamCount());
+      const p = S.data.presets.find((x) => x.name === M.eraPreset(name, leagueArg(), leagueTeamCount())) || {};
+      if (p.settings) S.settings = { ...p.settings };
       S.picks = new Set(mods.filter((n) => S.data.mods.some((m) => m.name === n)));
-      S.settings = {};
-      S.preset = 'recommended';
+      if (!p.settings) S.settings = {};
+      S.preset = name;
+      // (a league stays picked: Recommended follows its era; a preset without the league mod keeps the cartridge's)
+      if (S.useLeague && !S.picks.has('expansion')) { try { M.resolve(S.data, [...S.picks, 'expansion']); S.picks.add('expansion'); } catch (e) { S.useLeague = false; } }
     } else {
       const p = S.data.presets.concat(lgPresets().map((x) => ({ name: x.key, mods: x.mods.filter((n) => S.data.mods.some((m) => m.name === n)), settings: x.settings }))).find((x) => x.name === name);
       if (!p) return;
@@ -55,11 +65,7 @@
   /** the league the ROM is built with, when it is a folder (null: the cartridge's own): the preview's colours and centre ice */
   const lg = () => (S.useLeague ? S.league : null);
   /** its name in the NHL 94 source: leagues/<the folder's name> */
-  const leagueArg = () => (lg() ? 'leagues/' + lg().name : '');
-  function renderLeaguePick() {
-    $('md-leaguepick').innerHTML = '<option value="">NHL \'94 (the cartridge\'s)</option>' + (S.league ? '<option value="1">' + esc(S.league.title + ' (leagues/' + S.league.name + ')') + '</option>' : '');
-    $('md-leaguepick').value = lg() ? '1' : '';
-  }
+  const leagueArg = () => (lg() ? (lg().from === 'studio' ? 'studio:' : 'leagues/') + lg().name : '');
   function pickLeague(on) {
     S.useLeague = !!(on && S.league);
     if (S.useLeague && !S.picks.has('expansion')) tick('expansion', true);
@@ -110,57 +116,110 @@
     window.NhlRomUsageBar.update({ teams, leagueFiles: files, romMods: S.data, builtMods: built || [], romMb, romMap: M.romMap });
   }
 
+  // ---- the page: the section tree on the left, one section's mods in the middle (npm run mods' pages: at most 9 a page,
+  // Tick all / Recommended / None, a parent family switch is not a row), what the mod under the mouse or picked changes on
+  // the right; league, preset, sizes and Build in the bar on top ----
+  const builtNames = () => { try { return M.resolve(S.data, [...S.picks]).map((m) => m.name); } catch (e) { return []; } };
+  const tree = () => M.grouped(S.data.mods.filter((m) => !m.hidden), S.data);
+  const counted = (n) => n.mods.filter((m) => !m.parent);
+  function renderNav(by) {
+    const isOn = (m) => S.picks.has(m.name) || by.has(m.name);
+    const item = (n, depth) => {
+      const c = counted(n), on = c.filter(isOn).length;
+      return '<button type="button" class="md-navitem' + (n.id === S.page ? ' on' : '') + (on ? ' has' : '') + '" data-page="' + esc(n.id) + '" style="--d:' + depth + '">' +
+        '<span>' + esc(n.title) + '</span><span class="md-navcount">' + on + ' of ' + c.length + '</span></button>' + (n.sub || []).map((x) => item(x, depth + 1)).join('');
+    };
+    $('md-nav').innerHTML = tree().map((n) => item(n, 0)).join('');
+  }
+  function renderPresets() {
+    const D = S.data;
+    $('md-presets').innerHTML = M.MENU_PRESETS.map((mp) => {
+      const p = D.presets.find((x) => x.name === M.eraPreset(mp.name, leagueArg(), leagueTeamCount()));
+      const about = mp.name === 'custom' ? 'Your last customized picks in this browser.' : (p ? p.title + ': ' : '') + ((p && p.about) || '');
+      const era = mp.name === 'recommended' ? ' <span class="muted">' + (M.leagueIsModern(leagueArg(), leagueTeamCount()) ? '(current)' : '(93/94)') + '</span>' : '';
+      return '<button type="button" class="md-seg' + (mp.name === 'recommended' ? ' md-rec-btn' : '') + '" data-preset="' + esc(mp.name) + '" aria-pressed="' + (S.preset === mp.name) + '" title="' + esc(about) + '">' + esc(mp.title) + era + '</button>';
+    }).join('');
+    const lp = lgPresets();
+    $('md-lgpresets').hidden = !lp.length;
+    $('md-lgpresets').innerHTML = '<option value="">League set-ups…</option>' + lp.map((p) => '<option value="' + esc(p.key) + '"' + (S.preset === p.key ? ' selected' : '') + ' title="' + esc(p.mods.join(', ')) + '">' + esc(p.title) + '</option>').join('');
+  }
+  function renderSizes(built) {
+    const pcs = built.includes('pcsprites');
+    $('md-sizes').innerHTML = M.SIZES.filter((z) => !z.extended || S.extended).map((z) => '<button type="button" class="md-seg" data-size="' + z.id + '" aria-pressed="' + S.sizes.includes(z.id) + '"' + (pcs ? '' : ' disabled') +
+      ' title="' + esc(z.title + ': ' + z.about + (z.banks ? ' The base templates and ' + (z.banks === Infinity ? 'every' : z.banks) + ' SSF2 templates.' : '')) + '">' + esc(z.title.replace(' MB', '')) + '</button>').join('') +
+      '<label class="check md-ext" title="Also 8 and 15 MB (--sizes extended)"><input type="checkbox" id="md-extended"' + (S.extended ? ' checked' : '') + (pcs ? '' : ' disabled') + '> more</label>' +
+      (pcs ? '' : '<span class="muted md-sizenote">4 MB (more sizes come with the PC sprites)</span>');
+    // the extended ROM: the biggest size picked, its SSF2 banks after the base 4 MB, one cell each (512 KB, one jersey template)
+    const top = M.SIZES.filter((z) => S.sizes.includes(z.id)).pop();
+    const banks = pcs && top && top.banks ? top.banks : 0;
+    $('md-banks').hidden = !banks;
+    if (banks) {
+      const n = banks === Infinity ? 64 : banks;
+      $('md-banks').innerHTML = '<div class="md-bankhead"><b>Extended ROM (SSF2)</b> <span class="muted">' + esc(top.title) + ': the base 4 MB, then ' + (banks === Infinity ? 'one bank for every template the league has' : banks + ' banks of 512 KB') +
+        ', each one more jersey template; in play the home team\'s and the visitors\' are paged into the last MB</span></div><div class="md-bankrow">' +
+        Array.from({ length: n }, (_, i) => '<span class="md-bank" title="' + esc('Bank ' + (i + 8) + ' ($' + ((i + 8) * 0x80000).toString(16).toUpperCase() + '): an SSF2 jersey template') + '"></span>').join('') + (banks === Infinity ? '<span class="muted">…</span>' : '') + '</div>';
+    }
+  }
   function renderList() {
     const D = S.data, by = M.pulled(D, [...S.picks]);
-    const vis = D.mods.filter((m) => !m.hidden);
     let built = []; let err = '';
     try { built = M.resolve(D, [...S.picks]).map((m) => m.name); } catch (e) { err = e.message; }
-    // (folding groups, lib/rom-mods.js grouped: open as last left, else open when one of its mods is ticked)
-    const groupsOpen = (() => { try { return JSON.parse(localStorage.getItem('md.groups')) || {}; } catch (e) { return {}; } })();
-    // a built mod's settings (mod.json "settings": the fight mod's Who starts a fight, the expansion mod's Centre ice crest)
-    // sit under its own row (Abdul 2026-12-08: "it should just be part of the option")
+    const T = tree();
+    if (!M.page(T, S.page)) S.page = T[0] ? T[0].id : '';
+    const P = M.page(T, S.page);
+    renderNav(by); renderPresets(); renderSizes(built);
+    // a built mod's settings (mod.json "settings": the fight mod's Style, the expansion mod's Centre ice crest) sit under its row
     const sets = M.settingsOf(D, built, S.settings);
     const setsOf = (name) => sets.filter((st) => st.mod === name).map((st) => '<label class="md-modset" title="' + esc(st.env) + '">' + esc(st.title) + ' <select data-setting="' + esc(st.env) + '">' +
       st.choices.map((c) => '<option value="' + esc(c.value) + '"' + (c.value === st.value ? ' selected' : '') + ' title="' + esc(c.about || '') + '">' + esc(c.title) + '</option>').join('') + '</select>' +
       '<span class="muted">' + esc((st.choices.find((c) => c.value === st.value) || {}).about || '') + '</span></label>').join('');
     const row = (m) => {
       const on = S.picks.has(m.name), via = by.get(m.name), cl = (m.conflicts || []).filter((c) => S.picks.has(c)).concat(D.mods.filter((x) => (x.conflicts || []).includes(m.name) && S.picks.has(x.name)).map((x) => x.name));
-      return '<label class="md-mod' + (m.group ? ' sub' : '') + (cl.length && !on ? ' off' : '') + '" title="' + esc((m.about || '') + (m.credits ? '\n\nCredits: ' + m.credits : '')) + '"><input type="checkbox" data-mod="' + esc(m.name) + '"' + (on || via ? ' checked' : '') + (via && !on ? ' disabled' : '') + '>' +
-        '<span><b>' + esc(m.title || m.name) + '</b> <span class="muted mono">' + esc(m.name) + '</span>' +
-        (m.recommended === true ? ' <span class="md-rec yes">Recommended</span>' : m.recommended === false ? ' <span class="md-rec no">Not recommended</span>' : '') + costChip(m) +
-        (via && !on ? ' <span class="why">with ' + esc(via.join(', ')) + '</span>' : '') + (cl.length && !on ? ' <span class="why">not with ' + esc(cl.join(', ')) + '</span>' : '') +
-        '</span></label>' + setsOf(m.name); // (what it does: the tooltip, and the box above the pictures while the mouse is on it)
+      const thumb = previews[m.name] ? '<img class="md-thumb" alt="" loading="lazy" src="' + esc(previews[m.name].thumb) + '">' : '<span class="md-thumb none" aria-hidden="true">' + esc((m.title || m.name).slice(0, 1)) + '</span>';
+      const roster = S.page === 'rosterpack' && lg() && leagueRules().includes(m.name) ? ' <span class="md-rec lgdef" title="The league\'s format.ini [rules] turns this on">League\'s</span>' : '';
+      return '<div class="md-mod' + (cl.length && !on ? ' off' : '') + (S.sel === m.name ? ' sel' : '') + '" data-row="' + esc(m.name) + '"><input type="checkbox" data-mod="' + esc(m.name) + '" aria-label="' + esc(m.title || m.name) + '"' + (on || via ? ' checked' : '') + (via && !on ? ' disabled' : '') + '>' + thumb +
+        '<span class="md-modtext" tabindex="0"><span class="md-modtitle"><b>' + esc(m.title || m.name) + '</b>' +
+        (m.recommended === true ? ' <span class="md-rec yes">Recommended</span>' : m.recommended === false ? ' <span class="md-rec no">Not recommended</span>' : '') + roster + costChip(m) +
+        (via && !on ? ' <span class="why">with ' + esc(via.join(', ')) + '</span>' : '') + (cl.length && !on ? ' <span class="why">not with ' + esc(cl.join(', ')) + '</span>' : '') + '</span>' +
+        '<small class="md-source">' + esc(m.source || m.credits || '') + '</small></span></div>' + setsOf(m.name);
     };
-    // (nested as npm run mods' pages: a section's own mods (a family's switch first), then its sections; "X of Y on" counts a
-    // section's mods and those below it, a family's switch (parent) not counted)
-    const fold = (g) => {
-      const counted = g.mods.filter((m) => !m.parent);
-      const on = counted.filter((m) => S.picks.has(m.name) || by.get(m.name)).length, rec = counted.filter((m) => m.recommended === true).length;
-      const open = g.id in groupsOpen ? groupsOpen[g.id] : on > 0;
-      return '<details class="md-group" data-group="' + g.id + '"' + (open ? ' open' : '') + '><summary><b>' + esc(g.title) + '</b> <span class="muted">' + on + ' of ' + counted.length + ' on' +
-        (rec ? ' · ' + rec + ' recommended' : '') + '</span></summary>' + (g.own || g.mods).map(row).join('') + (g.sub || []).map(fold).join('') + '</details>';
-    };
-    $('md-list').innerHTML = M.grouped(vis, D).map(fold).join('');
-    $('md-list').querySelectorAll('details.md-group').forEach((d) => d.addEventListener('toggle', () => {
-      groupsOpen[d.dataset.group] = d.open; try { localStorage.setItem('md.groups', JSON.stringify(groupsOpen)); } catch (e) { /* private */ }
-    }));
+    const secRow = (n) => { const c = counted(n), on = c.filter((m) => S.picks.has(m.name) || by.has(m.name)).length;
+      return '<button type="button" class="md-secrow" data-page="' + esc(n.id) + '"><b>' + esc(n.title) + '</b> <span class="muted">' + on + ' of ' + c.length + ' on</span><span class="md-go" aria-hidden="true">›</span></button>'; };
+    const acts = P && P.mods.length >= 2 ? '<div class="md-acts" role="group" aria-label="This page"><button type="button" class="ghost-btn" data-act="all">Tick all</button><button type="button" class="ghost-btn" data-act="rec"' + (P.mods.some((m) => m.recommended === true) ? '' : ' disabled') + '>Recommended</button><button type="button" class="ghost-btn" data-act="none">None</button></div>' : '';
+    const crumbs = P ? P.path.map((n, i) => (i < P.path.length - 1 ? '<button type="button" class="md-crumb" data-page="' + esc(n.id) + '">' + esc(n.title) + '</button> › ' : esc(n.title))).join('') : 'Mods';
+    $('md-pagetitle').innerHTML = crumbs;
+    $('md-list').innerHTML = P ? acts + P.sections.map(secRow).join('') + P.mods.map(row).join('') + (P.node.id === 'rosterpack' ? '<p class="muted md-pagenote">These come with the roster: a league\'s format.ini [rules] and its era turn them on (the native port shows them as League\'s). You can still change any of them.</p>' : '') : '';
     if (window.NhlRomMap) NhlRomMap.into($('md-map'), D, built);
     pushMdUsage(built);
-    $('md-count').textContent = built.filter((n) => !(D.mods.find((m) => m.name === n) || {}).hidden).length + ' built' + costTotal(built);
-    const menu = (M.MENU_PRESETS || [{ name: 'recommended', title: 'Recommended' }, { name: 'cartridge', title: 'Cartridge' }, { name: 'custom', title: 'Custom' }]);
-    $('md-presets').innerHTML = menu.map((mp) => {
-      const p = D.presets.find((x) => x.name === mp.name);
-      const about = mp.name === 'custom' ? 'Your last customized picks in this browser.' : (p && p.about) || '';
-      return '<button type="button" class="ghost-btn' + (mp.name === 'recommended' ? ' md-rec-btn' : '') + '" data-preset="' + esc(mp.name) + '" aria-pressed="' + (S.preset === mp.name) + '" title="' + esc(about) + '">' + esc(mp.title) + '</button>';
-    }).join('') +
-      '<button type="button" class="ghost-btn" id="md-recommended" title="Apply the Recommended preset">Enable recommended settings</button>' +
-      D.presets.filter((p) => !menu.some((m) => m.name === p.name)).map((p) => '<button type="button" class="ghost-btn" data-preset="' + esc(p.name) + '" aria-pressed="' + (S.preset === p.name) + '" title="' + esc(p.about || '') + '">' + esc(p.title) + '</button>').join('') +
-      lgPresets().map((p) => '<button type="button" class="ghost-btn md-lgpreset" data-preset="' + esc(p.key) + '" aria-pressed="' + (S.preset === p.key) + '" title="' + esc('Saved in the league (rosters.ini): ' + p.mods.join(', ')) + '">' + esc(p.title) + '</button>').join('');
+    $('md-count').textContent = built.filter((n) => !(D.mods.find((m) => m.name === n) || {}).hidden).length + ' mods built' + costTotal(built);
     const names = [...S.picks].sort();
     const picked = Object.fromEntries(sets.map((st) => [st.env, st.value]));
-    $('md-cmd').textContent = err ? err : M.command(names, picked, leagueArg()) + (S.preset && !Object.values(picked).some(Boolean) && !leagueArg() ? '\n# or: npm run mods -- --preset ' + S.preset : '') +
+    const sz = M.sizesArg(S.sizes);
+    $('md-cmd').textContent = err ? err : M.command(names, picked, leagueArg(), sz) + (S.preset && M.MENU_PRESETS.some((p) => p.name === S.preset && p.name !== 'custom') && !Object.values(picked).some(Boolean) && !leagueArg() ? '\n# or: npm run mods -- --preset ' + M.eraPreset(S.preset, leagueArg(), leagueTeamCount()) : '') +
       (names.includes('expansion') && !leagueArg() ? '\n# the League from a roster set mod needs a league: pick one above (or --league NAME)' : '') +
-      (names.includes('pcsprites') ? '\n# PC sprites: the ROM sizes come out, the 4 MB cartridge and the same name with -7mb, -10mb, -32mb and -unlimited (SSF2 mapper: more templates; add --sizes extended for 8 and 15 MB)' : '');
+      (names.includes('pcsprites') ? '\n# PC sprites: one ROM per size (' + M.SIZES.filter((z) => S.sizes.includes(z.id)).map((z) => z.title).join(', ') + '): output/<name>.bin is 4 MB, the others end -<N>mb.bin or -unlimited.bin' : '');
+    $('md-savedefault').hidden = !(S.league && S.league.dir);
+  }
+  /** the mods the open league's format.ini [rules] turns on (NHL94Genesis tools/mods.lib.js leagueRuleMods) */
+  function leagueRules() {
+    const L = lg(); if (!L || !L.files['format.ini']) return [];
+    const t = new TextDecoder('latin1').decode(L.files['format.ini']).replace(/\r/g, '');
+    const sec = /^\[rules\]\s*$([\s\S]*?)(?=^\[|(?![\s\S]))/im.exec(t); if (!sec) return [];
+    const k = Object.fromEntries(sec[1].split('\n').map((l) => /^\s*([a-z_0-9]+)\s*=\s*(.*?)\s*(;.*)?$/i.exec(l)).filter(Boolean).map((m) => [m[1].toLowerCase(), m[2]]));
+    const out = [];
+    if (Number(k.faceoff_dots) === 1) out.push('nose4webfodots');
+    if (String(k.icing || '').toLowerCase() === 'hybrid') out.push('nose4webhybridicing');
+    return out;
+  }
+  /** a page's Tick all / Recommended / None: only that page's own mods (not its sections') */
+  function pageAct(a) {
+    const P = M.page(tree(), S.page); if (!P) return;
+    for (const m of P.mods) {
+      const want = a === 'all' ? true : a === 'rec' ? m.recommended === true : false;
+      if (want) { S.picks.add(m.name); for (const t of [...S.picks]) if (t !== m.name) { try { M.resolve(S.data, [m.name, t]); } catch (e) { S.picks.delete(t); } } } else S.picks.delete(m.name);
+    }
+    if (!S.picks.has('expansion')) S.useLeague = false;
+    S.preset = 'custom'; saveCustom(); renderLeaguePick(); renderList(); renderPics();
   }
   function tick(name, on) {
     // a pick that can't be built with this one, itself or through the mods it pulls in (segacd's segacd-rosters and
@@ -170,11 +229,8 @@
     if (!S.picks.has('expansion')) S.useLeague = false;   // (the league is built in by expansion: unticked, by hand or by a clash, the cartridge's)
     S.preset = 'custom'; saveCustom();
     renderLeaguePick();
-    const p = S.data.presets.concat(lgPresets().map((x) => ({ name: x.key, mods: x.mods.filter((n) => S.data.mods.some((m) => m.name === n)) }))).find((x) => x.name === S.preset);
-    if (p && (p.mods.length !== S.picks.size || p.mods.some((m) => !S.picks.has(m)))) S.preset = null;
     renderList(); renderPics();
   }
-
   // ---- the NHL 92 score box (mods/scorebox92): its logos made as the build makes them (lib/score-box92.js = the mod's
   // scoreBox92.js, copied whole: crestShrink, then each 8 x 8 tile in the team's, the crowd's or the rink's palette line) ----
   // where the cartridge keeps each team's home palette (its away palette follows: + 32) and the all-star teams' logos
@@ -349,27 +405,20 @@
     $('md-looknote').textContent = (err ? 'Not drawn: ' + err + '. ' : '') + (pending.length ? 'Not drawn here (no lib/rink-art.js): ' + pending.join(', ') + '. ' : '') + (lg() ? 'Team colours and centre ice: ' + lg().title + '.' : 'The cartridge\'s league: pick or open a league folder to build yours in and see its team colours and centre ice here.');
   }
 
-  // ---- before and after, for the mod under the mouse or the keyboard: in the big pane, in place of the picks' pictures ----
-  // A look mod's pictures are drawn here from the user's ROM, with only that mod (lib/rink-art.js, as the build draws
-  // them). Any mod can also have screenshots the NHL 94 source makes in an emulator (npm run mods:shots there:
-  // output/shots/MOD/before.png and after.png), served by node server.js beside it; the static site has none.
-  const shots = new Map();   // mod -> { before, after } URLs, or null
-  async function shotsOf(name) {
-    if (!shots.has(name)) {
-      let v = null;
-      try {
-        const r = await fetch('api/mods/shots/' + encodeURIComponent(name));
-        if (r.ok) { const j = await r.json(); if (j.before && j.after) v = j; }
-      } catch (e) { /* the static site */ }
-      shots.set(name, v);
-    }
-    return shots.get(name);
-  }
+  // ---- before and after, for the picked mod (a click on its row) or the one under the mouse or the keyboard: in the
+  // right pane, in place of the picks' pictures ----
+  // Pictures come from the NHL 94 source's previews (node server.js beside it: api/mods/previews, made by its capture
+  // script into output/previews/MOD/{rom,native}/before.png and after.png; the older output/shots/MOD count as ROM), on
+  // the cartridge (ROM) or the native port; the static site has none. A look mod's ROM pictures are otherwise drawn here
+  // from the user's ROM, with only that mod (lib/rink-art.js, as the build draws them).
+  const shotsOf = async (name) => (previews[name] && previews[name][S.side]) || (previews[name] && previews[name].rom) || null;
   /** [[caption, canvas or img], ...] for one mod: what it changes, before and after */
   async function beforeAfter(name) {
     const sh = await shotsOf(name);
     const img = (u) => { const i = new Image(); i.src = u; i.className = 'md-shot'; return i; };
-    if (sh) return { about: sh.about, pics: [['Before (the cartridge)', img(sh.before)], ['After', img(sh.after)]] };
+    const where = previews[name] && previews[name][S.side] ? S.side : 'rom';
+    if (sh) return { about: sh.about, pics: [[where === 'native' ? 'Before (the native port, mod off)' : 'Before (the cartridge)', img(sh.before)], ['After', img(sh.after)]] };
+    if (S.side === 'native') return null;
     if (!S.jims) return null;
     const rink = $('md-reverse').checked ? 'reverse' : 'forward';
     let mods = [name];
@@ -388,15 +437,19 @@
   let hoverFor = '', hoverN = 0;
   async function showHover(name, anchor) {
     const box = $('md-hover');
-    if (!name) { hoverFor = ''; box.hidden = true; $('md-pics').hidden = $('md-looknote').hidden = false; return; }
-    if (name === hoverFor && !box.hidden) return;
+    if (!name) name = S.sel;   // (leaving the list goes back to the picked mod, if there is one)
+    if (!name) { hoverFor = ''; box.hidden = true; $('md-picks').hidden = false; return; }
+    if (name === hoverFor && !box.hidden && !anchor) return;
     hoverFor = name; const me = ++hoverN;
     const m = S.data.mods.find((x) => x.name === name) || { name };
     let pics = null, err = '';
     let shotAbout = '';
     try { pics = await beforeAfter(name); if (pics && pics.pics) { shotAbout = pics.about || ''; pics = pics.pics; } } catch (e) { err = e.message; }
     if (me !== hoverN) return;
-    box.innerHTML = '<h3>' + esc(m.title || name) + '</h3>';
+    const pv = previews[name] || {};
+    const sides = [['rom', 'Cartridge (ROM)'], ['native', 'Native port']];
+    box.innerHTML = '<div class="md-hovhead"><h3>' + esc(m.title || name) + ' <span class="muted mono">' + esc(name) + '</span></h3>' +
+      '<div class="md-side" role="group" aria-label="Where it runs">' + sides.map(([k, t]) => '<button type="button" class="md-seg" data-side="' + k + '" aria-pressed="' + (S.side === k) + '"' + (pv[k] || (k === 'rom' && !Object.keys(pv).length) ? '' : ' disabled title="No ' + t + ' pictures of this mod yet"') + '>' + t + '</button>').join('') + '</div></div>';
     if (pics) {
       const row = document.createElement('div'); row.className = 'md-ba';
       for (const [cap, el] of pics) { const f = document.createElement('figure'); f.appendChild(el); const c = document.createElement('figcaption'); c.textContent = cap; f.appendChild(c); row.appendChild(f); }
@@ -404,11 +457,13 @@
     } else {
       box.insertAdjacentHTML('beforeend', '<p class="muted">' + (err ? 'Not drawn: ' + esc(err) : !S.jims && (LOOKS.includes(name) || name === 'arenas' || name === 'scorebox92')
         ? 'Open your NHL 94 ROM to see it before and after.'
-        : 'No pictures of this mod here: it changes how the game plays or sounds, or what it shows in places this page cannot draw. With node server.js next to the NHL 94 source, its screenshots (npm run mods:shots there) show here.') + '</p>');
+        : 'No pictures of this mod here: it changes how the game plays or sounds, or what it shows in places this page cannot draw. With node server.js next to the NHL 94 source, its preview pictures (made by its capture script) show here.') + '</p>');
     }
     if (shotAbout) box.insertAdjacentHTML('beforeend', '<p class="md-hover-shot">' + esc(shotAbout) + '</p>');
-    box.insertAdjacentHTML('beforeend', '<p class="md-hover-about">' + esc(m.about || '') + '</p>');
-    box.hidden = false; $('md-pics').hidden = $('md-looknote').hidden = true;   // (the big pane shows this one mod; leaving the list brings the picks back)
+    box.insertAdjacentHTML('beforeend', '<p class="md-hover-about">' + esc(m.about || '') + '</p>' +
+      (m.source ? '<p class="md-hover-src"><b>Source:</b> ' + esc(m.source) + '</p>' : '') + (m.credits ? '<p class="md-hover-src"><b>Credits:</b> ' + esc(m.credits) + '</p>' : '') +
+      (m.name === 'pcsprites' ? '<p class="md-hover-src">The templates the ROM carries and what each jersey falls back to: the League editor\'s <a href="jed.html#league">Mods (ROM)</a> tab, for now.</p>' : ''));
+    box.hidden = false; $('md-picks').hidden = true;   // (the big pane shows this one mod; leaving the list brings the picks back)
   }
 
   // ---- the ROM and a league ----
@@ -422,9 +477,24 @@
     status('NHL 94 ROM ' + from + '. Pick a preset or tick mods.');
     renderPics();
   }
-  async function openLeague(list) {
-    const files = {}; let root = '';
-    for (const f of [...list]) { const rel = f.webkitRelativePath || f.name; root = rel.split('/')[0]; files[rel.split('/').slice(1).join('/') || rel] = new Uint8Array(await f.arrayBuffer()); }
+  /** a stored .zip's files (lib/zip-store: Studio's own league downloads), { path: bytes } */
+  function unzipStored(buf) {
+    const b = new Uint8Array(buf), dv = new DataView(buf);
+    let e = b.length - 22; while (e >= 0 && dv.getUint32(e, true) !== 0x06054b50) e--;
+    if (e < 0) throw new Error('Not a .zip');
+    const n = dv.getUint16(e + 10, true); let p = dv.getUint32(e + 16, true); const files = {};
+    for (let i = 0; i < n; i++) {
+      const method = dv.getUint16(p + 10, true), size = dv.getUint32(p + 20, true), nl = dv.getUint16(p + 28, true), xl = dv.getUint16(p + 30, true), cl = dv.getUint16(p + 32, true), off = dv.getUint32(p + 42, true);
+      const name = new TextDecoder().decode(b.subarray(p + 46, p + 46 + nl)); p += 46 + nl + xl + cl;
+      if (name.endsWith('/') || method !== 0) continue;
+      const lo = off + 30 + dv.getUint16(off + 26, true) + dv.getUint16(off + 28, true);
+      files[name] = b.slice(lo, lo + size);
+    }
+    return files;
+  }
+  /** a league from its files ({ 'teams.csv': bytes, ... }); from: 'folder' (leagues/NAME in the NHL 94 source) or 'studio'
+   *  (one of Studio's bundled leagues: the build reads it as studio:NAME); dir: a folder handle it can be saved to */
+  function useLeague(root, files, from, dir) {
     const text = (k) => (files[k] ? new TextDecoder('latin1').decode(files[k]) : '');
     const rows = (k) => { const l = text(k).replace(/\r/g, '').split('\n').filter((x) => x.trim() && !x.startsWith('#')); const h = (l.shift() || '').split(','); return l.map((x) => { const c = x.split(','), o = {}; h.forEach((k2, i) => { o[k2.trim().toLowerCase()] = (c[i] || '').trim(); }); return o; }); };
     if (!files['teams.csv']) throw new Error('No teams.csv: pick a league folder');
@@ -432,12 +502,68 @@
     const colours = rows('colours.csv').map((r) => ({ team: (r.team || '').toUpperCase(), palette: r.palette, words: (r.colours || '').split(/\s+/).filter(Boolean).map((w) => parseInt(w, 16)) }));
     const ini = /^\s*name\s*=\s*(.+?)\s*$/m.exec(text('rosters.ini'));
     const arts = Object.fromEntries(rows('teams.csv').map((r) => [r.team.toUpperCase(), (r.art || r.team).toUpperCase()]));
-    S.league = { name: root, title: ini ? ini[1] : root, files, teams, colours, arts };
+    S.league = { name: root, title: ini ? ini[1] : root, files, teams, colours, arts, from: from || 'folder', dir: dir || null };
     $('md-home').innerHTML = teams.map((t) => '<option>' + esc(t) + '</option>').join('');
     S.home = teams.find((t) => files['art/ice/' + t + '.png']) || teams[0];
     $('md-home').value = S.home;
-    status(root + ': ' + teams.length + ' teams. Home team ' + S.home + '.');
-    pickLeague(true);
+    status(S.league.title + ': ' + teams.length + ' teams. Home team ' + S.home + '.');
+    // the league's own default ROM set-up (rosters.ini rom_*), when it has one, else the preset as it was (its era follows)
+    const def = M.leagueDefault(text('rosters.ini'));
+    S.useLeague = true;
+    if (def) { applyPreset('league:default'); if (def.sizes) { S.sizes = def.sizes; saveSizes(); } }
+    else if (S.preset === 'recommended') applyPreset('recommended');
+    else pickLeague(true);
+    renderLeaguePick(); renderList(); renderPics();
+  }
+  async function openLeague(list) {
+    const files = {}; let root = '';
+    for (const f of [...list]) { const rel = f.webkitRelativePath || f.name; root = rel.split('/')[0]; files[rel.split('/').slice(1).join('/') || rel] = new Uint8Array(await f.arrayBuffer()); }
+    useLeague(root, files, 'folder', null);
+  }
+  /** a league folder with leave to write (Chrome, Edge): its rosters.ini can take the default set-up */
+  async function openLeagueDir() {
+    const h = await window.showDirectoryPicker({ mode: 'readwrite' }), files = {};
+    const walk = async (d, pre) => { for await (const [n, e] of d.entries()) { if (e.kind === 'directory') { if (pre.split('/').length < 4) await walk(e, pre + n + '/'); } else files[pre + n] = new Uint8Array(await (await e.getFile()).arrayBuffer()); } };
+    await walk(h, '');
+    useLeague(h.name, files, 'folder', h);
+  }
+  async function openStudioLeague(id, title) {
+    status('Opening ' + title + '…');
+    const r = await fetch('api/league/demos/' + encodeURIComponent(id) + '.zip'); if (!r.ok) throw new Error('Could not open ' + title);
+    const all = unzipStored(await r.arrayBuffer()), files = {};
+    for (const [k, v] of Object.entries(all)) files[k.split('/').slice(1).join('/')] = v;
+    useLeague(id, files, 'studio', null);
+  }
+  /** rosters.ini with key = value set (added at the end when it is not there; '' takes the line out) */
+  function setIni(text, key, value) {
+    const re = new RegExp('^\\s*' + key + '\\s*=.*$', 'mi');
+    if (re.test(text)) return value === '' ? text.replace(new RegExp(re.source + '\\r?\\n?', 'mi'), '') : text.replace(re, key + ' = ' + value);
+    return value === '' ? text : text.replace(/\s*$/, '') + '\n' + key + ' = ' + value + '\n';
+  }
+  /** the picks as the league's default ROM set-up: rom_preset, rom_mods, rom_size, rom_sizes, rom_settings in its rosters.ini */
+  async function saveDefault() {
+    const L = S.league; if (!L || !L.dir) return;
+    let t = new TextDecoder('latin1').decode(L.files['rosters.ini'] || new Uint8Array());
+    const set = Object.entries(S.settings).filter(([, v]) => v !== '' && v != null).map(([k, v]) => k + '=' + v).join(' ');
+    const top = M.SIZES.filter((z) => S.sizes.includes(z.id) && z.id !== 'unlimited').pop();
+    t = setIni(t, 'rom_preset', S.preset && !String(S.preset).startsWith('league:') ? S.preset : 'custom');
+    t = setIni(t, 'rom_mods', [...S.picks].sort().join(' '));
+    t = setIni(t, 'rom_size', top ? top.id : '4');
+    t = setIni(t, 'rom_sizes', S.sizes.join(','));
+    t = setIni(t, 'rom_settings', set);
+    const bytes = new Uint8Array([...t].map((c) => c.charCodeAt(0) & 255));
+    const w = await (await L.dir.getFileHandle('rosters.ini', { create: true })).createWritable(); await w.write(bytes); await w.close();
+    L.files['rosters.ini'] = bytes;
+    status('Saved as ' + L.title + '\'s default ROM set-up (rosters.ini)');
+    renderList();
+  }
+  /** the league picker: the cartridge's, Studio's own leagues, and an opened folder */
+  let studioLeagues = [];
+  function renderLeaguePick() {
+    const cur = S.league && S.league.from === 'folder' ? '<option value="folder">' + esc(S.league.title + ' (leagues/' + S.league.name + ')') + '</option>' : '';
+    $('md-leaguepick').innerHTML = '<option value="">NHL \'94 (the cartridge\'s)</option>' + cur +
+      (studioLeagues.length ? '<optgroup label="Studio\'s leagues">' + studioLeagues.map((d) => '<option value="studio:' + esc(d.id) + '">' + esc(d.name) + '</option>').join('') + '</optgroup>' : '');
+    $('md-leaguepick').value = !lg() ? '' : S.league.from === 'studio' ? 'studio:' + S.league.name : 'folder';
   }
 
   /** mods.config.json as npm run mods writes it: the picks, and the settings that are not the default */
@@ -451,37 +577,74 @@
   }
   async function start() {
     S.data = await (await fetch('lib/rom-mods.json')).json();
+    try { const r = await fetch('api/mods/previews'); if (r.ok) previews = await r.json(); } catch (e) { /* the static site: no pictures */ }
+    try { const r = await fetch('api/league/demos'); if (r.ok) studioLeagues = await r.json(); } catch (e) { /* none */ }
+    renderLeaguePick();
     renderList();
     document.addEventListener('rinkart:ready', () => { S.looks = {}; renderPics(); });
     $('md-list').addEventListener('change', (e) => { const n = e.target.dataset.mod; if (n) tick(n, e.target.checked); });
+    // a click on a mod's row picks it (its before and after stay on the right); a section row or the tree opens that page
+    const goPage = (id) => { S.page = id; S.sel = ''; showHover('').catch(() => {}); renderList(); };
+    $('md-nav').addEventListener('click', (e) => { const b = e.target.closest('[data-page]'); if (b) goPage(b.dataset.page); });
+    $('md-pagetitle').addEventListener('click', (e) => { const b = e.target.closest('[data-page]'); if (b) goPage(b.dataset.page); });
+    $('md-list').addEventListener('click', (e) => {
+      const p = e.target.closest('[data-page]'); if (p) { goPage(p.dataset.page); return; }
+      const a = e.target.closest('[data-act]'); if (a) { pageAct(a.dataset.act); return; }
+      const r = e.target.closest('[data-row]'); if (!r || e.target.matches('input')) return;
+      S.sel = S.sel === r.dataset.row ? '' : r.dataset.row;
+      $('md-list').querySelectorAll('.md-mod').forEach((x) => x.classList.toggle('sel', x.dataset.row === S.sel));
+      showHover(S.sel, r).catch(() => {});
+    });
     // before and after: on hover, and on keyboard focus (Tab through the mods)
-    const hover = (el) => { const l = el && el.closest('.md-mod'); const n = l && l.querySelector('[data-mod]'); if (window.NhlRomMap) NhlRomMap.mark($('md-map'), n ? n.dataset.mod : ''); showHover(n ? n.dataset.mod : '', l).catch(() => {}); };
+    const hover = (el) => { const l = el && el.closest('.md-mod'); const n = l && l.dataset.row; if (window.NhlRomMap) NhlRomMap.mark($('md-map'), n || ''); if (n) showHover(n).catch(() => {}); };
     $('md-list').addEventListener('mouseover', (e) => hover(e.target));
-    $('md-list').addEventListener('mouseleave', () => { if (!$('md-list').contains(document.activeElement)) showHover(''); });
+    $('md-list').addEventListener('mouseleave', () => { if (!$('md-list').contains(document.activeElement)) showHover('').catch(() => {}); });
     $('md-list').addEventListener('focusin', (e) => hover(e.target));
-    $('md-list').addEventListener('focusout', (e) => { if (!$('md-list').contains(e.relatedTarget)) showHover(''); });
-    document.addEventListener('keydown', (e) => { if (e.key === 'Escape') showHover(''); });
-    $('md-presets').addEventListener('click', (e) => {
-      const b = e.target.closest('[data-preset]'); if (b) { applyPreset(b.dataset.preset); return; }
-      if (e.target.closest('#md-recommended')) applyPreset('recommended');
+    $('md-list').addEventListener('focusout', (e) => { if (!$('md-list').contains(e.relatedTarget)) showHover('').catch(() => {}); });
+    document.addEventListener('keydown', (e) => { if (e.key === 'Escape') { S.sel = ''; $('md-list').querySelectorAll('.md-mod.sel').forEach((x) => x.classList.remove('sel')); showHover('').catch(() => {}); } });
+    $('md-hover').addEventListener('click', (e) => { const b = e.target.closest('[data-side]'); if (b && !b.disabled) { S.side = b.dataset.side; showHover(hoverFor, b).catch(() => {}); } });
+    $('md-presets').addEventListener('click', (e) => { const b = e.target.closest('[data-preset]'); if (b) applyPreset(b.dataset.preset); });
+    $('md-lgpresets').addEventListener('change', (e) => { if (e.target.value) applyPreset(e.target.value); });
+    $('md-sizes').addEventListener('click', (e) => {
+      const b = e.target.closest('[data-size]'); if (!b || b.disabled) return;
+      const id = b.dataset.size; if (id === '4') return;   // (the 4 MB ROM always comes out)
+      S.sizes = S.sizes.includes(id) ? S.sizes.filter((x) => x !== id) : S.sizes.concat(id);
+      S.sizes = M.SIZES.map((z) => z.id).filter((x) => S.sizes.includes(x));
+      saveSizes(); renderList();
+    });
+    $('md-sizes').addEventListener('change', (e) => {
+      if (e.target.id !== 'md-extended') return;
+      S.extended = e.target.checked;
+      if (!S.extended) S.sizes = S.sizes.filter((x) => !(M.SIZES.find((z) => z.id === x) || {}).extended);
+      saveSizes(); renderList();
     });
     $('md-rom').addEventListener('click', () => { $('md-rom-file').value = ''; $('md-rom-file').click(); });
     $('md-rom-file').addEventListener('change', async (e) => { const f = e.target.files[0]; if (!f) return; try { useRom(new Uint8Array(await f.arrayBuffer()), f.name); } catch (err) { status(err.message); } });
-    $('md-league').addEventListener('click', () => { $('md-league-dir').value = ''; $('md-league-dir').click(); });
+    $('md-league').addEventListener('click', () => {
+      if (window.showDirectoryPicker) { openLeagueDir().catch((err) => { if (err.name !== 'AbortError') status(err.message); }); return; }
+      $('md-league-dir').value = ''; $('md-league-dir').click();
+    });
     $('md-league-dir').addEventListener('change', async (e) => { if (e.target.files.length) try { await openLeague(e.target.files); } catch (err) { status(err.message); } });
     $('md-list').addEventListener('change', (e) => { const k = e.target.dataset.setting; if (!k) return; S.settings[k] = e.target.value; S.preset = 'custom'; saveCustom(); renderList(); renderPics(); });
-    $('md-leaguepick').addEventListener('change', (e) => { if (S.preset === 'recommended') applyPreset('recommended'); else pickLeague(e.target.value === '1'); });
-    $('md-league2').addEventListener('click', () => $('md-league').click());
-    $('md-home').addEventListener('change', (e) => { S.home = e.target.value; status(S.league.name + ': ' + S.league.teams.length + ' teams. Home team ' + S.home + '.'); renderPics(); });
+    $('md-leaguepick').addEventListener('change', (e) => {
+      const v = e.target.value;
+      if (v.startsWith('studio:')) { const d = studioLeagues.find((x) => 'studio:' + x.id === v); openStudioLeague(d.id, d.name).catch((err) => status(err.message)); return; }
+      if (S.preset === 'recommended') { S.useLeague = v === 'folder' && !!S.league; applyPreset('recommended'); } else pickLeague(v === 'folder');
+    });
+    $('md-home').addEventListener('change', (e) => { S.home = e.target.value; status(S.league.title + ': ' + S.league.teams.length + ' teams. Home team ' + S.home + '.'); renderPics(); });
     $('md-reverse').addEventListener('change', renderPics);
     $('md-compare').addEventListener('change', renderPics);
-    $('md-copy').addEventListener('click', () => { navigator.clipboard.writeText($('md-cmd').textContent.split('\n')[0]).then(() => status('Command copied'), () => status('Select the command and copy it')); });
+    $('md-copy').addEventListener('click', () => { navigator.clipboard.writeText($('md-cmd').textContent.split('\n')[0]).then(() => status('Command copied: run it in your NHL94Genesis folder'), () => status('Select the command and copy it')); });
     $('md-config').addEventListener('click', () => {
       const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([configText()], { type: 'application/json' }));
       a.download = 'mods.config.json'; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1000);
     });
+    $('md-savedefault').addEventListener('click', () => saveDefault().catch((err) => status(err.message)));
+    // opened from the League editor (jed.html: "Build a ROM with this league"): mods.html?league=studio:ID
+    const q = new URLSearchParams(location.search).get('league');
+    if (q && q.startsWith('studio:')) { const d = studioLeagues.find((x) => x.id === q.slice(7)); if (d) openStudioLeague(d.id, d.name).catch((err) => status(err.message)); }
     try { const r = await fetch('api/games/nhl94/rom'); if (r.ok) useRom(new Uint8Array(await r.arrayBuffer()), 'from the server'); else renderPics(); } catch (e) { renderPics(); }
   }
-  window.ModsPage = { state: S, showHover, LOOKS, openLeague, useRom, picture, configText, scoreBox };
+  window.ModsPage = { state: S, showHover, LOOKS, openLeague, useRom, picture, configText, scoreBox, applyPreset, setIni };
   start().catch((e) => status(e.message));
 }());

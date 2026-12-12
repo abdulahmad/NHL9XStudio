@@ -87,9 +87,17 @@ if (fs.existsSync(romFile)) {
   const vis = D.mods.filter((m) => !m.hidden);
   const G = M.grouped(vis, D);
   if (D.sections && D.sections.length) {
-    const fixes = G.find((g) => g.id === 'fixes'), bugs = fixes && fixes.sub.find((g) => g.id === 'cartbugs');
-    assert.ok(bugs && bugs.own.some((m) => m.name === 'nose4web') && bugs.own.some((m) => m.name === 'nose4webaggression'), 'Fixes > Cartridge bugs: flat NOSE4Web fixes');
-    assert.ok(bugs && !bugs.sub.some((g) => g.id === 'nose4web'), 'no NOSE4Web sub-menu under Fixes');
+    // (one mod list, 2026-12-11: NOSE4Web's fixes in their own groups under Fixes > NOSE4Web, at most 9 mods a page,
+    // a family's switch (parent) not a row: M.page)
+    const fixes = G.find((g) => g.id === 'fixes'), n4w = fixes && fixes.sub.find((g) => g.id === 'nose4web');
+    assert.ok(n4w && n4w.sub.length >= 5 && n4w.mods.some((m) => m.name === 'nose4webaggression'), 'Fixes > NOSE4Web: its groups');
+    const pages = []; const walkP = (g) => { pages.push(M.page(G, g.id)); g.sub.forEach(walkP); }; G.forEach(walkP);
+    for (const p of pages) assert.ok(p.mods.length <= 9 && !p.mods.some((m) => m.parent), p.node.id + ': at most 9 mods, no parent rows');
+    assert.ok(vis.filter((m) => !m.parent).every((m) => m.source), 'every mod has its source');
+    assert.strictEqual(M.eraPreset('recommended', 'studio:current'), 'recommended-current');
+    assert.strictEqual(M.eraPreset('recommended', ''), 'recommended-classic');
+    assert.strictEqual(M.sizesArg(M.DEFAULT_SIZES), '');
+    assert.match(M.command(['pcsprites'], {}, '', '4,32'), /--sizes 4,32$/);
     const all = []; const walk = (g) => { all.push(...g.own); g.sub.forEach(walk); }; G.forEach(walk);
     assert.strictEqual(all.length, vis.length, 'every shown mod once');
     assert.ok(!G.some((g) => g.id === 'other'), 'every mod has a section');
