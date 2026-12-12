@@ -1,6 +1,14 @@
 {
   "releases": [
     {
+      "version": "1.112.0",
+      "date": "2026-12-12",
+      "changes": [
+        "League editor Format tab: Overtime skaters (5 on 5, 4 on 4 or 3 on 3) for regular season and exhibition overtime; the playoffs stay 5 on 5. The current league plays 3 on 3",
+        "Build ROM page: a league with 3 on 3 or 4 on 4 overtime ticks the overtime mod as the league's"
+      ]
+    },
+    {
       "version": "1.111.1",
       "date": "2026-12-12",
       "changes": [
