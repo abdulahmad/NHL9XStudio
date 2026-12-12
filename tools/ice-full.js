@@ -26,12 +26,13 @@ for (const f of fs.readdirSync(rgbaDir).filter((f) => /\.png$/i.test(f)).sort())
   // (the big picture (164 x 130) when there is one: more detail to supersample from, as the importer does)
   const bp = path.join(dir, 'art/ice/big', f), big = fs.existsSync(bp);
   const tp = path.join(dir, big ? 'art/ice/big/text' : 'art/ice/text', f);
-  const builds = A.auto({ logo: readPng(fs.readFileSync(big ? bp : path.join(rgbaDir, f))), text: fs.existsSync(tp) ? readPng(fs.readFileSync(tp)) : null, words, ice: 'cyan', line: A.lineType(t) });
+  const fp = path.join(dir, 'art/ice/big/filled', f), lp = big && fs.existsSync(fp) ? fp : big ? bp : path.join(rgbaDir, f);
+  const builds = A.auto({ team: t, logo: readPng(fs.readFileSync(lp)), text: fs.existsSync(tp) ? readPng(fs.readFileSync(tp)) : null, words, ice: 'cyan', line: A.lineType(t) });
   const b = builds.find((x) => x.lock !== 'rink' && x.fits);
   if (!b) { console.log(t + ': no team palette build fits the tile budget, skipped'); continue; }
   const R = A.toRom(b, words);
   fs.writeFileSync(path.join(out, f), Buffer.from(IMG.encodePng8(R.w, R.h, R.indices, R.palette)));
-  console.log(t + ': ' + b.lock + (b.iceFallback ? ' + ice fallback' : '') + ', ' + b.tiles + ' tiles, dE ' + b.dE.toFixed(1));
+  console.log(t + ': ' + (b.engine || 'v1') + ' ' + b.lock + (b.scale && b.scale !== 1 ? ' x' + b.scale : '') + (b.iceFallback ? ' + ice fallback' : '') + ', ' + b.tiles + ' tiles, dE ' + b.dE.toFixed(1));
   n++;
 }
 console.log(n + ' pictures -> ' + out);
