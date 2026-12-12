@@ -1,6 +1,13 @@
 {
   "releases": [
     {
+      "version": "1.108.3",
+      "date": "2026-12-12",
+      "changes": [
+        "PC jerseys room: Recommended 93/94 now fits 6 base templates in the 7, 10 and 32 MB sizes (NHL94Genesis #482: the new Packed menu pictures mod packs the menu and season pictures with the cartridge's own tile packing, the organ drops the stock songs it copies, and the Sega CD title pages are packed); the ROM mods list has the new mod"
+      ]
+    },
+    {
       "version": "1.108.2",
       "date": "2026-12-12",
       "changes": [
