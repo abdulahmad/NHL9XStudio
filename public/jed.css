@@ -257,6 +257,8 @@
 .lg-files { line-height: 1.6; }
 @media (max-width: 1100px) { .league-main { grid-template-columns: 1fr; } }
 .lg-tabsep { width: 1px; align-self: stretch; background: var(--line); margin: 0 6px; }
+.lg-tablink { align-self: center; padding: 4px 10px; color: var(--amber); text-decoration: none; border: 1px dashed var(--line); border-radius: 6px; font-size: 13px; white-space: nowrap; }
+.lg-tablink:hover { border-color: var(--amber); }
 .lg-mini { width: 18px; height: 18px; image-rendering: pixelated; vertical-align: middle; margin-right: 4px; background: #fff; border-radius: 2px; display: inline-block; }
 i.lg-mini { background: var(--raise-2); }
 .lg-conf { display: grid; grid-template-columns: 1fr 1fr; gap: 8px 14px; }

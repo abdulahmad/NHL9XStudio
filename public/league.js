@@ -25,7 +25,7 @@
     S.from = from || (dir ? 'folder' : 'files');
     S.report = []; S.fixes = []; clearTimeout(S.timer);   // (nothing of the league open before stays: its rules, its fixes)
     $('lg-report').innerHTML = ''; $('lg-rules-sum').textContent = '';
-    if (window.NhlPcsPicker) window.NhlPcsPicker.reset();
+    buildRomLink('');
     S.L = L; S.dir = dir || null;
     for (const u of S.urls.values()) URL.revokeObjectURL(u);
     S.urls.clear();
@@ -254,11 +254,10 @@
     if (p === 'pictures.csv' || p.startsWith('art/photos/')) return 'photos';
     if (p.startsWith('art/ice/') || p.startsWith('art/logos/crest/')) return 'ice';
     if (p === 'teams.csv' || p.startsWith('art/')) return 'team';
-    if (/^pcsprites/.test(p)) return 'pcs';
     if (['format.ini', 'divisions.csv', 'schedule.csv', 'playoffs.csv'].includes(p)) return p.replace(/\..*/, '');
     return 'league';
   }
-  const TAB_TITLE = { team: 'Team', players: 'Skaters', goalies: 'Goalies', lines: 'Lines', jerseys: 'Jerseys', photos: 'Photos', ice: 'Centre ice', league: 'League', pcs: 'Mods (ROM)', format: 'Format', divisions: 'Divisions', schedule: 'Schedule', playoffs: 'Playoffs' };
+  const TAB_TITLE = { team: 'Team', players: 'Skaters', goalies: 'Goalies', lines: 'Lines', jerseys: 'Jerseys', photos: 'Photos', ice: 'Centre ice', league: 'League', format: 'Format', divisions: 'Divisions', schedule: 'Schedule', playoffs: 'Playoffs' };
   const sameBytes = (a, b) => a === b || (typeof a !== 'string' && typeof b !== 'string' && a.length === b.length && a.every((x, i) => x === b[i]));
   /** the paths changed since the league was last saved or opened */
   function unsaved() {
@@ -680,7 +679,7 @@
       (list || '<p class="muted">None of its own.</p>') +
       '<div class="lg-btns"><button type="button" class="ghost-btn" data-editjerseys>Edit jerseys on the sprites…</button></div>' +
       '<p class="muted">Opens League jerseys with this league: PC and Genesis colours, the crest, on NHL 95 PC\'s and NHL 94\'s sprites. What you change there comes back here.</p>' +
-      '<p class="muted">PC-style jerseys on a real cartridge (which templates the ROM carries, what each jersey falls back to): the <b>Mods (ROM)</b> tab. It knows how many templates fit once the ROM\'s mods and size are picked there.</p>';
+      '<p class="muted">PC-style jerseys on a real cartridge (which templates the ROM carries, what each jersey falls back to): the PC player sprites row on the <a href="mods.html">Build ROM</a> page. It knows how many templates fit once the ROM\'s mods and sizes are picked there.</p>';
   }
   // ---- player photos: one full-colour picture in, the cartridge's grey, the Genesis colour and the full colour out ----
   function panePhotos(a) {
@@ -849,7 +848,7 @@
   function paneBaseTemplates() {
     const base = NL.baseTemplates(S.L);
     return '<h3>PC-style jerseys on the cartridge</h3><p class="muted">' + (base.length ? 'Base templates: ' + base.map(esc).join(', ') + '. ' : '') +
-      'The templates the ROM carries and every jersey\'s fallback: the <b>Mods (ROM)</b> tab.</p>';
+      'The templates the ROM carries and every jersey\'s fallback: the PC player sprites row on the <a href="mods.html">Build ROM</a> page.</p>';
   }
 
   // ---- the league's season: divisions, schedule, playoff draws ----
@@ -955,10 +954,11 @@
         [0, 8].map((o) => '<div class="lg-side"><span class="muted">' + (o ? 'Side 2' : 'Side 1') + '</span>' + d.slice(o, o + 8).map((v, k) => sel(r, o + k, v)).join('') + '</div>').join('') + '</div>').join('') +
       '<div class="lg-btns"><button type="button" class="ghost-btn" data-adddraw>Add a draw (West, then East)</button>' + (ds.length ? '<button type="button" class="ghost-btn" data-dropdraws>Remove playoffs.csv</button>' : '') + '</div>';
   }
-  // the Mods (ROM) tab (public/pcs-picker.js): the league's cartridge set-up,: the PC-style jerseys mod's templates and fallbacks
-  let romMods = [], romData = null;
-  fetch('lib/rom-mods.json').then((r) => r.json()).then((d) => { romData = d; romMods = d.mods || []; if (S.sub === 'pcs') renderPane(); }).catch(() => {});
-  const pcsCtx = { L: () => S.L, NL, files: () => NL.files(S.L), changed: () => changed(false), romMods: () => romMods, romData: () => romData, romPresets: () => (romData && romData.presets) || [] };
+  // the league's cartridge (mods, sizes, the PC-style jerseys' templates and fallbacks) is set up on the Build ROM page
+  // (mods.html, 2026-12-11: one build page); the tab bar's Build ROM link opens it, with this league when it is one of Studio's
+  let romData = null;   // (the ROM mods list: the usage bar's ROM map)
+  fetch('lib/rom-mods.json').then((r) => r.json()).then((d) => { romData = d; }).catch(() => {});
+  function buildRomLink(demo) { const a = $('lg-buildrom'); if (a) a.href = 'mods.html' + (demo ? '?league=studio:' + encodeURIComponent(demo) : ''); }
   // the Lines page needs room: below LN_WIDE pixels for the page, the rules panel folds to its rail (not kept: it comes back on other tabs)
   let autoFold = () => {};
   const LN_WIDE = 1300;
@@ -967,8 +967,8 @@
     const box = $('lg-pane');
     if (!S.L) return;
     const a = S.team;
-    const leagueWide = ['league', 'format', 'divisions', 'schedule', 'playoffs', 'pcs'].includes(S.sub);
-    if (S.sub === 'pcs') { window.NhlPcsPicker.render(box, pcsCtx); box.insertAdjacentHTML('afterbegin', paneSaveBar('pcs')); return; }
+    if (S.sub === 'pcs') S.sub = 'league';   // (the old Mods (ROM) tab: on the Build ROM page now)
+    const leagueWide = ['league', 'format', 'divisions', 'schedule', 'playoffs'].includes(S.sub);
     if (!a && !leagueWide) { box.innerHTML = '<p class="lg-empty">No team selected.</p>'; return; }
     const head = leagueWide ? '' : '<h2>' + esc(a) + ' <span class="muted">' + esc(NL.field(S.L, a, 'city')) + ' ' + esc(NL.field(S.L, a, 'nickname')) + '</span></h2>';
     autoFold();
@@ -1056,7 +1056,7 @@
     const team = S.team, sub = S.sub, root = S.L.root;
     const L = NL.open(files); if (root && !L.root) L.root = root;
     S.L = L;
-    if (window.NhlPcsPicker) window.NhlPcsPicker.reset();
+    buildRomLink('');
     const all = NL.teams(L);
     S.team = all.some((t) => t.abbr === team) ? team : all.length ? all[0].abbr : null; S.sub = sub;
     changed(true); renderPane();
@@ -1074,7 +1074,7 @@
     return list;
   }
   document.addEventListener('photoderive:ready', () => { if (S.L && S.sub === 'photos') renderPane(); });
-  // the jersey's name, on the jersey editor beside the jersey it is for (its PC-style fallback is on Mods (ROM))
+  // the jersey's name, on the jersey editor beside the jersey it is for (its PC-style fallback is on the Build ROM page)
   document.addEventListener('rset:jersey', (ev) => {
     const { box, team, jersey } = ev.detail;
     if (!S.L) { box.innerHTML = ''; return; }
@@ -1204,6 +1204,7 @@
         showMenu(false); status('Opening ' + b.textContent + '…');
         const r = await fetch('api/league/demos/' + b.dataset.lgdemo + '.zip'); if (!r.ok) throw new Error('Could not open ' + b.textContent);
         load(await unzip(await r.arrayBuffer()), b.textContent, null, 'zip'); if (!S.L.root) S.L.root = b.dataset.lgdemo;
+        buildRomLink(b.dataset.lgdemo);
       })));
     }).catch(() => {});
     menu.querySelectorAll('[data-lgfrom]').forEach((b) => b.addEventListener('click', guard(() => openFrom(b.dataset.lgfrom, b.textContent.trim()))));

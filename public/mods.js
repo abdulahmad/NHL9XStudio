@@ -199,6 +199,7 @@
       (names.includes('expansion') && !leagueArg() ? '\n# the League from a roster set mod needs a league: pick one above (or --league NAME)' : '') +
       (names.includes('pcsprites') ? '\n# PC sprites: one ROM per size (' + M.SIZES.filter((z) => S.sizes.includes(z.id)).map((z) => z.title).join(', ') + '): output/<name>.bin is 4 MB, the others end -<N>mb.bin or -unlimited.bin' : '');
     $('md-savedefault').hidden = !(S.league && S.league.dir);
+    if (S.sel === 'pcsprites' && hoverFor === 'pcsprites' && !$('md-hover').hidden) renderPcs();   // (new picks or sizes: room for more or fewer templates)
   }
   /** the mods the open league's format.ini [rules] turns on (NHL94Genesis tools/mods.lib.js leagueRuleMods) */
   function leagueRules() {
@@ -462,8 +463,9 @@
     if (shotAbout) box.insertAdjacentHTML('beforeend', '<p class="md-hover-shot">' + esc(shotAbout) + '</p>');
     box.insertAdjacentHTML('beforeend', '<p class="md-hover-about">' + esc(m.about || '') + '</p>' +
       (m.source ? '<p class="md-hover-src"><b>Source:</b> ' + esc(m.source) + '</p>' : '') + (m.credits ? '<p class="md-hover-src"><b>Credits:</b> ' + esc(m.credits) + '</p>' : '') +
-      (m.name === 'pcsprites' ? '<p class="md-hover-src">The templates the ROM carries and what each jersey falls back to: the League editor\'s <a href="jed.html#league">Mods (ROM)</a> tab, for now.</p>' : ''));
+      (m.name === 'pcsprites' ? '<div class="md-pcs"><h3>Jersey templates and fallbacks</h3><div id="md-pcsbox">' + (lg() ? '' : '<p class="muted">Pick or open a league: the templates the ROM carries and what each of its jerseys falls back to are worked out for that league.</p>') + '</div></div>' : ''));
     box.hidden = false; $('md-picks').hidden = true;   // (the big pane shows this one mod; leaving the list brings the picks back)
+    if (m.name === 'pcsprites' && lg()) renderPcs();
   }
 
   // ---- the ROM and a league ----
@@ -476,6 +478,42 @@
     S.jims = { forward: M.parseJim(S.raw.forward), reverse: M.parseJim(S.raw.reverse) }; S.looks = {};
     status('NHL 94 ROM ' + from + '. Pick a preset or tick mods.');
     renderPics();
+  }
+  // ---- the PC sprites' jersey templates and fallbacks (public/pcs-picker.js, as the League editor had them): for the open
+  // league, with this page's picks and its biggest ROM size; kept in the league's pcsprites-templates.csv and pcsprites.csv ----
+  const roomMb = () => { const top = M.SIZES.filter((z) => S.sizes.includes(z.id)).pop(); return !top ? 4 : top.id === 'unlimited' ? 999 : Number(top.id); };
+  let pcsL = null, pcsFor = null, pcsDirty = false;
+  function pcsLeague() {
+    if (pcsFor !== S.league) { pcsFor = S.league; pcsDirty = false; pcsL = window.NhlLeague ? window.NhlLeague.open(S.league.files) : null; if (window.NhlPcsPicker) window.NhlPcsPicker.reset(); }
+    return pcsL;
+  }
+  function renderPcs() {
+    const box = document.getElementById('md-pcsbox'); if (!box || !lg() || !window.NhlPcsPicker) return;
+    const L = pcsLeague(); if (!L) return;
+    const NL = window.NhlLeague;
+    const ctx = { L: () => L, NL, files: () => NL.files(L), changed: () => { pcsDirty = true; pcsSaveBar(); }, romMods: () => S.data.mods, romData: () => S.data, romPresets: () => S.data.presets,
+      room: () => ({ preset: S.preset || 'custom', mods: [...new Set([...S.picks, 'pcsprites'])], mb: roomMb() }) };
+    window.NhlPcsPicker.render(box, ctx);
+    pcsSaveBar();
+  }
+  function pcsSaveBar() {
+    const box = document.getElementById('md-pcsbox'); if (!box) return;
+    let bar = document.getElementById('md-pcssave');
+    if (!bar) { bar = document.createElement('div'); bar.id = 'md-pcssave'; bar.className = 'lg-btns'; box.parentNode.insertBefore(bar, box); }
+    const can = S.league && S.league.dir;
+    bar.innerHTML = pcsDirty ? (can ? '<button type="button" class="primary-btn" data-pcssave>Save templates and fallbacks to the league</button>' : '<button type="button" class="ghost-btn" data-pcsdl>Download pcsprites-templates.csv and pcsprites.csv</button><span class="muted">Put them in the league folder (open a league folder here to save straight into it).</span>') : '';
+  }
+  async function savePcs(download) {
+    const files = window.NhlLeague.files(pcsL), names = ['pcsprites-templates.csv', 'pcsprites.csv'];
+    for (const n of names) {
+      if (files[n] == null) continue;
+      const v = typeof files[n] === 'string' ? new Uint8Array([...files[n]].map((c) => c.charCodeAt(0) & 255)) : files[n];
+      if (download) { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([v], { type: 'text/csv' })); a.download = n; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1000); continue; }
+      const w = await (await S.league.dir.getFileHandle(n, { create: true })).createWritable(); await w.write(v); await w.close();
+      S.league.files[n] = v;
+    }
+    pcsDirty = false; pcsSaveBar();
+    status(download ? 'Downloaded the jersey template files' : 'Saved the jersey templates and fallbacks in ' + S.league.title);
   }
   /** a stored .zip's files (lib/zip-store: Studio's own league downloads), { path: bytes } */
   function unzipStored(buf) {
@@ -602,7 +640,9 @@
     $('md-list').addEventListener('focusin', (e) => hover(e.target));
     $('md-list').addEventListener('focusout', (e) => { if (!$('md-list').contains(e.relatedTarget)) showHover('').catch(() => {}); });
     document.addEventListener('keydown', (e) => { if (e.key === 'Escape') { S.sel = ''; $('md-list').querySelectorAll('.md-mod.sel').forEach((x) => x.classList.remove('sel')); showHover('').catch(() => {}); } });
-    $('md-hover').addEventListener('click', (e) => { const b = e.target.closest('[data-side]'); if (b && !b.disabled) { S.side = b.dataset.side; showHover(hoverFor, b).catch(() => {}); } });
+    $('md-hover').addEventListener('click', (e) => {
+      if (e.target.closest('[data-pcssave]')) { savePcs(false).catch((err) => status(err.message)); return; }
+      if (e.target.closest('[data-pcsdl]')) { savePcs(true).catch((err) => status(err.message)); return; } const b = e.target.closest('[data-side]'); if (b && !b.disabled) { S.side = b.dataset.side; showHover(hoverFor, b).catch(() => {}); } });
     $('md-presets').addEventListener('click', (e) => { const b = e.target.closest('[data-preset]'); if (b) applyPreset(b.dataset.preset); });
     $('md-lgpresets').addEventListener('change', (e) => { if (e.target.value) applyPreset(e.target.value); });
     $('md-sizes').addEventListener('click', (e) => {

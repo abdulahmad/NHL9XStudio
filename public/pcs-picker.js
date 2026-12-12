@@ -1,5 +1,6 @@
-/* League editor, "Mods (ROM)" tab (was Cartridge jerseys): the league's cartridge set-up (mods, size: rosters.ini rom_*), then
- * the PC-style jerseys ROM mod's templates and fallbacks for the open league.
+/* The PC-style jerseys ROM mod's templates and fallbacks for a league: on the Build ROM page (mods.html: the PC sprites row's
+ * preview, ctx.room() = the page's picks and biggest size), and before that the League editor's "Mods (ROM)" tab, which
+ * also set up the league's cartridge (mods, size: rosters.ini rom_*).
  *
  * 1. The ROM: which mods are in it and how big it is say how many templates fit (lib/pcs-room.js): base templates in every
  *    cartridge's 4 MB, one more for each SSF2 bank.
@@ -27,6 +28,8 @@
   let CTX = null;
   const lastRoom = () => { try { return Object.assign({ preset: 'optionB', mods: R.OPTION_B.slice(), mb: 10 }, JSON.parse(localStorage.getItem(KEY) || '{}')); } catch (e) { return { preset: 'optionB', mods: R.OPTION_B.slice(), mb: 10 }; } };
   function roomSet() {
+    // (on the Build ROM page the ROM is set up on the page's own bar: ctx.room() = { preset, mods, mb })
+    if (CTX && CTX.room) return Object.assign({ inLeague: true }, CTX.room());
     const L = CTX && CTX.L(), NL = CTX && CTX.NL;
     if (L && NL.getIni(L, 'rom_mods') !== '') {
       return { preset: NL.getIni(L, 'rom_preset') || 'custom', mods: NL.getIni(L, 'rom_mods').split(/[\s,]+/).filter(Boolean), mb: Number(NL.getIni(L, 'rom_size')) || 4, inLeague: true };
@@ -308,7 +311,7 @@
     const r = roomSet(), teams = ctx.NL.teams(L).length;
     const room = R.room({ mods: r.mods, jerseys: P.js.length, teams, mb: r.mb, sizes: modSizes() });
     if (!P.loaded) loadPlan(ctx, room);
-    const romD = ctx.romData ? ctx.romData() : null;
+    const romD = ctx.romData ? ctx.romData() : null;   // (the ROM's own set-up below: the League editor's, not the Build ROM page's)
     const teamN = ctx.NL.teams(ctx.L()).length;
     const recMods = romD && M.presetMods ? M.presetMods(romD, 'recommended', ctx.L().name, teamN).concat(['pcsprites']) : R.OPTION_B.slice();
     const presets = [['recommended', 'Recommended', recMods, 10], ['cartridge', 'Cartridge', ['pcsprites'], 4], ['custom', 'Custom', null]]
@@ -332,8 +335,9 @@
     const sc = (set) => F.score(P.E, set, cols());
     const bsc = sc(P.base), asc = sc(P.base.concat(P.ssf2));
     let h = spritesReady() ? '' : previewNotice();
-    // 1. the ROM
-    h += sec('rom', '1. The ROM', 'this league\'s ROM: which mods, how big (saved in the league: rosters.ini)', '<div class="pcs-room">' +
+    // 1. the ROM (on the Build ROM page: what its bar picked, in one line)
+    if (ctx.room) h += '<p class="pcs-big pcs-roomline"><b>' + room.base + '</b> base + <b>' + room.ssf2 + '</b> SSF2 templates <span class="muted">for these mods and the biggest ROM size picked (' + (r.mb === 999 ? 'unlimited' : r.mb + ' MB') + '); this league has ' + P.js.length + ' PC jerseys, ' + P.ts.length + ' templates would give every one its own look</span></p>';
+    else h += sec('rom', '1. The ROM', 'this league\'s ROM: which mods, how big (saved in the league: rosters.ini)', '<div class="pcs-room">' +
       '<label>Mods <select data-pcs-preset>' + presets.map(([k, t]) => '<option value="' + k + '"' + (r.preset === k ? ' selected' : '') + '>' + esc(t) + '</option>').join('') + '</select></label>' +
       '<label>ROM size <select data-pcs-mb>' + R.ROM_SIZES.map((s) => '<option value="' + s.mb + '"' + (s.mb === r.mb ? ' selected' : '') + '>' + (s.mb === 999 ? 'Unlimited' : s.mb + ' MB') + (s.banks ? ' (SSF2, ' + s.banks + ' banks)' : ' (plain cartridge)') + '</option>').join('') + '</select></label>' +
       '<span class="pcs-big"><b>' + room.base + '</b> base + <b>' + room.ssf2 + '</b> SSF2 templates</span></div>' +
@@ -415,9 +419,9 @@
       if (p && p[3]) r.mb = p[3];
       saveRoom(r); fit(); keep();
     };
-    box.querySelector('[data-pcs-preset]').addEventListener('change', (e) => applyRoomPreset(e.target.value));
+    on(box, '[data-pcs-preset]', 'change', (e) => applyRoomPreset(e.target.value));
     const recBtn = box.querySelector('[data-pcs-recommended]'); if (recBtn) recBtn.addEventListener('click', () => { box.querySelector('[data-pcs-preset]').value = 'recommended'; applyRoomPreset('recommended'); });
-    box.querySelector('[data-pcs-pssave]').addEventListener('click', () => {
+    on(box, '[data-pcs-pssave]', 'click', () => {
       const name = box.querySelector('[data-pcs-psname]').value.trim(); if (!name) { box.querySelector('[data-pcs-psname]').focus(); return; }
       const r = roomSet(), id = window.NhlRomMods.presetId(name);
       ctx.NL.setIni(ctx.L(), 'rom_preset_' + id, window.NhlRomMods.leaguePreset({ title: name, mb: r.mb, mods: r.mods }));
@@ -425,7 +429,7 @@
     });
     const del = box.querySelector('[data-pcs-psdel]');
     if (del) del.addEventListener('click', () => { const r = roomSet(); ctx.NL.setIni(ctx.L(), 'rom_preset_' + r.preset.slice(3), ''); r.preset = 'custom'; saveRoom(r); ctx.changed(); again(); });
-    box.querySelector('[data-pcs-mb]').addEventListener('change', (e) => { const r = roomSet(); r.mb = Number(e.target.value); saveRoom(r); fit(); keep(); });
+    on(box, '[data-pcs-mb]', 'change', (e) => { const r = roomSet(); r.mb = Number(e.target.value); saveRoom(r); fit(); keep(); });
     box.querySelectorAll('[data-pcs-mod]').forEach((c) => c.addEventListener('change', () => {
       const r = roomSet(); r.preset = 'custom'; r.mods = [...box.querySelectorAll('[data-pcs-mod]')].filter((x) => x.checked).map((x) => x.dataset.pcsMod); saveRoom(r); fit(); keep();
     }));
@@ -441,13 +445,15 @@
     const auto = box.querySelector('[data-pcs-autossf2]'); if (auto) auto.addEventListener('click', () => { P.ssf2 = F.greedy(P.E, P.base, room().ssf2, cols()); keep(); });
     const add = box.querySelector('[data-pcs-addssf2]'); if (add) add.addEventListener('change', () => { if (add.value !== '') { P.ssf2.push(Number(add.value)); keep(); } });
     box.querySelectorAll('[data-pcs-tier]').forEach((b) => b.addEventListener('click', () => { P.tier = b.dataset.pcsTier; again(); }));
-    box.querySelector('[data-pcs-far]').addEventListener('change', (e) => { P.onlyFar = e.target.checked; again(); });
+    on(box, '[data-pcs-far]', 'change', (e) => { P.onlyFar = e.target.checked; again(); });
     const pick = (tier, j, t) => { const name = P.js[j].name; if (t == null) P.picks[tier].delete(name); else P.picks[tier].set(name, t); keep(); };
     box.querySelectorAll('[data-pcs-pick]').forEach((b) => b.addEventListener('click', () => { const [tier, j, t] = b.dataset.pcsPick.split(':'); pick(tier, Number(j), Number(t)); }));
     box.querySelectorAll('[data-pcs-unpick]').forEach((b) => b.addEventListener('click', () => { const [tier, j] = b.dataset.pcsUnpick.split(':'); pick(tier, Number(j), null); }));
     box.querySelectorAll('[data-pcs-open]').forEach((b) => b.addEventListener('click', () => { const k = b.dataset.pcsOpen; if (P.open.has(k)) P.open.delete(k); else P.open.add(k); again(); }));
     const k = box.querySelector('[data-pcs-keep]'); if (k) k.addEventListener('click', keep);
   }
+  /** box.querySelector(sel).addEventListener(ev, fn), when the box has it (the Build ROM page leaves out the ROM's own set-up) */
+  const on = (box, sel, ev, fn) => { const el = box.querySelector(sel); if (el) el.addEventListener(ev, fn); };
   /** a league was opened (or made again): start over from its files */
   function reset() { P.key = ''; P.E = null; P.loaded = false; P.picks = { base: new Map(), ssf2: new Map() }; }
 

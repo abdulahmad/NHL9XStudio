@@ -114,3 +114,7 @@
 .md-pics figure { max-width: 100%; }
 .md-navitem[data-ico]::before, .md-secrow[data-ico]::before, .md-crumb[data-ico]::before { display: none; }
 .md-cmd { word-break: break-all; }
+/* the PC sprites' jersey templates and fallbacks, under the PC sprites row's preview (public/pcs-picker.js) */
+.md-pcs { border-top: 1px solid var(--line); margin-top: 10px; padding-top: 8px; }
+.md-pcs h3 { margin: 0 0 6px; font-size: 14px; }
+.md-pcs .pcs-row { flex-wrap: wrap; }

@@ -1,6 +1,14 @@
 {
   "releases": [
     {
+      "version": "1.105.0",
+      "date": "2026-12-11",
+      "changes": [
+        "Build ROM page: the PC player sprites row now shows the league's jersey templates and fallbacks under its preview, sized by the page's picks and its biggest ROM size; Save writes pcsprites-templates.csv and pcsprites.csv to a league folder opened with write access (a Studio league downloads them)",
+        "League editor: the Mods (ROM) tab is gone; its Build ROM link opens the Build ROM page (with the league when it is one of Studio's)"
+      ]
+    },
+    {
       "version": "1.104.0",
       "date": "2026-12-11",
       "changes": [
