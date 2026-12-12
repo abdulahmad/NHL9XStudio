@@ -697,7 +697,7 @@
   }
 
   /** the extra rosters: Studio's leagues with the main league's team count (the ROM lays them out alike) */
-  const alsoOk = () => studioLeagues.filter((d) => lg() && d.teams === leagueTeamCount() && !(S.league.from === 'studio' && S.league.name === d.id));
+  const alsoOk = () => studioLeagues.filter((d) => lg() && !(S.league.from === 'studio' && S.league.name === d.id));
   const alsoArgs = () => (lg() ? S.also.filter((id) => alsoOk().some((d) => d.id === id)).map((id) => 'studio:' + id) : []);
   function renderAlso() {
     const ok = alsoOk();
@@ -709,8 +709,8 @@
     if ($('md-alsolist').dataset.sig === sig) return;
     $('md-alsolist').dataset.sig = sig;
     $('md-alsolist').innerHTML = (ok.length ? ok.map((d) => '<label><input type="checkbox" data-also="' + esc(d.id) + '"' + (S.also.includes(d.id) ? ' checked' : '') + '> ' + esc(d.name) + '</label>').join('')
-      : '<span class="muted">No other Studio league has ' + leagueTeamCount() + ' teams.</span>') +
-      '<span class="muted">Same team count only. PC jerseys, fight data and score box logos come from the first roster. ROM only: the native port keeps a save per roster.</span>';
+      : '<span class="muted">No other Studio league.</span>') +
+      '<span class="muted">Any team count: each roster plays its own rules (icing, faceoff dots, rink markings, arena rinks, lines; its Format tab). PC jerseys, fight data and score box logos come from the first roster. ROM only: the native port keeps a save per roster.</span>';
   }
   /** mods.config.json as npm run mods writes it: the picks, and the settings that are not the default */
   function configText() {

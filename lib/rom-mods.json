@@ -3105,7 +3105,7 @@
   {
    "name": "rosters",
    "title": "Several rosters in one ROM (Roster line)",
-   "about": "A part of the league mod, ticked by the build when LEAGUE_SET names more than one league (npm run mods --also): each extra roster in a 512 KB SSF2 bank of its own, swapped in on the game setup menu's Roster line. The save belongs to one roster and the game starts on it. Another roster plays without the save's lines and playoffs, and before anything that writes the save (User Records On, the playoffs, the season) a page asks to erase the save's season, playoffs, lines and player records (team and user records stay). ROM only: the native port keeps a save file per roster.",
+   "about": "A part of the league mod, ticked by the build when LEAGUE_SET names more than one league (npm run mods --also): each extra roster in a 512 KB SSF2 bank of its own, swapped in on the game setup menu's Roster line. The rosters may have different team counts, and each keeps its own rules (icing, faceoff dots, rink markings, arena rinks, lines; format.ini). The save belongs to one roster and the game starts on it. Another roster plays without the save's lines and playoffs, and before anything that writes the save (User Records On, the playoffs, the season) a page asks to erase the save's season, playoffs, lines and player records (team and user records stay). ROM only: the native port keeps a save file per roster.",
    "needs": [
     "expansion",
     "setuplines"
