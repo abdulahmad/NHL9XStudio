@@ -731,7 +731,9 @@
   const ICE_LOOKS = [
     { key: 'cart', where: ['cart', 'port'], file: 'art/ice/', title: 'Cartridge', option: 'Centre ice logo: Cartridge', size: '48 x 32, the home jersey\'s 16 colours',
       note: 'The cartridge\'s own centre ice size. Made from the team logo below, in the home palette of colours.csv.' },
-    { key: 'full', where: ['cart'], file: 'art/ice/full/', title: 'Realistic + arena text (cartridge)', option: 'ROM: Centre ice crest = Full circle + text', size: '128 x 96, the home jersey\'s 16 colours (+ the rink\'s for its red line)',
+    { key: 'realistic', where: ['cart'], file: 'art/ice/realistic/', title: 'Realistic (cartridge)', option: 'ROM: Centre ice crest = Realistic', size: '128 x 96, the home jersey\'s 16 colours',
+      note: 'The team\'s real centre ice logo at the game\'s circle size, in cartridge pixels, inside the game\'s own ring and red line, no arena text. Made by the automatic converter (Centre ice tab above, Apply; or node tools/ice-full.js --realistic LEAGUE).' },
+    { key: 'full', where: ['cart'], file: 'art/ice/full/', title: 'Realistic + arena text (cartridge)', option: 'ROM: Centre ice crest = Realistic + text', size: '128 x 96, the home jersey\'s 16 colours (+ the rink\'s for its red line)',
       note: 'Realistic with the arena text in cartridge pixels, made from the two pictures below by the automatic converter (Centre ice tab above, Apply; or node tools/ice-full.js LEAGUE). The jersey\'s colours first; where the jersey has no red the line stops at the logo.' },
     { key: 'real', where: ['port'], file: 'art/ice/rgba/', title: 'Realistic', option: 'Centre ice logo: Realistic', size: '116 x 94, full colour',
       note: 'The centre ice as the team paints it, in full colour, round the game\'s own faceoff circle (84 x 68).' },

@@ -1,6 +1,14 @@
 {
   "releases": [
     {
+      "version": "1.106.0",
+      "date": "2026-12-11",
+      "changes": [
+        "Centre ice: the cartridge's Realistic look (LEAGUE_CREST=realistic): the team's real centre ice logo at the game's circle size inside an anti-aliased ring and the red line, no arena text, in the home jersey's colours; node tools/ice-full.js --realistic LEAGUE writes art/ice/realistic (the current league's made for every team), and Apply in the Centre ice tab saves it beside art/ice/full (Realistic + text)",
+        "Centre ice tab: Jersey fallbacks shows the crest for every jersey of the team, drawn once in the home colours and then mapped to each jersey's nearest colours (no redraw), with how far each swap is (dE; over 6 marked)"
+      ]
+    },
+    {
       "version": "1.105.0",
       "date": "2026-12-11",
       "changes": [

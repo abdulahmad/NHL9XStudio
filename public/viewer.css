@@ -704,3 +704,9 @@ select:focus, input:focus, button:focus-visible {
   .head-controls .field select { max-width: 132px; }
   .head-controls input[type="range"] { width: 110px; }
 }
+.genice-fallbacks h4 { margin: 10px 0 2px; }
+.genice-fb-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: flex-start; margin: 6px 0; }
+.genice-fb-row > div { width: 100%; }
+.genice-fb { margin: 0; text-align: center; font-size: 12px; }
+.genice-fb canvas { image-rendering: pixelated; width: 192px; height: 144px; border: 1px solid var(--line); display: block; }
+.genice-fb figcaption.warn { color: #d9822b; }
