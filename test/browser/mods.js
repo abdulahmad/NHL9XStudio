@@ -28,13 +28,17 @@ function indexedPng(w, h, fn) {
 withBrowser('mods', async ({ url, newPage }) => {
   const page = await newPage(1500);
   await page.goto(url + 'mods.html');
-  await page.waitForSelector('details.md-group');
-  // the mods sit in folding groups (lib/rom-mods.js grouped): all closed at first with nothing ticked; open them all
-  assert.ok(await page.locator('details.md-group').count() >= 5);
-  assert.strictEqual(await page.locator('details.md-group[open]').count(), 0);
-  await page.evaluate(() => document.querySelectorAll('details.md-group > summary').forEach((s) => s.click()));
-  await page.waitForFunction(() => [...document.querySelectorAll('details.md-group')].every((d) => d.open));
-  await page.waitForSelector('[data-preset="all-mods"]');
+  await page.waitForSelector('.md-navitem');
+  // one page at a time (npm run mods' pages): the section tree on the left; a mod's row is on its own section's page
+  const show = async (mod) => {
+    const sec = await page.evaluate((n) => { const D = window.ModsPage.state.data, m = D.mods.find((x) => x.name === n); return m.section || (D.mods.find((x) => x.name === m.group) || {}).section; }, mod);
+    await page.click('.md-navitem[data-page="' + sec + '"]');
+    await page.waitForSelector('[data-mod="' + mod + '"]');
+  };
+  assert.ok(await page.locator('.md-navitem').count() >= 15);
+  assert.ok(await page.locator('.md-mod').count() <= 9, 'at most 9 mods a page');
+  // the one preset row: Cartridge, Recommended, Sega CD, All mods, Custom
+  assert.deepStrictEqual(await page.$$eval('#md-presets [data-preset]', (b) => b.map((x) => x.dataset.preset)), ['cartridge', 'recommended', 'sega-cd', 'all-mods', 'custom']);
 
   // a preset ticks its mods and gives the command (and its preset line)
   await page.click('[data-preset="all-mods"]');
@@ -42,23 +46,61 @@ withBrowser('mods', async ({ url, newPage }) => {
   const cmd = await page.textContent('#md-cmd');
   assert.strictEqual(cmd.split('\n')[0], 'npm run build -- --mods colourcards,fight,msu,organ,scorebox92,season,segacd,teamblock');
   assert.match(cmd, /npm run mods -- --preset all-mods/);
+  await show('teamblock');
   assert.strictEqual(await page.isChecked('[data-mod="teamblock"]'), true);
+  await show('segacd-photos');
   assert.strictEqual(await page.isChecked('[data-mod="segacd-photos"]'), true, 'segacd pulls in its parts');
+  assert.strictEqual(await page.locator('[data-mod="segacd"]').count(), 0, 'a family switch is not a row');
 
   // expansion clashes with teamblock: ticking it unticks teamblock and drops the preset
+  await show('expansion');
   await page.check('[data-mod="expansion"]');
-  assert.strictEqual(await page.isChecked('[data-mod="teamblock"]'), false);
   assert.strictEqual(await page.getAttribute('[data-preset="all-mods"]', 'aria-pressed'), 'false');
-  assert.strictEqual(await page.isChecked('[data-mod="segacd"]'), false, 'segacd pulls in segacd-rosters, which expansion replaces');
+  await show('teamblock');
+  assert.strictEqual(await page.isChecked('[data-mod="teamblock"]'), false);
   assert.doesNotMatch(await page.textContent('#md-cmd'), /teamblock|segacd|--preset|cannot/);
 
   // a mod's setting: the expansion mod's Centre ice crest
+  await show('expansion');
   assert.strictEqual(await page.locator('[data-setting="LEAGUE_CREST"]').count(), 1);
   await page.selectOption('[data-setting="LEAGUE_CREST"]', 'turned');
   assert.match(await page.textContent('#md-cmd'), /^npm run mods -- .*expansion.* --set LEAGUE_CREST=turned/);
   assert.deepStrictEqual(JSON.parse(await page.evaluate(() => window.ModsPage.configText())).settings, { LEAGUE_CREST: 'turned' });
   await page.selectOption('[data-setting="LEAGUE_CREST"]', '');
   assert.match(await page.textContent('#md-cmd'), /^npm run build -- --mods /);
+
+  // a page's Tick all / None: only that page's mods
+  await page.click('[data-preset="cartridge"]');
+  await page.click('.md-navitem[data-page="n4w-checking"]');
+  await page.click('[data-act="all"]');
+  const n4w = await page.locator('#md-list [data-mod]').count();
+  assert.strictEqual(await page.locator('#md-list [data-mod]:checked').count(), n4w);
+  assert.match(await page.textContent('.md-navitem[data-page="n4w-checking"]'), new RegExp(n4w + ' of ' + n4w));
+  await page.click('[data-act="none"]');
+  assert.strictEqual(await page.locator('#md-list [data-mod]:checked').count(), 0);
+
+  // a click on a row keeps its before and after (with its source) in the right pane
+  await page.click('#md-list .md-mod .md-modtext >> nth=0');
+  await page.waitForFunction(() => !document.getElementById('md-hover').hidden);
+  assert.match(await page.textContent('#md-hover'), /Source:/);
+
+  // ROM sizes: only with the PC sprites; other than the default they go in the command
+  await show('pcsprites');
+  await page.check('[data-mod="pcsprites"]');
+  await page.click('[data-size="32"]');
+  assert.match(await page.textContent('#md-cmd'), /--sizes 4,7,10,unlimited/);
+  assert.strictEqual(await page.isHidden('#md-banks'), false, 'the extended ROM banks');
+  await page.click('[data-size="32"]');
+
+  // a Studio league: Recommended follows its era
+  if (await page.locator('#md-leaguepick option[value="studio:current"]').count()) {
+    await page.selectOption('#md-leaguepick', 'studio:current');
+    await page.waitForFunction(() => window.ModsPage.state.useLeague);
+    await page.click('[data-preset="recommended"]');
+    assert.match(await page.textContent('#md-cmd'), /--league studio:current/);
+    assert.match(await page.textContent('[data-preset="recommended"]'), /current/);
+    await page.selectOption('#md-leaguepick', '');
+  }
 
   // Cartridge = no mods
   await page.click('[data-preset="cartridge"]');
@@ -77,6 +119,7 @@ withBrowser('mods', async ({ url, newPage }) => {
     await page.setInputFiles('#md-league-dir', dir);
     await page.waitForFunction(() => window.ModsPage.state.useLeague);
     // opening a league picks it: the League from a roster set mod builds it in (npm run mods --league)
+    await show('expansion');
     assert.strictEqual(await page.isChecked('[data-mod="expansion"]'), true);
     assert.match(await page.textContent('#md-cmd'), /^npm run mods -- expansion --league leagues\/test-league$/m);
     assert.strictEqual(JSON.parse(await page.evaluate(() => window.ModsPage.configText())).league, 'leagues/test-league');
@@ -107,17 +150,17 @@ withBrowser('mods', async ({ url, newPage }) => {
     const iceAt = () => page.evaluate(async (mods) => { const p = await window.ModsPage.picture('forward', mods); const o = (100 * p.width + 100) * 4; return [...p.rgba.subarray(o, o + 3)]; }, ['ice-white']);
     const cart = await page.evaluate(async () => { const p = await window.ModsPage.picture('forward', []); const o = (100 * p.width + 100) * 4; return [...p.rgba.subarray(o, o + 3)]; });
     assert.notDeepStrictEqual(await iceAt(), cart, 'white ice');
-    await page.check('[data-mod="ice-white"]'); await page.check('[data-mod="arenas"]');
+    await show('ice-white'); await page.check('[data-mod="ice-white"]'); await show('arenas'); await page.check('[data-mod="arenas"]');
     await page.waitForFunction(() => document.querySelectorAll('#md-pics canvas').length === 6);
     assert.match(await page.textContent('#md-pics'), /Boston Garden.*Buffalo.*Chicago Stadium/);
     // the cartridge's league again: expansion off, the league's colours gone from the picture
-    await page.selectOption('#md-leaguepick', '1'); await page.selectOption('#md-leaguepick', '');
+    await page.selectOption('#md-leaguepick', ''); await show('expansion');
     assert.strictEqual(await page.isChecked('[data-mod="expansion"]'), false);
     assert.strictEqual(await page.evaluate(() => window.ModsPage.state.useLeague), false);
-    await page.selectOption('#md-leaguepick', '1');
+    await page.selectOption('#md-leaguepick', 'folder');
     assert.strictEqual(await page.isChecked('[data-mod="expansion"]'), true);
     // the NHL 92 score box: its two logos made by the build's own code (lib/score-box92.js), the league's and the cartridge's
-    await page.check('[data-mod="scorebox92"]');
+    await show('scorebox92'); await page.check('[data-mod="scorebox92"]');
     await page.waitForFunction(() => /NHL 92 score box/.test(document.getElementById('md-pics').textContent));
     const box = await page.evaluate(async () => {
       const MP = window.ModsPage, S = MP.state, lit = (p) => { let n = 0; for (let y = 8; y < 24; y++) for (let x = 8; x < 56; x++) { const o = (y * 64 + x) * 4; if (p.rgba[o] || p.rgba[o + 1] || p.rgba[o + 2]) n++; } return n; };
@@ -127,11 +170,11 @@ withBrowser('mods', async ({ url, newPage }) => {
     assert.ok(box[0] > 100 && box[1] > 100, 'the score box logos are drawn ' + box);
     assert.strictEqual(box[2], 'LA@MTL');
     // before and after beside the mod under the mouse, and under the keyboard (Tab)
-    await page.hover('.md-mod:has([data-mod="rink-solid"])');
+    await show('rink-solid'); await page.hover('.md-mod:has([data-mod="rink-solid"])');
     await page.waitForFunction(() => !document.getElementById('md-hover').hidden && document.querySelectorAll('#md-hover canvas').length === 2);
     assert.match(await page.textContent('#md-hover'), /Solid rink lines[\s\S]*Before \(the cartridge\)[\s\S]*After/);
     await page.mouse.move(5, 5);
-    await page.focus('[data-mod="season"]');
+    await show('season'); await page.focus('[data-row="season"] .md-modtext');
     await page.waitForFunction(() => /Season mode/.test(document.getElementById('md-hover').textContent));
     assert.match(await page.textContent('#md-hover'), /No pictures of this mod here/);
     await page.keyboard.press('Escape');

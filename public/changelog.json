@@ -1,6 +1,15 @@
 {
   "releases": [
     {
+      "version": "1.103.0",
+      "date": "2026-12-11",
+      "changes": [
+        "Build ROM page is now the one build page (Abdul 2026-12-11): league, one preset row (Cartridge, Recommended following the league's era, Sega CD, All mods, Custom), ROM sizes and Build in a bar on top; the ROM strip shows the base 4 MB and each extended (SSF2) bank; the mods sit in the same tree as npm run mods (at most 9 a page, Tick all / Recommended / None, each row with its source and a thumbnail) and the picked mod's before and after stay on the right, on the cartridge or the native port",
+        "Studio's own leagues in the League list (studio:NAME), a league's saved default set-up applied when it opens, and Save as this league's default (rosters.ini rom_* + rom_sizes) for a folder opened with write access",
+        "Fix: the Recommended preset works again (it maps to Recommended 93/94 or Recommended current)"
+      ]
+    },
+    {
       "version": "1.102.3",
       "date": "2026-12-11",
       "changes": [
