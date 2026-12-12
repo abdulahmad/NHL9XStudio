@@ -18,7 +18,7 @@
   const $ = (id) => document.getElementById(id);
   const G94 = { record: '94', boundsAt: 2, sprites: 384634, hotlist: 672968, palette: 366884 };
   const T = {
-    sets: [], classic: [], segaOwn: new Set(), entries: [], entry: null, edits: new Map(), edit: 'pc', views: loadViews(), paintFlat: localStorage.getItem('nhl9x-rjed-paint') === 'flat', flatSet: new Map(), flatMemo: new Map(),
+    sets: [], classic: [], segaOwn: new Set(), entries: [], entry: null, edits: new Map(), edit: 'pc', views: loadViews(), paintFlat: localStorage.getItem('nhl9x-rjed-paint') !== 'shaded' /* (Flat by default: Abdul 2026-12-11) */, flatSet: new Map(), flatMemo: new Map(),
     sel: { kind: 'part', part: 'body' }, hover: null, rom94: null, gen: null,
     frame: 'p369', undo: [], redo: [], cell: 0, style: new Map(), extra: new Map(), design: new Map()
   };
@@ -28,6 +28,8 @@
     return new Set(['pc', 'cart', 'gen']);
   }
   const VIEW_ORDER = ['flat', 'pc', 'cart', 'gen'];
+  // (opening in Flat: the Flat sprite is shown, so what you paint is drawn flat from the start)
+  if (T.paintFlat) T.views.add('flat');
   /** the views that draw: Flat only while painting flat */
   const shownViews = () => VIEW_ORDER.filter((v) => T.views.has(v) && (v !== 'flat' || T.paintFlat));
   const rgb = (c) => 'rgb(' + c.map((v) => Math.round(v)).join(',') + ')';
@@ -709,10 +711,11 @@
       const set = new Set(Array.isArray(want) ? want : [want]), w0 = Array.isArray(want) ? want[0] : want;
       if ((o.dataset.game === 'gen') !== (w0 < R.FIRST)) continue; // (a PC number is 0x90 up, a Genesis colour 32 + n)
       const on = (x, y) => x >= 0 && y >= 0 && x < f.width && y < f.height && set.has(f.pixels[y * f.width + x]);
-      ctx.fillStyle = 'rgba(255,0,255,0.25)'; ctx.beginPath(); let n = 0;
+      // (outline only, no fill: the painted colour shows as it is under the pointer; Abdul 2026-12-11)
+      ctx.beginPath(); let n = 0;
       for (let y = 0; y < f.height; y++) for (let x = 0; x < f.width; x++) {
         if (!on(x, y)) continue; n++;
-        const X0 = x * s, Y0 = y * s; ctx.fillRect(X0, Y0, s, s);
+        const X0 = x * s, Y0 = y * s;
         if (!on(x, y - 1)) { ctx.moveTo(X0, Y0); ctx.lineTo(X0 + s, Y0); }
         if (!on(x, y + 1)) { ctx.moveTo(X0, Y0 + s); ctx.lineTo(X0 + s, Y0 + s); }
         if (!on(x - 1, y)) { ctx.moveTo(X0, Y0); ctx.lineTo(X0, Y0 + s); }
@@ -922,6 +925,37 @@
       { pane: $('rset-mid'), side: 'right', prop: '--rset-c2', min: 300, max: 900 }
     ]);
     $('rset-undo').addEventListener('click', () => swap(T.undo, T.redo));
+    // ---- .ACT (Abdul 2026-12-11: load the sprites into Photoshop): sprite-colour space, entry i = raw sprite pixel i
+    const actPal = (e) => (T.edit === 'gen' ? genPal(now(e)) : pcPal(now(e)) || (now(e).pc ? Array.from({ length: 256 }, (_, v) => (v >= R.FIRST ? now(e).pc[v - R.FIRST] : [0, 0, 0])) : null));
+    $('rset-act-out').addEventListener('click', () => {
+      const e = cur(); if (!e) return; const pal = actPal(e);
+      if (!pal) { X.status('Open the jersey\'s ' + (T.edit === 'gen' ? 'NHL 94 ROM' : 'PC colours') + ' first', true); return; }
+      const out = new Uint8Array(772);
+      pal.slice(0, 256).forEach((c, i) => { if (c) out.set(c.map((x) => Math.max(0, Math.min(255, Math.round(x)))), i * 3); });
+      out[768] = (pal.length >> 8) & 255; out[769] = pal.length & 255; out[770] = 0xFF; out[771] = 0xFF;
+      X.download(out, (e.team + '-' + e.label).replace(/[^A-Za-z0-9-]+/g, '_') + (T.edit === 'gen' ? '-genesis' : '-pc') + '.act');
+      X.status(e.team + ' ' + e.label + ': ' + (T.edit === 'gen' ? 'Genesis' : 'PC') + ' palette exported as .ACT');
+    });
+    $('rset-act-in').addEventListener('click', () => $('rset-act-file').click());
+    $('rset-act-file').addEventListener('change', async () => {
+      const f = $('rset-act-file').files[0]; $('rset-act-file').value = ''; const e = cur(); if (!f || !e) return;
+      const b = new Uint8Array(await f.arrayBuffer());
+      if (b.length !== 768 && b.length !== 772) { X.status(f.name + ': not an .ACT (768 or 772 bytes, this is ' + b.length + ')', true); return; }
+      const at = (i) => [b[i * 3], b[i * 3 + 1], b[i * 3 + 2]], col = now(e), was = actPal(e);
+      let n = 0;
+      if (T.edit === 'gen') {
+        if (!col.gen) return; remember();
+        for (let k = 0; k < 16; k++) { const g = R.genOf(at(32 + k)); if (g !== col.gen[k]) { col.gen[k] = g; n++; } }
+      } else {
+        if (!col.pc) return; remember();
+        // (only the numbers that changed against what Export .ACT writes: colours the sprite takes from the game stay)
+        for (let v = R.FIRST; v < 256; v++) { const c = at(v); if (!was || !was[v] || R.hex6(c) !== R.hex6(was[v].map(Math.round))) { if (R.hex6(c) !== R.hex6(col.pc[v - R.FIRST])) n++; col.pc[v - R.FIRST] = c; } }
+        T.flatSet.delete(e.id); T.flatMemo.delete(e.id); T.design.delete(e.id);
+        follow(col);
+      }
+      renderEdited();
+      X.status(f.name + ': ' + n + ' colour(s) changed in ' + e.team + ' ' + e.label + ' (Undo takes it back)');
+    });
     $('rset-redo').addEventListener('click', () => swap(T.redo, T.undo));
     // Sega CD's own: split the Sega CD's copy of this 1992-93 jersey off (it starts as it is now), or join it back
     $('rset-sega').addEventListener('click', () => {
