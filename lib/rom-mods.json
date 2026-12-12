@@ -206,14 +206,14 @@
        "about": "The roster set's art/ice/turned crest: the logo turned the way the team's arena paints it (falls back to art/ice where a team has none)."
       },
       {
-       "value": "full",
-       "title": "Full circle + text",
-       "about": "The roster set's art/ice/full crest: logo-colour full circle with arena text (split VRAM loader; see docs/CENTRE_ICE_ROM.md). Needs romleague --ice full in the native port."
+       "value": "realistic",
+       "title": "Realistic",
+       "about": "The roster set's art/ice/realistic crest: the team's real centre ice logo in the cartridge's own ring, red line and dot (whole-circle picture, split VRAM loader; see docs/CENTRE_ICE_ROM.md)."
       },
       {
-       "value": "realistic",
-       "title": "Realistic (jersey palette)",
-       "about": "Not full-colour realistic (art/ice/rgba stays port-only). Use when the set's art/ice pictures were quantized from realistic sources into each team's home palette (icecolours.py). Same 24-tile layout as upright."
+       "value": "full",
+       "title": "Realistic + text",
+       "about": "The roster set's art/ice/full crest: the team's real centre ice logo, ring and arena text (whole-circle picture, split VRAM loader; see docs/CENTRE_ICE_ROM.md)."
       }
      ]
     },
