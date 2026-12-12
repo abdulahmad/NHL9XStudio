@@ -118,3 +118,19 @@
 .md-pcs { border-top: 1px solid var(--line); margin-top: 10px; padding-top: 8px; }
 .md-pcs h3 { margin: 0 0 6px; font-size: 14px; }
 .md-pcs .pcs-row { flex-wrap: wrap; }
+
+/* the page scrolls as a whole (not .jed's one-screen layout), the bar on top stays; the tree and the preview stay beside
+ * the mods under it, each as tall as the window below the bar (--top-h: the bar's height, set by mods.js) */
+body.md-page { height: auto; min-height: 100vh; overflow: visible; display: block; }
+.md-page .md-nav, .md-page .md-view { top: calc(var(--top-h, 60px) + 8px); max-height: calc(100vh - var(--top-h, 60px) - 16px); }
+.md-toleague { font-size: 14px; font-weight: 400; margin-left: 14px; color: var(--muted); }
+.md-toleague:hover { color: inherit; }
+/* the pop-up: the mod's before and after, beside the mouse (it takes no clicks: a click on the row pins it on the right) */
+.md-pop { position: fixed; z-index: 20; width: min(640px, 44vw); max-height: calc(100vh - 24px); overflow: hidden; pointer-events: none;
+  background: var(--raise); border: 1px solid var(--amber); border-radius: 10px; padding: 10px 12px; box-shadow: 0 8px 28px rgba(0, 0, 0, .55); }
+.md-pop[hidden] { display: none; }
+.md-pop .md-ba figure { flex: 1 1 300px; }
+.md-pop .md-side { display: none; }
+.md-pop .md-hover-about { -webkit-line-clamp: 6; display: -webkit-box; -webkit-box-orient: vertical; overflow: hidden; }
+.md-pop .md-ba canvas, .md-pop .md-ba img { width: auto !important; max-width: 100%; max-height: min(420px, 50vh); }
+.md-pop .md-ba figure { flex: 1 1 0; min-width: 0; }

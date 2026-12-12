@@ -15,6 +15,7 @@
         <a class="studio-back" href="index.html" title="Back to NHL9X Studio">← NHL9X Studio</a>
         <span class="studio-title-sep" aria-hidden="true">|</span>
         Build an NHL 94 ROM
+        <a id="md-toleague" class="md-toleague" href="jed.html" title="Back to the League editor, with this league open">← League editor</a>
       </h1>
       <p id="md-status" class="jed-status">Pick a league and a preset, then change any mod: each one shows what it changes on the right.</p>
       <p id="studio-usage-bar" class="studio-usage" hidden></p>
@@ -63,6 +64,7 @@
           <button type="button" id="md-rom" class="ghost-btn" title="Your NHL 94 Genesis ROM (retail, any file name). Under node server.js the one in roms/ is found by itself.">Open NHL 94 ROM…</button>
           <input type="file" id="md-rom-file" hidden>
           <label>Home <select id="md-home"></select></label>
+          <label>Away <select id="md-away"></select></label>
           <label class="check"><input type="checkbox" id="md-reverse"> Reverse angle</label>
           <label class="check"><input type="checkbox" id="md-compare" checked> Cartridge beside it</label>
         </div>
@@ -71,6 +73,8 @@
       </div>
     </section>
   </main>
+  <!-- the mod under the mouse or the keyboard: a pop-up beside it (mods.js showPop); a click pins it in the right pane -->
+  <div id="md-pop" class="md-pop" hidden aria-live="polite"></div>
   <script src="button-icons.js"></script>
   <script src="lib/rom-mods.js"></script>
   <script src="rom-map.js"></script>

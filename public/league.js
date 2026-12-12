@@ -1201,13 +1201,20 @@
     fetch('api/league/demos').then((r) => (r.ok ? r.json() : [])).then((list) => {
       const box = $('lg-demos'); if (!box) return;
       box.innerHTML = list.map((d) => '<button type="button" role="menuitem" data-lgdemo="' + esc(d.id) + '">' + esc(d.name) + '</button>').join('') || '<small class="muted">none here</small>';
+      const openDemo = async (id, name) => {
+        status('Opening ' + name + '…');
+        const r = await fetch('api/league/demos/' + encodeURIComponent(id) + '.zip'); if (!r.ok) throw new Error('Could not open ' + name);
+        load(await unzip(await r.arrayBuffer()), name, null, 'zip'); if (!S.L.root) S.L.root = id;
+        buildRomLink(id);
+      };
       box.querySelectorAll('[data-lgdemo]').forEach((b) => b.addEventListener('click', guard(async () => {
         if (S.L && S.dirty && !confirmLeave()) return;
-        showMenu(false); status('Opening ' + b.textContent + '…');
-        const r = await fetch('api/league/demos/' + b.dataset.lgdemo + '.zip'); if (!r.ok) throw new Error('Could not open ' + b.textContent);
-        load(await unzip(await r.arrayBuffer()), b.textContent, null, 'zip'); if (!S.L.root) S.L.root = b.dataset.lgdemo;
-        buildRomLink(b.dataset.lgdemo);
+        showMenu(false); await openDemo(b.dataset.lgdemo, b.textContent);
       })));
+      // jed.html#league=ID (the Build ROM page's way back): that Studio league, open
+      const want = new URLSearchParams(location.hash.slice(1)).get('league');
+      const d = want && list.find((x) => x.id === want);
+      if (d && !S.L) guard(() => openDemo(d.id, d.name))();
     }).catch(() => {});
     menu.querySelectorAll('[data-lgfrom]').forEach((b) => b.addEventListener('click', guard(() => openFrom(b.dataset.lgfrom, b.textContent.trim()))));
     $('lg-save').addEventListener('click', guard(() => save(null)));
