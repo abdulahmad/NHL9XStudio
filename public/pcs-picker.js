@@ -335,12 +335,15 @@
     const sc = (set) => F.score(P.E, set, cols());
     const bsc = sc(P.base), asc = sc(P.base.concat(P.ssf2));
     let h = spritesReady() ? '' : previewNotice();
-    // 1. the ROM (on the Build ROM page: what its bar picked, in one line)
-    if (ctx.room) h += '<p class="pcs-big pcs-roomline"><b>' + room.base + '</b> base + <b>' + room.ssf2 + '</b> SSF2 templates <span class="muted">for these mods and the biggest ROM size picked (' + (r.mb === 999 ? 'unlimited' : r.mb + ' MB') + '); this league has ' + P.js.length + ' PC jerseys, ' + P.ts.length + ' templates would give every one its own look</span></p>';
+    // 1. the ROM (on the Build ROM page: what its bar picked, in one line). The 4 MB file is built from its own data
+    // (NHL94Genesis #461): no SSF2 banks, so more base templates fit there than in the bigger sizes' first 4 MB
+    const room4 = R.room({ mods: r.mods, jerseys: P.js.length, teams, mb: 4, sizes: modSizes() });
+    const four = r.mb !== 4 && room4.base !== room.base ? ' <span class="muted">(the 4 MB file: <b>' + room4.base + '</b> base templates of its own)</span>' : '';
+    if (ctx.room) h += '<p class="pcs-big pcs-roomline"><b>' + room.base + '</b> base + <b>' + room.ssf2 + '</b> SSF2 templates <span class="muted">for these mods and the biggest ROM size picked (' + (r.mb === 999 ? 'unlimited' : r.mb + ' MB') + '); this league has ' + P.js.length + ' PC jerseys, ' + P.ts.length + ' templates would give every one its own look</span>' + four + '</p>';
     else h += sec('rom', '1. The ROM', 'this league\'s ROM: which mods, how big (saved in the league: rosters.ini)', '<div class="pcs-room">' +
       '<label>Mods <select data-pcs-preset>' + presets.map(([k, t]) => '<option value="' + k + '"' + (r.preset === k ? ' selected' : '') + '>' + esc(t) + '</option>').join('') + '</select></label>' +
       '<label>ROM size <select data-pcs-mb>' + R.ROM_SIZES.map((s) => '<option value="' + s.mb + '"' + (s.mb === r.mb ? ' selected' : '') + '>' + (s.mb === 999 ? 'Unlimited' : s.mb + ' MB') + (s.banks ? ' (SSF2, ' + s.banks + ' banks)' : ' (plain cartridge)') + '</option>').join('') + '</select></label>' +
-      '<span class="pcs-big"><b>' + room.base + '</b> base + <b>' + room.ssf2 + '</b> SSF2 templates</span></div>' +
+      '<span class="pcs-big"><b>' + room.base + '</b> base + <b>' + room.ssf2 + '</b> SSF2 templates</span>' + four + '</div>' +
       (r.inLeague ? '' : '<p class="muted"><b>Not in the league yet:</b> this is the last ROM set-up used here. <button type="button" class="ghost-btn" data-pcs-roomkeep>Keep it in the league</button></p>') +
       // (the league's own presets: rosters.ini rom_preset_<id>; the set-up shown is the league's default, rom_mods / rom_size)
       '<div class="pcs-presets"><span class="muted">' + (leagueSaved(ctx).length ? leagueSaved(ctx).length + ' preset' + (leagueSaved(ctx).length > 1 ? 's' : '') + ' saved in this league; the set-up shown is its default.' : 'Save this set-up as one of the league\'s presets; the set-up shown is the league\'s default.') + '</span>' +
