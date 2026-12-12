@@ -89,9 +89,20 @@
     return ' <span class="md-cost' + cls + '" title="' + esc(tip) + '">' + (k.lines == null ? '' : esc(ln(k.lines)) + ' lines · ') + esc(kb(bytes)) + '</span>';
   }
   function costTotal(built) {
+    // each mod's own share (its cost was measured with the mods it needs built in), and only speed changes past the noise
+    // between games (15 lines) add up: small ones, up or down, are noise and summed would say nothing (Abdul saw "-63.3")
     let l = 0, b = 0, n = 0;
-    for (const name of built) { const m = S.data.mods.find((x) => x.name === name); if (!m || m.hidden) continue; if (!m.cost) { n++; continue; } l += m.cost.lines || 0; b += m.cost.lowBytes + m.cost.codeBytes + m.cost.highBytes; }
-    return built.length ? ' · about ' + ln(l) + ' raster lines a game tick, ' + kb(b) + (n ? ' (' + n + ' not measured)' : '') : '';
+    const by = (x) => S.data.mods.find((y) => y.name === x);
+    for (const name of built) {
+      const m = by(name); if (!m || m.hidden) continue; if (!m.cost) { n++; continue; }
+      const deps = (m.needs || []).map(by).filter((d) => d && d.cost && built.includes(d.name));
+      const lines = (m.cost.lines || 0) - deps.reduce((t, d) => t + (d.cost.lines || 0), 0);
+      if (Math.abs(lines) >= 15) l += lines;
+      b += Math.max(0, m.cost.codeBytes + m.cost.highBytes - deps.reduce((t, d) => t + d.cost.codeBytes + d.cost.highBytes, 0));
+    }
+    if (!built.length) return '';
+    const speed = Math.abs(l) < 15 ? 'speed within the noise' : (l > 0 ? 'about ' + l.toFixed(0) + ' raster lines a game tick slower' : 'about ' + (-l).toFixed(0) + ' raster lines a game tick faster');
+    return ' · ' + speed + ', ' + kb(b) + (n ? ' (' + n + ' not measured)' : '');
   }
   /** the open league's own ROM presets (rosters.ini: its default set-up and rom_preset_<id> lines, from the League editor) */
   function lgPresets() {
@@ -291,7 +302,7 @@
   async function scoreBox() {
     const SB = await sbModule();
     if (!SB || !S.rom) return null;
-    const teams = lg() ? lg().teams : ['LA', 'MTL'], home = lg() ? S.home : 'MTL', away = teams.find((t) => t !== home);
+    const teams = lg() ? lg().teams : ['LA', 'MTL'], home = lg() ? S.home : 'MTL', away = lg() && S.away && S.away !== home ? S.away : teams.find((t) => t !== home);
     const rink = S.jims.forward.pal, line = (k) => rink.slice(16 * k, 16 * k + 16);
     const H = await sbTeam(SB, home), A = await sbTeam(SB, away);
     const out = new Uint8Array(64 * 40 * 4);
@@ -348,9 +359,13 @@
   async function picture(rink, mods, opt = {}) {
     const drawn = drawnJim(rink, mods), base = drawn ? M.parseJim(drawn) : S.jims[rink];
     const j = { ...base, tiles: base.tiles.slice(), map: base.map.slice() }, pal = base.pal.slice();
-    const homeAbbr = opt.home || S.home;
-    const home = teamPal(homeAbbr, 'home'), away = lg() && lg().teams.find((t) => t !== homeAbbr);
-    const aw = teamPal(away, 'away');
+    // (the two team lines: the league's colours, else the cartridge's own teams' palettes from the ROM, LA at MTL as the
+    // previews play; never the rink picture's placeholder greens, which the bench floor's dark slot would show as green)
+    const homeAbbr = opt.home || S.home || 'MTL';
+    const away = lg() ? (S.away && S.away !== homeAbbr ? S.away : lg().teams.find((t) => t !== homeAbbr)) : (homeAbbr === 'LA' ? 'MTL' : 'LA');
+    const cartPal = (abbr, which) => (!lg() && S.rom && SB92.pal[abbr] != null ? romWords(SB92.pal[abbr] + (which === 'away' ? 32 : 0), 16) : null);
+    const home = teamPal(homeAbbr, 'home') || cartPal(homeAbbr, 'home');
+    const aw = teamPal(away, 'away') || cartPal(away, 'away');
     if (home) for (let k = 1; k < 16; k++) pal[32 + k] = home[k];
     if (aw) for (let k = 1; k < 16; k++) pal[48 + k] = aw[k];
     if (opt.map) { j.map = opt.map.cells; j.w = opt.map.w; j.h = opt.map.h; }
@@ -368,6 +383,35 @@
     if (opt.whole) return r;
     const [a, b] = VIEW[rink], out = r.rgba.slice(a * r.width * 4, b * r.width * 4);
     return { width: r.width, height: b - a, rgba: out };
+  }
+  /** where two pictures differ most, padded: { x, y, w, h } (null: the same). The changed columns fall in groups (the
+   *  benches on one side, the penalty boxes on the other): the group with the most changed pixels */
+  function diffBox(a, b, pad = 12) {
+    const W = a.width, H = a.height, ch = new Uint8Array(W * H), col = new Uint32Array(W);
+    for (let i = 0, k = 0; i < a.rgba.length; i += 4, k++) {
+      if (a.rgba[i] === b.rgba[i] && a.rgba[i + 1] === b.rgba[i + 1] && a.rgba[i + 2] === b.rgba[i + 2]) continue;
+      ch[k] = 1; col[k % W]++;
+    }
+    let best = null, cur = null, gap = 0;
+    for (let x = 0; x <= W; x++) {
+      if (x < W && col[x]) { if (!cur) cur = { x0: x, x1: x, n: 0 }; cur.x1 = x; cur.n += col[x]; gap = 0; continue; }
+      if (cur && (++gap > 16 || x === W)) { if (!best || cur.n > best.n) best = cur; cur = null; }
+    }
+    if (!best) return null;
+    let y0 = H, y1 = -1;
+    for (let y = 0; y < H; y++) for (let x = best.x0; x <= best.x1; x++) if (ch[y * W + x]) { if (y < y0) y0 = y; y1 = y; break; }
+    y0 = Math.max(0, y0 - pad); y1 = Math.min(H - 1, y1 + pad);
+    // (wide enough to see where it is: at least as wide as it is tall, centred on the change)
+    let h = y1 - y0 + 1;
+    const want = Math.min(W, Math.max(best.x1 - best.x0 + 1 + 2 * pad, Math.round(h * 0.6))), mid = (best.x0 + best.x1) >> 1;
+    const x0 = Math.max(0, Math.min(W - want, mid - (want >> 1)));
+    if (h > want * 1.4) { const hh = Math.round(want * 1.4); y0 = Math.max(0, Math.min(H - hh, ((y0 + y1) >> 1) - (hh >> 1))); h = hh; }   // (and not too tall: its middle)
+    return { x: x0, y: y0, w: want, h };
+  }
+  function crop(p, r) {
+    const out = new Uint8ClampedArray(r.w * r.h * 4);
+    for (let y = 0; y < r.h; y++) out.set(p.rgba.subarray(((r.y + y) * p.width + r.x) * 4, ((r.y + y) * p.width + r.x + r.w) * 4), y * r.w * 4);
+    return { width: r.w, height: r.h, rgba: out };
   }
   function canvasOf(p, scale) {
     const c = document.createElement('canvas'); c.width = p.width; c.height = p.height; c.style.width = p.width * scale + 'px';
@@ -424,7 +468,13 @@
     const rink = $('md-reverse').checked ? 'reverse' : 'forward';
     let mods = [name];
     try { mods = M.resolve(S.data, [name]).map((m) => m.name); } catch (e) { /* */ }
-    if (LOOKS.includes(name) && art()) return [['Before (the cartridge)', canvasOf(await picture(rink, []), 1)], ['After', canvasOf(await picture(rink, mods), 1)]];
+    if (LOOKS.includes(name) && art()) {
+      // a mod that changes a small part (the bench floors): that part, closer up (Abdul 2026-12-12: "I don't see the bench ... being reflected")
+      let b0 = await picture(rink, []), b1 = await picture(rink, mods), zoom = 1, where = '';
+      const box = diffBox(b0, b1);
+      if (box && (box.w * box.h) < 0.35 * b0.width * b0.height) { b0 = crop(b0, box); b1 = crop(b1, box); zoom = Math.min(3, 360 / b0.width); where = ' (where it changes, closer up)'; }
+      return [['Before (the cartridge)' + where, canvasOf(b0, zoom)], ['After', canvasOf(b1, zoom)]];
+    }
     if (name === 'arenas' && art()) {
       const drawn = { forward: drawnJim('forward', mods) || S.raw.forward, reverse: drawnJim('reverse', mods) || S.raw.reverse };
       const maps = art().arenaMaps({ IceRink94: drawn.forward, IceRink94Reverse: drawn.reverse }).files;
@@ -435,18 +485,49 @@
     if (name === 'scorebox92') { const b = await scoreBox(); if (b) return [['After: the NHL 92 score box', canvasOf(b, 3)]]; }
     return null;
   }
-  let hoverFor = '', hoverN = 0;
+  let hoverFor = '', hoverN = 0, popFor = '', popN = 0;
+  /** the mod under the mouse or the keyboard: a pop-up beside it (Abdul 2026-12-12: "a pop-up window next to where your
+   *  mouse pointer is", not in place of the right pane); at = { x, y } the pointer, or the row's box (keyboard) */
+  async function showPop(name, at) {
+    const box = $('md-pop');
+    if (!name || name === S.sel) { popFor = ''; popN++; box.hidden = true; return; }
+    if (name !== popFor || box.hidden) {
+      popFor = name; const me = ++popN;
+      const html = await modBox(name, false);
+      if (me !== popN) return;
+      box.innerHTML = ''; box.append(...html); box.hidden = false;
+    }
+    placePop(at);
+  }
+  function placePop(at) {
+    const box = $('md-pop'); if (box.hidden || !at) return;
+    const w = box.offsetWidth, h = box.offsetHeight, gap = 18;
+    let x = at.x + gap, y = at.y - 40;
+    if (at.right != null) { x = at.right + gap; y = at.top; }
+    if (x + w > innerWidth - 8) x = Math.max(8, (at.left != null ? at.left : at.x) - w - gap);
+    y = Math.max(8, Math.min(y, innerHeight - h - 8));
+    box.style.left = x + 'px'; box.style.top = y + 'px';
+  }
+  /** the picked mod (a click on its row): in the right pane, with its settings' tools (the PC sprites' templates) */
   async function showHover(name, anchor) {
     const box = $('md-hover');
-    if (!name) name = S.sel;   // (leaving the list goes back to the picked mod, if there is one)
+    if (!name) name = S.sel;   // (no pick: the pane shows the picks' pictures)
     if (!name) { hoverFor = ''; box.hidden = true; $('md-picks').hidden = false; return; }
     if (name === hoverFor && !box.hidden && !anchor) return;
     hoverFor = name; const me = ++hoverN;
+    const html = await modBox(name, true);
+    if (me !== hoverN) return;
+    box.innerHTML = ''; box.append(...html);
+    box.hidden = false; $('md-picks').hidden = true;
+    if (name === 'pcsprites' && lg()) renderPcs();
+  }
+  /** a mod's before and after, what it does, its code, source and credits: the elements for the pop-up or the pane */
+  async function modBox(name, pinned) {
+    const box = document.createElement('div');
     const m = S.data.mods.find((x) => x.name === name) || { name };
     let pics = null, err = '';
     let shotAbout = '';
     try { pics = await beforeAfter(name); if (pics && pics.pics) { shotAbout = pics.about || ''; pics = pics.pics; } } catch (e) { err = e.message; }
-    if (me !== hoverN) return;
     const pv = previews[name] || {};
     const sides = [['rom', 'Cartridge (ROM)'], ['native', 'Native port']];
     box.innerHTML = '<div class="md-hovhead"><h3>' + esc(m.title || name) + ' <span class="muted mono">' + esc(name) + '</span></h3>' +
@@ -464,9 +545,8 @@
     box.insertAdjacentHTML('beforeend', '<p class="md-hover-about">' + esc(m.about || '') + '</p>' +
       (m.code ? '<p class="md-hover-src"><b>Code:</b> ' + esc(m.code) + ' (on the ROM\'s boot page mods list)</p>' : '') +
       (m.source ? '<p class="md-hover-src"><b>Source:</b> ' + esc(m.source) + '</p>' : '') + (m.credits ? '<p class="md-hover-src"><b>Credits:</b> ' + esc(m.credits) + '</p>' : '') +
-      (m.name === 'pcsprites' ? '<div class="md-pcs"><h3>Jersey templates and fallbacks</h3><div id="md-pcsbox">' + (lg() ? '' : '<p class="muted">Pick or open a league: the templates the ROM carries and what each of its jerseys falls back to are worked out for that league.</p>') + '</div></div>' : ''));
-    box.hidden = false; $('md-picks').hidden = true;   // (the big pane shows this one mod; leaving the list brings the picks back)
-    if (m.name === 'pcsprites' && lg()) renderPcs();
+      (m.name === 'pcsprites' && pinned ? '<div class="md-pcs"><h3>Jersey templates and fallbacks</h3><div id="md-pcsbox">' + (lg() ? '' : '<p class="muted">Pick or open a league: the templates the ROM carries and what each of its jerseys falls back to are worked out for that league.</p>') + '</div></div>' : ''));
+    return [...box.childNodes];
   }
 
   // ---- the ROM and a league ----
@@ -478,6 +558,7 @@
     S.raw = { forward: bytes.slice(...RINKS.forward), reverse: bytes.slice(...RINKS.reverse) };
     S.jims = { forward: M.parseJim(S.raw.forward), reverse: M.parseJim(S.raw.reverse) }; S.looks = {};
     status('NHL 94 ROM ' + from + '. Pick a preset or tick mods.');
+    $('md-rom').hidden = from === 'from the server';   // (Studio's roms/ has it: nothing to open, Abdul 2026-12-12)
     renderPics();
   }
   // ---- the PC sprites' jersey templates and fallbacks (public/pcs-picker.js, as the League editor had them): for the open
@@ -545,6 +626,9 @@
     $('md-home').innerHTML = teams.map((t) => '<option>' + esc(t) + '</option>').join('');
     S.home = teams.find((t) => files['art/ice/' + t + '.png']) || teams[0];
     $('md-home').value = S.home;
+    $('md-away').innerHTML = teams.map((t) => '<option>' + esc(t) + '</option>').join('');
+    S.away = teams.find((t) => t !== S.home) || S.home; $('md-away').value = S.away;
+    toLeagueLink();
     status(S.league.title + ': ' + teams.length + ' teams. Home team ' + S.home + '.');
     // the league's own default ROM set-up (rosters.ini rom_*), when it has one, else the preset as it was (its era follows)
     const def = M.leagueDefault(text('rosters.ini'));
@@ -632,15 +716,22 @@
       const r = e.target.closest('[data-row]'); if (!r || e.target.matches('input')) return;
       S.sel = S.sel === r.dataset.row ? '' : r.dataset.row;
       $('md-list').querySelectorAll('.md-mod').forEach((x) => x.classList.toggle('sel', x.dataset.row === S.sel));
+      showPop('').catch(() => {});
       showHover(S.sel, r).catch(() => {});
     });
     // before and after: on hover, and on keyboard focus (Tab through the mods)
-    const hover = (el) => { const l = el && el.closest('.md-mod'); const n = l && l.dataset.row; if (window.NhlRomMap) NhlRomMap.mark($('md-map'), n || ''); if (n) showHover(n).catch(() => {}); };
-    $('md-list').addEventListener('mouseover', (e) => hover(e.target));
-    $('md-list').addEventListener('mouseleave', () => { if (!$('md-list').contains(document.activeElement)) showHover('').catch(() => {}); });
-    $('md-list').addEventListener('focusin', (e) => hover(e.target));
-    $('md-list').addEventListener('focusout', (e) => { if (!$('md-list').contains(e.relatedTarget)) showHover('').catch(() => {}); });
-    document.addEventListener('keydown', (e) => { if (e.key === 'Escape') { S.sel = ''; $('md-list').querySelectorAll('.md-mod.sel').forEach((x) => x.classList.remove('sel')); showHover('').catch(() => {}); } });
+    const hover = (el, at) => { const l = el && el.closest('.md-mod'); const n = l && l.dataset.row; if (window.NhlRomMap) NhlRomMap.mark($('md-map'), n || ''); showPop(n || '', at || (l && l.getBoundingClientRect())).catch(() => {}); };
+    // (beside the row, at the pointer's height: over the preview pane, never over the mods' own rows)
+    const atPointer = (e) => { const l = e.target.closest('.md-mod'); const r = l && l.getBoundingClientRect(); return r ? { x: Math.max(e.clientX, r.right - 6), y: e.clientY, left: r.left } : { x: e.clientX, y: e.clientY }; };
+    $('md-list').addEventListener('mouseover', (e) => hover(e.target, atPointer(e)));
+    $('md-list').addEventListener('mousemove', (e) => { if (e.target.closest('.md-mod')) placePop(atPointer(e)); });
+    $('md-list').addEventListener('mouseleave', () => { showPop('').catch(() => {}); if (window.NhlRomMap) NhlRomMap.mark($('md-map'), ''); });
+    let byMouse = false;   // (a click focuses the row too: the pop-up is for the keyboard there, the mouse has its own)
+    $('md-list').addEventListener('mousedown', () => { byMouse = true; setTimeout(() => { byMouse = false; }, 0); });
+    $('md-list').addEventListener('focusin', (e) => { if (!byMouse) hover(e.target); });
+    $('md-list').addEventListener('focusout', (e) => { if (!$('md-list').contains(e.relatedTarget)) showPop('').catch(() => {}); });
+    addEventListener('scroll', () => showPop('').catch(() => {}), true);
+    document.addEventListener('keydown', (e) => { if (e.key === 'Escape') { S.sel = ''; $('md-list').querySelectorAll('.md-mod.sel').forEach((x) => x.classList.remove('sel')); showPop('').catch(() => {}); showHover('').catch(() => {}); } });
     $('md-hover').addEventListener('click', (e) => {
       if (e.target.closest('[data-pcssave]')) { savePcs(false).catch((err) => status(err.message)); return; }
       if (e.target.closest('[data-pcsdl]')) { savePcs(true).catch((err) => status(err.message)); return; } const b = e.target.closest('[data-side]'); if (b && !b.disabled) { S.side = b.dataset.side; showHover(hoverFor, b).catch(() => {}); } });
@@ -672,7 +763,8 @@
       if (v.startsWith('studio:')) { const d = studioLeagues.find((x) => 'studio:' + x.id === v); openStudioLeague(d.id, d.name).catch((err) => status(err.message)); return; }
       if (S.preset === 'recommended') { S.useLeague = v === 'folder' && !!S.league; applyPreset('recommended'); } else pickLeague(v === 'folder');
     });
-    $('md-home').addEventListener('change', (e) => { S.home = e.target.value; status(S.league.title + ': ' + S.league.teams.length + ' teams. Home team ' + S.home + '.'); renderPics(); });
+    $('md-away').addEventListener('change', (e) => { S.away = e.target.value; renderPics(); });
+    $('md-home').addEventListener('change', (e) => { S.home = e.target.value; if (S.away === S.home && S.league) { S.away = S.league.teams.find((t) => t !== S.home); $('md-away').value = S.away; } status(S.league.title + ': ' + S.league.teams.length + ' teams. Home team ' + S.home + '.'); renderPics(); });
     $('md-reverse').addEventListener('change', renderPics);
     $('md-compare').addEventListener('change', renderPics);
     $('md-copy').addEventListener('click', () => { navigator.clipboard.writeText($('md-cmd').textContent.split('\n')[0]).then(() => status('Command copied: run it in your NHL94Genesis folder'), () => status('Select the command and copy it')); });
@@ -684,7 +776,23 @@
     // opened from the League editor (jed.html: "Build a ROM with this league"): mods.html?league=studio:ID
     const q = new URLSearchParams(location.search).get('league');
     if (q && q.startsWith('studio:')) { const d = studioLeagues.find((x) => x.id === q.slice(7)); if (d) openStudioLeague(d.id, d.name).catch((err) => status(err.message)); }
+    $('md-toleague').addEventListener('click', backToLeague); toLeagueLink();
+    const top = document.querySelector('.md-top');
+    if (top && window.ResizeObserver) new ResizeObserver(() => document.documentElement.style.setProperty('--top-h', top.offsetHeight + 'px')).observe(top);
     try { const r = await fetch('api/games/nhl94/rom'); if (r.ok) useRom(new Uint8Array(await r.arrayBuffer()), 'from the server'); else renderPics(); } catch (e) { renderPics(); }
+  }
+  // back to the League editor: the tab that opened this page, when it is still there (its league still open), else the
+  // League editor opening the same Studio league (Abdul 2026-12-12: going back should not mean opening it all again)
+  function toLeagueLink() {
+    const a = $('md-toleague'); if (!a) return;
+    const id = S.league && S.league.from === 'studio' ? S.league.name : '';
+    a.href = 'jed.html' + (id ? '#league=' + encodeURIComponent(id) : '');
+  }
+  function backToLeague(e) {
+    try {
+      const o = window.opener;
+      if (o && !o.closed && /\/jed\.html$/.test(o.location.pathname)) { e.preventDefault(); o.focus(); window.close(); }
+    } catch (err) { /* (another site's window: follow the link) */ }
   }
   window.ModsPage = { state: S, showHover, LOOKS, openLeague, useRom, picture, configText, scoreBox, applyPreset, setIni };
   start().catch((e) => status(e.message));
