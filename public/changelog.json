@@ -9,6 +9,13 @@
       ]
     },
     {
+      "version": "1.104.1",
+      "date": "2026-12-12",
+      "changes": [
+        "ROM room estimate follows NHL94Genesis #458 (lowFill: the mods' code and data move into the first MB's free room): Recommended current and 93/94 now get 5 base templates (pool at $140000 / $180000); each mod's 8-character boot page code is synced and shown in its hover box"
+      ]
+    },
+    {
       "version": "1.104.0",
       "date": "2026-12-11",
       "changes": [

@@ -462,6 +462,7 @@
     }
     if (shotAbout) box.insertAdjacentHTML('beforeend', '<p class="md-hover-shot">' + esc(shotAbout) + '</p>');
     box.insertAdjacentHTML('beforeend', '<p class="md-hover-about">' + esc(m.about || '') + '</p>' +
+      (m.code ? '<p class="md-hover-src"><b>Code:</b> ' + esc(m.code) + ' (on the ROM\'s boot page mods list)</p>' : '') +
       (m.source ? '<p class="md-hover-src"><b>Source:</b> ' + esc(m.source) + '</p>' : '') + (m.credits ? '<p class="md-hover-src"><b>Credits:</b> ' + esc(m.credits) + '</p>' : '') +
       (m.name === 'pcsprites' ? '<div class="md-pcs"><h3>Jersey templates and fallbacks</h3><div id="md-pcsbox">' + (lg() ? '' : '<p class="muted">Pick or open a league: the templates the ROM carries and what each of its jerseys falls back to are worked out for that league.</p>') + '</div></div>' : ''));
     box.hidden = false; $('md-picks').hidden = true;   // (the big pane shows this one mod; leaving the list brings the picks back)
