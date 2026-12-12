@@ -1,6 +1,14 @@
 {
   "releases": [
     {
+      "version": "1.109.1",
+      "date": "2026-12-12",
+      "changes": [
+        "Build ROM page: every mod's speed and ROM space re-measured (colour photos now 9 KB, PC sprites 628 KB and about 4 raster lines a tick)",
+        "ROM mods list synced: the ticker preview and the rink, arenas and lines league rules"
+      ]
+    },
+    {
       "version": "1.109.0",
       "date": "2026-12-12",
       "changes": [
