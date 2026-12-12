@@ -1,6 +1,13 @@
 {
   "releases": [
     {
+      "version": "1.102.3",
+      "date": "2026-12-11",
+      "changes": [
+        "ROM mods: the PC jersey template room now counts 4 base templates for Recommended current and Recommended 93/94 (NHL94Genesis #444: a league's colour photos sit past the template pool), and the mods list is re-read from the ROM build."
+      ]
+    },
+    {
       "version": "1.102.1",
       "date": "2026-12-11",
       "changes": [
