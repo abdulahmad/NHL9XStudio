@@ -210,13 +210,68 @@
     if (!autoOn()) { box.innerHTML = '<p class="muted">' + (autoLogo() ? 'Automatic converter off.' : 'This team has no art/ice/rgba picture: drop a logo to see the automatic picks.') + '</p>'; return; }
     const bs = autoBuilds();
     box.innerHTML = '<p class="muted">' + (S.logo ? 'From the dropped logo.' : 'From the team\'s full-colour centre ice (art/ice/big + big/text, else art/ice/rgba + text).') +
-      ' Apply saves art/ice/full (the ROM\'s full circle, LEAGUE_CREST=full) from this build, or from the best team palette build when this one is the rink palette (the ROM draws the crest in the home jersey\'s colours, the red line in the rink\'s).</p>' + bs.slice(0, 8).map((b, i) => '<label class="check"><input type="radio" name="genice-auto-pick" value="' + i + '"' + (i === S.autoPick ? ' checked' : '') + '> ' + esc(autoLabel(b, i)) + '</label>').join('');
+      ' Apply saves art/ice/full (the ROM\'s Realistic + text, LEAGUE_CREST=full) and art/ice/realistic (Realistic, the logo alone in the game\'s circle) from this build, or from the best team palette build when this one is the rink palette (the ROM draws the crest in the home jersey\'s colours, the red line in the rink\'s).</p>' + bs.slice(0, 8).map((b, i) => '<label class="check"><input type="radio" name="genice-auto-pick" value="' + i + '"' + (i === S.autoPick ? ' checked' : '') + '> ' + esc(autoLabel(b, i)) + '</label>').join('');
     box.querySelectorAll('input').forEach((el) => el.addEventListener('change', () => { S.autoPick = Number(el.value); renderPreview(); }));
   }
 
   function currentRgb(opts) {
     if (autoOn()) { const b = autoBuilds()[S.autoPick] || autoBuilds()[0]; return b.rgb; }
     return G.composeRgb(opts);
+  }
+
+  // ---- jersey fallbacks (Abdul 2026-12-11 spec 4): the crest is rendered ONCE, for the home jersey; every other jersey of the
+  // team gets a palette mapping (A.jerseyMap: each colour the crest uses -> that jersey's nearest), no re-render.
+  // Shown for both cartridge looks: Realistic + text (the picked build) and Realistic (A.realistic).
+  function realisticBuild() {
+    const abbr = team() || 'TOR', lg = autoLogo(), tx = autoText();
+    if (!A || !A.realistic || !lg || lg.w !== 164 || !tx) return null;
+    const key = [abbr, S.autoIce, lg.w, tx.w, S.logoSeq || 0].join('|');
+    if (S.realKey !== key) {
+      try { S.realB = A.realistic({ team: abbr, logo: lg, text: tx, words: homeWords(abbr), ice: S.autoIce }); } catch (err) { S.realB = null; }
+      S.realKey = key;
+    }
+    return S.realB;
+  }
+  function fallbackRgb(b, r, fromWords, toWords, map) {
+    const to = G.wordsToRgb(toWords), out = Uint8Array.from(b.rgb);
+    for (let i = 0; i < r.indices.length; i++) { const v = r.indices[i]; if (v && v < 16) out.set(to[map[v]], i * 3); }
+    void fromWords; return out;
+  }
+  function rgbCanvas(rgb, z) {
+    const c = document.createElement('canvas'); c.width = G.W * z; c.height = G.H * z;
+    const t = document.createElement('canvas'); t.width = G.W; t.height = G.H;
+    const tc = t.getContext('2d'), img = tc.createImageData(G.W, G.H);
+    for (let i = 0; i < G.W * G.H; i++) img.data.set([rgb[i * 3], rgb[i * 3 + 1], rgb[i * 3 + 2], 255], i * 4);
+    tc.putImageData(img, 0, 0);
+    const g = c.getContext('2d'); g.imageSmoothingEnabled = false; g.drawImage(t, 0, 0, c.width, c.height);
+    return c;
+  }
+  function renderFallbacks() {
+    const box = $('genice-fallbacks'); if (!box) return;
+    const L = league(), abbr = team();
+    if (!A || !A.jerseyMap || !L || !abbr || !autoOn()) { box.innerHTML = ''; return; }
+    const home = homeWords(abbr), rows = NL.palettes(L, abbr).filter((p) => p.words && p.words.length >= 16 && !/^matchup/.test(p.palette));
+    const bs = autoBuilds(), picked = bs[S.autoPick] || bs[0];
+    const full = picked && (picked.lock !== 'rink' ? picked : bs.find((x) => x.lock !== 'rink' && x.fits));
+    const looks = [['Realistic + text', full], ['Realistic', realisticBuild()]].filter((x) => x[1]);
+    if (!looks.length) { box.innerHTML = ''; return; }
+    box.innerHTML = '<h4>Jersey fallbacks (cartridge)</h4><p class="muted">The crest is drawn once, in the home jersey\'s colours. ' +
+      'For every other jersey the game swaps each colour for that jersey\'s nearest one (no redraw). dE = how far the swapped colours are from the drawn ones (under 6 is hard to see).</p>';
+    for (const [title, b] of looks) {
+      const r = A.toRom(b, home); if (!r) continue;
+      const row = document.createElement('div'); row.className = 'genice-fb-row';
+      row.innerHTML = '<div class="muted">' + esc(title) + '</div>';
+      for (const p of rows) {
+        const words = p.words.slice(0, 16), m = p.palette === 'home' ? { map: Array.from({ length: 16 }, (_, k) => k), dE: 0 } : A.jerseyMap(r, home, words);
+        const fig = document.createElement('figure'); fig.className = 'genice-fb';
+        fig.appendChild(rgbCanvas(fallbackRgb(b, r, home, words, m.map), 1));
+        const cap = document.createElement('figcaption');
+        cap.textContent = (p.name || p.palette) + (p.palette === 'home' ? ' (drawn)' : ' · dE ' + m.dE.toFixed(1));
+        if (m.dE > 6) cap.className = 'warn';
+        fig.appendChild(cap); row.appendChild(fig);
+      }
+      box.appendChild(row);
+    }
   }
 
   function renderPreview() {
@@ -251,6 +306,7 @@
     }
     $('genice-tiles').textContent = info;
     renderAutoList();
+    renderFallbacks();
     if (window.JedLeague && JedLeague.pushUsage) JedLeague.pushUsage();
   }
 
@@ -301,6 +357,9 @@
       const romB = b && (b.lock !== 'rink' ? b : autoBuilds().find((x) => x.lock !== 'rink' && x.fits));
       const rom = romB && A.toRom(romB, homeWords(abbr));
       if (rom) NL.setArt(L, 'art/ice/full/' + abbr + '.png', LA.encodePng8({ width: rom.w, height: rom.h, indices: rom.indices, palette: rom.palette }));
+      // (the cartridge's Realistic look, LEAGUE_CREST=realistic: the logo alone in the game's circle)
+      const rb = b && realisticBuild(), rr = rb && rb.fits && A.toRom(rb, homeWords(abbr));
+      if (rr) NL.setArt(L, 'art/ice/realistic/' + abbr + '.png', LA.encodePng8({ width: rr.w, height: rr.h, indices: rr.indices, palette: rr.palette }));
     }
     writeIni(L, abbr, 'team', 'override', S.team.useDefaults ? '0' : '1');
     if (!S.team.useDefaults) {
@@ -419,6 +478,7 @@
       '<div id="genice-auto-list"></div></div>' +
       '<label>Arena text (optional) <input type="text" id="genice-arena" placeholder="Scotiabank Arena" value="' + esc(S.arenaText) + '"></label>' +
       '<div class="genice-preview"><canvas id="genice-canvas" aria-label="Centre ice preview"></canvas><p class="muted mono" id="genice-tiles"></p></div>' +
+      '<div id="genice-fallbacks" class="genice-fallbacks"></div>' +
       '<div class="lg-btns"><button type="button" class="ghost-btn" id="genice-apply">Apply to league</button></div>' +
       '</div></div>' +
       '<details class="genice-adv" ' + (S.openAdv ? 'open' : '') + '><summary>Advanced options</summary>' +
