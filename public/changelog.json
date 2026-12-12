@@ -9,7 +9,8 @@
         "Build ROM page: an Away team beside Home (the visitors' colours and the NHL 92 score box); Open NHL 94 ROM is hidden when Studio's roms/ has one; a look mod that changes a small part (the bench floors) shows that part closer up",
         "Build ROM page: ← League editor goes back to the League editor tab that opened it (Build ROM now opens in its own tab, so the league stays open), or opens the same Studio league (jed.html#league=ID)",
         "Build ROM page: the ROM size and speed totals no longer count a mod's needed mods twice, the first MB's room left by dropped stock art is used first (as the build's lowFill does), and speed changes inside the noise between games are not summed; sizes read as estimates",
-        "Build ROM page: with no league open the previews use the cartridge's own team palettes, so the bench floors show dark as in the game"
+        "Build ROM page: with no league open the previews use the cartridge's own team palettes, so the bench floors show dark as in the game",
+        "Bench and box floors: the way out to the dressing room behind the benches and the bottom of the home box are dark too (as the ROM build now draws them)"
       ]
     },
     {
