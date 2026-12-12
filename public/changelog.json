@@ -1,6 +1,14 @@
 {
   "releases": [
     {
+      "version": "1.113.0",
+      "date": "2026-12-12",
+      "changes": [
+        "The bundled leagues keep every team's original logo (art/logos/source: nhl.com's light and dark SVGs for the season, the flags, the NHL shield, sources.csv says where each came from); tools/league-logos.py makes every logo picture again from them, pixel for pixel",
+        "League editor Team tab: the originals are shown with the logos; a team logo given as an SVG is kept as the team's original"
+      ]
+    },
+    {
       "version": "1.112.0",
       "date": "2026-12-12",
       "changes": [
