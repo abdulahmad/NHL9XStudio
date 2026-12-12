@@ -21,14 +21,14 @@ const cols = js.map((_, j) => j);
 const best = F.bestSets(E, ts.map((_, i) => i), 2, cols, 3);
 assert.ok(best.length && best[0].s[0] <= best[best.length - 1].s[0]);
 assert.strictEqual(F.greedy(E, best[0].set, 2, cols).length, 2);
-// room, as the NHL94Genesis builds measured it (#444, 2026-12-11): Recommended current with the 2026-27 league (132 jerseys,
-// 37 teams) -> 4 base templates, pool at $1A0000; Recommended 93/94 (56 jerseys, 28 teams) -> 4, pool at $1C0000
+// room, as the NHL94Genesis builds measured it (#458 lowFill, 2026-12-12): Recommended current with the 2026-27 league (132
+// jerseys, 37 teams) -> 5 base templates, pool at $140000; Recommended 93/94 (56 jerseys, 28 teams) -> 5, pool at $180000
 const M = require('../lib/rom-mods.json');
 const sizes = {}; for (const m of M.mods) if (m.cost) sizes[m.name] = { code: (m.cost.lowBytes || 0) + (m.cost.codeBytes || 0), high: m.cost.highBytes || 0 };
 const pm = (n) => M.presets.find((p) => p.name === n).mods;
 const r = R.room({ mods: pm('recommended-current').concat('expansion'), jerseys: 132, teams: 37, mb: 10, sizes });
-assert.strictEqual(r.base, 4, 'current base ' + r.base); assert.strictEqual(r.poolAt, 0x1A0000, 'current pool $' + r.poolAt.toString(16)); assert.strictEqual(r.ssf2, 12);
+assert.strictEqual(r.base, 5, 'current base ' + r.base); assert.strictEqual(r.poolAt, 0x140000, 'current pool $' + r.poolAt.toString(16)); assert.strictEqual(r.ssf2, 12);
 const c = R.room({ mods: pm('recommended-classic'), jerseys: 56, teams: 28, mb: 4, sizes });
-assert.strictEqual(c.base, 4, '93/94 base ' + c.base); assert.strictEqual(c.poolAt, 0x1C0000, '93/94 pool $' + c.poolAt.toString(16));
+assert.strictEqual(c.base, 5, '93/94 base ' + c.base); assert.strictEqual(c.poolAt, 0x180000, '93/94 pool $' + c.poolAt.toString(16));
 assert.strictEqual(R.room({ mods: [], jerseys: 132, teams: 37, mb: 4 }).ssf2, 0);
 console.log('pcs-fit: ' + js.length + ' jerseys, ' + ts.length + ' templates, the Python\'s numbers; room ok');
