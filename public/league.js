@@ -355,7 +355,7 @@
     const v = S.L.raw.get(path); if (!v || typeof v === 'string') return null;
     if (!S.urls.has(path) || S.urls.get(path).bytes !== v) {
       if (S.urls.has(path)) URL.revokeObjectURL(S.urls.get(path).url);
-      S.urls.set(path, { bytes: v, url: URL.createObjectURL(new Blob([v], { type: 'image/png' })) });
+      S.urls.set(path, { bytes: v, url: URL.createObjectURL(new Blob([v], { type: /\.svg$/i.test(path) ? 'image/svg+xml' : 'image/png' })) });
     }
     return S.urls.get(path).url;
   }
@@ -423,7 +423,9 @@
   // full-colour circle with its arena text over it and the season's red line through it, drawn as the native port draws them.
   const ART_GROUPS = [
     ['Logos', '', [['art/logos/', 'Logo', ['cart', 'port'], '48 x 48 in the team\'s 15 colours'], ['art/logos/rgba/', 'Full colour', ['port'], 'the menus, over the game\'s logo'],
-      ['art/logos/dark/', 'Score box crest', ['port'], 'full colour for black; _alt1 … the alternate jerseys\'']]],
+      ['art/logos/dark/', 'Score box crest', ['port'], 'full colour for black; _alt1 … the alternate jerseys\''],
+      ['art/logos/source/', 'Original', ['edit'], 'the team\'s real logo as published (nhl.com\'s SVG, the flag): every logo picture above and the centre ice crests are made from it (tools/league-logos.py)'],
+      ['art/logos/source/dark/', 'Original, for dark', ['edit'], 'the real logo for a dark background (nhl.com\'s dark SVG): the score box crest is made from it']]],
     ['Banners', '', [['art/banners/', 'Banners', ['cart', 'port'], 'the bracket, the top bar and the setup screen']]],
     ['Centre ice: crest, upright', 'as the original NHL 94: the logo standing up, at NHL 94\'s crest size (48 x 32)',
       [['art/ice/', 'Cartridge pixels', ['cart', 'port'], 'in the home team\'s palette; Build ROM: Centre ice crest Upright'],
@@ -439,7 +441,7 @@
   function teamArt(a) {
     const A = a.toUpperCase();
     // (the to-scale circle, art/ice/big/, is for a bigger rink that neither the cartridge nor the native port has: kept, not shown, Abdul 2026-12-08)
-    const mine = [...S.L.raw.keys()].filter((p) => /^art\//i.test(p) && !/^art\/(photos|game|ice\/big)\//i.test(p) && new RegExp('/' + A + '(_[A-Za-z0-9]+)?\\.png$', 'i').test(p));
+    const mine = [...S.L.raw.keys()].filter((p) => /^art\//i.test(p) && !/^art\/(photos|game|ice\/big)\//i.test(p) && new RegExp('/' + A + '(_[A-Za-z0-9]+)?\\.(png|svg)$', 'i').test(p));
     const dirOf = (p) => p.slice(0, p.lastIndexOf('/') + 1).toLowerCase();
     const shown = new Set();
     const fig = (inner, label, where, title) => '<figure title="' + esc(title) + '">' + inner + '<figcaption>' + esc(label) + pills(where) + '</figcaption></figure>';
@@ -458,7 +460,8 @@
       }
       return mine.filter((p) => dirOf(p) === d.toLowerCase()).sort().map((p) => {
         shown.add(p);
-        const alt = /_([A-Za-z0-9]+)\.png$/i.exec(p);
+        const alt = /_([A-Za-z0-9]+)\.(png|svg)$/i.exec(p);
+        if (/\.svg$/i.test(p)) return fig('<img src="' + art(p) + '" alt="" style="width:120px;height:80px;object-fit:contain' + (/\/dark\//i.test(p) ? ';background:#000' : '') + '">', label + (alt ? ' (' + alt[1] + ')' : ''), where, p + (note ? ': ' + note : ''));
         const z = pngSize(p), big = z && z[0] * 2 <= 340 && z[1] * 2 <= 280;   // (twice the game's pixels, as the circles: one scale for a shape's pictures)
         return fig('<img src="' + art(p) + '" alt=""' + (big ? ' style="width:' + z[0] * 2 + 'px;height:' + z[1] * 2 + 'px"' : '') + '>', label + (alt ? ' (' + alt[1] + ')' : ''), where, p + (note ? ': ' + note : ''));
       }).join('');
@@ -797,6 +800,16 @@
       return { rgba: g.getImageData(0, 0, w, h).data, w, h };
     } finally { URL.revokeObjectURL(url); }
   }
+  /** an SVG logo given for a team kept as its original (art/logos/source/TEAM.svg, listed in sources.csv: tools/league-logos.py
+   *  makes the team's logo pictures from it), so later pictures start from the real logo, not from a small picture of it */
+  async function keepOriginal(a, file) {
+    const path = 'art/logos/source/' + a + '.svg', list = 'art/logos/source/sources.csv';
+    NL.setArt(S.L, path, new Uint8Array(await file.arrayBuffer()));
+    const old = S.L.raw.get(list), txt = old == null ? 'file,team,kind,url,turned_from,pictures,note\n' : (typeof old === 'string' ? old : new TextDecoder().decode(old));
+    const lines = txt.replace(/\n?$/, '\n').split('\n').filter((l) => l && !l.startsWith(a + '.svg,'));
+    lines.push(a + '.svg,' + a + ',logo,,,,"given in the League editor (' + file.name.replace(/"/g, '') + ')"');
+    S.L.raw.set(list, lines.join('\n') + '\n');
+  }
   function remakeCart(a) {
     const home = NL.palettes(S.L, a).find((p) => p.palette === 'home');
     const crest = S.L.raw.get('art/logos/crest/' + a + '.png');
@@ -814,6 +827,7 @@
     const a = S.team, f = await pickFile('image/png,image/svg+xml,image/jpeg,image/webp'); if (!f) return;
     const p = await readPicture(f);
     if (kind === 'logo') {
+      if (/svg/i.test(f.type) || /\.svg$/i.test(f.name)) await keepOriginal(a, f);
       const crest = LA.crestFromLogo(p.rgba, p.w, p.h);
       NL.setArt(S.L, 'art/logos/crest/' + a + '.png', LA.encodePngRgba(LA.CREST_W, LA.CREST_H, crest));
       S.crestPix = { team: a, rgba: crest };
