@@ -8,7 +8,7 @@
   const VIEW = { forward: [232, 512], reverse: [168, 448] };                // (map y: the centre ice and both blue lines)
   const CUSTOM_KEY = 'md.custom';
   const S = { useLeague: false, data: null, picks: new Set(), preset: 'custom', rom: null, jims: null, league: null, home: '', looks: {}, settings: {},
-    page: '', sel: '', sizes: (M.DEFAULT_SIZES || ['4']).slice(), extended: false, side: 'rom' };
+    also: [], page: '', sel: '', sizes: (M.DEFAULT_SIZES || ['4']).slice(), extended: false, side: 'rom' };
   const SIZES_KEY = 'md.sizes';
   try { const z = JSON.parse(localStorage.getItem(SIZES_KEY) || 'null'); if (z && Array.isArray(z.sizes)) { S.sizes = z.sizes; S.extended = !!z.extended; } } catch (e) { /* private */ }
   const saveSizes = () => { try { localStorage.setItem(SIZES_KEY, JSON.stringify({ sizes: S.sizes, extended: S.extended })); } catch (e) { /* private */ } };
@@ -206,7 +206,10 @@
     const names = [...S.picks].sort();
     const picked = Object.fromEntries(sets.map((st) => [st.env, st.value]));
     const sz = M.sizesArg(S.sizes);
-    $('md-cmd').textContent = err ? err : M.command(names, picked, leagueArg(), sz) + (S.preset && M.MENU_PRESETS.some((p) => p.name === S.preset && p.name !== 'custom') && !Object.values(picked).some(Boolean) && !leagueArg() ? '\n# or: npm run mods -- --preset ' + M.eraPreset(S.preset, leagueArg(), leagueTeamCount()) : '') +
+    renderAlso();
+    const also = alsoArgs();
+    $('md-cmd').textContent = err ? err : M.command(names, picked, leagueArg(), sz, also) +
+      (also.length && leagueArg() ? '\n# ' + (also.length + 1) + ' rosters: each extra roster is a 512 KB SSF2 bank past the 4 MB (+0.5 MB in every size); the game setup menu\'s Roster line swaps them' : '') + (S.preset && M.MENU_PRESETS.some((p) => p.name === S.preset && p.name !== 'custom') && !Object.values(picked).some(Boolean) && !leagueArg() ? '\n# or: npm run mods -- --preset ' + M.eraPreset(S.preset, leagueArg(), leagueTeamCount()) : '') +
       (names.includes('expansion') && !leagueArg() ? '\n# the League from a roster set mod needs a league: pick one above (or --league NAME)' : '') +
       (names.includes('pcsprites') ? '\n# PC sprites: one ROM per size (' + M.SIZES.filter((z) => S.sizes.includes(z.id)).map((z) => z.title).join(', ') + '): output/<name>.bin is 4 MB, the others end -<N>mb.bin or -unlimited.bin' : '');
     $('md-savedefault').hidden = !(S.league && S.league.dir);
@@ -693,6 +696,22 @@
     $('md-leaguepick').value = !lg() ? '' : S.league.from === 'studio' ? 'studio:' + S.league.name : 'folder';
   }
 
+  /** the extra rosters: Studio's leagues with the main league's team count (the ROM lays them out alike) */
+  const alsoOk = () => studioLeagues.filter((d) => lg() && d.teams === leagueTeamCount() && !(S.league.from === 'studio' && S.league.name === d.id));
+  const alsoArgs = () => (lg() ? S.also.filter((id) => alsoOk().some((d) => d.id === id)).map((id) => 'studio:' + id) : []);
+  function renderAlso() {
+    const ok = alsoOk();
+    $('md-alsocell').hidden = !lg();
+    if (!lg()) return;
+    const n = alsoArgs().length;
+    $('md-alsocount').textContent = n ? '(' + n + ')' : '';
+    const sig = ok.map((d) => d.id + (S.also.includes(d.id) ? '1' : '0')).join(',');
+    if ($('md-alsolist').dataset.sig === sig) return;
+    $('md-alsolist').dataset.sig = sig;
+    $('md-alsolist').innerHTML = (ok.length ? ok.map((d) => '<label><input type="checkbox" data-also="' + esc(d.id) + '"' + (S.also.includes(d.id) ? ' checked' : '') + '> ' + esc(d.name) + '</label>').join('')
+      : '<span class="muted">No other Studio league has ' + leagueTeamCount() + ' teams.</span>') +
+      '<span class="muted">Same team count only. PC jerseys, fight data and score box logos come from the first roster. ROM only: the native port keeps a save per roster.</span>';
+  }
   /** mods.config.json as npm run mods writes it: the picks, and the settings that are not the default */
   function configText() {
     let built = []; try { built = M.resolve(S.data, [...S.picks]).map((m) => m.name); } catch (e) { /* */ }
@@ -766,6 +785,11 @@
       const v = e.target.value;
       if (v.startsWith('studio:')) { const d = studioLeagues.find((x) => 'studio:' + x.id === v); openStudioLeague(d.id, d.name).catch((err) => status(err.message)); return; }
       if (S.preset === 'recommended') { S.useLeague = v === 'folder' && !!S.league; applyPreset('recommended'); } else pickLeague(v === 'folder');
+    });
+    $('md-alsolist').addEventListener('change', (e) => {
+      const id = e.target.dataset.also; if (!id) return;
+      S.also = e.target.checked ? [...new Set([...S.also, id])] : S.also.filter((x) => x !== id);
+      renderList();
     });
     $('md-away').addEventListener('change', (e) => { S.away = e.target.value; renderPics(); });
     $('md-home').addEventListener('change', (e) => { S.home = e.target.value; if (S.away === S.home && S.league) { S.away = S.league.teams.find((t) => t !== S.home); $('md-away').value = S.away; } status(S.league.title + ': ' + S.league.teams.length + ' teams. Home team ' + S.home + '.'); renderPics(); });

@@ -29,6 +29,12 @@
       <button type="button" id="md-league" class="ghost-btn" title="A league folder (from the League editor, or npm run league:new)">Open…</button>
       <input type="file" id="md-league-dir" hidden multiple webkitdirectory>
     </div>
+    <div class="md-topcell" id="md-alsocell" hidden>
+      <details id="md-also" class="md-also">
+        <summary class="ghost-btn" title="More rosters in the same ROM, each in a 512 KB SSF2 bank of its own (npm run mods --also): the game setup menu's Roster line swaps them. The save belongs to one roster; starting something that writes the save on another roster asks before erasing it">Extra rosters <span id="md-alsocount"></span></summary>
+        <div id="md-alsolist" class="md-alsolist"></div>
+      </details>
+    </div>
     <div class="md-topcell">
       <span class="md-toplabel">Preset</span>
       <div id="md-presets" class="md-presets" role="group" aria-label="Preset"></div>

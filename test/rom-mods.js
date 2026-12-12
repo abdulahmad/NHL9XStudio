@@ -37,6 +37,8 @@ assert.throws(() => M.resolve(fake, ['z']), /no mod z/);
 assert.deepStrictEqual([...M.pulled(fake, ['a']).entries()], [['c', ['a']]]);
 assert.strictEqual(M.command(['b', 'a']), 'npm run build -- --mods a,b');
 assert.strictEqual(M.command([]), 'npm run build:retail');
+assert.strictEqual(M.command(['expansion'], {}, 'studio:current', '', ['studio:opening27']), 'npm run mods -- expansion --league studio:current --also studio:opening27');
+assert.strictEqual(M.command(['b'], {}, '', '', ['studio:x']), 'npm run build -- --mods b');   // (no league: no extra rosters)
 assert.strictEqual(M.command(['b', 'a'], { X: '' }), 'npm run build -- --mods a,b');
 assert.strictEqual(M.command(['b', 'a'], { X: 'turned' }), 'npm run mods -- a b --set X=turned');
 // settings: the expansion mod's Centre ice crest, first choice the default

@@ -576,7 +576,9 @@ const server = http.createServer((req, res) => {
     if (fs.existsSync(dir)) for (const n of fs.readdirSync(dir).sort()) {
       const ini = path.join(dir, n, 'rosters.ini'); if (!fs.existsSync(ini)) continue;
       const t = fs.readFileSync(ini, 'latin1'), name = (/^name\s*=\s*(.+)$/m.exec(t) || [])[1] || n, order = Number((/^order\s*=\s*(\d+)/m.exec(t) || [])[1]) || 99;
-      out.push({ id: n, name: name.trim(), order });
+      const tc = path.join(dir, n, 'teams.csv');   // (the team count: extra rosters in one ROM must have the same)
+      const teams = fs.existsSync(tc) ? fs.readFileSync(tc, 'latin1').split(/\r?\n/).filter((l) => l.trim()).length - 1 : 0;
+      out.push({ id: n, name: name.trim(), order, teams });
     }
     out.sort((x, y) => y.order - x.order);
     send(res, 200, JSON.stringify(out), MIME['.json']);
