@@ -1,0 +1,550 @@
+<!DOCTYPE html>
+<html lang="en">
+<head><script data-asset-versions>(function(){var V={"anim/Crowd.anim":"be0ef785a3","anim/Puck.anim":"56df9f431a","anim/Sprites.anim":"41c2b8392f","anim/Zam.anim":"6dd540000c","changelog.json":"e163d00b01","data/audio/nhl92-68k-driver.json":"8cca4d9eb5","data/audio/nhl92-chip-tests.json":"bb71a44f19","data/audio/nhl92-gm-map.json":"fcce3b2ed4","data/audio/nhl92-patch-analysis.json":"0390b0fb71","data/audio/nhl92-sound-chain.json":"cd8dd816b7","data/audio/nhl92.json":"124c0a1004","data/audio/nhl93s-gm-map.json":"25ba0d721c","data/audio/nhl93s-instrument-analysis.json":"7c5b677131","data/audio/nhl93s-sound.json":"020b1f9441","data/audio/nhl94.json":"718c5ebbe7","data/audio/nhl94s-gm-map.json":"4b129c4c92","data/audio/nhl94s-sound-analysis.json":"6884defe08","data/audio/nhl94s-sound.json":"72f6da6de8","data/audio/nhl95-gm-map.json":"17683f2409","data/audio/nhl95-sound-chain.json":"171eb1263b","data/audio/nhl95.json":"d859139cd2","data/audio/nhl96-sound-chain.json":"241d56d081","data/audio/nhl96.json":"abbe293f97","data/audio/nhl9x-dac-analysis.json":"a5789c09fb","data/audio/nhl9x-gm-map.json":"85b50c7b90","data/audio/nhl9x-patch-analysis.json":"60ffbfb058","data/audio/nhl9x-sound-chain.json":"a5855ca283","data/audio/nhlpa93.json":"4e8292c8e0","data/fixtures/README.md":"3fb4139638","data/fixtures/nhl92-sound-fixture.json":"e1b8a0714c","data/fixtures/nhl92-sound-slice.bin":"d0ed9bc79b","data/fixtures/nhl92-z80-program.bin":"781163eeb0","data/fixtures/nhl93-sound-fixture.json":"668dac7c2e","data/fixtures/nhl93-sound-slice.bin":"d2bf0412cc","data/fixtures/nhl94-sound-fixture.json":"7b17bdabd8","data/fixtures/nhl94-sound-slice.bin":"2c5043f83a","data/fixtures/nhl95-sound-fixture.json":"e33a3f8d2f","data/fixtures/nhl95-sound-slice.bin":"dc5b637c43","data/fixtures/nhl96-sound-fixture.json":"18c36f19e4","data/fixtures/nhl96-sound-slice.bin":"cbd5285364","data/frames.asm":"ef7420738a","data/frames93.asm":"a26c1730c9","data/frames93snes.asm":"1443b2730c","data/frames94.asm":"4f2e7d0dfb","data/frames94pc.asm":"b2d4d010d5","data/frames94snes.asm":"06803ba29f","data/frames95.asm":"4be44cf9f8","data/frames95pc.asm":"932cae7304","data/frames95snes.asm":"087414916f","data/frames96.asm":"41f61bb9bb","data/frames96pc.asm":"8fea4c27b9","data/frames97pc.asm":"aabcc74f89","data/genesis-centre-ice/leaf-source.png":"17583e1c41","data/genesis-centre-ice/mask_v2.json":"6d0ebf3744","data/genesis-centre-ice/red-line-full.png":"2431c76d0e","data/genesis-centre-ice/red-line-repeat.png":"01c3a5e1ce","data/genesis-centre-ice/refs/v15_rink_palette_text_128x96.png":"ab922376f1","data/genesis-centre-ice/refs/v15_team_palette_text_128x96.png":"036e12032c","data/genesis-centre-ice/refs/v5_a1_veined_128x96.png":"c0f610b873","data/genesis-centre-ice/refs/v5_b1_veined_128x96.png":"328bdc9dba","data/genesis-centre-ice/refs/v5_b2_veined_128x96.png":"e771b1cc26","data/genesis-centre-ice/refs/v5_d_veined_128x96.png":"6ccfd6b350","data/pals/genesis/ALLSTARH.pal":"9794c5d2dd","data/pals/genesis/ALLSTARV.pal":"7e804ada01","data/pals/genesis/Bruinsh.pal":"63f9d53404","data/pals/genesis/Bruinsv.pal":"6a5d10bde0","data/pals/genesis/Campbellh.pal":"7e804ada01","data/pals/genesis/Campbellv.pal":"9794c5d2dd","data/pals/genesis/Kingsh.pal":"9a32c8a410","data/pals/genesis/Kingsv.pal":"b6085d4000","data/pals/genesis/Redwingsh.pal":"d15792d377","data/pals/genesis/Redwingsv.pal":"ccd237202d","data/pals/genesis/Sharksh.pal":"b427f51fc6","data/pals/genesis/Sharksv.pal":"1033ecb093","data/pals/genesis/Walesh.pal":"7e804ada01","data/pals/genesis/Walesv.pal":"9794c5d2dd","data/pals/genesis/blackhawksh.pal":"96db84f48c","data/pals/genesis/blackhawksv.pal":"dcbb952b1f","data/pals/genesis/bluesh.pal":"d33710b025","data/pals/genesis/bluesv.pal":"77b7424bb1","data/pals/genesis/canadiensh.pal":"2ea85bfcc8","data/pals/genesis/canadiensv.pal":"70463c45ce","data/pals/genesis/canucksh.pal":"2959275f60","data/pals/genesis/canucksv.pal":"e42a083cf0","data/pals/genesis/capitalsh.pal":"987cfcc3ad","data/pals/genesis/capitalsv.pal":"5984d4092d","data/pals/genesis/devilsh.pal":"4e4cd60803","data/pals/genesis/devilsv.pal":"44097f7192","data/pals/genesis/flamesh.pal":"b8d2e4f9a6","data/pals/genesis/flamesv.pal":"5400cb4324","data/pals/genesis/flyersh.pal":"6db66ee9c1","data/pals/genesis/flyersv.pal":"dc14f5e5c9","data/pals/genesis/islandersh.pal":"5c041da397","data/pals/genesis/islandersv.pal":"6057b3933e","data/pals/genesis/jetsh.pal":"860f0a92fb","data/pals/genesis/jetsv.pal":"1f6d6b5c10","data/pals/genesis/mapleleafsh.pal":"0053a546ed","data/pals/genesis/mapleleafsv.pal":"bfb778acc3","data/pals/genesis/nordiquesh.pal":"794ce345af","data/pals/genesis/nordiquesv.pal":"819ff9c9dc","data/pals/genesis/northstarsh.pal":"21bda3ad49","data/pals/genesis/northstarsv.pal":"01cd8ecf12","data/pals/genesis/oilersh.pal":"733591f1b8","data/pals/genesis/oilersv.pal":"f4401cc356","data/pals/genesis/penguinsh.pal":"6135251ffd","data/pals/genesis/penguinsv.pal":"78b9c813b7","data/pals/genesis/rangersh.pal":"b7ead56656","data/pals/genesis/rangersv.pal":"8ea9e3e65f","data/pals/genesis/sabresh.pal":"f36b792441","data/pals/genesis/sabresv.pal":"54673d086e","data/pals/genesis/whalersh.pal":"41c395c547","data/pals/genesis/whalersv.pal":"af9ddd3835","data/pals/genesis95/Bruinsh.pal":"122ebf5903","data/pals/genesis95/Bruinsv.pal":"5b47de1d2c","data/pals/genesis95/anah.pal":"55d42712d4","data/pals/genesis95/anav.pal":"03408a2f89","data/pals/genesis95/flamesh.pal":"77d0ea5ec0","data/pals/genesis95/flamesv.pal":"6b43ae25ed","data/pals/genesis95/sabresh.pal":"31c86c498a","data/pals/genesis95/sabresv.pal":"c9a7f5aebd","data/pals/genesis96/anah.pal":"294b4ed9be","data/pals/genesis96/anav.pal":"5bbf7e068f","data/pals/genesis96/bosh.pal":"12305052a8","data/pals/genesis96/bosv.pal":"2dbc19cc8b","data/pals/genesis96/bufh.pal":"86e92a8363","data/pals/genesis96/bufv.pal":"a57f7af274","data/pals/genesis96/cgyh.pal":"8ed2234f57","data/pals/genesis96/cgyv.pal":"4e45084c63","data/pals/genesis96/chih.pal":"da54e0f941","data/pals/genesis96/chiv.pal":"c1188776b6","data/pals/genesis96/dalh.pal":"59e94ef821","data/pals/genesis96/dalv.pal":"89bafd3098","data/pals/genesis96/deth.pal":"1e033f6dd9","data/pals/genesis96/detv.pal":"a8fb122ce9","data/pals/genesis96/edmh.pal":"64de4799f9","data/pals/genesis96/edmv.pal":"294ffc9ece","data/pals/genesis96/flah.pal":"341a701e15","data/pals/genesis96/flav.pal":"c10a276254","data/pals/genesis96/hfdh.pal":"6adeddffc4","data/pals/genesis96/hfdv.pal":"1261cb408e","data/pals/genesis96/lah.pal":"e4becf6298","data/pals/genesis96/lav.pal":"6b8ca320ff","data/pals/genesis96/mtlh.pal":"bcd751a125","data/pals/genesis96/mtlv.pal":"5898d0c518","data/pals/genesis96/njh.pal":"e6bf6300d9","data/pals/genesis96/njv.pal":"56da20dc00","data/pals/genesis96/nyih.pal":"c836443df0","data/pals/genesis96/nyiv.pal":"c8bfc25ad7","data/pals/genesis96/nyrh.pal":"3394ce5145","data/pals/genesis96/nyrv.pal":"33a74ced89","data/pals/genesis96/otwh.pal":"35821826d2","data/pals/genesis96/otwv.pal":"eda7f47c75","data/pals/genesis96/phih.pal":"41c1b06407","data/pals/genesis96/phiv.pal":"bc359eb451","data/pals/genesis96/pith.pal":"ed35d9bfa1","data/pals/genesis96/pitv.pal":"2b1940c9ea","data/pals/genesis96/queh.pal":"08e75b1ed5","data/pals/genesis96/quev.pal":"7576924aca","data/pals/genesis96/sjh.pal":"c0b53dded5","data/pals/genesis96/sjv.pal":"e59c667525","data/pals/genesis96/stlh.pal":"d32c48de7f","data/pals/genesis96/stlv.pal":"da8e7924d7","data/pals/genesis96/tbh.pal":"3d3e553074","data/pals/genesis96/tbv.pal":"82ca03624f","data/pals/genesis96/torh.pal":"8f758e3d6e","data/pals/genesis96/torv.pal":"7d5fd9cc50","data/pals/genesis96/vanh.pal":"f8814e256c","data/pals/genesis96/vanv.pal":"491edb6c8e","data/pals/genesis96/wpgh.pal":"a2bf5290e1","data/pals/genesis96/wpgv.pal":"b1770606ba","data/pals/genesis96/wshh.pal":"33ffab8474","data/pals/genesis96/wshv.pal":"143b776ee8","data/pals/snes/ASEh.snespal":"7e804ada01","data/pals/snes/ASEv.snespal":"9794c5d2dd","data/pals/snes/ASWh.snespal":"7e804ada01","data/pals/snes/ASWv.snespal":"9794c5d2dd","data/pals/snes/BOSh.snespal":"63f9d53404","data/pals/snes/BOSv.snespal":"6a5d10bde0","data/pals/snes/BUFh.snespal":"f36b792441","data/pals/snes/BUFv.snespal":"54673d086e","data/pals/snes/CGYh.snespal":"b8d2e4f9a6","data/pals/snes/CGYv.snespal":"5400cb4324","data/pals/snes/CHIh.snespal":"96db84f48c","data/pals/snes/CHIv.snespal":"dcbb952b1f","data/pals/snes/DETh.snespal":"d15792d377","data/pals/snes/DETv.snespal":"ccd237202d","data/pals/snes/EDMh.snespal":"733591f1b8","data/pals/snes/EDMv.snespal":"f4401cc356","data/pals/snes/HFDh.snespal":"41c395c547","data/pals/snes/HFDv.snespal":"af9ddd3835","data/pals/snes/LAh.snespal":"9a32c8a410","data/pals/snes/LAv.snespal":"b6085d4000","data/pals/snes/LIh.snespal":"5c041da397","data/pals/snes/LIv.snespal":"6057b3933e","data/pals/snes/MINh.snespal":"8e5ce1653b","data/pals/snes/MINv.snespal":"a6551b366e","data/pals/snes/MTLh.snespal":"2ea85bfcc8","data/pals/snes/MTLv.snespal":"70463c45ce","data/pals/snes/NJh.snespal":"10a56c9229","data/pals/snes/NJv.snespal":"79ea0475e0","data/pals/snes/NYh.snespal":"b7ead56656","data/pals/snes/NYv.snespal":"8ea9e3e65f","data/pals/snes/OTWh.snespal":"6db66ee9c1","data/pals/snes/OTWv.snespal":"dc14f5e5c9","data/pals/snes/PHIh.snespal":"6db66ee9c1","data/pals/snes/PHIv.snespal":"dc14f5e5c9","data/pals/snes/PITh.snespal":"6135251ffd","data/pals/snes/PITv.snespal":"78b9c813b7","data/pals/snes/QUEh.snespal":"794ce345af","data/pals/snes/QUEv.snespal":"819ff9c9dc","data/pals/snes/Rink.snespal":"f31d514c7d","data/pals/snes/SJh.snespal":"b427f51fc6","data/pals/snes/SJv.snespal":"1033ecb093","data/pals/snes/STLh.snespal":"d33710b025","data/pals/snes/STLv.snespal":"77b7424bb1","data/pals/snes/TBYh.snespal":"39a62b3d33","data/pals/snes/TBYv.snespal":"24afe2bdfa","data/pals/snes/TORh.snespal":"0053a546ed","data/pals/snes/TORv.snespal":"bfb778acc3","data/pals/snes/VANh.snespal":"2959275f60","data/pals/snes/VANv.snespal":"e42a083cf0","data/pals/snes/WPGh.snespal":"860f0a92fb","data/pals/snes/WPGv.snespal":"1f6d6b5c10","data/pals/snes/WSHh.snespal":"987cfcc3ad","data/pals/snes/WSHv.snespal":"5984d4092d","data/pc96-files.json":"a09b512cfb","data/pc96-spa-names.json":"b01df1c5b2","frame-pairs/backport.json":"b3508262cc","frame-pairs/pairs.json":"dc3521ae80","frame-pairs/x93g.ppv":"886eaa08b9","frame-pairs/x94g.ppv":"9cae237ba9","games.json":"79b1d8e8af","jed-pals/createjerseyShadowfixed.act":"e72f7af63d","jed-pals/rinkpal.act":"c0ce7ee1f2","jed-pals/rinkpalShadowfixed.act":"155fafeb97","lib/audio/README.md":"2c4227dcbe","lib/audio/data/nhl94-music.json":"84a5bd8903","lib/audio/data/nhl94-streams.json":"2016f81f74","lib/audio/data/nhlpa93-streams.json":"d55a9377ae","lib/audio/generated/ym2612_wasm.wasm":"694282ba9d","lib/audio/licenses-ymfm.txt":"2281404259","lib/rom-mods.json":"ccaac3d59a","lib/romleague.wasm":"ee67bfee9c","lib/romleague.wasm.txt":"9c29da1d21","lib/score-box92-logos/ANH.png":"40b4153a86","lib/score-box92-logos/BOS.png":"10a1a8357f","lib/score-box92-logos/BUF.png":"f2b1640f85","lib/score-box92-logos/CGY.png":"2a3bdaf12c","lib/score-box92-logos/CHI.png":"697e0dca0b","lib/score-box92-logos/DAL.png":"0ca419a6f0","lib/score-box92-logos/DET.png":"b2e3a413c8","lib/score-box92-logos/EDM.png":"1bd4365982","lib/score-box92-logos/FLA.png":"876e48ca77","lib/score-box92-logos/HFD.png":"6a85e784f9","lib/score-box92-logos/LA.png":"ec6f462df6","lib/score-box92-logos/MTL.png":"b32ea0892c","lib/score-box92-logos/NJ.png":"aa2626fe40","lib/score-box92-logos/NYI.png":"f82089fd3b","lib/score-box92-logos/NYR.png":"fdf2b327e4","lib/score-box92-logos/OTW.png":"4dd7d83dee","lib/score-box92-logos/PHI.png":"c9d3851107","lib/score-box92-logos/PIT.png":"93fb261069","lib/score-box92-logos/QUE.png":"b0e50eeb76","lib/score-box92-logos/SJ.png":"a092f6236c","lib/score-box92-logos/STL.png":"23b5a0f8d2","lib/score-box92-logos/TB.png":"b6d0c6ee76","lib/score-box92-logos/TOR.png":"cc870c70e4","lib/score-box92-logos/VAN.png":"d630edea34","lib/score-box92-logos/WPG.png":"88fb68a72a","lib/score-box92-logos/WSH.png":"3d4751650f"};var M={"lib/audio/generated/ym2612-runtime.js":"d3157c772a","lib/audio/generated/ym2612_wasm.js":"cd7cb8d43c"};var R=new URL("./",location.href).href;var f=window.fetch;window.fetch=function(u,o){try{var a=new URL((u&&u.url)||String(u),document.baseURI);if(a.href.indexOf(R)===0&&!a.search){var h=V[a.pathname.slice(new URL(R).pathname.length)];if(h){a.search="?v="+h;if(typeof u==="string"||u instanceof URL)u=a.href;}}}catch(e){}return f.call(this,u,o);};window.assetUrl=function(p){var a=new URL(p,R);if(M[p])a.search="?v="+M[p];return a.href;};})();</script>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>League editor — NHL9X Studio</title>
+  <link rel="stylesheet" href="viewer.css?v=0bdf1ff40d">
+  <link rel="stylesheet" href="jed.css?v=5a4c8fbc5a">
+</head>
+<body class="jed">
+  <header class="jed-head">
+    <div>
+      <h1 class="product-name studio-title">
+        <a id="jed-exit" class="studio-back" href="index.html" title="Back to NHL9X Studio">← NHL9X Studio</a>
+        <span class="studio-title-sep" aria-hidden="true">|</span>
+        <span class="jed-title-league">League editor</span>
+      </h1>
+      <nav class="jed-tabs" role="tablist" aria-label="Editor">
+        <span class="jed-tabgroup jed-league-tab" title="A league folder: what the Genesis native port and the NHL 94 source's ROM build read (teams.csv, players.csv, colours.csv ...)">League</span>
+        <button type="button" role="tab" class="jed-league-tab" id="tab-league" aria-selected="false" title="Teams, All-Star teams, players, goalies and lines of a league, with its rules checked as you go">Teams &amp; players</button>
+        <button type="button" role="tab" class="jed-league-tab" id="tab-rset" aria-selected="false" title="A league's jerseys: its Genesis palettes (colours.csv) and NHL 95 PC sprite colours (pcjerseys.csv), on the sprites">League jerseys</button>
+        <span class="jed-tabgroup jed-pc-tab" title="NHL 94 PC and NHL 95 PC's own files (in the Studio these are tabs of NHL 94 (PC) and NHL 95 (PC))">PC game files</span>
+        <button type="button" role="tab" class="jed-pc-tab" id="tab-jerseys" aria-selected="true">PC jerseys</button>
+        <button type="button" role="tab" class="jed-pc-tab" id="tab-ice" aria-selected="false">Centre ice</button>
+        <button type="button" role="tab" class="jed-pc-tab" id="tab-fight" aria-selected="false" title="NHL 95 PC port: NHL 94 team colours on NHLPA 93's fight frames">Fight colours</button>
+      </nav>
+      <p id="jed-status" class="jed-status">Open an NHL 94 PC or NHL 95 PC folder, or its HOMEPALS.BIN / AWAYPALS.BIN.</p>
+    </div>
+    <p id="studio-usage-bar" class="studio-usage" hidden></p>
+    <div class="jed-actions" id="jed-actions" role="group" aria-label="Files">
+      <div id="jed-game" class="pin-options" role="group" aria-label="Game" hidden>
+        <button type="button" id="jed-game-94" data-game="nhl94pc" aria-pressed="false">NHL 94 PC</button>
+        <button type="button" id="jed-game-95" data-game="nhl95pc" aria-pressed="false">NHL 95 PC</button>
+      </div>
+      <button type="button" id="jed-open-folder" class="ghost-btn" title="An NHL 94 PC or 95 PC install folder: HOMEPALS/AWAYPALS plus the PPV sprites for the preview">Open game folder…</button>
+      <button type="button" id="jed-open-files" class="ghost-btn" title="HOMEPALS.BIN and/or AWAYPALS.BIN (plus PPV sheets and RINKPAL for the preview)">Open files…</button>
+      <button type="button" id="jed-export-all" class="ghost-btn" data-tip="The PC game's files you edited, in one .zip to copy into the game folder: HOMEPALS.BIN, AWAYPALS.BIN, CRESTS4.PPV and each edited centre ice (.MAP, .TIL, placement JSON)">Export edited game files (.zip)</button>
+      <input type="file" id="jed-folder" hidden multiple webkitdirectory>
+      <input type="file" id="jed-import-crest" hidden accept=".png,.bmp,.gif,.pcx,.spt,image/*">
+      <input type="file" id="jed-import-ppv" hidden accept=".ppv,.qpp,.095">
+      <input type="file" id="jed-files" hidden multiple>
+      <input type="file" id="jed-import-bin" hidden accept=".bin">
+      <input type="file" id="jed-import-file" hidden accept=".bin,.o94,.o95">
+      <input type="file" id="jed-import-act" hidden accept=".act">
+    </div>
+  </header>
+  <main class="jed-main">
+    <section class="jed-col jed-teams" aria-label="Team">
+      <div class="pin-options" role="group" aria-label="Side">
+        <button type="button" id="jed-home" aria-pressed="true">Home</button>
+        <button type="button" id="jed-away" aria-pressed="false">Away</button>
+      </div>
+      <div id="jed-team-list" class="jed-team-list" role="listbox" aria-label="Teams" tabindex="0"></div>
+      <p class="keys">↑ ↓ team · ← → home / away</p>
+    </section>
+    <section class="jed-col jed-edit" aria-label="Palette">
+      <div class="jedg-bar" role="toolbar" aria-label="Palette to edit">
+        <span class="rset-lbl">Edit</span>
+        <div class="pin-options" role="group" aria-label="Palette to edit">
+          <button type="button" data-jedit="pc" aria-pressed="true" title="The PC team palette (HOMEPALS / AWAYPALS)">PC</button>
+          <button type="button" data-jedit="gen" aria-pressed="false" title="This team's NHL 94 Genesis jersey (16 colours from your NHL 94 ROM)">Genesis</button>
+        </div>
+        <button type="button" id="jedg-pc2gen" class="ghost-btn" title="Make this team's Genesis jersey from its PC one: body to 11-13, sleeve stripe A to 8-9, stripe B to 10, pants to 3-5">PC → Genesis</button>
+        <button type="button" id="jedg-gen2pc" class="ghost-btn" title="Make this team's PC jersey colours from its Genesis jersey, in the PC's shades (body, yoke, sleeves, socks, helmet; stripes; pants). The crests are kept.">Genesis → PC</button>
+      </div>
+      <div id="jedg-pane" class="jedg-pane" hidden>
+        <h2>Genesis jersey <span class="muted" id="jedg-note">NHL 94 ROM team palette, 16 colours</span></h2>
+        <div class="fight-row">
+          <button type="button" id="jedg-open-rom" class="ghost-btn" title="Your NHL Hockey 94 Genesis ROM (retail, any file name). A 1 MB ROM in the opened game folder is found by itself.">Open NHL 94 ROM…</button>
+          <input type="file" id="jedg-rom-file" hidden>
+        </div>
+        <div class="jed-color">
+          <div class="jed-big" id="jedg-big"></div>
+          <div class="jed-rgb">
+            <p><b id="jedg-name">Colour</b> <span class="mono muted" id="jedg-word"></span></p>
+            <label>R <input type="range" min="0" max="7" id="jedg-r"><input type="number" min="0" max="7" id="jedg-rn"></label>
+            <label>G <input type="range" min="0" max="7" id="jedg-g"><input type="number" min="0" max="7" id="jedg-gn"></label>
+            <label>B <input type="range" min="0" max="7" id="jedg-b"><input type="number" min="0" max="7" id="jedg-bn"></label>
+            <label title="#RRGGBB, snapped to the nearest Genesis colour">Hex <input type="text" id="jedg-hex" class="mono" size="8" maxlength="7" spellcheck="false"></label>
+            <label>Picker <input type="color" id="jedg-picker"></label>
+          </div>
+        </div>
+        <div id="jedg-swatches" class="rset-gen"></div>
+        <div class="jed-io">
+          <button type="button" id="jedg-reset" class="ghost-btn" title="This team and side back to the ROM's colours">Revert Genesis</button>
+          <button type="button" id="jedg-export" class="ghost-btn" title="Every edited Genesis jersey as text: TEAM side and its 16 colours (0BGR), the cartridge's palette words">Export GENPALS.TXT</button>
+          <button type="button" id="jedg-export-pal" class="ghost-btn" title="This jersey's 16 colours as a 32-byte Genesis palette (.pal), as the Studio's palette menu reads">Export .pal</button>
+          <button type="button" id="jedg-import" class="ghost-btn" title="A GENPALS.TXT made here">Import GENPALS.TXT</button>
+          <input type="file" id="jedg-import-file" hidden accept=".txt">
+        </div>
+      </div>
+      <div id="jed-pcpane" class="jedg-pcpane">
+      <h2>Team palette <span class="muted">64 colours · game palette 128–191 · 6-bit VGA (0–63)</span></h2>
+      <div id="jed-swatches" class="jed-swatches" role="listbox" aria-label="Colours"></div>
+      <div class="jed-color" id="jed-color">
+        <div class="jed-big" id="jed-big"></div>
+        <div class="jed-rgb">
+          <p><b id="jed-color-name">Colour</b> <span class="mono muted" id="jed-hex"></span></p>
+          <label>R <input type="range" min="0" max="63" id="jed-r"><input type="number" min="0" max="63" id="jed-rn"></label>
+          <label>G <input type="range" min="0" max="63" id="jed-g"><input type="number" min="0" max="63" id="jed-gn"></label>
+          <label>B <input type="range" min="0" max="63" id="jed-b"><input type="number" min="0" max="63" id="jed-bn"></label>
+          <label title="Type #RRGGBB (8-bit); it is snapped to the game's 6-bit VGA colour">Hex <input type="text" id="jed-hex-in" class="mono" size="8" maxlength="7" spellcheck="false"></label>
+          <label>Picker <input type="color" id="jed-picker" title="Snapped to the nearest 6-bit VGA colour"></label>
+        </div>
+      </div>
+      <div class="jed-io" role="group" aria-label="Import and export">
+        <button type="button" id="jed-undo" class="ghost-btn" title="Undo the last edit (Ctrl+Z)" disabled>Undo</button>
+        <button type="button" id="jed-redo" class="ghost-btn" title="Redo (Ctrl+Shift+Z or Ctrl+Y)" disabled>Redo</button>
+        <button type="button" id="jed-export-file" class="ghost-btn" title="The whole HOMEPALS.BIN (every team) with your edits">Export homepals.bin</button>
+        <button type="button" id="jed-import-file-btn" class="ghost-btn" title="Replace the whole HOMEPALS.BIN (every team); NHL 94 PC 11,648 or NHL 95 PC 12,544 bytes">Import homepals.bin</button>
+        <button type="button" id="jed-export-bin" class="ghost-btn" title="The jersey on screen: this team and side as one 448-byte record (team_side.bin)">Export jersey</button>
+        <button type="button" id="jed-import-bin-btn" class="ghost-btn" title="Replace the jersey on screen (this team and side) with a 448-byte record, or 192 bytes of colours only">Import jersey</button>
+        <button type="button" id="jed-export-act" class="ghost-btn" title="Adobe Color Table in sprite-colour space: entry i = what raw sprite pixel i shows (EA-NHL-Tools createPal). Load it on a raw sprite in Photoshop.">Export .ACT</button>
+        <button type="button" id="jed-import-act-btn" class="ghost-btn" title="768 or 772-byte sprite-space ACT: each team colour is read from the lowest sprite index (144–250) that shows it (÷4); conflicts are reported">Import .ACT</button>
+        <button type="button" id="jed-revert" class="ghost-btn" title="Undo every edit to this team and side">Revert team</button>
+      </div>
+      <h2>Jersey spots <span class="muted">big sprite, crests and spots: click paints (or picks the colour when off)</span></h2>
+      <label class="check" title="On: clicking the big sprite, a crest pixel or a spot below gives that spot the selected colour. Off: clicking selects the colour the spot uses (eyedropper)."><input type="checkbox" id="jed-paint" checked> Click paints spots with the selected colour</label>
+      <label class="check"><input type="checkbox" id="jed-hover-outline" checked> Outline on sprite when hovering a spot</label>
+      <div id="jed-zones" class="jed-zones"></div>
+      </div>
+    </section>
+    <section class="jed-col jed-preview" aria-label="Preview">
+      <h2>Preview <span class="muted" id="jed-preview-note"></span></h2>
+      <div class="jed-frame-bar">
+        <button type="button" id="jed-prev" class="ghost-btn" aria-label="Previous frame">◀</button>
+        <label>Frame <input type="number" id="jed-frame" min="0" value="0"></label>
+        <button type="button" id="jed-next" class="ghost-btn" aria-label="Next frame">▶</button>
+        <input type="range" id="jed-frame-slider" min="0" value="0" aria-label="Frame">
+        <label>Scale <input type="range" id="jed-scale" min="1" max="30" step="1" value="13"> <output id="jed-scale-val" class="mono">13×</output></label>
+        <label class="check"><input type="checkbox" id="jed-skip-empty" checked> Hide empty</label>
+        <div class="pin-options" role="group" aria-label="Sprites to show">
+          <button type="button" data-jview="pc" aria-pressed="true">PC</button>
+          <button type="button" data-jview="gen" aria-pressed="false" title="This team's NHL 94 Genesis jersey on the cartridge's sprites">Genesis</button>
+          <button type="button" data-jview="both" aria-pressed="false" title="PC and Genesis side by side">Both</button>
+        </div>
+        <label id="jedg-frame-row" hidden><input type="checkbox" id="jedg-follow" checked> Follow PC frame · Genesis frame <input type="number" id="jedg-frame" min="1" value="1"></label>
+      </div>
+      <div class="jed-stage" id="jed-stage"><div id="jed-left" class="jed-nbs"></div><span class="jed-mainwrap" id="jed-mainwrap"><canvas id="jed-canvas" width="1" height="1" title="Click a jersey pixel to give its spot the selected colour"></canvas><canvas id="jed-overlay" width="1" height="1" aria-hidden="true"></canvas></span><div id="jed-right" class="jed-nbs"></div><figure id="jedg-figure" class="jedg-figure" hidden><span class="rset-wrap main"><canvas id="jedg-canvas" class="pix"></canvas><canvas id="jedg-overlay" class="ov"></canvas></span><figcaption id="jedg-cap"></figcaption></figure><p id="jed-empty" class="jed-empty">No sprites loaded. Click <b>Open game folder…</b> and pick your NHL 94 PC or NHL 95 PC install: the editor reads <span class="mono">HOMEPALS.BIN</span>, <span class="mono">AWAYPALS.BIN</span> and the player sheets <span class="mono">000_049.PPV</span> … <span class="mono">11001149.PPV</span>. The palette editor works without them.</p></div>
+      <div id="jed-split" class="jed-split" role="separator" aria-orientation="horizontal" aria-label="Resize the frame grid" title="Drag to resize the frame grid"></div>
+      <div id="jed-strip" class="jed-strip" aria-label="All frames"></div>
+    </section>
+  </main>
+  <main class="ice-main" id="ice-main" hidden>
+    <section class="jed-col" aria-label="Arena">
+      <h2>Arena <span class="muted">home team's rink</span></h2>
+      <div id="ice-team-list" class="jed-team-list" role="listbox" aria-label="Arenas"></div>
+      <label class="ice-field">Away team (preview) <select id="ice-away"></select></label>
+      <fieldset class="ice-place"><legend>Placement (tiles)</legend>
+        <label>x <input type="number" id="ice-x" class="ice-edit" min="0" max="47"></label>
+        <label>y <input type="number" id="ice-y" class="ice-edit" min="0" max="73"></label>
+        <label>x2 <input type="number" id="ice-x2" class="ice-edit" min="-1" max="47"></label>
+        <label>y2 <input type="number" id="ice-y2" class="ice-edit" min="-1" max="73"></label>
+      </fieldset>
+      <p class="muted">x2 &gt; 0: second copy, rotated 180°, bottom-right tile at (x2, y2). Placement lives in the JSON; HOCKEY.EXE is not changed.</p>
+      <button type="button" id="ice-retail" class="ghost-btn">Reload from game files</button>
+    </section>
+    <section class="jed-col" aria-label="Palette and tiles">
+      <h2>Rink palette <span class="muted">256 colours as in a game</span></h2>
+      <div id="ice-swatches" class="ice-swatches" role="listbox" aria-label="Colours"></div>
+      <ul class="ice-legend">
+        <li><i class="src-rink"></i>0–127 rink (fixed)</li>
+        <li><i class="src-home"></i>128–191 home team (changes per home team)</li>
+        <li><i class="src-away"></i>192–250 away team (changes every game, not allowed)</li>
+        <li><i class="src-fixed"></i>251–254 rink (fixed; overwrite away 59–63)</li>
+        <li><i class="src-clear"></i>255 transparent</li>
+      </ul>
+      <p id="ice-color" class="ice-colorline"></p>
+      <h2>Tiles <span id="ice-count" class="muted"></span></h2>
+      <div id="ice-tiles" class="ice-tiles"></div>
+      <div class="ice-tilebox">
+        <canvas id="ice-tile-edit" width="192" height="192" title="Click: paint · right-click / Alt: transparent"></canvas>
+        <div class="ice-tilebtns">
+          <button type="button" id="ice-new-tile" class="ghost-btn ice-edit">New tile</button>
+          <button type="button" id="ice-mirror" class="ghost-btn ice-edit">Mirror</button>
+          <button type="button" id="ice-flip" class="ghost-btn ice-edit">Flip</button>
+          <button type="button" id="ice-del-tile" class="ghost-btn ice-edit" title="Remove the selected tile from the tile set; later tiles are renumbered and cells that use it become empty">Delete tile</button>
+          <button type="button" id="ice-unused" class="ghost-btn ice-edit" title="Drop every tile no cell uses and renumber the map">Remove unused tiles</button>
+        </div>
+      </div>
+    </section>
+    <section class="jed-col ice-view" aria-label="Rink">
+      <p id="ice-warn" class="ice-warn" hidden>NHL 94 PC: view only. Team .TIL logos are not the same pixel order as 95 PC, so editing stays off. The full rink under them is RINK.TIL + RINK.MAP.</p>
+      <div class="ice-toolbar">
+        <div class="pin-options" role="group" aria-label="Tool">
+          <button type="button" data-tool="paint" aria-pressed="true" class="ice-edit">Paint</button>
+          <button type="button" data-tool="place" aria-pressed="false" class="ice-edit">Place tile</button>
+          <button type="button" data-tool="erase" aria-pressed="false" class="ice-edit">Erase tile</button>
+          <button type="button" data-tool="move" aria-pressed="false" class="ice-edit">Move logo</button>
+          <button type="button" data-tool="select" aria-pressed="false" class="ice-edit" title="Drag a rectangle of cells; drag inside it to move it as a whole">Select</button>
+          <button type="button" data-tool="pick" aria-pressed="false">Pick colour</button>
+        </div>
+        <label class="ice-zoom">Zoom <input type="range" id="ice-zoom" min="1" max="16" value="2"> <output id="ice-zoom-val">2×</output></label>
+        <label><input type="checkbox" id="ice-grid" checked> Grid</label>
+        <button type="button" id="ice-undo" class="ghost-btn">Undo</button>
+        <button type="button" id="ice-redo" class="ghost-btn">Redo</button>
+      </div>
+      <div class="ice-blockbar" id="ice-blockbar">
+        <button type="button" id="ice-sel-logo" class="ghost-btn ice-edit" title="Select every placed cell as one block">Select logo</button>
+        <button type="button" id="ice-copy" class="ghost-btn ice-edit ice-needsel" title="Ctrl+C">Copy</button>
+        <button type="button" id="ice-cut" class="ghost-btn ice-edit ice-needsel" title="Ctrl+X">Cut</button>
+        <button type="button" id="ice-paste" class="ghost-btn ice-edit" title="Ctrl+V: pastes at the selection's top-left (or the top-left of the rink); drag it with Select">Paste</button>
+        <button type="button" id="ice-clear" class="ghost-btn ice-edit ice-needsel" title="Delete: empty the selected cells">Clear</button>
+        <button type="button" data-xf="h" class="ghost-btn ice-edit ice-needsel" title="Mirror left-right with the cells' 0x2000 bit (tile pixels unchanged)">Mirror ↔</button>
+        <button type="button" data-xf="v" class="ghost-btn ice-edit ice-needsel" title="Flip top-bottom with the cells' 0x4000 bit (tile pixels unchanged)">Flip ↕</button>
+        <button type="button" data-xf="90" class="ghost-btn ice-edit ice-needsel" title="Rotate 90° clockwise (adds rotated tiles: the map has no rotate bit)">⟳ 90°</button>
+        <button type="button" data-xf="180" class="ghost-btn ice-edit ice-needsel" title="Rotate 180° with both cell bits (no new tiles)">180°</button>
+        <button type="button" data-xf="270" class="ghost-btn ice-edit ice-needsel" title="Rotate 90° counter-clockwise (adds rotated tiles)">⟲ 270°</button>
+        <span id="ice-sel-info" class="muted"></span>
+      </div>
+      <div class="ice-float-bar" id="ice-float-bar" hidden>
+        <b id="ice-float-name"></b> <span class="muted">floating: drag it to place · <span class="ice-redkey"></span> = non-empty cells it overwrites</span>
+        <button type="button" id="ice-float-apply" class="ghost-btn">Apply</button>
+        <button type="button" id="ice-float-cancel" class="ghost-btn">Cancel</button>
+      </div>
+      <div class="ice-scroll"><canvas id="ice-rink"></canvas></div>
+      <p id="ice-note" class="muted"></p>
+      <div class="jed-io">
+        <button type="button" id="ice-import-image" class="ghost-btn ice-edit" title="PNG, BMP, GIF, JPEG (384×592 = full rink): matched to the allowed colours, cut into 8×8 tiles, duplicates removed, max 1024">Import image…</button>
+        <label class="muted"><input type="checkbox" id="ice-q-replace" checked> replace logo</label>
+        <fieldset class="ice-popts" id="ice-popts"><legend>Image colours</legend>
+          <label><input type="checkbox" id="ice-o-team" checked> team colour slots (home 128–191)</label>
+          <label><input type="checkbox" id="ice-o-rink" checked> rink colours (0–127, 251–254, never changed)</label>
+          <label><input type="checkbox" id="ice-o-overwrite"> overwrite the whole team palette</label>
+          <label><input type="checkbox" id="ice-o-jersey" checked> keep colours the jersey uses</label>
+          <label><input type="checkbox" id="ice-o-crest" checked> keep colours the scoreboard crest uses</label>
+          <label><input type="checkbox" id="ice-o-tiles" checked> keep colours existing tiles use</label>
+          <label><input type="checkbox" id="ice-o-free"> only free team slots</label>
+          <label><input type="checkbox" id="ice-o-cells"> overwrite existing tiles</label>
+          <span id="ice-slots" class="muted"></span>
+        </fieldset>
+        <label class="muted" title="A 384×592 image is taken as the whole rink at 0,0">tiles from <select id="ice-q-cells"><option value="all">every visible cell</option><option value="diff">cells that differ from the rink</option><option value="mask">the mask (white = tile)</option></select></label>
+        <button type="button" id="ice-mask" class="ghost-btn ice-edit" title="Black / white image the size of the import: white cells become tiles">Mask…</button>
+        <button type="button" id="ice-import-til" class="ghost-btn ice-edit">Import .TIL / .MAP…</button>
+        <button type="button" id="ice-import-json" class="ghost-btn ice-edit">Import placement…</button>
+        <button type="button" id="ice-export-til" class="ghost-btn">Export .TIL</button>
+        <button type="button" id="ice-export-map" class="ghost-btn">Export .MAP</button>
+        <button type="button" id="ice-export-json" class="ghost-btn">Export placement JSON</button>
+        <button type="button" id="ice-export-logo" class="ghost-btn">Logo PNG</button>
+        <button type="button" id="ice-export-rink" class="ghost-btn">Rink PNG</button>
+      </div>
+      <input type="file" id="ice-image-file" hidden accept="image/png,image/bmp,image/gif,image/jpeg,.png,.bmp,.gif,.jpg,.jpeg">
+      <input type="file" id="ice-tilmap-file" hidden accept=".til,.map">
+      <input type="file" id="ice-json-file" hidden accept=".json">
+      <input type="file" id="ice-mask-file" hidden accept="image/png,image/bmp,image/gif,.png,.bmp,.gif">
+    </section>
+  </main>
+  <main class="league-main" id="league-main" hidden>
+    <div class="rset-toolbar lg-toolbar" role="toolbar" aria-label="League">
+      <span class="rset-lbl lg-step" title="Open a league to edit: from a ROM, a league folder or a league .zip">1 · Open</span>
+      <div class="lg-menu">
+        <button type="button" id="lg-open-btn" class="ghost-btn" aria-haspopup="menu" aria-expanded="false" title="Open a ROM, a league folder or a league .zip">Open ▾</button>
+        <div id="lg-open-menu" class="lg-menu-list" role="menu" hidden>
+          <button type="button" role="menuitem" id="lg-open-rom" title="Your original NHL 94 Genesis ROM, or a ROM made on the Build ROM page with a league: the league in it opens at once (it stays in this page)">ROM… <small>the original NHL 94 cartridge, or one made on Build ROM</small></button>
+          <button type="button" role="menuitem" id="lg-open" title="A league folder: teams.csv, goalies.csv, players.csv ... and art/">League folder… <small>teams.csv, players.csv … and art/</small></button>
+          <button type="button" role="menuitem" id="lg-open-zip" title="A league as a .zip (Export league or nhl94 --pack-rosters makes one)">League .zip…</button>
+          <div class="lg-menu-sep" role="presentation">Demo leagues <small>(come with Studio: today's NHL)</small></div>
+          <div id="lg-demos" role="presentation"></div>
+          <div class="lg-menu-sep" role="presentation">NHL 94's other rosters <small>(read from your NHL 94 ROM)</small></div>
+          <button type="button" role="menuitem" data-lgfrom="sega-cd">NHL 94 Sega CD</button>
+          <button type="button" role="menuitem" data-lgfrom="1993-94-opening">1993-94, opening night</button>
+          <button type="button" role="menuitem" data-lgfrom="1993-94-deadline">1993-94, trade deadline</button>
+        </div>
+      </div>
+      <input type="file" id="lg-folder" hidden multiple webkitdirectory>
+      <input type="file" id="lg-zip" hidden accept=".zip">
+      <span class="rset-sep" aria-hidden="true"></span>
+      <span class="rset-lbl lg-step" title="Saving keeps the league (its CSV files and art). It does not make a ROM: that is Build ROM, with this league picked there">2 · Save</span>
+      <button type="button" id="lg-save" class="ghost-btn" disabled title="Write every changed file of the league (CSV files and art) back into the folder it came from (asks for a folder the first time). This saves the league only, not a ROM.">Save all</button>
+      <button type="button" id="lg-zipout" class="ghost-btn" disabled title="The whole league (CSV files and art) as one .zip, a folder inside: to keep, share or open later. Not a ROM.">Export league (.zip)</button>
+      <span class="rset-sep" aria-hidden="true"></span>
+      <span class="rset-lbl lg-step">3 · ROM</span>
+      <a href="mods.html" class="ghost-btn" id="lg-tomods" title="Build a cartridge ROM with this league: the Build ROM page (pick the saved league folder there)">Build a ROM with it…</a>
+      <span id="lg-artstate" class="lg-artstate" hidden></span>
+    </div>
+    <p id="lg-quality" class="lg-quality" data-q="none"><span class="lg-q-about"></span> <span class="lg-q-now"></span></p>
+    <section class="jed-col lg-teams" id="lg-left" aria-label="Teams">
+      <button type="button" class="lg-rail" data-fold="left" title="Show the teams (hover to peek, click to keep it open)"><span>Teams</span></button>
+      <h2><span id="lg-name">No league open</span> <span class="muted" id="lg-count"></span><button type="button" class="lg-fold" data-fold="left" title="Hide the teams (hover the left edge to peek)" aria-label="Hide the teams">«</button></h2>
+      <div id="lg-list" class="jed-team-list lg-list" role="listbox" aria-label="Teams" tabindex="0"></div>
+      <div class="lg-btns">
+        <button type="button" id="lg-add" class="ghost-btn" disabled title="A new team, copied from the selected one (its players, lines, jerseys and art), to change">Add team</button>
+        <button type="button" id="lg-add-as" class="ghost-btn" disabled title="A new All-Star team after the cup teams (the cartridge's ASE and ASW are two)">Add All-Star team</button>
+        <button type="button" id="lg-remove" class="ghost-btn" disabled title="The selected team, its players, lines, jerseys, art and games">Remove</button>
+        <button type="button" id="lg-up" class="ghost-btn" disabled aria-label="Move up">↑</button>
+        <button type="button" id="lg-down" class="ghost-btn" disabled aria-label="Move down">↓</button>
+        <button type="button" id="lg-cup" class="ghost-btn" disabled title="The selected team plays for the cup, or no longer does (rosters.ini playoff_teams follows)">Cup in / out</button>
+      </div>
+      <form id="lg-addform" class="lg-addform" hidden>
+        <h3 id="lg-addtitle">New team</h3>
+        <label>Abbreviation <input id="lg-add-abbr" maxlength="3" size="4" required pattern="[A-Za-z0-9]{1,3}" spellcheck="false"></label>
+        <label>City <input id="lg-add-city" maxlength="17"></label>
+        <label>Nickname <input id="lg-add-nick" maxlength="14"></label>
+        <label>Copy of <select id="lg-add-from"></select></label>
+        <label>Plays <select id="lg-add-where"><option value="cup">for the cup</option><option value="allStar">as an All-Star team</option><option value="other">exhibition games only</option></select></label>
+        <div class="lg-btns"><button type="submit" class="ghost-btn">Add</button><button type="button" id="lg-add-cancel" class="ghost-btn">Cancel</button></div>
+      </form>
+    </section>
+    <section class="jed-col lg-edit" aria-label="Team">
+      <nav class="jed-tabs lg-subtabs" role="tablist" aria-label="Team">
+        <button type="button" role="tab" data-lgtab="team" aria-selected="true">Team</button>
+        <button type="button" role="tab" data-lgtab="players" aria-selected="false">Skaters</button>
+        <button type="button" role="tab" data-lgtab="goalies" aria-selected="false">Goalies</button>
+        <button type="button" role="tab" data-lgtab="lines" aria-selected="false">Lines</button>
+        <button type="button" role="tab" data-lgtab="jerseys" aria-selected="false" title="The jersey editor: PC and Genesis colours on the sprites, this team first">Jerseys</button>
+        <button type="button" role="tab" data-lgtab="photos" aria-selected="false" title="pictures.csv and the players' photos">Photos</button>
+        <button type="button" role="tab" data-lgtab="ice" aria-selected="false" title="The team's centre ice, every look the game has">Centre ice</button>
+        <span class="lg-tabsep" aria-hidden="true"></span>
+        <button type="button" role="tab" data-lgtab="league" aria-selected="false" title="The league's name and power-on teams">League</button>
+        <a id="lg-buildrom" class="lg-tablink" href="mods.html" target="nhl9x-buildrom" title="The league's cartridge (ROM): its mods, sizes and default set-up, and the PC-style jerseys' templates and fallbacks, on the Build ROM page">Build ROM ↗</a>
+        <button type="button" role="tab" data-lgtab="format" aria-selected="false" title="format.ini: how the season and playoffs run (conferences, divisions, games, playoff format)">Format</button>
+        <button type="button" role="tab" data-lgtab="divisions" aria-selected="false" title="divisions.csv: each team's division">Divisions</button>
+        <button type="button" role="tab" data-lgtab="schedule" aria-selected="false" title="schedule.csv: the regular season's games">Schedule</button>
+        <button type="button" role="tab" data-lgtab="playoffs" aria-selected="false" title="playoffs.csv: the playoff draws">Playoffs</button>
+      </nav>
+      <div id="lg-pane" class="lg-pane"><p class="lg-empty"><b>Open</b> a ROM, a league folder or a league .zip to edit its teams.</p></div>
+    </section>
+    <section class="jed-col lg-rules" id="lg-right" aria-label="Rules">
+      <button type="button" class="lg-rail" data-fold="right" title="Show the rules (hover to peek, click to keep it open)"><span>Rules</span><em id="lg-rail-sum"></em></button>
+      <h2>Rules <span class="muted" id="lg-rules-sum"></span><button type="button" class="lg-fold" data-fold="right" title="Hide the rules (hover the right edge to peek)" aria-label="Hide the rules">»</button></h2>
+      <div id="lg-report" class="lg-report"></div>
+    </section>
+  </main>
+  <main class="rset-main" id="rset-main" hidden>
+    <div class="rset-toolbar" role="toolbar" aria-label="Roster set jerseys">
+      <button type="button" id="rset-back" class="ghost-btn" hidden title="Back to the league's teams and players (what you changed here goes with you)">← Teams &amp; players</button>
+      <button type="button" id="rset-save" class="ghost-btn" hidden title="Save the league: the jerseys you changed go into its colours.csv and pcjerseys.csv (Ctrl+S)">Save</button>
+      <button type="button" id="rset-open" class="ghost-btn" title="League folders (teams.csv, colours.csv, pcjerseys.csv, rosters.ini), or a folder of them to load them all. A league open on Teams &amp; players is here already.">Open leagues…</button>
+      <input type="file" id="rset-folder" hidden multiple webkitdirectory>
+      <button type="button" id="rset-open-rom94" class="ghost-btn" title="Your NHL Hockey 94 Genesis ROM (retail, any file name) for the Genesis sprites. A 1 MB ROM in the opened game folder is found by itself.">Open NHL 94 ROM…</button>
+      <input type="file" id="rset-rom94-file" hidden>
+      <span class="rset-sep" aria-hidden="true"></span>
+      <span class="rset-lbl">Edit</span>
+      <div class="pin-options" role="group" aria-label="Palette to edit">
+        <button type="button" data-redit="pc" aria-pressed="true" title="Edit the NHL 95 PC palette (pcjerseys.csv): parts, shades and the crest">PC</button>
+        <button type="button" data-redit="gen" aria-pressed="false" title="Edit the Genesis palette (colours.csv): the skaters' 16 colours">Genesis</button>
+      </div>
+      <span class="rset-lbl">Paint</span>
+      <div class="pin-options" role="group" aria-label="Paint shaded or flat">
+        <button type="button" data-rpaint="flat" aria-pressed="true" title="Paint flat: each part one colour (its medium shade; its light one if a channel is 255, its dark one if a channel is 0), the shades made from it in the Shading style. The crest stays as it is. Switching back and forth changes nothing.">Flat</button>
+        <button type="button" data-rpaint="shaded" aria-pressed="false" title="Paint the shades themselves: each PC colour number as it is">Shaded</button>
+      </div>
+      <span class="rset-lbl">View</span>
+      <div class="pin-options" role="group" aria-label="Sprites to show (each on or off)">
+        <button type="button" data-rview="flat" aria-pressed="false" hidden title="The PC sprite painted flat: what you paint, each part one colour">Flat</button>
+        <button type="button" data-rview="pc" aria-pressed="false" title="NHL 95 PC's sprite in the jersey's PC colours, full colour (as NHL 95 PC draws it)">PC</button>
+        <button type="button" data-rview="cart" aria-pressed="false" title="The PC sprite on a real cartridge (ROM) and in the native port with PC sprites on (this jersey as its own template): Genesis colours, eyes and outlines black as the ROM draws them">PC on cartridge</button>
+        <button type="button" data-rview="gen" aria-pressed="false" title="NHL 94's own sprite with the colours.csv row: real cartridge (ROM) and native port with PC sprites off">Genesis</button>
+        <button type="button" data-rview="both" aria-pressed="true" title="Every sprite side by side (each button above shows or hides its own)">All</button>
+      </div>
+      <span class="rset-sep" aria-hidden="true"></span>
+      <button type="button" id="rset-pc2gen" class="ghost-btn" title="Make this jersey's Genesis colours from its PC colours: body to 11-13, sleeve stripe A to 8-9, stripe B to 10, pants to 3-5 (as the rosters scripts make a palette row)">PC → Genesis</button>
+      <button type="button" id="rset-pc2gen-all" class="ghost-btn" hidden title="Every jersey of the open league: its Genesis colours made from its PC colours (the same mapping as PC → Genesis). Undo takes it back.">PC → Genesis, all jerseys</button>
+      <label class="check" title="On: every PC edit makes this jersey's Genesis colours again from the PC ones (as PC → Genesis does). Off: the Genesis row is edited on its own."><input type="checkbox" id="rset-follow"> Genesis follows PC</label>
+      <button type="button" id="rset-gen2pc" class="ghost-btn" title="Make this jersey's PC parts from its Genesis colours, in the PC's shades: body, yoke, sleeves, socks and helmet the jersey colour, outer stripes stripe 1, middle stripes stripe 2, pants the pants. The crest is kept.">Genesis → PC</button>
+      <span class="rset-sep" aria-hidden="true"></span>
+      <button type="button" id="rset-undo" class="ghost-btn" title="Undo (Ctrl+Z)" disabled>Undo</button>
+      <button type="button" id="rset-redo" class="ghost-btn" title="Redo (Ctrl+Shift+Z or Ctrl+Y)" disabled>Redo</button>
+      <button type="button" id="rset-sega" class="ghost-btn" hidden>Sega CD differs</button>
+      <button type="button" id="rset-revert" class="ghost-btn" title="Drop every edit to this jersey">Revert jersey</button>
+      <span class="rset-sep" aria-hidden="true"></span>
+      <button type="button" id="rset-act-out" class="ghost-btn" title="This jersey's palette as an Adobe Color Table (.ACT) in sprite-colour space: entry i = the colour of raw sprite pixel i (PC: 256 colours; Genesis while editing Genesis: the 64 in-play colours). Load it on a raw sprite in Photoshop.">Export .ACT</button>
+      <button type="button" id="rset-act-in" class="ghost-btn" title="Load a 768 or 772-byte .ACT (as Export .ACT writes it, or edited in Photoshop): PC: the jersey's colour numbers 0x90-0xFF are read from it (skin, skates and sticks stay); Genesis: its 16 colours from entries 32-47, snapped to Genesis steps. Undo takes it back.">Import .ACT</button>
+      <input type="file" id="rset-act-file" hidden accept=".act,.ACT">
+    </div>
+    <section class="jed-col rset-list-col" id="rset-left" aria-label="Jerseys">
+      <button type="button" class="lg-rail" data-rfold aria-label="Show the jerseys"><span>Jerseys</span></button>
+      <h2>Jerseys <span class="muted" id="rset-season"></span><button type="button" class="lg-fold" data-rfold title="Hide the jerseys list" aria-label="Hide the jerseys list">«</button></h2>
+      <input type="search" id="rset-filter" class="rset-filter" placeholder="Filter (team, slot, name, season)" aria-label="Filter jerseys">
+      <div id="rset-list" class="jed-team-list" role="listbox" aria-label="Jerseys" tabindex="0"></div>
+      <p class="keys">↑ ↓ jersey · Tab PC / Genesis · PgUp PgDn frame</p>
+      <div id="rset-league-extra" class="rset-league-extra" hidden></div>
+      <p class="muted" id="rset-pc-note"></p>
+      <p class="muted">NHL 94 ROM: <span id="rset-rom94-note">not open</span></p>
+      <details class="rset-outbox" id="rset-outbox"><summary>Jersey fixes (.txt) <span class="muted" id="rset-count"></span></summary>
+        <p class="muted">For roster sets opened here (not a league): the edits as jerseyfixes.txt lines, which the sets' scripts apply.</p>
+        <div class="lg-btns"><button type="button" id="rset-import" class="ghost-btn" title="Load a jerseyfixes .txt exported here earlier to keep working on it">Import…</button>
+        <input type="file" id="rset-import-file" hidden accept=".txt">
+        <button type="button" id="rset-export" class="ghost-btn" title="Every edited jersey as jerseyfixes.txt lines (only what you changed), a line for each season and jersey name it is used under">Export (.txt)</button></div>
+        <textarea id="rset-out" class="rset-out mono" readonly spellcheck="false" aria-label="Exported lines"></textarea>
+      </details>
+    </section>
+    <section class="jed-col rset-edit" id="rset-mid" aria-label="Palette">
+      <h2 id="rset-pal-title">PC palette</h2>
+      <div class="jed-color">
+        <div class="jed-big" id="rset-big"></div>
+        <div class="jed-rgb">
+          <p><b id="rset-color-name">Colour</b> <span class="mono muted" id="rset-color-hex"></span></p>
+          <label>R <input type="range" min="0" max="255" id="rset-r"><input type="number" min="0" max="255" id="rset-rn"></label>
+          <label>G <input type="range" min="0" max="255" id="rset-g"><input type="number" min="0" max="255" id="rset-gn"></label>
+          <label>B <input type="range" min="0" max="255" id="rset-b"><input type="number" min="0" max="255" id="rset-bn"></label>
+          <label title="#RRGGBB (Genesis: snapped to the nearest Genesis colour)">Hex <input type="text" id="rset-hex" class="mono" size="8" maxlength="7" spellcheck="false"></label>
+          <label>Picker <input type="color" id="rset-picker"></label>
+        </div>
+      </div>
+      <label class="check" title="On: clicking the sprite, a crest cell or a part gives it the selected colour. Off (or Alt / right-click): clicking selects it."><input type="checkbox" id="rset-paint" checked> Click paints with the selected colour</label>
+      <label class="check"><input type="checkbox" id="rset-hover-outline" checked> Outline on sprite when hovering a colour</label>
+      <div id="rset-pcpane">
+        <h2>Palette <span class="muted">the colours this jersey is painted with: pick one, then click parts to give it them; change it and every place it is used changes</span></h2>
+        <div id="rset-pal" class="rset-pal" role="listbox" aria-label="Jersey palette"></div>
+        <h2>Shading <span class="muted" id="rset-shade-note"></span></h2>
+        <div class="rset-shading">
+          <div class="pin-options" role="group" aria-label="Shading" id="rset-styles">
+            <button type="button" data-rstyle="flat" title="Every shade of a part its own colour: colour the jersey flat, add shading after">Flat</button>
+            <button type="button" data-rstyle="pc" title="NHL 95 PC's shading: medium 87% and dark 70% of the part's colour (the medians of the game's own jerseys; some artists went darker or lighter: Depth)">95 PC</button>
+            <button type="button" data-rstyle="gen" title="Whole Genesis steps (36 of 255 a channel): the PC's medium is about one step, its dark two. Every colour becomes a Genesis colour.">Genesis steps</button>
+            <button type="button" data-rstyle="mod" title="As the NHL 94 sprite mod's generateJerseyPalette.js: the part's colour is its medium shade, light one cartridge step (36) up, dark one down; a channel at 0 stays 0">Sprite mod</button>
+          </div>
+          <label title="How far the shades go: 100% is NHL 95 PC's own step (NJ and Quebec's artist used about 150%, Dallas and Anaheim's about 60%)">Depth <input type="range" id="rset-depth" min="50" max="150" step="10" value="100"> <output id="rset-depth-val" class="mono">100%</output></label>
+        </div>
+        <h2>Crest <span class="muted">chest crest, 5 × 4, drawn slanted on the sprites</span></h2>
+        <div class="rset-crestrow">
+          <div id="rset-crest" class="rset-crest" role="grid" aria-label="Crest"></div>
+          <div class="rset-crestbtns">
+            <button type="button" id="rset-crest-body" class="ghost-btn" title="The selected crest cell becomes the body colour (written as - : it stays the body)">Cell = body</button>
+            <button type="button" id="rset-crest-fill" class="ghost-btn" title="Every crest cell the body colour">Clear crest</button>
+            <button type="button" id="rset-crest-mirror" class="ghost-btn" title="Mirror the crest left to right">Mirror ↔</button>
+          </div>
+        </div>
+        <h2>Parts <span class="muted">name: the whole part, in the PC's shades · swatch: one shade, exactly</span></h2>
+        <div id="rset-parts" class="rset-parts"></div>
+      </div>
+      <div id="rset-genpane" hidden>
+        <h2>Skater palette row <span class="muted">colours.csv, 16 Genesis colours</span></h2>
+        <div id="rset-gen" class="rset-gen"></div>
+      </div>
+    </section>
+    <section class="jed-col rset-preview" aria-label="Preview">
+      <h2>Preview <span class="muted" id="rset-preview-note"></span></h2>
+      <div class="jed-frame-bar">
+        <button type="button" id="rset-prev" class="ghost-btn" aria-label="Previous frame">◀</button>
+        <label>Frame <input type="text" id="rset-frame" size="16" spellcheck="false" title="94G:12, PC:369 or 93G:353 (94G and 93G from 1, PC from 0), then Enter"></label>
+        <button type="button" id="rset-next" class="ghost-btn" aria-label="Next frame">▶</button>
+        <input type="range" id="rset-frame-slider" min="0" value="0" aria-label="Frame">
+        <label>Scale <input type="range" id="rset-scale" min="1" max="20" step="1" value="8"> <output id="rset-scale-val" class="mono">8×</output></label>
+        <label class="check"><input type="checkbox" id="rset-skip-empty" checked> Hide empty</label>
+        <label class="check" title="Show the jersey as loaded next to it"><input type="checkbox" id="rset-before"> Before</label>
+      </div>
+      <div class="jed-stage rset-stage" id="rset-stage"></div>
+      <div id="rset-split" class="jed-split" role="separator" aria-orientation="horizontal" aria-label="Resize the frame grid" title="Drag to resize the frame grid"></div>
+      <div id="rset-strip" class="jed-strip" aria-label="All frames"></div>
+    </section>
+  </main>
+  <main class="fight-main" id="fight-main" hidden>
+    <section class="jed-col" aria-label="NHLPA 93 fight frames">
+      <h2>NHLPA 93 fight frames <span class="muted" id="fight-rom-note"></span></h2>
+      <div class="fight-row">
+        <button type="button" id="fight-open-rom" class="ghost-btn" title="Your NHLPA Hockey 93 Genesis ROM (Rev 0, A or B, any file name). A ROM in the opened game folder is found by itself.">Open NHLPA 93 ROM…</button>
+        <input type="file" id="fight-rom-file" hidden>
+      </div>
+      <div class="fight-row">
+        <button type="button" id="fight-open-rom94" class="ghost-btn" title="Your NHL Hockey 94 Genesis ROM (the retail release, any file name). A 1 MB ROM in the opened game folder is found by itself.">Open NHL 94 ROM…</button>
+        <span class="muted" id="fight-rom94-note"></span>
+        <input type="file" id="fight-rom94-file" hidden>
+      </div>
+      <label class="ice-field">95 PC team (preview) <select id="fight-team"></select></label>
+      <div class="pin-options fight-row" role="group" aria-label="Side">
+        <button type="button" id="fight-home" aria-pressed="true">Home</button>
+        <button type="button" id="fight-away" aria-pressed="false">Away</button>
+      </div>
+      <p class="ice-field" title="Each jersey has its own fight palette. Its default is that team's NHL 94 colours for this side, with the 95 PC stick, skin, eyes, skate blade and shadow, matched to the nearest 95 PC sprite colours. A line in FIGHTPAL.TXT replaces that.">94 jersey <b id="fight-team94"></b></p>
+      <div id="fight-strip" class="jed-strip fight-strip" aria-label="Fight frames"></div>
+    </section>
+    <section class="jed-col" aria-label="Colours">
+      <h2>Fight colours <span class="muted">one per 93 colour the frames use · Paint: click to give it the brush · Dropper: take its colour</span></h2>
+      <div id="fight-map" class="fight-map" role="listbox" aria-label="Fight colours"></div>
+      <h2>NHL 95 PC sprite colours <span class="muted" id="fight-pc-note">click to set the brush</span></h2>
+      <div id="fight-pc" class="ice-swatches" role="listbox" aria-label="95 PC colours"></div>
+      <ul class="ice-legend">
+        <li><i class="src-home"></i>144–191 team colours: each fighter shows his own team's</li>
+        <li><i class="src-clear"></i>255 transparent (not allowed)</li>
+      </ul>
+      <p id="fight-sel" class="ice-colorline"></p>
+      <div class="jed-io">
+        <button type="button" id="fight-auto" class="ghost-btn" title="Drop this jersey's changes: back to its NHL 94 colours, with the 95 PC stick, skin, eyes, blade and shadow (what the game uses without a FIGHTPAL.TXT)">Reset jersey</button>
+        <button type="button" id="fight-undo" class="ghost-btn">Undo</button>
+        <button type="button" id="fight-import" class="ghost-btn" title="A FIGHTPAL.TXT made here">Import FIGHTPAL.TXT</button>
+        <button type="button" id="fight-export" class="ghost-btn" title="Every jersey (each team, home and away) in one file. Put it in the NHL 95 PC game folder, beside the 93 and 94 ROMs.">Export FIGHTPAL.TXT</button>
+        <input type="file" id="fight-txt-file" hidden accept=".txt">
+      </div>
+    </section>
+    <section class="jed-col fight-view" aria-label="Preview">
+      <div class="jed-frame-bar fight-tools" role="toolbar" aria-label="Tools">
+        <div class="pin-options" role="group" aria-label="Tool">
+          <button type="button" data-ftool="paint" aria-pressed="true" title="Paint (B): click or drag on the 93 frame to give the brush colour to that 93 colour (every pixel of it changes, as in the game)">Paint</button>
+          <button type="button" data-ftool="pick" aria-pressed="false" title="Dropper (I, or hold Alt): click the 93 frame, the 95 PC frame, a 93 colour or the 95 PC palette to take its colour as the brush">Dropper</button>
+        </div>
+        <span class="fight-brush" title="Brush: the 95 PC sprite colour Paint uses. Clicking the 95 PC palette always sets it.">Brush <i id="fight-brush-sw"></i> <b id="fight-brush-n" class="mono"></b></span>
+        <label>Scale <input type="range" id="fight-scale" min="1" max="12" value="5"></label>
+        <label class="check" title="Show the 93 frame in its own Genesis colours"><input type="checkbox" id="fight-orig"> 93 colours</label>
+      </div>
+      <div class="fight-pair">
+        <figure><canvas id="fight-93" title="Click a pixel to select its 93 colour"></canvas><figcaption id="fight-93-cap"></figcaption></figure>
+        <figure><canvas id="fight-pcf" title="A 95 PC skater frame"></canvas><figcaption>
+          <button type="button" id="fight-pc-prev" class="ghost-btn" aria-label="Previous 95 PC frame">◀</button>
+          95 PC frame <input type="number" id="fight-pc-frame" min="0" value="0" title="95 PC frame number, counted from 0 like the game">
+          <button type="button" id="fight-pc-next" class="ghost-btn" aria-label="Next 95 PC frame">▶</button></figcaption></figure>
+      </div>
+      <p id="fight-note" class="muted"></p>
+    </section>
+  </main>
+  <script src="button-icons.js?v=01745aae73"></script>
+  <script src="lib/snespak.js?v=3e7aab94d0"></script>
+  <script src="lib/frame-number.js?v=ec0456b599"></script>
+  <script src="lib/pc95.js?v=f65f2a0731"></script>
+  <script src="lib/pc94-pack.js?v=eb68366999"></script>
+  <script src="lib/pc94-shape.js?v=f9d4886b89"></script>
+  <script src="lib/pc-jersey.js?v=a328df735c"></script>
+  <script src="lib/pc-rink.js?v=e4d0f81665"></script>
+  <script src="lib/pc-palette.js?v=93013ef0c3"></script>
+  <script src="lib/pc-crests.js?v=aa6c67c702"></script>
+  <script src="lib/zip-store.js?v=fed55de4ed"></script>
+  <script src="lib/indexed-image.js?v=862db1cf89"></script>
+  <script src="jed.js?v=01d87e5f3d"></script>
+  <script src="ice.js?v=538903f182"></script>
+  <script src="lib/rom93.js?v=59f5430d42"></script>
+  <script src="lib/rom94.js?v=6071d36771"></script>
+  <script src="fight.js?v=6bc9c008f8"></script>
+  <script src="lib/anim.js?v=02ab5bc959"></script>
+  <script src="lib/sheet.js?v=d11453cac8"></script>
+  <script src="lib/roster-jerseys.js?v=c864219bc4"></script>
+  <script src="pane-resize.js?v=757ec86dcc"></script>
+  <script src="rjed.js?v=c899067767"></script>
+  <script src="jed-gen.js?v=b0f27b9bf0"></script>
+  <script src="lib/league-rules.js?v=0898008666"></script>
+  <script src="lib/league-fix.js?v=6ea7ad2d63"></script>
+  <script src="lib/league.js?v=21ee0af3c2"></script>
+  <script src="lib/league-art.js?v=1520815a65"></script>
+  <script src="lib/league-rom-usage.js?v=458219aa68"></script>
+  <script src="lib/genesis-centre-ice-data.js?v=468d4b43ab"></script>
+  <script src="lib/genesis-centre-ice-hollow.js?v=ccc4190cab"></script>
+  <script src="lib/genesis-quantize.js?v=e9dbb616b5"></script>
+  <script src="lib/genesis-centre-ice.js?v=f7e2ffdf8a"></script>
+  <script src="lib/genesis-centre-ice-v2.js?v=98efae7c41"></script>
+  <script src="lib/genesis-centre-ice-auto.js?v=31bec8de7f"></script>
+  <script src="rom-usage-bar.js?v=96b0f7c77e"></script>
+  <script src="gen-ice-import.js?v=df254caf4b"></script>
+  <script src="lib/romleague-run.js?v=cfe71ba4aa"></script>
+  <script src="photo-loader.js?v=3b02c8e6d5"></script>
+  <script src="lib/pcs-fit-data.js?v=7248d66104"></script>
+  <script src="lib/pcs-fit.js?v=e7283a0c72"></script>
+  <script src="lib/pcs-room.js?v=0a3be111b6"></script>
+  <script src="lib/rom-mods.js?v=bf7557defd"></script>
+  <script src="rom-map.js?v=89b0245068"></script>
+  <script src="rink-art-loader.js?v=1545062cf4"></script>
+  <script src="pcs-preview-sprites.js?v=077f8c382e"></script>
+  <script src="league.js?v=b1632bb0d5"></script>
+  <script src="jed-tabs.js?v=5bb95959b5"></script>
+</body>
+</html>
