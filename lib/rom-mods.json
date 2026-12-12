@@ -3188,7 +3188,7 @@
    "name": "speed",
    "title": "Performance enhancements",
    "code": "SPEEDUP",
-   "about": "Faster versions of the game's busiest routines (addframe2's sprite loop, updateplayers, updatereplay, the collision checks, the crowd's sprites), so fewer frames run long on real hardware. Each one gives the same result as the original, register for register and byte for byte (tools/speedrig replays real calls recorded in Genesis Plus GX through the fast copy). The hooks are put in by speedHooks.js after the other mods: a routine another mod changed keeps that mod's code (updateplayers' fast copy is written from it), and the build says which.",
+   "about": "Faster versions of the game's busiest routines (addframe2's sprite loop, updateplayers, updatereplay, the collision checks, the crowd's sprites, skating acceleration), so fewer frames run long on real hardware. Each one gives the same result as the original, register for register and byte for byte (tools/speedrig replays real calls recorded in Genesis Plus GX through the fast copy). The hooks are put in by speedHooks.js after the other mods: a routine another mod changed keeps that mod's code (updateplayers' fast copy is written from it), and the build says which.",
    "recommended": true,
    "cost": {
     "lowBytes": 0,

@@ -68,7 +68,7 @@
     const r = await fetch(url);
     return r.ok ? new Uint8Array(await r.arrayBuffer()) : null;
   }
-  /** Frames the Mods (ROM) tab draws for jersey previews (public/pcs-picker.js drawLook). */
+  /** Frames the Build ROM page's PC sprites preview draws for jersey previews (public/pcs-picker.js drawLook). */
   const PCS_PREVIEW_FRAMES = [369, 605];
   function pcsSpritesReady() {
     if (!S.sprites) return false;

@@ -99,6 +99,14 @@ withBrowser('mods', async ({ url, newPage }) => {
     await page.click('[data-preset="recommended"]');
     assert.match(await page.textContent('#md-cmd'), /--league studio:current/);
     assert.match(await page.textContent('[data-preset="recommended"]'), /current/);
+    // the PC sprites row: the league's jersey templates and fallbacks (pcs-picker.js), sized by this page's picks
+    await show('pcsprites');
+    await page.click('[data-row="pcsprites"] .md-modtext');
+    await page.waitForSelector('#md-pcsbox .pcs-roomline', { timeout: 60000 });
+    assert.match(await page.textContent('#md-pcsbox'), /\d+ base \+ \d+ SSF2 templates/);
+    await page.locator('#md-pcsbox [data-pcs-pick]').first().click();
+    await page.waitForSelector('[data-pcsdl]');   // (a Studio league can't be written to: its files come down)
+    await page.keyboard.press('Escape');
     await page.selectOption('#md-leaguepick', '');
   }
 

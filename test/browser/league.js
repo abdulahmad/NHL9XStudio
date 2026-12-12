@@ -202,47 +202,16 @@ withBrowser('league', async ({ url, newPage }) => {
   await page.waitForFunction(() => /TB,home,0E00 0E00/.test(NhlLeague.files(JedLeague.state.L)['colours.csv']));
   assert.match(await page.textContent('#jed-status'), /1 jersey/);
 
-  // PC-style jerseys on the cartridge: the Mods (ROM) tab picks the ROM's templates (option B's mods: 2 base templates,
-  // 12 in the SSF2 banks) and keeps the plan; then a jersey without a base template of its own falls back to one (Jerseys)
-  // the sample league has no PC jerseys: give its teams the fit test's made-up ones (24 jerseys, team by team)
-  const pcRows = fs.readFileSync(path.join(__dirname, '..', 'fixtures', 'pcs-fit', 'pcjerseys.csv'), 'utf8').trim().split('\n').slice(1)
-    .map((l) => l.split(',')).map(([, jersey, , colours]) => ({ jersey, pc: colours.split(' ').map((h) => [0, 2, 4].map((k) => parseInt(h.slice(k, k + 2), 16))) }));
-  await page.evaluate((rows) => {
-    const L = JedLeague.state.L, teams = NhlLeague.teams(L);
-    rows.forEach((r, i) => { const t = teams[Math.floor(i / 2)]; if (t) NhlLeague.setJersey(L, t.abbr, r.jersey, { pc: r.pc }); });
-  }, pcRows);
-  await page.click('[data-lgtab="pcs"]');
-  await page.waitForSelector('[data-pcs-keep]', { timeout: 60000 });
-  await page.waitForFunction(() => window.NhlPcsPicker && window.NhlPcsPreviewSprites, { timeout: 60000 });
-  const canvasW = await page.evaluate(() => {
-    const cv = document.querySelector('.pcs-row canvas[data-look]');
-    return cv ? cv.width : 0;
-  });
-  assert.ok(canvasW > 8, 'Mods (ROM) fallback previews use bundled sprite sheets, not swatches only');
-  assert.match(await page.textContent('#lg-pane'), /2 base \+ 12 SSF2 templates/);
-  await page.click('[data-pcs-keep]');
-  await page.waitForFunction(() => NhlLeague.baseTemplates(JedLeague.state.L).length === 2);
-  // the ROM's set-up is the league's: rosters.ini rom_* once kept; picking a base set leaves the mod groups as they were
-  await page.click('[data-pcs-roomkeep]');
-  await page.waitForFunction(() => /rom_mods = .*pcsprites/.test(NhlLeague.files(JedLeague.state.L)['rosters.ini']) && /rom_size = 10/.test(NhlLeague.files(JedLeague.state.L)['rosters.ini']));
-  assert.strictEqual(await page.locator('details.pcs-group[open]').count(), 0);
-  if (await page.locator('[data-pcs-set]').count() > 1) await page.locator('[data-pcs-set]').nth(1).click();
-  assert.strictEqual(await page.locator('details.pcs-group[open]').count(), 0, 'Base sets does not open the mods');
-  const plan = await page.evaluate(() => ({ tpl: NhlLeague.files(JedLeague.state.L)['pcsprites-templates.csv'], picks: NhlLeague.files(JedLeague.state.L)['pcsprites.csv'] || '' }));
-  assert.match(plan.tpl, /^template,bank,jerseys\n/);
-  assert.match(plan.tpl, /,8,/, 'an SSF2 template in bank 8');
-  // a fallback picked on the tab: the first row's other option
-  await page.click('[data-pcs-tier="base"]');
-  if (await page.isChecked('[data-pcs-far]')) await page.uncheck('[data-pcs-far]');   // every fallback, not only the far ones
-  await page.locator('.pcs-row').first().locator('.pcs-opt:not(.on)').first().click();
-  await page.waitForSelector('[data-pcs-unpick]');
-  const base = await page.evaluate(() => NhlLeague.baseTemplates(JedLeague.state.L));
-  const tb = await page.evaluate((base) => (base.some((b) => /^TB away$/i.test(b)) ? null : 'TB away'), base);
+  // the league's cartridge (its mods, sizes and the PC-style jerseys' templates and fallbacks) is set up on the Build ROM
+  // page now (test/browser/mods.js): the League editor has no Mods (ROM) tab, only the way there
+  assert.strictEqual(await page.locator('[data-lgtab="pcs"]').count(), 0, 'no Mods (ROM) tab');
+  assert.match(await page.getAttribute('#lg-buildrom', 'href'), /^mods\.html/);
+  const tb = 'TB away';
   await page.click('.lg-item[data-abbr="TB"]');
   await page.click('[data-lgtab="jerseys"]');
   await page.evaluate(() => { const T = JedRosterSets.state; T.entry = T.entries.find((x) => /TB away/.test(x.id)).id; document.querySelector('#rset-list [data-id="' + T.entry + '"]').click(); });
   assert.ok(tb === null || tb, 'TB away');
-  assert.strictEqual(await page.locator('#rset-league-extra [data-rfallback]').count(), 0, 'the fallback is picked on Mods (ROM), not here');
+  assert.strictEqual(await page.locator('#rset-league-extra [data-rfallback]').count(), 0, 'the fallback is picked on the Build ROM page, not here');
   // the jersey's name (colours.csv name: the ROM's jersey pick shows it), at most 23 letters
   await page.fill('#rset-league-extra [data-rjname]', 'Hometown Remix, Reverse Retro');
   await page.press('#rset-league-extra [data-rjname]', 'Tab');
