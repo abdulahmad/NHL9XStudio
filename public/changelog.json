@@ -1,6 +1,13 @@
 {
   "releases": [
     {
+      "version": "1.108.2",
+      "date": "2026-12-12",
+      "changes": [
+        "PC jerseys room: a league ROM now fits 6 base templates in the 7, 10 and 32 MB sizes (NHL94Genesis #480: the face-off tables are indexed, and the jersey tables fill the room the template pool's 128 KB alignment leaves); the pool per template is measured per set (287 KB for 2026-27 Current, 293 KB for 93/94)"
+      ]
+    },
+    {
       "version": "1.108.1",
       "date": "2026-12-12",
       "changes": [
