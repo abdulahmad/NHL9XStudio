@@ -1,6 +1,13 @@
 {
   "releases": [
     {
+      "version": "1.107.1",
+      "date": "2026-12-11",
+      "changes": [
+        "PC jerseys room: the 4 MB file counts its own base templates (it has no SSF2 banks, so its template pool runs to the end of the 4 MB, less a league's colour photos): 7 for Recommended current and 93/94, as the ROM build makes it; the line names it beside the bigger sizes' count"
+      ]
+    },
+    {
       "version": "1.107.0",
       "date": "2026-12-11",
       "changes": [
@@ -311,12 +318,7 @@
         "Missed frames: one bar, the stock ROM's, pushed up by each mod that costs frames and taken back by those that save them (the speed-ups), ending at the estimate",
         "Build ROM: a mod's settings (Who starts a fight, Centre ice crest) sit under its own row",
         "League presets: the Mods (ROM) tab saves the set-up as one of the league's presets (rosters.ini rom_preset_<id>); the set-up shown is the league's default. Build ROM lists an open league's default and presets beside the built-in ones"
-      ]
-    },
-    {
-      "version": "1.90.0",
-      "date": "2026-12-08",
-      "changes": [
+,
         "Player photos: Photo… also makes the full-colour photo at the game's size (art/photos/full48, 48 x 48, every colour kept), with the native port's photo maker; the Photos tab shows Grey, 15 colours, Reduced colours, Full colour (game size) and the Master side by side"
       ]
     },

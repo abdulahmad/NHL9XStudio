@@ -28,7 +28,11 @@ const sizes = {}; for (const m of M.mods) if (m.cost) sizes[m.name] = { code: (m
 const pm = (n) => M.presets.find((p) => p.name === n).mods;
 const r = R.room({ mods: pm('recommended-current').concat('expansion'), jerseys: 132, teams: 37, mb: 10, sizes });
 assert.strictEqual(r.base, 5, 'current base ' + r.base); assert.strictEqual(r.poolAt, 0x140000, 'current pool $' + r.poolAt.toString(16)); assert.strictEqual(r.ssf2, 12);
-const c = R.room({ mods: pm('recommended-classic'), jerseys: 56, teams: 28, mb: 4, sizes });
+const c = R.room({ mods: pm('recommended-classic'), jerseys: 56, teams: 28, mb: 7, sizes });
 assert.strictEqual(c.base, 5, '93/94 base ' + c.base); assert.strictEqual(c.poolAt, 0x180000, '93/94 pool $' + c.poolAt.toString(16));
+// the 4 MB file's own data (#461, #465): 7 base templates for both (pcs:data --base4 7; Current's ROM ends at $3D49F8)
+assert.strictEqual(R.room({ mods: pm('recommended-classic'), jerseys: 56, teams: 28, mb: 4, sizes }).base, 7);
+const r4 = R.room({ mods: pm('recommended-current').concat('expansion'), jerseys: 132, teams: 37, mb: 4, sizes });
+assert.strictEqual(r4.base, 7, 'current 4 MB base ' + r4.base); assert.ok(r4.free > 0);
 assert.strictEqual(R.room({ mods: [], jerseys: 132, teams: 37, mb: 4 }).ssf2, 0);
 console.log('pcs-fit: ' + js.length + ' jerseys, ' + ts.length + ' templates, the Python\'s numbers; room ok');
