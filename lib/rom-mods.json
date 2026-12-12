@@ -302,17 +302,17 @@
       {
        "value": "",
        "title": "Hybrid",
-       "about": "NHL 93's hard-hit test or NHL 92's roll (Abdul 2026-12-08): either can start a fight. Default and the native port's Recommended."
+       "about": "Either game's way starts a fight: NHL 93's, else NHL 92's, each with its own game's tests. Default and the native port's Recommended."
       },
       {
        "value": "93",
        "title": "NHL 93",
-       "about": "NHLPA 93's way: a hit of 10 or more on both, then each player's fighting rating against how many checks there have been."
+       "about": "NHLPA 93's way: a hit of 10 or more on both while the clock runs, no one knocked down, then each player's fighting rating against how many checks there have been."
       },
       {
        "value": "92",
        "title": "NHL 92",
-       "about": "NHL 92's way: any hit can start one, more likely the harder the hit and the more aggressive the two players (their aggression ratings). A shoulder checker who starts it sends a teammate to serve the instigator's minor."
+       "about": "NHL 92's way: any hit can start one, also after the whistle and with a knocked down player, more likely the harder the hit and the more aggressive the two players (their aggression ratings). A shoulder checker who starts it sends a teammate to serve the instigator's minor."
       }
      ]
     }
