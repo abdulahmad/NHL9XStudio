@@ -902,6 +902,10 @@
       '<h3 class="lg-fh">Game rules</h3>' +
       row('Faceoffs', '<label><input type="checkbox" data-fmt="faceoff_dots"' + (f.rules && f.rules.faceoff_dots ? ' checked' : '') + '> On the nine dots</label>', 'centre after a goal, the offending team\'s end after a penalty; off: the cartridge\'s') +
       row('Icing', '<select data-fmt="icing">' + opt('touch', (f.rules || {}).icing, 'Touch (the cartridge\'s)') + opt('hybrid', (f.rules || {}).icing, 'Hybrid: called at the goal line, by who is nearer the dots') + '</select>', 'today\'s NHL: hybrid') +
+      '<h3 class="lg-fh">Comes with the roster</h3>' +
+      row('Rink markings', '<select data-fmt="rink">' + opt('', (f.rules || {}).rink || '', 'The player\'s choice') + opt('cartridge', (f.rules || {}).rink, 'Cartridge: dotted lines') + opt('solid', (f.rules || {}).rink, 'Solid lines') + opt('modern', (f.rules || {}).rink, 'Modern: today\'s end zones') + '</select>', 'the ROM\'s rink-solid / rink-modern mods; the native port\'s Rink lines on League\'s') +
+      row('Arena rinks', '<select data-fmt="arenas">' + opt('', (f.rules || {}).arenas == null ? '' : String(f.rules.arenas), 'The player\'s choice') + opt('0', (f.rules || {}).arenas == null ? '' : String(f.rules.arenas), 'Off: every team on the cartridge\'s rink') + opt('1', (f.rules || {}).arenas == null ? '' : String(f.rules.arenas), 'On: Boston Garden, the Aud and Chicago Stadium shorter') + '</select>', 'the ROM\'s arenas mod') +
+      row('Forward lines', '<select data-fmt="lines">' + opt('', (f.rules || {}).lines ? String(f.rules.lines) : '', 'The player\'s choice') + opt('3', (f.rules || {}).lines ? String(f.rules.lines) : '', '3 lines (the cartridge\'s)') + opt('4', (f.rules || {}).lines ? String(f.rules.lines) : '', '4 lines (NHL 95 PC\'s)') + '</select>', 'the ROM\'s fourlines mod') +
       '<h3 class="lg-fh">First round, how it is drawn</h3><div class="lg-fbracket">' +
       fr.map(([c, l]) => '<div><b>' + esc(c) + '</b>' + l.map((x) => '<div class="mono">' + esc(x) + '</div>').join('') + '</div>').join('') + '</div>';
   }
@@ -1355,6 +1359,9 @@
         else if (el.dataset.fmt === 'division_winners_first') f.playoffs.division_winners_first = el.checked;
         else if (el.dataset.fmt === 'faceoff_dots') f.rules.faceoff_dots = el.checked ? 1 : 0;
         else if (el.dataset.fmt === 'icing') f.rules.icing = el.value;
+        else if (el.dataset.fmt === 'rink') { if (el.value) f.rules.rink = el.value; else delete f.rules.rink; }
+        else if (el.dataset.fmt === 'arenas') { if (el.value !== '') f.rules.arenas = +el.value; else delete f.rules.arenas; }
+        else if (el.dataset.fmt === 'lines') { if (el.value) f.rules.lines = +el.value; else delete f.rules.lines; }
         else if (el.dataset.fmt === 'overtime') f.overtime = el.value;
         else if (el.dataset.fmt === 'seeding') { f.playoffs.seeding = el.value; if (el.value === 'division') { f.playoffs.bracket = 'fixed'; if (f.playoffs.division_spots < 3) f.playoffs.division_spots = 3; } }
         else if (el.dataset.fmt) f.playoffs[el.dataset.fmt] = el.value;

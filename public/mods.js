@@ -221,6 +221,10 @@
     const out = [];
     if (Number(k.faceoff_dots) === 1) out.push('nose4webfodots');
     if (String(k.icing || '').toLowerCase() === 'hybrid') out.push('nose4webhybridicing');
+    const rink = String(k.rink || '').toLowerCase();
+    if (rink === 'modern') out.push('rink-modern'); else if (rink === 'solid') out.push('rink-solid');
+    if (Number(k.arenas) === 1) out.push('arenas');
+    if (Number(k.lines) === 4) out.push('fourlines');
     return out;
   }
   /** a page's Tick all / Recommended / None: only that page's own mods (not its sections') */
