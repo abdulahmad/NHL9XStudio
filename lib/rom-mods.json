@@ -2444,6 +2444,18 @@
    "source": "Our own Hammond-style FM patch"
   },
   {
+   "name": "packpics",
+   "title": "Packed menu pictures",
+   "code": "PACKPICS",
+   "about": "Packs the tiles of the title, setup, team logo, stats and season screen pictures with the tile bytecode the cartridge already unpacks (DecompressGraphics, bit 15 of a picture's tile count), so the ROM has more room below 1 MB for other mods' code and data. No new code; each packed screen takes a few frames longer to appear. Pictures the game reads in play, or reads raw, stay as they are (packPics.js lists the rule). Room only: nothing looks different. Not with a league (expansion): its tables point into the stock pictures by their bytes (relocLeague.js), and a league ROM has its room already.",
+   "recommended": true,
+   "conflicts": [
+    "expansion"
+   ],
+   "section": "fixes",
+   "source": "Our own, with EA's own tile packing (the cartridge already unpacks it)"
+  },
+  {
    "name": "pcsprites",
    "title": "PC player sprites (experimental)",
    "code": "PCSPRITE",
@@ -3188,7 +3200,7 @@
    "name": "speed",
    "title": "Performance enhancements",
    "code": "SPEEDUP",
-   "about": "Faster versions of the game's busiest routines (addframe2's sprite loop, updateplayers, updatereplay, the collision checks, the crowd's sprites, skating acceleration, addframe2's entry and exit), so fewer frames run long on real hardware. Each one gives the same result as the original, register for register and byte for byte (tools/speedrig replays real calls recorded in Genesis Plus GX through the fast copy). The hooks are put in by speedHooks.js after the other mods: a routine another mod changed keeps that mod's code (updateplayers' fast copy is written from it), and the build says which.",
+   "about": "Faster versions of the game's busiest routines (addframe2's sprite loop, updateplayers, updatereplay, the collision checks, the crowd's sprites, skating acceleration, addframe2's entry and exit, find3d with arenas), so fewer frames run long on real hardware. Each one gives the same result as the original, register for register and byte for byte (tools/speedrig replays real calls recorded in Genesis Plus GX through the fast copy). The hooks are put in by speedHooks.js after the other mods: a routine another mod changed keeps that mod's code (updateplayers' fast copy is written from it), and the build says which.",
    "recommended": true,
    "cost": {
     "lowBytes": 0,
@@ -3330,6 +3342,7 @@
     "segacd-fourway-play-fix",
     "segacd-settings-fix",
     "speed",
+    "packpics",
     "nose4webaggression",
     "nose4webassist",
     "nose4webawareness",
