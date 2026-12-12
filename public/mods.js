@@ -228,6 +228,7 @@
     if (rink === 'modern') out.push('rink-modern'); else if (rink === 'solid') out.push('rink-solid');
     if (Number(k.arenas) === 1) out.push('arenas');
     if (Number(k.lines) === 4) out.push('fourlines');
+    if ([3, 4].includes(Number(k.overtime_skaters))) out.push('nose4webovertime');   // (the regular season's only: build.js sets N4W_OT_LEAGUE)
     return out;
   }
   /** a page's Tick all / Recommended / None: only that page's own mods (not its sections') */
