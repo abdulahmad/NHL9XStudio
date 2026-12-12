@@ -1,6 +1,14 @@
 {
   "releases": [
     {
+      "version": "1.110.0",
+      "date": "2026-12-12",
+      "changes": [
+        "Build ROM page: Extra rosters, more Studio leagues with the same team count in the same ROM (each one a 512 KB bank; the game setup menu's Roster line swaps them)",
+        "ROM mods list synced: player photos setting (starters only, all on unlimited) and the several-rosters part of the league mod"
+      ]
+    },
+    {
       "version": "1.109.3",
       "date": "2026-12-12",
       "changes": [

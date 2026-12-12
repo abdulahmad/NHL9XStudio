@@ -57,6 +57,11 @@
 /* ---- one Build page (2026-12-11 design): top bar, ROM strip, section tree | page | preview ---- */
 .md-top { display: flex; flex-wrap: wrap; gap: 10px 22px; align-items: center; padding: 8px 18px; margin: 0 0 8px; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); background: var(--raise); position: sticky; top: 0; z-index: 5; }
 .md-topcell { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+.md-also { position: relative; }
+.md-also > summary { list-style: none; cursor: pointer; }
+.md-alsolist { position: absolute; z-index: 20; top: 100%; left: 0; min-width: 260px; padding: 8px 10px; background: var(--panel, #1b1f27); border: 1px solid var(--line, #3a4150); border-radius: 6px; box-shadow: 0 6px 18px rgba(0,0,0,.35); }
+.md-alsolist label { display: flex; gap: 6px; align-items: center; padding: 2px 0; white-space: nowrap; }
+.md-alsolist .muted { display: block; margin-top: 4px; font-size: 12px; white-space: normal; }
 .md-toplabel { font-size: 11px; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); }
 .md-buildcell { margin-left: auto; }
 .md-top select { background: var(--raise-2); border: 1px solid var(--line); border-radius: 6px; padding: 3px 6px; color: inherit; max-width: 240px; }
