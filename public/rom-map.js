@@ -24,8 +24,8 @@
       '<span class="rm-tick' + (m === 2 && r.codeEnd > r.limits.code ? ' over' : '') + '" style="left:' + pc(m * MB) + '"><b>' + m + ' MB</b>' + (t ? '<span>' + t + '</span>' : '') + '</span>').join('');
     const codeOver = r.codeEnd > r.limits.code, romOver = r.end > (r.pcs ? r.limits.pcs : r.limits.rom);
     const room = (r.pcs ? r.limits.pcs : r.limits.rom) - r.end;
-    const head = '<b>ROM size</b> <span class="muted">' + kb(r.end) + ' used · ' + (romOver ? '<span class="rm-bad">' + kb(-room) + ' too big</span>' : kb(room) + ' free' + (r.pcs ? ' below the SSF2 windows' : ' of 4 MB')) +
-      ' · code ends ' + hex(r.codeEnd) + (codeOver ? ' <span class="rm-bad">past 2 MB: does not build</span>' : ' (' + kb(r.limits.code - r.codeEnd) + ' left under 2 MB)') + '</span>';
+    const head = '<b>ROM size</b> <span class="muted">about ' + kb(r.end) + ' used · ' + (romOver ? '<span class="rm-bad">about ' + kb(-room) + ' too big (an estimate: the build packs tighter and says for sure)</span>' : kb(room) + ' free' + (r.pcs ? ' below the SSF2 windows' : ' of 4 MB')) +
+      ' · code ends about ' + hex(r.codeEnd) + (codeOver ? ' <span class="rm-bad">past 2 MB by this estimate: the build may not fit it</span>' : ' (' + kb(r.limits.code - r.codeEnd) + ' left under 2 MB)') + '</span>';
     const legend = '<span class="rm-key"><span class="rm-sw rm-stock"></span>The cartridge</span><span class="rm-key"><span class="rm-sw rm-code"></span>Mod code and data (below 2 MB)</span>' +
       '<span class="rm-key"><span class="rm-sw rm-high"></span>Mod data past 2 MB</span>' + (r.pcs ? '<span class="rm-key"><span class="rm-sw rm-win"></span>SSF2 windows</span>' : '') + '<span class="rm-key"><span class="rm-sw rm-free"></span>Free</span>';
     const rows = r.parts.filter((p) => p.mod).sort((a, b) => b.bytes - a.bytes).map((p) => '<tr data-rm-mod="' + esc(p.mod) + '"><td><span class="rm-sw rm-' + p.kind + '"></span>' + esc(p.title) +

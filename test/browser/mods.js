@@ -179,14 +179,21 @@ withBrowser('mods', async ({ url, newPage }) => {
     assert.strictEqual(box[2], 'LA@MTL');
     // before and after beside the mod under the mouse, and under the keyboard (Tab)
     await show('rink-solid'); await page.hover('.md-mod:has([data-mod="rink-solid"])');
-    await page.waitForFunction(() => !document.getElementById('md-hover').hidden && document.querySelectorAll('#md-hover canvas').length === 2);
-    assert.match(await page.textContent('#md-hover'), /Solid rink lines[\s\S]*Before \(the cartridge\)[\s\S]*After/);
+    // (a pop-up beside the mouse, the right pane's picks left as they are; Abdul 2026-12-12)
+    await page.waitForFunction(() => !document.getElementById('md-pop').hidden && document.querySelectorAll('#md-pop canvas, #md-pop img').length === 2);
+    assert.match(await page.textContent('#md-pop'), /Solid rink lines[\s\S]*Before \(the cartridge[\s\S]*After/);
+    assert.strictEqual(await page.isHidden('#md-hover'), true, 'the right pane keeps the picks');
     await page.mouse.move(5, 5);
+    await page.waitForFunction(() => document.getElementById('md-pop').hidden);
     await show('season'); await page.focus('[data-row="season"] .md-modtext');
-    await page.waitForFunction(() => /Season mode/.test(document.getElementById('md-hover').textContent));
-    assert.match(await page.textContent('#md-hover'), /No pictures of this mod here/);
+    await page.waitForFunction(() => /Season mode/.test(document.getElementById('md-pop').textContent));
+    assert.match(await page.textContent('#md-pop'), /No pictures of this mod here/);
     await page.keyboard.press('Escape');
-    assert.strictEqual(await page.isHidden('#md-hover'), true);
+    assert.strictEqual(await page.isHidden('#md-pop'), true);
+    // a click pins the mod in the right pane
+    await page.click('[data-row="season"] .md-modtitle');
+    await page.waitForFunction(() => !document.getElementById('md-hover').hidden && /Season mode/.test(document.getElementById('md-hover').textContent));
+    await page.keyboard.press('Escape');
     console.log('mods: rink + centre ice ok');
   } else console.log('mods: rink skipped (no NHL 94 ROM in roms/)');
   if (process.env.NHL_MODS_SHOT) await page.screenshot({ path: process.env.NHL_MODS_SHOT, fullPage: true });
