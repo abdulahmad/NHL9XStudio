@@ -337,8 +337,8 @@
       </div>
       <span class="rset-lbl">Paint</span>
       <div class="pin-options" role="group" aria-label="Paint shaded or flat">
-        <button type="button" data-rpaint="shaded" aria-pressed="true" title="Paint the shades themselves: each PC colour number as it is">Shaded</button>
-        <button type="button" data-rpaint="flat" aria-pressed="false" title="Paint flat: each part one colour (its medium shade; its light one if a channel is 255, its dark one if a channel is 0), the shades made from it in the Shading style. The crest stays as it is. Switching back and forth changes nothing.">Flat</button>
+        <button type="button" data-rpaint="flat" aria-pressed="true" title="Paint flat: each part one colour (its medium shade; its light one if a channel is 255, its dark one if a channel is 0), the shades made from it in the Shading style. The crest stays as it is. Switching back and forth changes nothing.">Flat</button>
+        <button type="button" data-rpaint="shaded" aria-pressed="false" title="Paint the shades themselves: each PC colour number as it is">Shaded</button>
       </div>
       <span class="rset-lbl">View</span>
       <div class="pin-options" role="group" aria-label="Sprites to show (each on or off)">
@@ -358,6 +358,10 @@
       <button type="button" id="rset-redo" class="ghost-btn" title="Redo (Ctrl+Shift+Z or Ctrl+Y)" disabled>Redo</button>
       <button type="button" id="rset-sega" class="ghost-btn" hidden>Sega CD differs</button>
       <button type="button" id="rset-revert" class="ghost-btn" title="Drop every edit to this jersey">Revert jersey</button>
+      <span class="rset-sep" aria-hidden="true"></span>
+      <button type="button" id="rset-act-out" class="ghost-btn" title="This jersey's palette as an Adobe Color Table (.ACT) in sprite-colour space: entry i = the colour of raw sprite pixel i (PC: 256 colours; Genesis while editing Genesis: the 64 in-play colours). Load it on a raw sprite in Photoshop.">Export .ACT</button>
+      <button type="button" id="rset-act-in" class="ghost-btn" title="Load a 768 or 772-byte .ACT (as Export .ACT writes it, or edited in Photoshop): PC: the jersey's colour numbers 0x90-0xFF are read from it (skin, skates and sticks stay); Genesis: its 16 colours from entries 32-47, snapped to Genesis steps. Undo takes it back.">Import .ACT</button>
+      <input type="file" id="rset-act-file" hidden accept=".act,.ACT">
     </div>
     <section class="jed-col rset-list-col" id="rset-left" aria-label="Jerseys">
       <button type="button" class="lg-rail" data-rfold aria-label="Show the jerseys"><span>Jerseys</span></button>

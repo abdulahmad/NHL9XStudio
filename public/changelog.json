@@ -1,14 +1,24 @@
 {
   "releases": [
     {
-      "version": "1.107.0",
+      "version": "1.108.0",
       "date": "2026-12-12",
       "changes": [
         "Build ROM page: a mod's before and after now pops up beside the mouse (or the row, from the keyboard) and leaves the right pane's pictures as they are; a click on the row still pins it in the pane (the PC sprites' templates and fallbacks are there)",
         "Build ROM page: the page scrolls as a whole and the preview pane fits under the top bar, so its bottom can always be reached",
         "Build ROM page: an Away team beside Home (the visitors' colours and the NHL 92 score box); Open NHL 94 ROM is hidden when Studio's roms/ has one; a look mod that changes a small part (the bench floors) shows that part closer up",
         "Build ROM page: ← League editor goes back to the League editor tab that opened it (Build ROM now opens in its own tab, so the league stays open), or opens the same Studio league (jed.html#league=ID)",
-        "Build ROM page: the ROM size and speed totals no longer count a mod's needed mods twice, the first MB's room left by dropped stock art is used first (as the build's lowFill does), and speed changes inside the noise between games are not summed; sizes read as estimates"
+        "Build ROM page: the ROM size and speed totals no longer count a mod's needed mods twice, the first MB's room left by dropped stock art is used first (as the build's lowFill does), and speed changes inside the noise between games are not summed; sizes read as estimates",
+        "Build ROM page: with no league open the previews use the cartridge's own team palettes, so the bench floors show dark as in the game"
+      ]
+    },
+    {
+      "version": "1.107.0",
+      "date": "2026-12-11",
+      "changes": [
+        "League jerseys: Paint opens in Flat (Flat now left of Shaded) with the Flat sprite shown from the start, so you paint flat colours and switch to Shaded to see and edit the shades",
+        "League jerseys: hovering a colour outlines it on the sprites without tinting it, so the colour you painted shows as it is",
+        "League jerseys: Export .ACT / Import .ACT (sprite-colour space, for Photoshop): the PC palette (256), or the Genesis in-play colours while editing Genesis; an import changes only the colours that differ, Undo takes it back. The PC jerseys tab already had both"
       ]
     },
     {
