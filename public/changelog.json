@@ -1,6 +1,14 @@
 {
   "releases": [
     {
+      "version": "1.111.0",
+      "date": "2026-12-12",
+      "changes": [
+        "Build ROM page: Extra rosters of any team count (e.g. 2026-27 with 1993-94); each roster keeps its own rules from its Format tab (icing, faceoff dots, rink markings, arena rinks, lines)",
+        "ROM mods list synced: the arenas mod goes with the league mod when there are several rosters"
+      ]
+    },
+    {
       "version": "1.110.0",
       "date": "2026-12-12",
       "changes": [
