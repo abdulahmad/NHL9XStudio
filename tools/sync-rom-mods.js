@@ -21,7 +21,7 @@ const SBLOGOS = path.join(__dirname, '..', 'lib', 'score-box92-logos');
 const sbOf = (src) => fs.readFileSync(path.join(src, 'mods', 'scorebox92', 'scoreBox92.js'), 'utf8');
 const sbLogos = (src) => { const d = path.join(src, 'mods', 'scorebox92', 'logos'); return fs.readdirSync(d).filter((f) => f.endsWith('.png')).sort().map((f) => [f, fs.readFileSync(path.join(d, f))]); };
 const sbSame = (src) => fs.existsSync(SB) && fs.readFileSync(SB, 'utf8') === sbOf(src) && sbLogos(src).every(([f, b]) => fs.existsSync(path.join(SBLOGOS, f)) && fs.readFileSync(path.join(SBLOGOS, f)).equals(b));
-const KEYS = ['title', 'about', 'credits', 'recommended', 'needs', 'conflicts', 'group', 'parent', 'hidden', 'needsEnv', 'settings', 'cost', 'section', 'source'];
+const KEYS = ['title', 'code', 'about', 'credits', 'recommended', 'needs', 'conflicts', 'group', 'parent', 'hidden', 'needsEnv', 'settings', 'cost', 'section', 'source'];
 
 function build(src) {
   const dir = path.join(src, 'mods');
