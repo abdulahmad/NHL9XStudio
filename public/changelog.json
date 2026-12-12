@@ -1,6 +1,15 @@
 {
   "releases": [
     {
+      "version": "1.109.0",
+      "date": "2026-12-12",
+      "changes": [
+        "League editor Format tab: a \"Comes with the roster\" part says the league's rink markings (cartridge, solid or modern), arena rinks and forward lines (3 or 4), or leaves each to the player; saved in format.ini [rules] as rink, arenas and lines",
+        "Build ROM page: a league's format.ini rink, arenas and lines tick their mods (rink-solid / rink-modern, arenas, fourlines), as faceoff_dots and icing already did",
+        "Demo leagues (Current, Deadline, Opening night, Opening 2026-27): rink = modern and lines = 4"
+      ]
+    },
+    {
       "version": "1.108.3",
       "date": "2026-12-12",
       "changes": [
@@ -344,8 +353,7 @@
         "ROM map: names on the blocks that have room and a hover box naming each block (mod, size, where); with PC sprites the last MB shows as the SSF2 windows (the home and visiting teams' templates are paged in there, so the rest ends below 3 MB)",
         "Missed frames: one bar, the stock ROM's, pushed up by each mod that costs frames and taken back by those that save them (the speed-ups), ending at the estimate",
         "Build ROM: a mod's settings (Who starts a fight, Centre ice crest) sit under its own row",
-        "League presets: the Mods (ROM) tab saves the set-up as one of the league's presets (rosters.ini rom_preset_<id>); the set-up shown is the league's default. Build ROM lists an open league's default and presets beside the built-in ones"
-,
+        "League presets: the Mods (ROM) tab saves the set-up as one of the league's presets (rosters.ini rom_preset_<id>); the set-up shown is the league's default. Build ROM lists an open league's default and presets beside the built-in ones",
         "Player photos: Photo… also makes the full-colour photo at the game's size (art/photos/full48, 48 x 48, every colour kept), with the native port's photo maker; the Photos tab shows Grey, 15 colours, Reduced colours, Full colour (game size) and the Master side by side"
       ]
     },
