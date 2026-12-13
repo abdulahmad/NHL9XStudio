@@ -699,3 +699,19 @@ details.pcs-sec > summary h3 { display: inline; }
 .ga-click { cursor: pointer; }
 .ga-anth, .ga-frame { image-rendering: pixelated; }
 .ga-topt canvas { display: inline-block; vertical-align: bottom; margin: 0 4px; }
+.jl-team { display: flex; gap: 10px; align-items: flex-start; flex-wrap: wrap; margin: 8px 0 14px; }
+.jl-tn { width: 48px; font-weight: 700; font-size: 16px; padding-top: 24px; }
+.jl-card { background: #1c222b; border: 2px solid #2c3440; border-radius: 8px; padding: 6px 8px; text-align: center; width: 150px; font-size: 12px; cursor: grab; }
+.jl-card.own { border-color: #3f7b4c; }
+.jl-card.drop { border-color: #ffcc33; background: #2d3a52; }
+.jl-spr { image-rendering: pixelated; display: block; margin: 0 auto 4px; }
+.jl-chip { display: inline-block; background: #2b3442; border-radius: 3px; padding: 1px 5px; font-size: 11px; margin: 2px 2px 0 0; }
+.jl-chip.own { background: #244a2e; color: #b8f0c4; }
+.jl-chip i { display: inline-block; width: 10px; height: 10px; vertical-align: middle; }
+.jl-chip.jl-mag { background: #5a1e5a; }
+.jl-btn { margin-top: 5px; border: 0; border-radius: 5px; padding: 3px 8px; font-size: 12px; background: #2d4c8f; color: #fff; cursor: pointer; }
+.jl-btn.own { display: inline-block; background: #244a2e; color: #b8f0c4; cursor: default; }
+.jl-warn { border: 0; border-radius: 6px; padding: 5px 12px; background: #8a5a00; color: #fff; font-weight: 700; cursor: pointer; }
+.jl-mrow { display: flex; gap: 24px; align-items: flex-end; margin: 10px 0; }
+.jl-mcol { text-align: center; }
+.jl-sw { margin: 6px 0; }
