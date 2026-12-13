@@ -4,6 +4,7 @@
       "version": "1.115.0",
       "date": "2026-12-13",
       "changes": [
+        "Recommended (current) now packs the menu and season pictures (Packed menu pictures works with a league: 85 pictures, 76 KB)",
         "Build page: every mod says who made it (Originally created by Tickenest, CoachMac; Originally created by EA (NHL 95 PC); by Abdul Ahmad ...), on its row and in its pop-up, the same as npm run mods"
       ]
     },

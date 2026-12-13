@@ -3044,11 +3044,8 @@
    "name": "packpics",
    "title": "Packed menu pictures",
    "code": "PACKPICS",
-   "about": "Packs the tiles of the title, setup, team logo, stats and season screen pictures with the tile bytecode the cartridge already unpacks (DecompressGraphics, bit 15 of a picture's tile count), so the ROM has more room below 1 MB for other mods' code and data. No new code; each packed screen takes a few frames longer to appear. Pictures the game reads in play, or reads raw, stay as they are (packPics.js lists the rule). Room only: nothing looks different. Not with a league (expansion): its tables point into the stock pictures by their bytes (relocLeague.js), and a league ROM has its room already.",
+   "about": "Packs the tiles of the title, setup, team logo, stats and season screen pictures with the tile bytecode the cartridge already unpacks (DecompressGraphics, bit 15 of a picture's tile count), so the ROM has more room below 1 MB for other mods' code and data. No new code; each packed screen takes a few frames longer to appear. Pictures the game reads in play, or reads raw, stay as they are (packPics.js lists the rule). Room only: nothing looks different. With a league (expansion), a picture the league's tables point into stays as it is (relocLeague.js checks those bytes).",
    "recommended": true,
-   "conflicts": [
-    "expansion"
-   ],
    "cost": {
     "lowBytes": -49746,
     "codeBytes": -5350,
@@ -4079,6 +4076,7 @@
     "segacd-psbox",
     "segacd-fourway-play-fix",
     "segacd-settings-fix",
+    "packpics",
     "speed",
     "nose4webaggression",
     "nose4webassist",
