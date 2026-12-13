@@ -34,11 +34,12 @@ Needs: pip install cairosvg numpy pillow scipy (scipy for --turned only). The pi
 import csv
 import io
 import os
+import re
 import sys
 from collections import deque
 
 import numpy as np
-from PIL import Image
+from PIL import Image, ImageFilter
 
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'leagues')
 
@@ -189,10 +190,12 @@ def logo16(svg, S=48, pad=1, keep_colours=False):
     return indexed(unlin(a), keep=keep)
 
 
-def clear_bg(im):
+def clear_bg(im, holes=False):
     """a logo picture's background made clear: what is already clear stays clear, and while what is left still fills its
     box (a picture on a flat colour, or the jersey swatch a logo sits on: its outline, then its fill) the flat colour round
-    it is taken away, one colour at a time"""
+    it is taken away, one colour at a time. holes: the last colour taken away is cleared inside the logo too (letters'
+    counters where the jersey shows through: sources.csv note says 'holes show the jersey')"""
+    last = None
     a = np.asarray(im.convert('RGBA')).copy()
     H, W = a.shape[:2]
     clear = a[..., 3] <= 128
@@ -210,6 +213,7 @@ def clear_bg(im):
         cols, n = np.unique(px // 8, axis=0, return_counts=True)
         bg = px[(px // 8 == cols[n.argmax()]).all(1)].mean(0)
         near = (np.abs(a[..., :3].astype(int) - bg).sum(-1) < 60) & ~clear
+        last = bg
         q = deque(zip(*np.nonzero(ring & near)))
         while q:
             y, x = q.popleft()
@@ -220,23 +224,28 @@ def clear_bg(im):
                 yy, xx = y + dy, x + dx
                 if 0 <= yy < H and 0 <= xx < W and not clear[yy, xx] and near[yy, xx]:
                     q.append((yy, xx))
+    if last is not None:                                       # (the swatch's own anti-aliased edge: a logo never touches it)
+        clear[:3] = clear[-3:] = True
+        clear[:, :3] = clear[:, -3:] = True
+    if holes and last is not None:
+        clear |= np.abs(a[..., :3].astype(int) - last).sum(-1) < 60
     a[clear, 3] = 0
     return Image.fromarray(a)
 
 
-def original_im(data):
+def original_im(data, holes=False):
     """an original as a big RGBA picture: an SVG drawn 1024 wide, a picture (PNG, GIF) as it is with its background made
     clear (clear_bg)"""
     if data[:5] in (b'<?xml', b'<svg ') or b'<svg' in data[:300]:
         return svg_im(data)
-    return clear_bg(Image.open(io.BytesIO(data)))
+    return clear_bg(Image.open(io.BytesIO(data)), holes)
 
 
-def rgba_of(svg, W=48, H=48, pad=1, rotate=0):
+def rgba_of(svg, W=48, H=48, pad=1, rotate=0, holes=False, outline=None):
     """the logo in full colour, W x H, clear round it, its edges anti-aliased by their cover (blends into any background).
     Any size: this is where a new picture (a bigger crest, a close-up) starts from the original (an SVG, or a picture)."""
     raster = not (svg[:5] in (b'<?xml', b'<svg ') or b'<svg' in svg[:300])
-    im = drop_marks(original_im(svg), 0.03 if raster else 0.015)   # (a picture's ® is drawn bigger)
+    im = drop_marks(original_im(svg, holes), 0.03 if raster else 0.015)   # (a picture's ® is drawn bigger)
     if rotate:
         im = im.rotate(rotate, expand=True, resample=Image.BICUBIC)
     im = im.crop(im.getbbox())
@@ -246,7 +255,13 @@ def rgba_of(svg, W=48, H=48, pad=1, rotate=0):
     im = im.resize((max(1, round(w * sc)), max(1, round(h * sc))), Image.LANCZOS)
     big = Image.new('RGBA', (W * f, H * f), (0, 0, 0, 0))
     big.alpha_composite(im, ((W * f - im.width) // 2, (H * f - im.height) // 2))
-    return average(big, W, H, f)
+    out = average(big, W, H, f)
+    if outline:                                                # (a 1 px edge in the jersey's colour: the logo reads on black)
+        ring = Image.new('RGBA', out.size, tuple(outline) + (0,))
+        ring.putalpha(out.getchannel('A').filter(ImageFilter.MaxFilter(3)))
+        ring.alpha_composite(out)
+        out = ring
+    return out
 
 
 # ---- national flags: drawn for the game's pixels (39 x 26 in a grey frame) -----------------------------------------------
@@ -405,7 +420,9 @@ def outputs(league, r, want_turned=False, keep_colours=False):
                     out[f'art/logos/turned/{team}.png'] = t
     elif kind == 'dark':
         name = os.path.splitext(os.path.basename(r['file']))[0]           # (TEAM or TEAM_altN)
-        out[f'art/logos/dark/{name}.png'] = rgba_of(svg)
+        ol = re.search(r'outline #([0-9A-Fa-f]{6})', r.get('note', ''))
+        out[f'art/logos/dark/{name}.png'] = rgba_of(svg, holes='holes show the jersey' in r.get('note', ''),
+                                                    outline=ol and bytes.fromhex(ol.group(1)))
     elif kind == 'flag':
         rg, ix = flag(team, svg)
         out[f'art/logos/{team}.png'] = ix
