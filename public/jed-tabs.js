@@ -6,7 +6,7 @@
 (function () {
   'use strict';
   const TABS = [
-    ['tab-league', '#league-main'], ['tab-rset', '#rset-main'],
+    ['tab-league', '#league-main'], ['tab-rset', '#rset-main'], ['tab-genart', '#genart-main'],
     ['tab-jerseys', 'main.jed-main'], ['tab-ice', '#ice-main'], ['tab-fight', '#fight-main']
   ];
   const $ = (id) => document.getElementById(id);
@@ -16,7 +16,7 @@
       $(t).setAttribute('aria-selected', String(t === id));
       const m = document.querySelector(sel); if (m) m.hidden = t !== id;
     }
-    $('jed-actions').hidden = id === 'tab-league';
+    $('jed-actions').hidden = id === 'tab-league' || id === 'tab-genart';
     // League jerseys only borrows NHL 95 PC's sprites for its preview: one plainly named button, not the PC game's own
     // (game switch, open files, export of the PC game's files: those are the PC tabs of NHL 94 / 95 PC in the Studio).
     const rset = id === 'tab-rset';

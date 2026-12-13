@@ -1,11 +1,25 @@
 {
   "releases": [
     {
+      "version": "1.115.2",
+      "date": "2026-12-13",
+      "changes": [
+        "Recommended (current) now packs the menu and season pictures (Packed menu pictures works with a league: 53 pictures, 57 KB; pictures a mod drops are no longer counted)",
+        "Build page: every mod says who made it (Originally created by Tickenest, CoachMac; Originally created by EA (NHL 95 PC); by Abdul Ahmad ...), on its row and in its pop-up, the same as npm run mods"
+      ]
+    },
+    {
       "version": "1.115.0",
       "date": "2026-12-13",
       "changes": [
-        "Recommended (current) now packs the menu and season pictures (Packed menu pictures works with a league: 85 pictures, 76 KB)",
-        "Build page: every mod says who made it (Originally created by Tickenest, CoachMac; Originally created by EA (NHL 95 PC); by Abdul Ahmad ...), on its row and in its pop-up, the same as npm run mods"
+        "League editor: new Generated art tab. Every jersey with its centre ice, score box logo, jersey template and face-off crest (cartridge and native), each marked Auto, Edited or Fallback. Click a crest for a big picker with every drawing method, with and without rink colours, and a pixel editor (import / export PNG); a hand-made crest is kept and replacing it asks first. Picks go into the league (art/logos/faceoff/), which the ROM build reads"
+      ]
+    },
+    {
+      "version": "1.114.4",
+      "date": "2026-12-13",
+      "changes": [
+        "ROM sizes: the default set is now 4, 7, 15 and 32 MB and unlimited; 8 and 10 MB are optional (\"more\")"
       ]
     },
     {
