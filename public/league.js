@@ -252,12 +252,13 @@
     if (p === 'lines.csv') return 'lines';
     if (p === 'colours.csv' || p === 'pcjerseys.csv') return 'jerseys';
     if (p === 'pictures.csv' || p.startsWith('art/photos/')) return 'photos';
+    if (p.startsWith('art/logos/faceoff/')) return 'genart';
     if (p.startsWith('art/ice/') || p.startsWith('art/logos/crest/')) return 'ice';
     if (p === 'teams.csv' || p.startsWith('art/')) return 'team';
     if (['format.ini', 'divisions.csv', 'schedule.csv', 'playoffs.csv'].includes(p)) return p.replace(/\..*/, '');
     return 'league';
   }
-  const TAB_TITLE = { team: 'Team', players: 'Skaters', goalies: 'Goalies', lines: 'Lines', jerseys: 'Jerseys', photos: 'Photos', ice: 'Centre ice', league: 'League', format: 'Format', divisions: 'Divisions', schedule: 'Schedule', playoffs: 'Playoffs' };
+  const TAB_TITLE = { team: 'Team', players: 'Skaters', goalies: 'Goalies', lines: 'Lines', jerseys: 'Jerseys', photos: 'Photos', ice: 'Centre ice', genart: 'Generated art', league: 'League', format: 'Format', divisions: 'Divisions', schedule: 'Schedule', playoffs: 'Playoffs' };
   const sameBytes = (a, b) => a === b || (typeof a !== 'string' && typeof b !== 'string' && a.length === b.length && a.every((x, i) => x === b[i]));
   /** the paths changed since the league was last saved or opened */
   function unsaved() {

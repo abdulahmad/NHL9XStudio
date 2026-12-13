@@ -19,6 +19,7 @@
         <span class="jed-tabgroup jed-league-tab" title="A league folder: what the Genesis native port and the NHL 94 source's ROM build read (teams.csv, players.csv, colours.csv ...)">League</span>
         <button type="button" role="tab" class="jed-league-tab" id="tab-league" aria-selected="false" title="Teams, All-Star teams, players, goalies and lines of a league, with its rules checked as you go">Teams &amp; players</button>
         <button type="button" role="tab" class="jed-league-tab" id="tab-rset" aria-selected="false" title="A league's jerseys: its Genesis palettes (colours.csv) and NHL 95 PC sprite colours (pcjerseys.csv), on the sprites">League jerseys</button>
+        <button type="button" role="tab" class="jed-league-tab" id="tab-genart" aria-selected="false" title="The art the build makes from each jersey (centre ice, score box logo, jersey template, face-off crest): Auto, Edited by hand or Fallback, and a picker for each">Generated art</button>
         <span class="jed-tabgroup jed-pc-tab" title="NHL 94 PC and NHL 95 PC's own files (in the Studio these are tabs of NHL 94 (PC) and NHL 95 (PC))">PC game files</span>
         <button type="button" role="tab" class="jed-pc-tab" id="tab-jerseys" aria-selected="true">PC jerseys</button>
         <button type="button" role="tab" class="jed-pc-tab" id="tab-ice" aria-selected="false">Centre ice</button>
@@ -441,6 +442,14 @@
       <div id="rset-strip" class="jed-strip" aria-label="All frames"></div>
     </section>
   </main>
+  <main class="genart-main" id="genart-main" hidden>
+    <div class="ga-toolbar" role="toolbar" aria-label="Generated art">
+      <span class="rset-lbl">ROM size</span><div class="pin-options" id="ga-sizes" role="group" aria-label="ROM size"></div>
+      <span class="ga-note">Click a crest for every way to draw it, or to make it by hand. Edited items stay as they are.</span>
+    </div>
+    <div id="ga-body" class="ga-body"></div>
+    <div id="ga-dlg" class="ga-dlg" hidden></div>
+  </main>
   <main class="fight-main" id="fight-main" hidden>
     <section class="jed-col" aria-label="NHLPA 93 fight frames">
       <h2>NHLPA 93 fight frames <span class="muted" id="fight-rom-note"></span></h2>
@@ -545,6 +554,8 @@
   <script src="rink-art-loader.js"></script>
   <script src="pcs-preview-sprites.js"></script>
   <script src="league.js"></script>
+  <script src="lib/crest-engine.js"></script>
+  <script src="genart.js"></script>
   <script src="jed-tabs.js"></script>
 </body>
 </html>
