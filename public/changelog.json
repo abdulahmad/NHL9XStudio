@@ -1,6 +1,13 @@
 {
   "releases": [
     {
+      "version": "1.114.3",
+      "date": "2026-12-13",
+      "changes": [
+        "Flyers home and away (2025-26 and 2026-27 leagues): no black arm line, the yoke's bottom line in the body colour"
+      ]
+    },
+    {
       "version": "1.114.2",
       "date": "2026-12-13",
       "changes": [
