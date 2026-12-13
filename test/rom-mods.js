@@ -67,7 +67,7 @@ assert.deepStrictEqual(M.genesisRgb(0x0EEE), [255, 255, 255]);
 const { NhlRinkArtLoad } = require('../public/rink-art-loader.js');
 const artSrc = fs.readFileSync(sync.ART, 'utf8');
 const WEB = NhlRinkArtLoad(artSrc), NODE = require('../lib/rink-art.js');
-assert.deepStrictEqual(Object.keys(WEB).sort(), ['ARENA', 'RINK_ROWS', 'arenaMaps', 'redraw']);
+assert.deepStrictEqual(Object.keys(WEB).sort(), ['ARENA', 'COACH', 'COACH_LOOKS', 'RINK_ROWS', 'arenaMaps', 'coachLook', 'redraw']);
 const romFile = path.join(__dirname, '..', 'roms', 'nhl94.bin');
 if (fs.existsSync(romFile)) {
   const rom = fs.readFileSync(romFile), RINKS = { IceRink94: [352346, 377864], IceRink94Reverse: [741760, 767214] };   // (as public/mods.js)
