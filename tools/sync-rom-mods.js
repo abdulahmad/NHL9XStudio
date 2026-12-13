@@ -28,7 +28,7 @@ function build(src) {
   // who built each mod (the people its source and credits name, the EA game, or ours): the row's "by"
   const credFile = path.join(src, 'tools', 'credits.js');
   let by = null;
-  if (fs.existsSync(credFile) && fs.existsSync(path.join(dir, 'credits.json'))) { const C = require(credFile); const set = C.load(); by = (m) => C.builtBy(set, m); }
+  if (fs.existsSync(credFile) && fs.existsSync(path.join(dir, 'credits.json'))) { const C = require(credFile); const set = C.load(); by = (m) => C.byLabel(set, m); }
   const mods = fs.readdirSync(dir, { withFileTypes: true }).filter((d) => d.isDirectory() && fs.existsSync(path.join(dir, d.name, 'mod.json')))
     .map((d) => { const j = JSON.parse(fs.readFileSync(path.join(dir, d.name, 'mod.json'), 'utf8')); const o = { name: d.name }; for (const k of KEYS) if (j[k] != null) o[k] = j[k]; if (by) o.by = by({ name: d.name, ...j }); return o; })
     .sort((a, b) => a.name.localeCompare(b.name));

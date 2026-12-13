@@ -192,7 +192,7 @@
         '<span class="md-modtext" tabindex="0"><span class="md-modtitle"><b>' + esc(m.title || m.name) + '</b>' +
         (m.recommended === true ? ' <span class="md-rec yes">Recommended</span>' : m.recommended === false ? ' <span class="md-rec no">Not recommended</span>' : '') + roster + costChip(m) +
         (via && !on ? ' <span class="why">with ' + esc(via.join(', ')) + '</span>' : '') + (cl.length && !on ? ' <span class="why">not with ' + esc(cl.join(', ')) + '</span>' : '') + '</span>' +
-        '<small class="md-source">' + (m.by ? '<span class="md-by">by ' + esc(m.by) + '</span> · ' : '') + esc(m.source || m.credits || '') + '</small></span></div>' + setsOf(m.name);
+        '<small class="md-source">' + (m.by ? '<span class="md-by">' + esc(m.by) + '</span> · ' : '') + esc(m.source || m.credits || '') + '</small></span></div>' + setsOf(m.name);
     };
     const secRow = (n) => { const c = counted(n), on = c.filter((m) => S.picks.has(m.name) || by.has(m.name)).length;
       return '<button type="button" class="md-secrow" data-page="' + esc(n.id) + '"><b>' + esc(n.title) + '</b> <span class="muted">' + on + ' of ' + c.length + ' on</span><span class="md-go" aria-hidden="true">›</span></button>'; };
@@ -552,7 +552,7 @@
     if (shotAbout) box.insertAdjacentHTML('beforeend', '<p class="md-hover-shot">' + esc(shotAbout) + '</p>');
     box.insertAdjacentHTML('beforeend', '<p class="md-hover-about">' + esc(m.about || '') + '</p>' +
       (m.code ? '<p class="md-hover-src"><b>Code:</b> ' + esc(m.code) + ' (on the ROM\'s boot page mods list)</p>' : '') +
-      (m.by ? '<p class="md-hover-src"><b>Built by:</b> ' + esc(m.by) + '</p>' : '') + (m.source ? '<p class="md-hover-src"><b>Source:</b> ' + esc(m.source) + '</p>' : '') + (m.credits ? '<p class="md-hover-src"><b>Credits:</b> ' + esc(m.credits) + '</p>' : '') +
+      (m.by ? '<p class="md-hover-src"><b>' + esc(m.by) + '</b>' + '</p>' : '') + (m.source ? '<p class="md-hover-src"><b>Source:</b> ' + esc(m.source) + '</p>' : '') + (m.credits ? '<p class="md-hover-src"><b>Credits:</b> ' + esc(m.credits) + '</p>' : '') +
       (m.name === 'pcsprites' && pinned ? '<div class="md-pcs"><h3>Jersey templates and fallbacks</h3><div id="md-pcsbox">' + (lg() ? '' : '<p class="muted">Pick or open a league: the templates the ROM carries and what each of its jerseys falls back to are worked out for that league.</p>') + '</div></div>' : ''));
     return [...box.childNodes];
   }
