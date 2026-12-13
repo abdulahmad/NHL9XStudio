@@ -8,6 +8,13 @@
       ]
     },
     {
+      "version": "1.115.1",
+      "date": "2026-12-13",
+      "changes": [
+        "Build ROM: the NOSE4Web switch is now called \"NOSE4Web recommended fixes\" (it ticks only the recommended ones, not all of NOSE4Web); mods list synced with NHL94Genesis, where the NOSE4Web and Sega CD mods now sit in their own folders"
+      ]
+    },
+    {
       "version": "1.115.0",
       "date": "2026-12-13",
       "changes": [

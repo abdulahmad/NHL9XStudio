@@ -1,5 +1,5 @@
 /* Generated art (League editor tab, Abdul 2026-12-13): every jersey of the open league with the art the build makes from
- * it: centre ice, score box logo, jersey template and the face-off close-up's crest (cartridge and native / NHL Classic).
+ * it: centre ice, score box logo, jersey template and the face-off close-up's crest (cartridge and native port).
  * Each item is Auto (made from the league default), Edited (hand-made: kept, Re-run all Auto skips it) or Fallback.
  * Click a crest: a big picker with every method, with and without rink colours, the hand-made one, and a pixel editor
  * (import / export PNG). What it writes into the league (the ROM build reads both, NHL94Genesis mods/pcsprites/tools/fo7.py):
@@ -161,7 +161,7 @@
       return;
     }
     const f = G.frame || 1, s = G.big ? 6 : 3;
-    box.innerHTML = '<div class="ga-lbl">On the face-off sprite (hover = zoom)</div><div class="ga-fr"><div><div class="ga-sub">Cartridge</div><span id="ga-fr-rom"></span></div><div><div class="ga-sub">Native / NHL Classic</div><span id="ga-fr-nat"></span></div></div>' +
+    box.innerHTML = '<div class="ga-lbl">On the face-off sprite (hover = zoom)</div><div class="ga-fr"><div><div class="ga-sub">Cartridge</div><span id="ga-fr-rom"></span></div><div><div class="ga-sub">Native port</div><span id="ga-fr-nat"></span></div></div>' +
       '<div class="ga-tools"><button type="button" class="ghost-btn" id="ga-prev">◀</button><b class="ga-fn">Frame ' + f + ' of 3</b><button type="button" class="ghost-btn" id="ga-next">▶</button><button type="button" class="ghost-btn" id="ga-big" aria-pressed="' + !!G.big + '">⤢ Enlarge</button></div><canvas id="ga-lens" class="ga-lens" width="240" height="200" hidden></canvas>';
     const a = frameCanvas(j, f, rgbaRom, s, false), b = frameCanvas(j, f, rgbaNat, s, true);
     $('ga-fr-rom').appendChild(a); $('ga-fr-nat').appendChild(b);
@@ -200,7 +200,7 @@
         '<td class="ga-crest" data-kind="rom"></td><td class="ga-crest" data-kind="nat"></td></tr>');
       void m; void rk; void man;
     }
-    box.innerHTML = '<table class="ga-table"><tr><th>Jersey</th><th>Centre ice</th><th>Score box logo</th><th class="ga-rom">Jersey template<br>Cartridge, ' + esc((SIZES.find((z) => z[0] === G.size) || [])[1]) + '</th><th class="ga-rom">Face-off crest<br>Cartridge (ROM)</th><th class="ga-nat">Face-off crest<br>Native / NHL Classic</th></tr>' + rows.join('') + '</table>';
+    box.innerHTML = '<table class="ga-table"><tr><th>Jersey</th><th>Centre ice</th><th>Score box logo</th><th class="ga-rom">Jersey template<br>Cartridge, ' + esc((SIZES.find((z) => z[0] === G.size) || [])[1]) + '</th><th class="ga-rom">Face-off crest<br>Cartridge (ROM)</th><th class="ga-nat">Face-off crest<br>Native port</th></tr>' + rows.join('') + '</table>';
     for (const tr of box.querySelectorAll('tr[data-j]')) {
       const j = jerseys().find((x) => x.team + ' ' + x.side === tr.dataset.j), p = pk.get(tr.dataset.j);
       const m = (p && p.method) || def.method, rk = p ? p.rink === '1' : def.rink;
@@ -237,7 +237,7 @@
       d.onclick = () => choose(j, id); d.onmouseenter = () => framesPane(j, r && r.rgba, G.natRgba); d.onmouseleave = () => framesPane(j, G.edit && G.edit.px, G.natRgba); box.appendChild(d);
     }
     const f = await cell(j, 'full', false), nd = document.createElement('div'); nd.className = 'ga-opt ga-natopt';
-    nd.appendChild(canvasOf(f && f.rgba, j, 6)); nd.insertAdjacentHTML('beforeend', '<div>Native / NHL Classic: full colour</div>'); box.appendChild(nd);
+    nd.appendChild(canvasOf(f && f.rgba, j, 6)); nd.insertAdjacentHTML('beforeend', '<div>Native port: full colour</div>'); box.appendChild(nd);
     $('ga-x').onclick = () => { dlg.hidden = true; G.open = null; };
     G.natRgba = f && f.rgba;
     editor(j, isManual(j) ? (await manualCell(j)).rgba : (opts.find((o) => o[0] === cur) || opts[0])[2].rgba);
