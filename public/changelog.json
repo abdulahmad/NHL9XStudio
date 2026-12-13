@@ -1,6 +1,13 @@
 {
   "releases": [
     {
+      "version": "1.118.0",
+      "date": "2026-12-13",
+      "changes": [
+        "League editor: Jersey library tab. Every league's jerseys once (copies, and copies apart only by rounding nobody can see, are one jersey), on the NHL 95 PC anthem skater with its crest, with the seasons that wear it. \u26a0 N jerseys to merge: same team and name but different colours, side by side with the differences in magenta; keep one (every league that wears the other gets its colours) or keep both. Drag a jersey onto another of its team to merge any two by hand. + Add to this league puts another season's jersey in the open league as a new alternate named with its year (e.g. Away 2025-26)"
+      ]
+    },
+    {
       "version": "1.117.1",
       "date": "2026-12-13",
       "changes": [
