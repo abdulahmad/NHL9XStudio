@@ -37,5 +37,6 @@ arena's centre ice; a few were made from an older centre ice and differ. Needs `
 
 Every alternate jersey crest (`art/logos/dark/TEAM_altN.png`) has an original: nhl.com's SVG where there is one, else
 the best SportsLogos.Net picture of that logo in the jersey's colours, else the nhluniforms.com jersey picture it was
-cut from (no better original exists). The League editor's Team tab shows the originals, and a
+cut from (no better original exists). A picture's flat background is cleared; where its note says `holes show the jersey`,
+the same colour inside the logo (letters' counters) is cleared too. The League editor's Team tab shows the originals, and a
 team logo given there as an SVG (Centre ice: Team logo…) is kept as the team's original.

@@ -1,6 +1,14 @@
 {
   "releases": [
     {
+      "version": "1.115.2",
+      "date": "2026-12-13",
+      "changes": [
+        "Alternate jersey crests corrected after review: Anaheim Hometown Remix, Nashville, Vancouver skate, Winnipeg heritage (with its patch), Vegas and the Whalers night jersey keep the crest cut from their jersey picture; Buffalo's black jersey gets the original 1997 goathead, Detroit's centennial jersey its centennial crest, the Islanders' fisherman its 2023 colours; Winnipeg alt 3 wears the heritage crest",
+        "Oilers cream jersey crest: the O, e and s are see-through (sources.csv note 'holes show the jersey'); a picture's swatch edge no longer leaves a thin line"
+      ]
+    },
+    {
       "version": "1.115.1",
       "date": "2026-12-13",
       "changes": [
