@@ -40,7 +40,7 @@ for (const name of fs.readdirSync(ROOT).sort()) {
     if (/\.svg$/i.test(r.file)) assert.match(fs.readFileSync(path.join(src, r.file), 'latin1').slice(0, 300), /<svg/, `${name}: ${r.file} is an SVG`);
     if (r.url) assert.match(r.url, /^https:\/\//, `${name}: ${r.file} url`);
     if (['logo', 'dark'].includes(r.kind) && r.url && /\.svg$/i.test(r.file)) assert.match(r.url, /assets\.nhle\.com\/logos\/nhl\/svg\/[A-Z]{3}_\w+\.svg(\?season=\d{8})?$/, `${name}: ${r.file}: nhl.com's SVG`);
-    if (['dark', 'raster'].includes(r.kind) && !/\.svg$/i.test(r.file) && !/asg2027/.test(r.file)) assert.ok(r.url && r.note, `${name}: ${r.file}: a picture original says where it came from`);
+    if (['dark', 'raster'].includes(r.kind) && !/\.svg$/i.test(r.file) && !/asg2027/.test(r.file)) assert.ok((r.url || /\bsupplied\b/.test(r.note)) && r.note, `${name}: ${r.file}: a picture original says where it came from (a url, or who supplied it)`);
     if (/sportslogos\.net/.test(r.url)) assert.match(r.note, /credit SportsLogos\.Net/, `${name}: ${r.file}: SportsLogos.Net credited`);
   }
   for (const f of walk(src)) if (f !== 'sources.csv') assert.ok(listed.has(f), `${name}: art/logos/source/${f} is not in sources.csv`);

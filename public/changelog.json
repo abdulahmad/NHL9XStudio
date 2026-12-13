@@ -1,6 +1,13 @@
 {
   "releases": [
     {
+      "version": "1.114.1",
+      "date": "2026-12-13",
+      "changes": [
+        "The bundled leagues also keep jersey crests that differ from the team logo (art/logos/source/jersey: the Rangers', Utah's and Carolina's wordmarks, special alternate crests, the Rangers' centennial shield), cut with transparency and listed in sources.csv"
+      ]
+    },
+    {
       "version": "1.114.0",
       "date": "2026-12-13",
       "changes": [
