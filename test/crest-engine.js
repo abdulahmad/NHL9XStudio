@@ -25,3 +25,14 @@ assert.ok(rk.rinkUsed.length === 1, 'one rink colour for the orange: ' + JSON.st
 const orig = path.join(__dirname, '..', '..', 'NHL94Genesis', 'mods', 'pcsprites', 'crest-engine.js');
 if (fs.existsSync(orig)) assert.strictEqual(fs.readFileSync(path.join(__dirname, '..', 'lib', 'crest-engine.js'), 'utf8'), fs.readFileSync(orig, 'utf8'), 'lib/crest-engine.js is NHL94Genesis mods/pcsprites/crest-engine.js');
 console.log('crest-engine: methods, full colour, rink fallback' + (fs.existsSync(orig) ? ', same as the ROM build\'s' : '') + ' ok');
+// the face-off close-up's jersey map: a copy of NHL94Genesis's (lib/faceoff94.js draws the ROM's own frames under it)
+const fm = path.join(__dirname, '..', '..', 'NHL94Genesis', 'mods', 'pcsprites', 'tools', 'faceoff-map.json');
+const mine = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'lib', 'faceoff-map.json'), 'utf8'));
+assert.ok([1, 2, 3, 4, 5, 6].every((f) => mine.frames[f].length > 400), 'faceoff-map.json: frames 1-6');
+if (fs.existsSync(fm)) assert.deepStrictEqual(mine, JSON.parse(fs.readFileSync(fm, 'utf8')), 'lib/faceoff-map.json is NHL94Genesis mods/pcsprites/tools/faceoff-map.json');
+const rom = path.join(__dirname, '..', 'roms', 'nhl94.bin');
+if (fs.existsSync(rom)) {
+  const fr = require('../lib/faceoff94').frames(fs.readFileSync(rom)), at = new Set(fr[1].map(([x, y]) => x + ',' + y));
+  assert.ok(mine.frames[1].every(([x, y]) => at.has(x + ',' + y)), 'every map pixel is a pixel of the ROM\'s frame 1');
+}
+console.log('crest-engine: face-off map' + (fs.existsSync(rom) ? ' on the ROM\'s frames' : '') + ' ok');

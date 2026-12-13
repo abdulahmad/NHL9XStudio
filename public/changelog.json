@@ -1,6 +1,13 @@
 {
   "releases": [
     {
+      "version": "1.116.0",
+      "date": "2026-12-13",
+      "changes": [
+        "Generated art: the crest picker shows the crest on the face-off close-up (frames 1 to 3, cartridge and native side by side), with frame flip, Enlarge and a hover zoom; it follows your pixel edits and the method under the mouse. Needs your NHL 94 Genesis ROM (roms/ or Open NHL 94 ROM…)"
+      ]
+    },
+    {
       "version": "1.115.1",
       "date": "2026-12-13",
       "changes": [
