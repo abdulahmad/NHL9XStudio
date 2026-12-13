@@ -1,6 +1,13 @@
 {
   "releases": [
     {
+      "version": "1.114.2",
+      "date": "2026-12-13",
+      "changes": [
+        "Flat-shaded PC jerseys (PHI home and away, BUF away, FLA home in every bundled league) now have light, mid and dark shades, the way NHL 95 PC shades its own jerseys"
+      ]
+    },
+    {
       "version": "1.114.1",
       "date": "2026-12-13",
       "changes": [
