@@ -1,10 +1,17 @@
 {
   "releases": [
     {
-      "version": "1.113.1",
-      "date": "2026-12-12",
+      "version": "1.114.1",
+      "date": "2026-12-13",
       "changes": [
         "The bundled leagues also keep jersey crests that differ from the team logo (art/logos/source/jersey: the Rangers', Utah's and Carolina's wordmarks, special alternate crests, the Rangers' centennial shield), cut with transparency and listed in sources.csv"
+      ]
+    },
+    {
+      "version": "1.114.0",
+      "date": "2026-12-13",
+      "changes": [
+        "Alternate jersey crests are made again from real originals: nhl.com SVGs where the jersey wears a published logo, SportsLogos.Net full-size logos (credited in sources.csv) for the rest, and the nhluniforms.com jersey picture only where no better original exists; no picture is left without an original"
       ]
     },
     {
@@ -527,13 +534,7 @@
       "version": "1.79.0",
       "date": "2026-12-08",
       "changes": [
-        "League editor Format tab: Game rules. Faceoffs on the nine dots (centre after a goal, the offending team's end after a penalty) and Icing touch or hybrid, written to format.ini's [rules]; the 2013-today preset has hybrid icing. A ROM build ticks the matching mods from the league"
-      ]
-    },
-    {
-      "version": "1.79.0",
-      "date": "2026-12-08",
-      "changes": [
+        "League editor Format tab: Game rules. Faceoffs on the nine dots (centre after a goal, the offending team's end after a penalty) and Icing touch or hybrid, written to format.ini's [rules]; the 2013-today preset has hybrid icing. A ROM build ticks the matching mods from the league",
         "League editor Lines tab: Forward lines Ln1 to Ln4 and Defence pairs D1 to D3 edited on their own (Ln4 is lines.csv's F4 row, played with 4 lines: the native port's Lines row, the ROM's fourlines mod), then every line set with readable names (Line changes off, SC1 scoring ... PK2 penalty kill)",
         "lines.csv's names as the native port reads them: OFF is the line with line changes off; an older file (no OFF row, SC1 ... PK2 L8) is shown under today's names, with a button to rename its rows. Write lines out writes OFF SC1 ... PK2 and a fourth line",
         "ROM mods list brought up to the ROM build's (fourlines, bootinfo)"
