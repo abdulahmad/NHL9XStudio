@@ -149,9 +149,9 @@
     return '<p class="pcs-preview-warn"><b>Jersey previews could not be drawn.</b> Reload the page; bundled sprites should load automatically. For full-quality poses, use <b>Open game folder</b> on <b>PC jerseys</b> or serve <span class="mono">roms/nhl95pc</span>.</p>';
   }
 
-  function drawLook(cv, colours) {
+  function drawLook(cv, colours, poses, scale) {
     const bank = previewSpriteBank(), LUTI = F.DATA.LUTI;
-    const fs = POSES.map((k) => {
+    const fs = (poses || POSES).map((k) => {
       if (!bank) return null;
       const f = bank.renderFrame(k);
       return f && f.width > 1 ? f : null;
@@ -166,7 +166,7 @@
       return;
     }
     const gap = 4, w = fs.reduce((s, f) => s + f.width, 0) + gap * (fs.length - 1), h = Math.max(...fs.map((f) => f.height));
-    cv.width = w; cv.height = h; cv.style.width = w * 2 + 'px'; cv.style.height = h * 2 + 'px';
+    cv.width = w; cv.height = h; cv.style.width = w * (scale || 2) + 'px'; cv.style.height = h * (scale || 2) + 'px';
     const img = ctx.createImageData(w, h); let x0 = 0;
     for (const f of fs) {
       for (let y = 0; y < f.height; y++) for (let x = 0; x < f.width; x++) {
@@ -460,5 +460,37 @@
   /** a league was opened (or made again): start over from its files */
   function reset() { P.key = ''; P.E = null; P.loaded = false; P.picks = { base: new Map(), ssf2: new Map() }; }
 
-  window.NhlPcsPicker = { render, reset, state: P };
+  // ---- for the League editor's Generated art tab (public/genart.js): one jersey's look, its own (native port, full colour)
+  // and on the cartridge's template at a ROM size (4 MB = the base templates; bigger sizes add that size's SSF2 templates).
+  // The fallback pick is the build's: one for the 4 MB file (base_template), one for the SSF2 sizes (ssf2_template) ----
+  const sizeRoom = (ctx, mb) => { const r = roomSet(); return R.room({ mods: r.mods, jerseys: P.js.length, teams: ctx.NL.teams(ctx.L()).length, mb, sizes: modSizes() }); };
+  function prep(ctx) {
+    CTX = ctx; if (!ctx.L() || !ctx.files()['pcjerseys.csv']) return false;
+    compute(ctx); if (!P.loaded) loadPlan(ctx, sizeRoom(ctx, roomSet().mb));
+    return true;
+  }
+  const tierOf = (mb) => (mb === 4 ? 'base' : 'ssf2');
+  const sizeSet = (ctx, mb) => (mb === 4 ? P.base.slice() : P.base.concat(P.ssf2.slice(0, sizeRoom(ctx, mb).ssf2)));
+  const jIndex = (team, jersey) => P.js.findIndex((x) => x.team === team && x.jersey === jersey);
+  function jerseyAt(ctx, team, jersey, mb) {
+    if (!prep(ctx)) return null;
+    const j = jIndex(team, jersey); if (j < 0) return null;
+    const set = sizeSet(ctx, mb), tier = tierOf(mb), name = P.js[j].name;
+    const opts = set.slice().sort((a, b) => P.E[a][j] - P.E[b][j]).map((t) => ({ t, name: P.ts[t].name, members: P.ts[t].members, dE: P.E[t][j] }));
+    const own = set.find((t) => P.ts[t].members.includes(name));
+    let cur;
+    if (own != null) cur = { t: own, exact: true, auto: true };
+    else {
+      const best = opts.length ? opts[0].t : -1, want = P.picks[tier].get(name);
+      const t = want != null && set.includes(want) ? want : best; cur = { t, exact: false, auto: t === best };
+    }
+    cur.name = cur.t >= 0 ? P.ts[cur.t].name : ''; cur.dE = cur.t >= 0 ? P.E[cur.t][j] : Infinity;
+    return { j, name, tier, cur, opts, ownTemplates: P.ts.length, look: (t) => lookOf(j, t == null ? null : t) };
+  }
+  function pickAt(ctx, team, jersey, mb, t) {
+    if (!prep(ctx)) return; const j = jIndex(team, jersey); if (j < 0) return;
+    const m = P.picks[tierOf(mb)]; if (t == null) m.delete(P.js[j].name); else m.set(P.js[j].name, t);
+    write(ctx);
+  }
+  window.NhlPcsPicker = { render, reset, state: P, jerseyAt, pickAt, drawLook, ensurePcSprites, spritesReady, LUTI: () => F.DATA.LUTI };
 }());
