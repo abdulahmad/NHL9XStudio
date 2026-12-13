@@ -6,7 +6,10 @@ Each league keeps its originals in art/logos/source/ (see leagues/README.md "Ori
 
   art/logos/source/TEAM.svg          the team's logo as published (nhl.com's light SVG for that season, a national flag ...)
   art/logos/source/dark/TEAM.svg     the same logo for a dark background (nhl.com's dark SVG)
-  art/logos/source/dark/TEAM_altN.svg  an alternate jersey's crest where nhl.com publishes it (CGY secondary, TBL third)
+  art/logos/source/dark/TEAM_altN.*  an alternate jersey's crest: nhl.com's SVG where it has one (CGY secondary, TBL
+                                     third, or the primary logo when the jersey wears it), else the biggest picture of it
+                                     found (sportslogos.net's, PNG, its background made clear here)
+  art/logos/source/nhluniforms/      the jersey pictures a crest with no logo original was cut from (raster rows)
   art/logos/source/sources.csv       one row a file: file, team, kind, url, turned_from, pictures, note. kind:
                                        logo   -> art/logos/TEAM.png (15 colours), rgba/TEAM.png, crest/TEAM.png, turned/TEAM.png (--turned)
                                        dark   -> art/logos/dark/TEAM.png (or dark/TEAM_altN.png)
@@ -62,8 +65,8 @@ def svg_im(svg, width=1024):
     return Image.open(io.BytesIO(cairosvg.svg2png(bytestring=svg, output_width=width))).convert('RGBA')
 
 
-def drop_marks(im):
-    """the trademark marks (small separate pieces in the bottom right corner, tiny beside the logo): cleared"""
+def drop_marks(im, most=0.015):
+    """the trademark marks (small separate pieces in the bottom right corner, tiny beside the logo: under most of it): cleared"""
     a = np.asarray(im)[..., 3] > 8
     f = 4
     a = a[:a.shape[0] // f * f, :a.shape[1] // f * f]
@@ -98,7 +101,7 @@ def drop_marks(im):
     def corner(i):
         yy, xx = np.nonzero(lab == i)
         return yy.mean() > y0 + 0.6 * (y1 - y0) and xx.mean() > x0 + 0.6 * (x1 - x0)
-    kill = [i for i in range(1, n + 1) if sizes[i] < 0.015 * tot and sizes[i] < big and corner(i)]
+    kill = [i for i in range(1, n + 1) if sizes[i] < most * tot and sizes[i] < big and corner(i)]
     if not kill:
         return im
     m = np.zeros(np.asarray(im).shape[:2], bool)
@@ -186,10 +189,54 @@ def logo16(svg, S=48, pad=1, keep_colours=False):
     return indexed(unlin(a), keep=keep)
 
 
+def clear_bg(im):
+    """a logo picture's background made clear: what is already clear stays clear, and while what is left still fills its
+    box (a picture on a flat colour, or the jersey swatch a logo sits on: its outline, then its fill) the flat colour round
+    it is taken away, one colour at a time"""
+    a = np.asarray(im.convert('RGBA')).copy()
+    H, W = a.shape[:2]
+    clear = a[..., 3] <= 128
+    edge = np.zeros((H, W), bool)
+    edge[0] = edge[-1] = True
+    edge[:, 0] = edge[:, -1] = True
+    for _ in range(3):
+        ys, xs = np.nonzero(~clear)
+        if not len(ys) or (~clear).sum() < 0.97 * (np.ptp(xs) + 1) * (np.ptp(ys) + 1):
+            break
+        ring = np.zeros((H, W), bool)
+        ring[1:] |= clear[:-1]; ring[:-1] |= clear[1:]; ring[:, 1:] |= clear[:, :-1]; ring[:, :-1] |= clear[:, 1:]
+        ring = (ring | edge) & ~clear
+        px = a[ring][:, :3].astype(int)
+        cols, n = np.unique(px // 8, axis=0, return_counts=True)
+        bg = px[(px // 8 == cols[n.argmax()]).all(1)].mean(0)
+        near = (np.abs(a[..., :3].astype(int) - bg).sum(-1) < 60) & ~clear
+        q = deque(zip(*np.nonzero(ring & near)))
+        while q:
+            y, x = q.popleft()
+            if clear[y, x]:
+                continue
+            clear[y, x] = True
+            for dy, dx in ((1, 0), (-1, 0), (0, 1), (0, -1)):
+                yy, xx = y + dy, x + dx
+                if 0 <= yy < H and 0 <= xx < W and not clear[yy, xx] and near[yy, xx]:
+                    q.append((yy, xx))
+    a[clear, 3] = 0
+    return Image.fromarray(a)
+
+
+def original_im(data):
+    """an original as a big RGBA picture: an SVG drawn 1024 wide, a picture (PNG, GIF) as it is with its background made
+    clear (clear_bg)"""
+    if data[:5] in (b'<?xml', b'<svg ') or b'<svg' in data[:300]:
+        return svg_im(data)
+    return clear_bg(Image.open(io.BytesIO(data)))
+
+
 def rgba_of(svg, W=48, H=48, pad=1, rotate=0):
     """the logo in full colour, W x H, clear round it, its edges anti-aliased by their cover (blends into any background).
-    Any size: this is where a new picture (a bigger crest, a close-up) starts from the original."""
-    im = drop_marks(svg_im(svg))
+    Any size: this is where a new picture (a bigger crest, a close-up) starts from the original (an SVG, or a picture)."""
+    raster = not (svg[:5] in (b'<?xml', b'<svg ') or b'<svg' in svg[:300])
+    im = drop_marks(original_im(svg), 0.03 if raster else 0.015)   # (a picture's ® is drawn bigger)
     if rotate:
         im = im.rotate(rotate, expand=True, resample=Image.BICUBIC)
     im = im.crop(im.getbbox())
@@ -402,7 +449,7 @@ def fetch(league):
             continue
         dst = os.path.join(league, 'art', 'logos', 'source', r['file'])
         os.makedirs(os.path.dirname(dst), exist_ok=True)
-        req = urllib.request.Request(r['url'], headers={'User-Agent': 'NHL9XStudio league-logos'})
+        req = urllib.request.Request(r['url'], headers={'User-Agent': 'Mozilla/5.0 (compatible; NHL9XStudio league-logos)'})
         data = urllib.request.urlopen(req, timeout=30).read()
         old = open(dst, 'rb').read() if os.path.exists(dst) else None
         if old != data:
