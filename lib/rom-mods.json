@@ -494,8 +494,8 @@
   },
   {
    "name": "nose4web",
-   "title": "NOSE4Web fixes",
-   "about": "Ticks every fix NOSE4Web's \"recommended fixes\" button turns on that is built here: bugs in the cartridge's own code, mostly found by the NHL94 Match Viewer project. Each one is also a mod of its own (nose4web...), so you can pick only some. NOSE4Web's options that are not recommended are separate mods marked \"not recommended\" and are never ticked by this. Our own code, written from the bug descriptions; credit to Tickenest (NOSE4Web) and each fix's finders (docs/NOSE4WEB.md).",
+   "title": "NOSE4Web recommended fixes",
+   "about": "Not all of NOSE4Web: a switch that ticks only the fixes NOSE4Web's \"recommended fixes\" button turns on that are built here: bugs in the cartridge's own code, mostly found by the NHL94 Match Viewer project. Each one is also a mod of its own (mods/nose4web/<folder>/, named nose4web<folder>), so you can pick only some. NOSE4Web's options that are not recommended are separate mods marked \"not recommended\" and are never ticked by this. Our own code, written from the bug descriptions; credit to Tickenest (NOSE4Web) and each fix's finders (docs/NOSE4WEB.md).",
    "credits": "NOSE4Web by Tickenest; fixes found by the NHL94 Match Viewer project (github.com/nhl94dotcom/NHL94MatchViewer), smozoma, CoachMac and others (docs/NOSE4WEB.md).",
    "recommended": true,
    "needs": [
