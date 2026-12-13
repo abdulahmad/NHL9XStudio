@@ -215,6 +215,24 @@
     $('md-savedefault').hidden = !(S.league && S.league.dir);
     if (S.sel === 'pcsprites' && hoverFor === 'pcsprites' && !$('md-hover').hidden) renderPcs();   // (new picks or sizes: room for more or fewer templates)
   }
+  /** Credits: who the built mods come from, and the ROM's title screen credits (lib/rom-credits.js = NHL94Genesis
+   * tools/credits.js, the same list npm run mods --credits prints and the game shows) */
+  let creditsMod = null;
+  async function showCredits() {
+    const D = S.data;
+    if (!D.credits) { status('This copy of the mods list has no credits: node tools/sync-rom-mods.js with a newer NHL 94 source'); return; }
+    if (!creditsMod) { const r = await fetch('lib/rom-credits.js'); if (!r.ok) throw new Error('lib/rom-credits.js is missing'); creditsMod = window.NhlRinkArtLoad(await r.text()); }
+    let built = []; try { built = M.resolve(D, [...S.picks]).map((m) => m.name); } catch (e) { status(e.message); return; }
+    const set = { data: D.credits.data, cartridge: D.credits.cartridge, mods: D.mods };
+    const who = creditsMod.whoOf(set, built).filter((x) => !(D.mods.find((m) => m.name === x.mod) || {}).hidden || x.people.length);
+    const theirs = who.filter((x) => x.source && !/^Our own/.test(x.source)), own = who.filter((x) => !x.source || /^Our own/.test(x.source));
+    const pages = creditsMod.compute(set, built, { modern: M.leagueIsModern(leagueArg(), leagueTeamCount()), ssffs: built.includes('pcsprites') && S.sizes.some((z) => Number(z) >= 32 || /unl/i.test(String(z))) });
+    $('md-creditsbody').innerHTML =
+      '<h3>Where these mods come from</h3>' + (theirs.length ? '<dl>' + theirs.map((x) => '<dt>' + esc(x.title) + '</dt><dd>' + esc(x.source) + (x.credits && x.credits !== x.source ? '<br><span class="muted">' + esc(x.credits) + '</span>' : '') + '</dd>').join('') + '</dl>' : '<p class="muted">No mods from other people or games.</p>') +
+      (own.length ? '<p class="muted"><b>Our own:</b> ' + own.map((x) => esc(x.title)).join(', ') + '</p>' : '') +
+      '<h3>The title screen\'s credits (' + pages.length + ' pages)</h3><ol>' + pages.map((p) => '<li>' + p.lines.filter(Boolean).map(esc).join(' / ') + '<small class="muted">' + esc(p.why.length > 80 ? p.why.slice(0, 77) + '…' : p.why) + '</small></li>').join('') + '</ol>';
+    $('md-creditsdlg').showModal();
+  }
   /** the mods the open league's format.ini [rules] turns on (NHL94Genesis tools/mods.lib.js leagueRuleMods) */
   function leagueRules() {
     const L = lg(); if (!L || !L.files['format.ini']) return [];
@@ -801,6 +819,7 @@
       const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([configText()], { type: 'application/json' }));
       a.download = 'mods.config.json'; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1000);
     });
+    $('md-credits').addEventListener('click', () => showCredits().catch((err) => status(err.message)));
     $('md-savedefault').addEventListener('click', () => saveDefault().catch((err) => status(err.message)));
     // opened from the League editor (jed.html: "Build a ROM with this league"): mods.html?league=studio:ID
     const q = new URLSearchParams(location.search).get('league');

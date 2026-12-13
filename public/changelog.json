@@ -1,6 +1,13 @@
 {
   "releases": [
     {
+      "version": "1.115.0",
+      "date": "2026-12-13",
+      "changes": [
+        "Build page: a Credits button shows where each ticked mod comes from and the credits the built ROM shows on its title screen (the same list as npm run mods --credits)"
+      ]
+    },
+    {
       "version": "1.114.3",
       "date": "2026-12-13",
       "changes": [

@@ -11,6 +11,20 @@ if (fs.existsSync(path.join(sync.SRC, 'mods', 'presets.json'))) {
   assert.strictEqual(fs.readFileSync(sync.OUT, 'utf8'), sync.build(sync.SRC), 'lib/rom-mods.json is out of date: node tools/sync-rom-mods.js');
   assert.strictEqual(fs.readFileSync(sync.ART, 'utf8'), sync.artOf(sync.SRC), 'lib/rink-art.js is out of date: node tools/sync-rom-mods.js');
   assert.ok(sync.sbSame(sync.SRC), 'lib/score-box92.js or lib/score-box92-logos/ is out of date: node tools/sync-rom-mods.js');
+  assert.ok(sync.credSame(sync.SRC), 'lib/rom-credits.js is out of date: node tools/sync-rom-mods.js');
+}
+// the build's credits run in the browser (the Credits button): its copy of tools/credits.js, with no fs or path
+if (D.credits) {
+  const load = require('../public/rink-art-loader.js').NhlRinkArtLoad;
+  const C = load(fs.readFileSync(path.join(__dirname, '..', 'lib', 'rom-credits.js'), 'utf8'));
+  const set = { data: D.credits.data, cartridge: D.credits.cartridge, mods: D.mods };
+  const rec = M.resolve(D, M.presetMods(D, 'recommended-current', 'studio:current', 32)).map((m) => m.name);
+  const pages = C.compute(set, rec, { modern: true });
+  const text = pages.map((p) => p.lines.join(' / '));
+  assert.ok(text[0].startsWith('© '), 'EA\'s copyright page first');
+  assert.ok(text.some((t) => t.includes('NOSE4Web (Tickenest)')), 'the NOSE4Web fixes credit Tickenest');
+  assert.ok(text.some((t) => t.startsWith('The original NHL 94')), 'EA\'s pages follow ours');
+  assert.ok(!C.compute(set, [], {}).some((p) => p.lines.join(' ').includes('Tickenest')), 'no mods, no mod credits');
 }
 // the score box's logo making runs in the browser as the build runs it: loaded with no fs, path or png
 {
@@ -67,7 +81,7 @@ assert.deepStrictEqual(M.genesisRgb(0x0EEE), [255, 255, 255]);
 const { NhlRinkArtLoad } = require('../public/rink-art-loader.js');
 const artSrc = fs.readFileSync(sync.ART, 'utf8');
 const WEB = NhlRinkArtLoad(artSrc), NODE = require('../lib/rink-art.js');
-assert.deepStrictEqual(Object.keys(WEB).sort(), ['ARENA', 'RINK_ROWS', 'arenaMaps', 'redraw']);
+assert.deepStrictEqual(Object.keys(WEB).sort(), ['ARENA', 'COACH', 'COACH_LOOKS', 'RINK_ROWS', 'arenaMaps', 'coachLook', 'redraw']);
 const romFile = path.join(__dirname, '..', 'roms', 'nhl94.bin');
 if (fs.existsSync(romFile)) {
   const rom = fs.readFileSync(romFile), RINKS = { IceRink94: [352346, 377864], IceRink94Reverse: [741760, 767214] };   // (as public/mods.js)

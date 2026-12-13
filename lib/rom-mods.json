@@ -73,6 +73,19 @@
    "source": "Our own"
   },
   {
+   "name": "benchstaff",
+   "title": "Coach and backup goalie on the bench",
+   "code": "BNCHSTAF",
+   "about": "A coach stands behind each bench, in a suit, shirt and tie: each team's coach gets one of 14 looks at random every game (black, charcoal, grey, navy, brown, maroon or olive suit, a tie and hair to go with it), drawn in the crowd's colours so every team and arena shows them the same. The benches are one tile deeper for him (the stands' outermost column behind the benches goes). The last man on each bench is the team's backup goalie: cap on, pads on, legs out in front, in his team's colours (with the PC player sprites mod in his jersey template like the other PC bench men); his skate blades are the cartridge's light blue and with PC sprites his pads shuffle between two poses as on AdamCatalyst's bench; he still takes a drink, his head stays under its cap (another man turns his instead). Off: the benches as the other mods draw them. 10 VRAM tiles in the rink's set (fewer when rink-modern, bench-floor and PC sprites are all on: then both coaches share one look); about 1 KB of code and data, 8 KB more for the goalie and 420 bytes of RAM for his pads (up to 6 tiles sent in a frame when they change); no other frame time.",
+   "credits": "slapshot67 first put a coach and a backup goalie on the benches (his 30/32-team ROM templates); AdamCatalyst redrew them for his NHL 94 Editions (forum.nhl94.com topic 28056) and invites other ROM makers to use his mods. Our coach follows AdamCatalyst's 2024 coach (7 x 34 px), shaded and dressed in the rink's crowd colours; our goalie is his 2024 goalie pixel for pixel, recoloured in NHL 95 PC's sprite colours.",
+   "recommended": true,
+   "needs": [
+    "rink-art"
+   ],
+   "section": "rink-players",
+   "source": "AdamCatalyst's coach and backup goalie (after slapshot67's), shaded and recoloured by us"
+  },
+  {
    "name": "bootinfo",
    "title": "Boot screen (any modded ROM)",
    "about": "Built into every ROM with at least one mod (not the stock ROM): after the cartridge check (pcsprites' SSF2 screen, when that mod is in), a page with the league, its team count, the build date and the mods built in, then the notice that the ROM is made freely available in the NHL94.com community and that anyone who paid for it was scammed. Start skips each page. Reads output/obj/modinfo.inc (tools/build.js).",
@@ -141,6 +154,38 @@
    },
    "section": "computer",
    "source": "Our own"
+  },
+  {
+   "name": "deluxetitle",
+   "title": "NHL 94 Deluxe Edition title",
+   "code": "DELUXE",
+   "about": "The title screen becomes NHL 94 Deluxe Edition: a 1993-94 picture with the classic NHL and NHLPA logos for the cartridge's rosters, the current NHL picture and logos for a current league. The logos and the lock-up slide in with their shadows the way the cartridge brings in its shield, NHLPA logo and title (after $50 frames, 20 pixels a frame, the top logos from the left, the lock-up from the right), then the cartridge's credits roll under it, in white with a black shadow. The finished screen is the art pixel for pixel. The era follows the league (Era: Auto) or is picked. Drops the stock title pictures; about 25 KB.",
+   "recommended": true,
+   "settings": [
+    {
+     "env": "DELUXE_ERA",
+     "title": "Era",
+     "choices": [
+      {
+       "value": "",
+       "title": "Auto",
+       "about": "The league's: current art with a current league (expansion), else 1993-94."
+      },
+      {
+       "value": "1993-94",
+       "title": "1993-94",
+       "about": "The 1993-94 picture with the classic NHL shield and NHLPA logo."
+      },
+      {
+       "value": "current",
+       "title": "Current",
+       "about": "Today's picture with the current NHL shield and NHLPA logo."
+      }
+     ]
+    }
+   ],
+   "section": "scoreboard",
+   "source": "Abdul's Deluxe Edition art (not in this repo: DELUXE_TITLE_DIR); the cartridge's swipe-in"
   },
   {
    "name": "droppass",
@@ -319,6 +364,7 @@
    "title": "Fighting (NHLPA 93)",
    "code": "FIGHT93",
    "about": "NHLPA Hockey '93's fights in NHL 94: a hard check can drop the gloves, both players fight with the pad (high / low punches, grab), the loser falls (or is hurt) and both go to the box, the other skaters watch. Fighting ratings on NHLPA 93's scale (matched by name), and a player out for the game lies bleeding with 93's frames. A Fighting line on the game setup menu turns all of it on or off for each game (and the season setup's, with the season mod). Needs your NHLPA 93 cartridge (NHLPA93_ROM, or ../NHLPA93Genesis): its fight and injury frames and ratings.",
+   "credits": "Fights from NHLPA Hockey '93 (EA) and NHL Hockey (1991)'s start test. chaos (Chaos81) first brought 93's fights to NHL 94 as a ROM patch. Our own code on NHL 94's RAM: it shares only the NHLPA 93 code both are built from.",
    "recommended": true,
    "needs": [
     "setuplines"
@@ -2961,6 +3007,18 @@
    "source": "Our own, with EA's own tile packing (the cartridge already unpacks it)"
   },
   {
+   "name": "pcsfaceoff",
+   "title": "Face-off close-up in PC jerseys",
+   "code": "PCSFACE",
+   "about": "With the PC player sprites, the two big players in the face-off close-up wear their own jerseys as NHL 95 PC draws them: every pixel of the six player frames is an NHL 95 PC colour (Abdul's hand-painted map: yoke, sleeves, arm and waist stripes, pants, socks, helmet, each shade placed by hand), drawn in the nearest of his own jersey's 16 colours, and the front-facing player wears his jersey's crest (the league's logo for that jersey, turned to his chest). When both shoot the same way the visitor's frame is put in the other hand's tiles, which no one shows. Off: the close-up in the pair's joint colours, as the PC player sprites draw it. No VRAM; 9.4 KB of tiles plus 128 bytes a jersey past the PC sprites' tile pool, 1.3 KB of RAM (PALflag+$F00-$1503); a taker's tiles (75 or 76) are made and written to VRAM when his frames change hands.",
+   "recommended": true,
+   "needs": [
+    "pcsprites"
+   ],
+   "section": "rink-players",
+   "source": "the cartridge's face-off close-up in NHL 95 PC's jersey parts; crests from the league's logos"
+  },
+  {
    "name": "pcsprites",
    "title": "PC player sprites (experimental)",
    "code": "PCSPRITE",
@@ -3848,8 +3906,11 @@
     "rink-solid",
     "colourcards",
     "pcsprites",
+    "pcsfaceoff",
+    "benchstaff",
     "scorebox92",
     "ticker",
+    "deluxetitle",
     "msu",
     "organ",
     "segacd-ealogo",
@@ -3905,8 +3966,11 @@
     "rink-modern",
     "colourcards",
     "pcsprites",
+    "pcsfaceoff",
+    "benchstaff",
     "scorebox92",
     "ticker",
+    "deluxetitle",
     "msu",
     "organ",
     "segacd-ealogo",
@@ -4145,5 +4209,411 @@
    "id": "developer",
    "title": "Developer"
   }
- ]
+ ],
+ "credits": {
+  "data": {
+   "about": "The credits a modded build shows on the title screen, and the Credits list of the mod builders (npm run mods, NHL9X Studio's Build page): tools/credits.js. Pages are 3 lines; 'when' picks the builds a page is in (always, native, rom, current, refixes, ssffs, segacd); a page with 'from' is filled from the ticked mods' source and credits text (people, games). The cartridge's own pages come from src/teamdata94.asm (Credits, CreditsPages). The disc's pages show only who the cartridge's pages don't already credit in the same role (discRoles maps the disc's role names to the cartridge's); a page left with no one is dropped.",
+   "people": [
+    {
+     "name": "NHL94 Match Viewer project",
+     "match": "Match Viewer",
+     "page": "projects"
+    },
+    {
+     "name": "NOSE4Web (Tickenest)",
+     "match": "NOSE4Web",
+     "page": "projects"
+    },
+    {
+     "name": "CoachMac",
+     "match": "CoachMac",
+     "page": "names"
+    },
+    {
+     "name": "smozoma",
+     "match": "smozoma",
+     "page": "names"
+    },
+    {
+     "name": "chaos",
+     "match": "chaos",
+     "page": "names"
+    },
+    {
+     "name": "AdamCatalyst",
+     "match": "AdamCatalyst",
+     "page": "names"
+    },
+    {
+     "name": "slapshot67",
+     "match": "slapshot67",
+     "page": "names"
+    }
+   ],
+   "games": [
+    {
+     "name": "NHL 95",
+     "match": "From NHL 95 \\(Genesis"
+    },
+    {
+     "name": "NHL 95 PC",
+     "match": "NHL 95 PC"
+    },
+    {
+     "name": "NHLPA 93",
+     "match": "NHLPA"
+    },
+    {
+     "name": "NHL Hockey",
+     "match": "NHL Hockey|NHL 92"
+    }
+   ],
+   "segacdMods": "^segacd-|^msu$",
+   "pages": [
+    {
+     "when": "always",
+     "lines": [
+      "NHL 94 Deluxe Edition",
+      "by",
+      "Abdul Ahmad"
+     ]
+    },
+    {
+     "when": "always",
+     "lines": [
+      "Disassembly, mods, art",
+      "and direction by",
+      "Abdul Ahmad"
+     ]
+    },
+    {
+     "when": "always",
+     "lines": [
+      "Disassembly support",
+      "chaos   StaticEck",
+      "McMarkis   Drezz"
+     ]
+    },
+    {
+     "when": "native",
+     "lines": [
+      "Native C port",
+      "powered by",
+      "Overbar"
+     ]
+    },
+    {
+     "when": "native",
+     "lines": [
+      "Overbar by",
+      "Abdul Ahmad",
+      ""
+     ]
+    },
+    {
+     "when": "native",
+     "lines": [
+      "Original native C port",
+      "and PulseMan by",
+      "1nputs"
+     ]
+    },
+    {
+     "from": "projects",
+     "head": "Original fixes and mods by"
+    },
+    {
+     "from": "names"
+    },
+    {
+     "when": "refixes",
+     "lines": [
+      "Fixes re-coded for this edition",
+      "from their descriptions, not",
+      "copied from their patches"
+     ]
+    },
+    {
+     "when": "ssffs",
+     "lines": [
+      "SD card banks",
+      "ssf-fs by krikzz",
+      ""
+     ]
+    },
+    {
+     "when": "current",
+     "lines": [
+      "Uniform and rink references",
+      "nhluniforms.com",
+      "thefaceoff.net"
+     ]
+    },
+    {
+     "when": "always",
+     "lines": [
+      "Special Thanks to",
+      "kingraph",
+      "INDIO (iDNi Studios)"
+     ]
+    },
+    {
+     "when": "always",
+     "lines": [
+      "Special Thanks to",
+      "the NHL94.com community",
+      "and everyone still playing"
+     ]
+    },
+    {
+     "from": "games",
+     "head": "Features from"
+    },
+    {
+     "when": "always",
+     "lines": [
+      "Built with the help of",
+      "Claude (Anthropic)",
+      "Grok (xAI)"
+     ]
+    },
+    {
+     "when": "current",
+     "lines": [
+      "NHL, team names and logos",
+      "are trademarks of the NHL",
+      "and its teams"
+     ]
+    },
+    {
+     "when": "always",
+     "lines": [
+      "The original NHL 94",
+      "was made by",
+      ""
+     ]
+    },
+    {
+     "from": "cartridge"
+    },
+    {
+     "when": "segacd",
+     "lines": [
+      "Also on the",
+      "Sega CD edition",
+      ""
+     ]
+    },
+    {
+     "from": "disc"
+    }
+   ],
+   "disc": [
+    [
+     "Design Adapted by:",
+     "Michael Brook"
+    ],
+    [
+     "Original Programming:",
+     "Mark Lesser"
+    ],
+    [
+     "SEGA CD Programming:",
+     "Paul Halmshaw",
+     "Pete Veys",
+     "Jim Sproul"
+    ],
+    [
+     "Graphics By:",
+     "Mike Swanson",
+     "Doug Wike"
+    ],
+    [
+     "Music and Sound by:",
+     "Rob Hubbard",
+     "Mike Sokyrka"
+    ],
+    [
+     "Organ Music by:",
+     "Dieter Ruehle"
+    ],
+    [
+     "Announcer:",
+     "Ron Barr"
+    ],
+    [
+     "Executive Producer:",
+     "Scott Orr"
+    ],
+    [
+     "Produced by:",
+     "Michael Brook"
+    ],
+    [
+     "Assistant Producer:",
+     "Scott Probin"
+    ],
+    [
+     "Technical Directors:",
+     "Scott Cronce",
+     "Rob Harris"
+    ],
+    [
+     "Development Manager:",
+     "Nana Chambers"
+    ],
+    [
+     "Testing:",
+     "Ken Rogers",
+     "Jeff Hasson",
+     "Harvey Bush"
+    ],
+    [
+     "Post Production Video by:",
+     "Mike Swanson"
+    ],
+    [
+     "NHL Database Transcription:",
+     "Liz Breiz",
+     "Jane Balenbin",
+     "Nina Breiz"
+    ],
+    [
+     "Player Ratings:",
+     "Igor Kuperman"
+    ],
+    [
+     "Player Card Photos:",
+     "Steve Babineau"
+    ],
+    [
+     "Special Thanks:",
+     "Gary Roberts",
+     "Walt Stein",
+     "EA Media Lab"
+    ],
+    [
+     "Special Thanks:",
+     "Bob Borgen",
+     "Bill Lee",
+     "Richard Hilleman",
+     "Yun Shin"
+    ]
+   ],
+   "discRoles": {
+    "Design Adapted by:": "Design adapted by",
+    "Original Programming:": "Programmed by",
+    "Graphics By:": "Graphics by",
+    "Music and Sound by:": "Music and Sound by",
+    "Organ Music by:": "Organ Music by",
+    "Executive Producer:": "Executive Producer",
+    "Produced by:": "Produced by",
+    "Assistant Producer:": "Assistant Producer",
+    "Technical Directors:": "Technical Directors",
+    "Testing:": "Testing by",
+    "Player Ratings:": "Player Ratings by",
+    "Player Card Photos:": "Player Card Photos by",
+    "Special Thanks:": "Special Thanks to"
+   }
+  },
+  "cartridge": {
+   "copyright": [
+    [
+     "© 1993 Electronic Arts",
+     "Licensed by",
+     "Sega Enterprises Ltd."
+    ]
+   ],
+   "rest": [
+    [
+     "Design adapted by",
+     "Michael Brook"
+    ],
+    [
+     "Programmed by",
+     "Mark Lesser"
+    ],
+    [
+     "Graphics by",
+     "Doug Wike"
+    ],
+    [
+     "Based on NHLPA 93 by",
+     "Jim Simmons"
+    ],
+    [
+     "Music and Sound by",
+     "Rob Hubbard"
+    ],
+    [
+     "Organ Music by",
+     "Dieter Ruehle"
+    ],
+    [
+     "Executive Producer",
+     "Scott Orr"
+    ],
+    [
+     "Produced by",
+     "Michael Brook"
+    ],
+    [
+     "Assistant Producer",
+     "Kevin Hogan"
+    ],
+    [
+     "Technical Directors",
+     "Rob Harris",
+     "Lon Meinecke"
+    ],
+    [
+     "Testing by",
+     "Yun Shin",
+     "Ken Rogers",
+     "Craig Wike"
+    ],
+    [
+     "Testing by",
+     "John Boerio",
+     "Jed Garvey",
+     "Gabe Boys"
+    ],
+    [
+     "Player Ratings by",
+     "Igor Kuperman"
+    ],
+    [
+     "Player Card Photos by",
+     "Steve Babineau"
+    ],
+    [
+     "Special Thanks to",
+     "Bob Borgen",
+     "Dan Brook",
+     "Julie Cressa"
+    ],
+    [
+     "Special Thanks to",
+     "Randy Delucchi",
+     "Jeff Fennel",
+     "Chip Lange"
+    ],
+    [
+     "Special Thanks to",
+     "Barry Melrose",
+     "Scott Probin",
+     "Ian Pulver"
+    ],
+    [
+     "Special Thanks to",
+     "Mike Rubinelli",
+     "Kyra Woody"
+    ],
+    [
+     "EA Hockey League Champion",
+     "Kevin Hogan"
+    ]
+   ]
+  }
+ }
 }
