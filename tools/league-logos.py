@@ -34,11 +34,12 @@ Needs: pip install cairosvg numpy pillow scipy (scipy for --turned only). The pi
 import csv
 import io
 import os
+import re
 import sys
 from collections import deque
 
 import numpy as np
-from PIL import Image
+from PIL import Image, ImageFilter
 
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'leagues')
 
@@ -240,7 +241,7 @@ def original_im(data, holes=False):
     return clear_bg(Image.open(io.BytesIO(data)), holes)
 
 
-def rgba_of(svg, W=48, H=48, pad=1, rotate=0, holes=False):
+def rgba_of(svg, W=48, H=48, pad=1, rotate=0, holes=False, outline=None):
     """the logo in full colour, W x H, clear round it, its edges anti-aliased by their cover (blends into any background).
     Any size: this is where a new picture (a bigger crest, a close-up) starts from the original (an SVG, or a picture)."""
     raster = not (svg[:5] in (b'<?xml', b'<svg ') or b'<svg' in svg[:300])
@@ -254,7 +255,13 @@ def rgba_of(svg, W=48, H=48, pad=1, rotate=0, holes=False):
     im = im.resize((max(1, round(w * sc)), max(1, round(h * sc))), Image.LANCZOS)
     big = Image.new('RGBA', (W * f, H * f), (0, 0, 0, 0))
     big.alpha_composite(im, ((W * f - im.width) // 2, (H * f - im.height) // 2))
-    return average(big, W, H, f)
+    out = average(big, W, H, f)
+    if outline:                                                # (a 1 px edge in the jersey's colour: the logo reads on black)
+        ring = Image.new('RGBA', out.size, tuple(outline) + (0,))
+        ring.putalpha(out.getchannel('A').filter(ImageFilter.MaxFilter(3)))
+        ring.alpha_composite(out)
+        out = ring
+    return out
 
 
 # ---- national flags: drawn for the game's pixels (39 x 26 in a grey frame) -----------------------------------------------
@@ -413,7 +420,9 @@ def outputs(league, r, want_turned=False, keep_colours=False):
                     out[f'art/logos/turned/{team}.png'] = t
     elif kind == 'dark':
         name = os.path.splitext(os.path.basename(r['file']))[0]           # (TEAM or TEAM_altN)
-        out[f'art/logos/dark/{name}.png'] = rgba_of(svg, holes='holes show the jersey' in r.get('note', ''))
+        ol = re.search(r'outline #([0-9A-Fa-f]{6})', r.get('note', ''))
+        out[f'art/logos/dark/{name}.png'] = rgba_of(svg, holes='holes show the jersey' in r.get('note', ''),
+                                                    outline=ol and bytes.fromhex(ol.group(1)))
     elif kind == 'flag':
         rg, ix = flag(team, svg)
         out[f'art/logos/{team}.png'] = ix
