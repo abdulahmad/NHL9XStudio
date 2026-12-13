@@ -25,6 +25,7 @@ ice) starts from the real logo and not from a small picture already drawn on whi
 | `art/logos/source/dark/TEAM.svg` | the same logo for a dark background (nhl.com's dark SVG): the score box crest |
 | `art/logos/source/dark/TEAM_altN.svg` | an alternate jersey's crest where nhl.com publishes it (Calgary's secondary, Tampa Bay's third logo) |
 | `art/logos/source/asg2027.png` | the 2027 All-Star Game logo (no vector found): the All-Star teams' centre ice |
+| `art/logos/source/jersey/TEAM_<jersey>.png` | a jersey's own crest where it is not the team logo (a wordmark, a special alternate crest), 48 x 48 with transparency, cut from nhluniforms.com's jersey picture; `NYR_centennial.png` is the Rangers' centennial shield. Kept as sources; the score box keeps the team logo |
 | `art/logos/source/sources.csv` | one row a file: where it came from (url), what it makes (kind), and a `gap` row for each picture with no original |
 
 `python3 tools/league-logos.py make --check` makes every logo picture again from the originals and lists any that differ;
