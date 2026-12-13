@@ -1,6 +1,13 @@
 {
   "releases": [
     {
+      "version": "1.114.4",
+      "date": "2026-12-13",
+      "changes": [
+        "ROM sizes: the default set is now 4, 7, 15 and 32 MB and unlimited; 8 and 10 MB are optional (\"more\")"
+      ]
+    },
+    {
       "version": "1.114.3",
       "date": "2026-12-13",
       "changes": [

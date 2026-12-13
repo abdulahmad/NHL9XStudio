@@ -158,7 +158,7 @@
     const pcs = built.includes('pcsprites');
     $('md-sizes').innerHTML = M.SIZES.filter((z) => !z.extended || S.extended).map((z) => '<button type="button" class="md-seg" data-size="' + z.id + '" aria-pressed="' + S.sizes.includes(z.id) + '"' + (pcs ? '' : ' disabled') +
       ' title="' + esc(z.title + ': ' + z.about + (z.banks ? ' The base templates and ' + (z.banks === Infinity ? 'every' : z.banks) + ' SSF2 templates.' : '')) + '">' + esc(z.title.replace(' MB', '')) + '</button>').join('') +
-      '<label class="check md-ext" title="Also 8 and 15 MB (--sizes extended)"><input type="checkbox" id="md-extended"' + (S.extended ? ' checked' : '') + (pcs ? '' : ' disabled') + '> more</label>' +
+      '<label class="check md-ext" title="Also 8 and 10 MB (--sizes extended)"><input type="checkbox" id="md-extended"' + (S.extended ? ' checked' : '') + (pcs ? '' : ' disabled') + '> more</label>' +
       (pcs ? '' : '<span class="muted md-sizenote">4 MB (more sizes come with the PC sprites)</span>');
     // the extended ROM: the biggest size picked, its SSF2 banks after the base 4 MB, one cell each (512 KB, one jersey template)
     const top = M.SIZES.filter((z) => S.sizes.includes(z.id)).pop();

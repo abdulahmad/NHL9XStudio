@@ -73,6 +73,19 @@
    "source": "Our own"
   },
   {
+   "name": "benchstaff",
+   "title": "Coach and backup goalie on the bench",
+   "code": "BNCHSTAF",
+   "about": "A coach stands behind each bench, in a suit, shirt and tie: each team's coach gets one of 14 looks at random every game (black, charcoal, grey, navy, brown, maroon or olive suit, a tie and hair to go with it), drawn in the crowd's colours so every team and arena shows them the same. The benches are one tile deeper for him (the stands' outermost column behind the benches goes). The last man on each bench is the team's backup goalie: cap on, pads on, legs out in front, in his team's colours (with the PC player sprites mod in his jersey template like the other PC bench men); his skate blades are the cartridge's light blue and with PC sprites his pads shuffle between two poses as on AdamCatalyst's bench; he still takes a drink, his head stays under its cap (another man turns his instead). Off: the benches as the other mods draw them. 10 VRAM tiles in the rink's set (fewer when rink-modern, bench-floor and PC sprites are all on: then both coaches share one look); about 1 KB of code and data, 8 KB more for the goalie and 420 bytes of RAM for his pads (up to 6 tiles sent in a frame when they change); no other frame time.",
+   "credits": "slapshot67 first put a coach and a backup goalie on the benches (his 30/32-team ROM templates); AdamCatalyst redrew them for his NHL 94 Editions (forum.nhl94.com topic 28056) and invites other ROM makers to use his mods. Our coach follows AdamCatalyst's 2024 coach (7 x 34 px), shaded and dressed in the rink's crowd colours; our goalie is his 2024 goalie pixel for pixel, recoloured in NHL 95 PC's sprite colours.",
+   "recommended": true,
+   "needs": [
+    "rink-art"
+   ],
+   "section": "rink-players",
+   "source": "AdamCatalyst's coach and backup goalie (after slapshot67's), shaded and recoloured by us"
+  },
+  {
    "name": "bootinfo",
    "title": "Boot screen (any modded ROM)",
    "about": "Built into every ROM with at least one mod (not the stock ROM): after the cartridge check (pcsprites' SSF2 screen, when that mod is in), a page with the league, its team count, the build date and the mods built in, then the notice that the ROM is made freely available in the NHL94.com community and that anyone who paid for it was scammed. Start skips each page. Reads output/obj/modinfo.inc (tools/build.js).",
@@ -2961,10 +2974,22 @@
    "source": "Our own, with EA's own tile packing (the cartridge already unpacks it)"
   },
   {
+   "name": "pcsfaceoff",
+   "title": "Face-off close-up in PC jerseys",
+   "code": "PCSFACE",
+   "about": "With the PC player sprites, the two big players in the face-off close-up wear their own jerseys as NHL 95 PC draws them: every pixel of the six player frames is an NHL 95 PC colour (Abdul's hand-painted map: yoke, sleeves, arm and waist stripes, pants, socks, helmet, each shade placed by hand), drawn in the nearest of his own jersey's 16 colours, and the front-facing player wears his jersey's crest (the league's logo for that jersey, turned to his chest). When both shoot the same way the visitor's frame is put in the other hand's tiles, which no one shows. Off: the close-up in the pair's joint colours, as the PC player sprites draw it. No VRAM; 9.4 KB of tiles plus 128 bytes a jersey past the PC sprites' tile pool, 1.3 KB of RAM (PALflag+$F00-$1503); a taker's tiles (75 or 76) are made and written to VRAM when his frames change hands.",
+   "recommended": true,
+   "needs": [
+    "pcsprites"
+   ],
+   "section": "rink-players",
+   "source": "the cartridge's face-off close-up in NHL 95 PC's jersey parts; crests from the league's logos"
+  },
+  {
    "name": "pcsprites",
    "title": "PC player sprites (experimental)",
    "code": "PCSPRITE",
-   "about": "EXPERIMENTAL. The players drawn with NHL 95 PC's pictures (and PC-style pictures for the cartridge's own frames, NHLPA 93's fights and bleeding, NHL 95 PC's shot blocks) in shared jersey templates with a 15-colour palette per jersey (1993-94 uniforms) and a crest sprite in each jersey's colours. 7 templates on a 4 MB cartridge; with the SSF2 mapper 12 more, one per 512 KB bank. The build writes the ROM sizes: the 4 MB ROM, NAME-10mb.bin and NAME-32mb.bin (--sizes extended adds 7, 8 and 15 MB; docs/MODS.md \"ROM sizes\"). With the season mod, the controller setup gets a jersey selector (Home, Away and each team's alternates, with the jersey's name and a skater in it). A boot screen shows what the cartridge check found. Needs the data made by the jersey-templates scripts in output/pcs/ (see docs/README.md).",
+   "about": "EXPERIMENTAL. The players drawn with NHL 95 PC's pictures (and PC-style pictures for the cartridge's own frames, NHLPA 93's fights and bleeding, NHL 95 PC's shot blocks) in shared jersey templates with a 15-colour palette per jersey (1993-94 uniforms) and a crest sprite in each jersey's colours. 7 templates on a 4 MB cartridge; with the SSF2 mapper 12 more, one per 512 KB bank. The build writes the ROM sizes: the 4 MB ROM, NAME-7mb.bin, NAME-15mb.bin, NAME-32mb.bin and NAME-unlimited.bin (--sizes extended adds 8 and 10 MB; docs/MODS.md \"ROM sizes\"). With the season mod, the controller setup gets a jersey selector (Home, Away and each team's alternates, with the jersey's name and a skater in it). A boot screen shows what the cartridge check found. Needs the data made by the jersey-templates scripts in output/pcs/ (see docs/README.md).",
    "recommended": true,
    "needs": [
     "rink-art"
@@ -3848,6 +3873,8 @@
     "rink-solid",
     "colourcards",
     "pcsprites",
+    "pcsfaceoff",
+    "benchstaff",
     "scorebox92",
     "ticker",
     "msu",
@@ -3905,6 +3932,8 @@
     "rink-modern",
     "colourcards",
     "pcsprites",
+    "pcsfaceoff",
+    "benchstaff",
     "scorebox92",
     "ticker",
     "msu",
