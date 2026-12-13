@@ -15,6 +15,9 @@
   const J = window.NhlJerseyLibrary, NL = window.NhlLeague;
   const KEEP = 'jlib.keepBoth';
   const G = { demos: null, lib: null, leagues: [], drag: null };
+  // (the page's filters, kept: only the open league's jerseys; other leagues left out of the library)
+  const pref = (k, d) => { try { const v = JSON.parse(localStorage.getItem(k)); return v == null ? d : v; } catch (e) { return d; } };
+  const hidden = () => new Set(pref('jlib.hide', []));
   const S = () => (window.JedLeague && window.JedLeague.state) || {};
   const keepBoth = () => { try { return new Set(JSON.parse(localStorage.getItem(KEEP) || '[]')); } catch (e) { return new Set(); } };
   const txt = (v) => (v == null ? '' : typeof v === 'string' ? v : new TextDecoder('latin1').decode(v));
@@ -44,7 +47,9 @@
   }
   async function leagues() {
     const demos = await loadDemos(), op = openLeague();
-    G.leagues = demos.filter((d) => !op || d.id !== op.id).concat(op ? [op] : []);
+    G.all = demos.filter((d) => !op || d.id !== op.id).concat(op ? [op] : []);
+    const hide = hidden(), only = op && pref('jlib.only', false);
+    G.leagues = G.all.filter((l) => l.open || (!only && !hide.has(l.id)));
     G.lib = J.build(G.leagues, keepBoth());
     return G.lib;
   }
@@ -77,13 +82,21 @@
     const n = lib.suggestions.length;
     $('jl-bar').innerHTML = '<span class="ga-note">' + G.leagues.length + ' leagues · ' + rows + ' jersey rows · <b>' + lib.jerseys.length + '</b> jerseys (copies are one)</span>' +
       (n ? ' <button type="button" class="jl-warn" id="jl-merge">⚠ ' + n + ' jersey' + (n > 1 ? 's' : '') + ' to merge</button>' : ' <span class="ga-note">Nothing to merge.</span>') +
-      ' <span class="ga-note">Drag a jersey onto another of its team to merge them by hand.</span>';
+      ' <span class="ga-note">Drag a jersey onto another of its team to merge them by hand.</span>' +
+      '<div class="jl-filters">' + (S().L ? '<label class="check"><input type="checkbox" id="jl-only"' + (pref('jlib.only', false) ? ' checked' : '') + '> Only this league</label>' : '') +
+      ' <span class="ga-note">Leagues:</span> ' + G.all.map((l) => '<label class="check jl-lg"><input type="checkbox" data-jlg="' + esc(l.id) + '"' + (l.open || !hidden().has(l.id) ? ' checked' : '') + (l.open || (S().L && pref('jlib.only', false)) ? ' disabled' : '') + '> ' + esc(l.name) + (l.open ? ' (open)' : '') + '</label>').join('') + '</div>';
     if ($('jl-merge')) $('jl-merge').onclick = () => mergePage(0);
+    if ($('jl-only')) $('jl-only').onchange = (e) => { localStorage.setItem('jlib.only', JSON.stringify(e.target.checked)); render(); };
+    for (const c of $('jl-bar').querySelectorAll('[data-jlg]')) c.onchange = () => { const h = hidden(); if (c.checked) h.delete(c.dataset.jlg); else h.add(c.dataset.jlg); localStorage.setItem('jlib.hide', JSON.stringify([...h])); render(); };
     box.innerHTML = '';
     const teams = [...new Set(lib.jerseys.map((j) => j.team))].sort();
     for (const t of teams) {
       const row = document.createElement('div'); row.className = 'jl-team'; row.innerHTML = '<div class="jl-tn">' + esc(t) + '</div>';
-      for (const j of lib.jerseys.filter((x) => x.team === t)) row.appendChild(card(j));
+      // (this league's jerseys first, in its own order, then the other seasons')
+      const tj = lib.jerseys.filter((x) => x.team === t), other = tj.filter((x) => !inOpen(x));
+      const at = (j) => { const w = j.wears.find((x) => G.leagues.find((l) => l.id === x.league && l.open)); return w.side === 'home' ? 0 : w.side === 'away' ? 1 : 1 + Number(w.side.slice(3)); };
+      const own = tj.filter(inOpen).sort((x, y) => at(x) - at(y));
+      for (const j of own.concat(other)) row.appendChild(card(j));
       box.appendChild(row);
     }
   }

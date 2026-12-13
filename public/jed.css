@@ -715,3 +715,5 @@ details.pcs-sec > summary h3 { display: inline; }
 .jl-mrow { display: flex; gap: 24px; align-items: flex-end; margin: 10px 0; }
 .jl-mcol { text-align: center; }
 .jl-sw { margin: 6px 0; }
+.jl-filters { width: 100%; margin-top: 6px; display: flex; flex-wrap: wrap; gap: 4px 14px; align-items: center; }
+.jl-lg { font-size: 12px; }
