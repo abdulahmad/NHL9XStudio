@@ -1,6 +1,13 @@
 {
   "releases": [
     {
+      "version": "1.117.0",
+      "date": "2026-12-13",
+      "changes": [
+        "Generated art: jersey template columns (the NHL 95 PC anthem skater in the jersey's own look for the native port, and on the cartridge's template at the ROM size picked), the face-off close-up as the cartridge draws it (template colours + crest), and a big template picker (every template that size has, closest first, anthem skater + face-off sprite each; Open in Jersey editor)"
+      ]
+    },
+    {
       "version": "1.116.0",
       "date": "2026-12-13",
       "changes": [

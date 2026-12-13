@@ -696,3 +696,6 @@ details.pcs-sec > summary h3 { display: inline; }
 .ga-frame { border-radius: 4px; cursor: zoom-in; }
 .ga-fn { padding: 0 6px; align-self: center; }
 .ga-lens { position: fixed; z-index: 60; border: 3px solid #ffcc33; border-radius: 8px; image-rendering: pixelated; box-shadow: 0 8px 30px #000c; pointer-events: none; }
+.ga-click { cursor: pointer; }
+.ga-anth, .ga-frame { image-rendering: pixelated; }
+.ga-topt canvas { display: inline-block; vertical-align: bottom; margin: 0 4px; }
