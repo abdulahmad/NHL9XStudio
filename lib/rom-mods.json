@@ -213,12 +213,10 @@
    "name": "droppass",
    "title": "Drop pass (NHL 95)",
    "code": "DROPPASS",
-   "about": "NHL 95 Genesis's drop pass: press A while pulling the pad back (away from the goal he attacks) and the puck carrier leaves the puck behind: a soft pass along the ice, a quarter of the speed, to a team-mate trailing the play (four times as long to reach him), with a short tap of the stick and no pass sound. As 95G's input95.asm (doinput, dopass, passtoa0); the C port's Drop pass option 1 is the same. No new pictures: the cartridge's own swing. Not with nose4webrocketpass yet: both rewrite passtoa0's pass time.",
+   "about": "NHL 95 Genesis's drop pass: press A while pulling the pad back (away from the goal he attacks) and the puck carrier leaves the puck behind: a soft pass along the ice, a quarter of the speed, to a team-mate trailing the play (four times as long to reach him), with a short tap of the stick and no pass sound. As 95G's input95.asm (doinput, dopass, passtoa0); the C port's Drop pass option 1 is the same. No new pictures: the cartridge's own swing. With nose4webrocketpass, the rocket pass fix works the drop pass's time out too (in 1/64 s, still 4 times as long).",
+   "recommended": true,
    "needs": [
     "moves"
-   ],
-   "conflicts": [
-    "nose4webrocketpass"
    ],
    "cost": {
     "lowBytes": 0,
@@ -1677,6 +1675,9 @@
    "about": "The fan in green in the crowd beside the rink gets his arm and leg back: two cells of the cartridge's picture show parts of other fans. Art only, from your ROM at build time; no code, no ROM space.",
    "credits": "Found and fixed in NOSE4Web by Tickenest (github.com/nhl94dotcom/NOSE4Web); our own code.",
    "recommended": true,
+   "needs": [
+    "rinkhor"
+   ],
    "group": "nose4web",
    "cost": {
     "lowBytes": 0,
@@ -3253,7 +3254,8 @@
    "about": "The rink painted as it is today, for current rosters: the goal crease cut off straight beside the posts, the trapezoid behind each net, the L marks round each end zone face-off dot, drawn on solid lines with rink-solid or on the cartridge's dithered ones without. The rink's size, the circles, the lines' places and the rules stay the cartridge's. About 20 more VRAM tiles than the cartridge's rink.",
    "recommended": true,
    "needs": [
-    "rink-art"
+    "rink-art",
+    "rinkhor"
    ],
    "cost": {
     "lowBytes": 324,
@@ -3288,7 +3290,8 @@
    "about": "The cartridge's rink with its dithered markings drawn in solid colours: red line (its windows and shape kept), blue lines, goal lines, face-off circles, the referee's crease, and one blue for the goal crease. Nothing moves, so the game plays the same. For the 1993 rosters. No ROM space, no extra VRAM.",
    "recommended": true,
    "needs": [
-    "rink-art"
+    "rink-art",
+    "rinkhor"
    ],
    "cost": {
     "lowBytes": 4,
@@ -3314,6 +3317,13 @@
    },
    "section": "rink-ice",
    "source": "Our own",
+   "by": "by Abdul Ahmad"
+  },
+  {
+   "name": "rinkhor",
+   "title": "Side-on rink picture (part of the rink mods)",
+   "about": "Writes the side-on rink picture (pause, the walk to the penalty box, the intermission) from your ROM at build time for the mods that change it: the fan in green, and the red centre line without its dither with rink-solid / rink-modern. Art only: no code, no ROM space, no tiles added.",
+   "hidden": true,
    "by": "by Abdul Ahmad"
   },
   {
@@ -3955,7 +3965,7 @@
    "name": "soundtest",
    "title": "Sound test ROM",
    "code": "SNDTEST",
-   "about": "A sound test instead of the game: after the boot screen it plays every song ($30-$7A: the 72 in-game organ tunes, then the title, intermission and scouting songs) through the game's own sound driver, with whatever sound mods the ROM has (tick organ too to hear the Realistic organ). Shows the song's number, name and time. Left/Right the song before or after, Up/Down 10 back or on, A or C again, B stop, Start auto next on or off. The game itself can't be reached in this ROM.",
+   "about": "A sound test instead of the game: after the boot screen it plays every song ($30-$7A: the 72 in-game organ tunes, then the title, intermission and scouting songs) through the game's own sound driver. C flips the organ tunes between the cartridge's, the Realistic organ mod's first echo (v1) and the mod as it is now (v2), so they can be compared in one ROM. Shows the organ, the song's number, name and time. Left/Right the song before or after, Up/Down 10 back or on, A again, B stop, Start auto next on or off. The game itself can't be reached in this ROM.",
    "section": "sound-music",
    "source": "Our own",
    "by": "by Abdul Ahmad"
@@ -4082,11 +4092,12 @@
     "recommended"
    ],
    "era": "classic",
-   "about": "Abdul's recommended play, look and fix mods for a 1993-94 ROM: the cartridge's rosters (or pick Sega CD rosters in the League row; the Sega CD's Ron Barr script comes with them). Arena rinks, colour photos, NOSE4Web's rocket pass fix (in place of the drop pass: they conflict), shot block and the smarter CPU opponent.",
+   "about": "Abdul's recommended play, look and fix mods for a 1993-94 ROM: the cartridge's rosters (or pick Sega CD rosters in the League row; the Sega CD's Ron Barr script comes with them). Arena rinks, colour photos, NOSE4Web's rocket pass fix with the drop pass, shot block and the smarter CPU opponent.",
    "league": "",
    "mods": [
     "season",
     "fakeshot",
+    "droppass",
     "shotblock",
     "cpu",
     "difficulty",
@@ -4149,11 +4160,12 @@
    "name": "recommended-current",
    "title": "Recommended current",
    "era": "modern",
-   "about": "Abdul's recommended mods for a ROM with today's teams: a current league (the NHL9X Studio's 2026-27 Current set, unless a current league is already picked), today's rink markings, faceoffs on the dots and hybrid icing, the league's photos in colour (art/photos/cart, in place of the grey ones), shot block, the smarter CPU opponent and the rocket pass fix. No Sega CD rosters, no arena rinks (both are 1993-94 things and can't be built with a league). The bench floor is in too (left out on 2026-12-10 for space before $100000; it fits since it shrank, 2026-12-14). The Sega CD EA SPORTS logo and voice are in (its data is read only at power-on, so it sits past $300000); the Sega CD title and licence pages are not (Abdul, 2026-12-10).",
+   "about": "Abdul's recommended mods for a ROM with today's teams: a current league (the NHL9X Studio's 2026-27 Current set, unless a current league is already picked), today's rink markings, faceoffs on the dots and hybrid icing, the league's photos in colour (art/photos/cart, in place of the grey ones), shot block, the drop pass, the smarter CPU opponent and the rocket pass fix. No Sega CD rosters, no arena rinks (both are 1993-94 things and can't be built with a league). The bench floor is in too (left out on 2026-12-10 for space before $100000; it fits since it shrank, 2026-12-14). The Sega CD EA SPORTS logo and voice are in (its data is read only at power-on, so it sits past $300000); the Sega CD title and licence pages are not (Abdul, 2026-12-10).",
    "league": "studio:current",
    "mods": [
     "season",
     "fakeshot",
+    "droppass",
     "shotblock",
     "cpu",
     "difficulty",
