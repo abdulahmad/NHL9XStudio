@@ -4,7 +4,7 @@
  *     same cartridge streams, when an NHL94Genesis checkout sits next to this repo (or NHL94G_DIR);
  *   - romWithOrgan points every song $30-$7A at its new stream, replaces only patch 11, and keeps $78-$7A playable;
  *   - every organ tune runs on the retail 68k + Z80 drivers from the organ image;
- *   - noteCheck finds the known dropped bass note of song $30 (a 6-note chord at 9.3 s).
+ * *   - noteCheck finds no lost notes in songs $30 and $3F (the first echo fit lost some).
  */
 const assert = require('assert');
 const fs = require('fs');
@@ -87,14 +87,14 @@ for (let id = 0x78; id <= 0x7a; id++) assert.strictEqual(Chain.ymLogText(runSong
 console.log('nhl94-organ: songs $30-$7A play from the organ image on the retail 68k + Z80 drivers OK');
 
 // --- the note check ---------------------------------------------------------------------------------------
-const chk = O.noteCheck({ Chain, driver: H94, stock: rom, organ: img.rom, id: 0x30, frames: 600 });
-while (!chk.step(100));
-const r = chk.result();
-assert.strictEqual(r.frames, 600);
-const sp = r.spans.find((s) => s.from >= 550 && s.from <= 565);
-assert.ok(sp, 'song $30: the 6-note chord near frame 558 loses a different note with the mod');
-assert.ok(sp.stock.includes(27) && !sp.organ.includes(27), 'song $30: bass note 27 holds a voice on the cartridge, not with the mod');
-const quiet = O.noteCheck({ Chain, driver: H94, stock: rom, organ: rom, id: 0x30, frames: 300 });
-while (!quiet.step(100));
-assert.deepStrictEqual(quiet.result().spans, [], 'the same image twice: no differences');
-console.log('nhl94-organ: note check finds song $30\'s dropped bass note at frame ' + sp.from + ' OK');
+// The echo is fitted on a copy of the driver's voice choice, so the tune's own notes hold their voices as on the
+// cartridge: song $30 (a 6-note chord at 9.3 s lost its bass with the first fit) and $3F (the quiet octaves at 4.1 s
+// and 7.1 s) check clean.
+for (const [id, frames] of [[0x30, 600], [0x3f, 500]]) {
+  const chk = O.noteCheck({ Chain, driver: H94, stock: rom, organ: img.rom, id, frames });
+  while (!chk.step(100));
+  const r = chk.result();
+  assert.strictEqual(r.frames, frames);
+  assert.deepStrictEqual(r.spans, [], 'song $' + hex2(id) + ': every note of the tune holds its voice with the mod');
+}
+console.log('nhl94-organ: note check: songs $30 and $3F keep every note with the mod OK');

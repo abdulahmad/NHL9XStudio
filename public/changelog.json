@@ -1,6 +1,13 @@
 {
   "releases": [
     {
+      "version": "1.120.2",
+      "date": "2026-12-14",
+      "changes": [
+        "Audio, NHL 94: the Realistic organ mod's echo now leaves every note of the tune on its own voice, so no tune loses or swaps a note any more (Check notes is clean on all 72; before, 32 tunes did, like the quiet octaves of $3F at 4.1 s)."
+      ]
+    },
+    {
       "version": "1.120.1",
       "date": "2026-12-14",
       "changes": [

@@ -2,7 +2,7 @@
 
 The Audio tab of NHL 94 (Genesis) can play every in-game organ tune (`$30`-`$77`) the way the NHL94Genesis
 `mods/organ` ROM mod plays it: the Hammond-style FM patch 11 and the hardware FM echo (each organ note again 18 frames
-later at 45% velocity on midi channel 6, only on a free FM voice).
+later at 45% velocity on midi channel 6, only on a free FM voice, and only where the tune's own notes keep their voices).
 
 - **Organ** row on an organ tune: **Cartridge** / **Realistic organ mod**. Switching while it plays carries on from the
   same place on the other sound image; **O** does the same from the keyboard. The choice is kept (localStorage
@@ -18,9 +18,20 @@ mod's own script on the same streams and checks all 72 tunes and the patch table
 checkout is next to this repo, or `NHL94G_DIR`). The mod's driver hooks only map ROM past 2 MB, so the retail driver
 plays the streams unchanged. Nothing from the game is stored: the image is made in the page.
 
-## What the check found (2026-12-14)
+## The fix: echo v2 (2026-12-14)
 
-32 of the 72 tunes lose or swap a note of the tune with the mod on. Two causes, both in how the echo is fitted into the
+With the echo as fitted now, **no tune** loses or swaps a note: Check notes on all 72 tunes, retail 68k + Z80 driver.
+`addEcho` still fits the echo the first way, then checks every echo note on a copy of the driver's voice choice
+(`voiceSim`: which voice a key-on takes, the ageing, and `handle_command_10` keying on voice 0 when the oldest voice
+already has the patch). An echo note stays only if the tune's own notes hold their voices exactly as on the cartridge,
+frame by frame; otherwise it ends where it would first change them, or goes (8245 of 11947 echo notes stay; v1 kept
+8436). Notes ending on a frame where one starts also count as holding a voice. The same code is in the ROM mod
+(NHL94Genesis #581) and the native port (#609). The NHL94Genesis sound test ROM (`mods/soundtest`) plays the
+cartridge, v1 and v2 of every tune in one ROM (C flips).
+
+## What the check found with the first echo (v1, 2026-12-14)
+
+32 of the 72 tunes lost or swapped a note of the tune with the v1 mod on. Two causes, both in how the echo is fitted into the
 driver's five FM voices (`organEcho.js` `addEcho`):
 
 1. **Chords of six notes.** Some tunes key on six notes within a frame or two, one more than the driver's five FM voices.
@@ -32,8 +43,7 @@ driver's five FM voices (`organEcho.js` `addEcho`):
    for a moment the driver needs one voice more than the fitter counted; with an echo still holding a voice, the driver
    takes a real note's voice instead (song `$3B` at 1.6 s: the mod loses E4 of a C chord for 12 frames).
 
-Not changed here: a fix belongs in `organEcho.js` (count each frame's events in stream order, and leave no echo on a
-voice when a chord needs more than four), then the ROM mod and the native port's byte-identical copy.
+Both are fixed in v2 (above).
 
 Times are from the song's start; "loses" = a tune note the cartridge holds and the mod doesn't, "holds" = what plays
 in its place. Places shorter than three frames are left out of this table (Check notes lists them all).
