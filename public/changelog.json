@@ -1,6 +1,13 @@
 {
   "releases": [
     {
+      "version": "1.118.4",
+      "date": "2026-12-13",
+      "changes": [
+        "One jersey, one crest (Abdul): a jersey worn in both seasons has the same score box crest in every league. 2025-26 Whalers, Jets heritage, Canucks skate, and Penguins, Wild, Sharks, Kraken and Blues alternate 1 now use the 2026-27 crest and its original"
+      ]
+    },
+    {
       "version": "1.118.3",
       "date": "2026-12-13",
       "changes": [
