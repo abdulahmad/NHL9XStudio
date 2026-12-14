@@ -195,6 +195,19 @@
    "by": "by Abdul Ahmad"
   },
   {
+   "name": "difficulty",
+   "title": "Difficulty ladder",
+   "code": "DIFFCLTY",
+   "about": "A Difficulty line on the game setup menu, in place of the CPU Opponent line: Original (the cartridge's computer), 1 Human-like (the smarter CPU opponent), then steps 2 to 10 (6 Pro, 10 All-Star) that add to the computer team's ratings and take from yours as each player comes on the ice, and lean its play (shoots more, reacts quicker, hits more, pulls its goalie earlier, rides its stars). Catch-up (+2 for the computer while it trails by two), Auto Level (a win or loss by 3 moves the next game's step) and Ref Leans (the computer's penalties called less often) lines. The step is kept per play mode in the battery, and each user record shows the step it was set on. Every Original or Off is the cartridge's game; mods/difficulty/docs/difficulty.md has the step table and the bench.",
+   "needs": [
+    "cpu",
+    "setuplines"
+   ],
+   "section": "computer",
+   "source": "Our own",
+   "by": "by Abdul Ahmad"
+  },
+  {
    "name": "droppass",
    "title": "Drop pass (NHL 95)",
    "code": "DROPPASS",
@@ -3159,6 +3172,16 @@
    "by": "Originally created by EA (NHL 95 PC)"
   },
   {
+   "name": "penname",
+   "title": "Long names fit the penalty line",
+   "code": "PENNAME",
+   "about": "When a penalty is called, the penalized player's name under the scoreboard is shortened when it is wider than the line, as NHL 95 PC does: First Last, else F. Last, else Last, else Last cut. A league's long names no longer run past the frame or leave letters behind. The cartridge's own names already fit, so they show as before. About 130 bytes of code.",
+   "recommended": true,
+   "section": "scoreboard",
+   "source": "Our own, as NHL 95 PC's name formatting",
+   "by": "Originally created by EA (NHL 95 PC)"
+  },
+  {
    "name": "perf",
    "title": "Performance overlay",
    "code": "PERF",
@@ -4034,6 +4057,7 @@
     "fakeshot",
     "shotblock",
     "cpu",
+    "difficulty",
     "fourlines",
     "fight",
     "arenas",
@@ -4046,6 +4070,7 @@
     "benchstaff",
     "scorebox92",
     "ticker",
+    "penname",
     "deluxetitle",
     "msu",
     "organ",
@@ -4097,6 +4122,7 @@
     "fakeshot",
     "shotblock",
     "cpu",
+    "difficulty",
     "fourlines",
     "fight",
     "ice-white",
@@ -4108,6 +4134,7 @@
     "benchstaff",
     "scorebox92",
     "ticker",
+    "penname",
     "deluxetitle",
     "msu",
     "organ",
