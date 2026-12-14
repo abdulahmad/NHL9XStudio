@@ -12,6 +12,11 @@ if (fs.existsSync(path.join(sync.SRC, 'mods', 'presets.json'))) {
   assert.strictEqual(fs.readFileSync(sync.ART, 'utf8'), sync.artOf(sync.SRC), 'lib/rink-art.js is out of date: node tools/sync-rom-mods.js');
   assert.ok(sync.sbSame(sync.SRC), 'lib/score-box92.js or lib/score-box92-logos/ is out of date: node tools/sync-rom-mods.js');
 }
+// every mod says who built it (NHL94Genesis tools/credits.js builtBy, written by the sync)
+if (D.mods.some((m) => m.by)) {
+  assert.ok(D.mods.every((m) => m.by), 'every mod has a "by"');
+  assert.strictEqual(D.mods.find((m) => m.name === 'nose4webbcheck').by, 'Originally created by Tickenest, CoachMac');
+}
 // the score box's logo making runs in the browser as the build runs it: loaded with no fs, path or png
 {
   const load = require('../public/rink-art-loader.js').NhlRinkArtLoad;   // (a module's text run with a Buffer stand-in)

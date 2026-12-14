@@ -114,6 +114,7 @@
 .md-hovhead { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 8px; }
 .md-hovhead h3 { margin: 0; }
 .md-side .md-seg { font-size: 12px; padding: 3px 8px; }
+.md-mod small.md-source .md-by { color: var(--text, inherit); font-weight: 600; }
 .md-hover-src { font-size: 12px; margin: 6px 0 0; max-width: 72ch; }
 #md-picks[hidden] { display: none; }
 .md-pics figure { max-width: 100%; }

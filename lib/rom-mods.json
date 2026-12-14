@@ -36,7 +36,8 @@
     "ownLines": 12
    },
    "section": "rosterpack",
-   "source": "1993-94 rink sizes (Boston Garden, Buffalo Aud, Chicago Stadium); our own code"
+   "source": "1993-94 rink sizes (Boston Garden, Buffalo Aud, Chicago Stadium); our own code",
+   "by": "by Abdul Ahmad"
   },
   {
    "name": "bench-floor",
@@ -70,7 +71,8 @@
     "ownLines": 0
    },
    "section": "rink-ice",
-   "source": "Our own"
+   "source": "Our own",
+   "by": "by Abdul Ahmad"
   },
   {
    "name": "benchstaff",
@@ -83,13 +85,15 @@
     "rink-art"
    ],
    "section": "rink-players",
-   "source": "AdamCatalyst's coach and backup goalie (after slapshot67's), shaded and recoloured by us"
+   "source": "AdamCatalyst's coach and backup goalie (after slapshot67's), shaded and recoloured by us",
+   "by": "Originally created by AdamCatalyst, slapshot67"
   },
   {
    "name": "bootinfo",
    "title": "Boot screen (any modded ROM)",
    "about": "Built into every ROM with at least one mod (not the stock ROM): after the cartridge check (pcsprites' SSF2 screen, when that mod is in), a page with the league, its team count, the build date and the mods built in, then the notice that the ROM is made freely available in the NHL94.com community and that anyone who paid for it was scammed. Start skips each page. Reads output/obj/modinfo.inc (tools/build.js).",
-   "hidden": true
+   "hidden": true,
+   "by": "by Abdul Ahmad"
   },
   {
    "name": "colourcards",
@@ -120,7 +124,8 @@
     "ownLines": 0
    },
    "section": "rink-players",
-   "source": "Our own colouring of the cartridge's photos; a league's own photos"
+   "source": "Our own colouring of the cartridge's photos; a league's own photos",
+   "by": "by Abdul Ahmad"
   },
   {
    "name": "cpu",
@@ -153,7 +158,41 @@
     "ownLines": 0.4
    },
    "section": "computer",
-   "source": "Our own"
+   "source": "Our own",
+   "by": "by Abdul Ahmad"
+  },
+  {
+   "name": "deluxetitle",
+   "title": "NHL 94 Deluxe Edition title",
+   "code": "DELUXE",
+   "about": "The title screen becomes NHL 94 Deluxe Edition: a 1993-94 picture with the classic NHL and NHLPA logos for the cartridge's rosters, the current NHL picture and logos for a current league. The logos and the lock-up slide in with their shadows the way the cartridge brings in its shield, NHLPA logo and title (after $50 frames, 20 pixels a frame, the top logos from the left, the lock-up from the right), then this ROM's credits roll under it (tools/credits.js: ours, each included mod's makers, High Score Productions, EA's pages), in white with a black shadow. The finished screen is the art pixel for pixel. The era follows the league (Era: Auto) or is picked. The High Score Productions page before it goes too (they get a page in the credits). Drops the stock title code and pictures and the High Score Productions page's code and pictures; about 31 KB.",
+   "recommended": true,
+   "settings": [
+    {
+     "env": "DELUXE_ERA",
+     "title": "Era",
+     "choices": [
+      {
+       "value": "",
+       "title": "Auto",
+       "about": "The league's: current art with a current league (expansion), else 1993-94."
+      },
+      {
+       "value": "1993-94",
+       "title": "1993-94",
+       "about": "The 1993-94 picture with the classic NHL shield and NHLPA logo."
+      },
+      {
+       "value": "current",
+       "title": "Current",
+       "about": "Today's picture with the current NHL shield and NHLPA logo."
+      }
+     ]
+    }
+   ],
+   "section": "scoreboard",
+   "source": "Abdul's Deluxe Edition art (not in this repo: DELUXE_TITLE_DIR); the cartridge's swipe-in",
+   "by": "by Abdul Ahmad"
   },
   {
    "name": "droppass",
@@ -190,7 +229,8 @@
     "ownLines": 1.5
    },
    "section": "moves",
-   "source": "From NHL 95 (Genesis, EA 1994)"
+   "source": "From NHL 95 (Genesis, EA 1994)",
+   "by": "Originally created by EA (NHL 95)"
   },
   {
    "name": "expansion",
@@ -291,7 +331,8 @@
     "ownLines": 0.5
    },
    "section": "rosters",
-   "source": "Our own; a league folder (Studio's master leagues or your own)"
+   "source": "Our own; a league folder (Studio's master leagues or your own)",
+   "by": "by Abdul Ahmad"
   },
   {
    "name": "fakeshot",
@@ -325,13 +366,15 @@
     "ownLines": 1.5
    },
    "section": "moves",
-   "source": "From NHL 95 (Genesis, EA 1994)"
+   "source": "From NHL 95 (Genesis, EA 1994)",
+   "by": "Originally created by EA (NHL 95)"
   },
   {
    "name": "fight",
    "title": "Fighting (NHLPA 93)",
    "code": "FIGHT93",
    "about": "NHLPA Hockey '93's fights in NHL 94: a hard check can drop the gloves, both players fight with the pad (high / low punches, grab), the loser falls (or is hurt) and both go to the box, the other skaters watch. Fighting ratings on NHLPA 93's scale (matched by name), and a player out for the game lies bleeding with 93's frames. A Fighting line on the game setup menu turns all of it on or off for each game (and the season setup's, with the season mod). Needs your NHLPA 93 cartridge (NHLPA93_ROM, or ../NHLPA93Genesis): its fight and injury frames and ratings.",
+   "credits": "Fights from NHLPA Hockey '93 (EA) and NHL Hockey (1991)'s start test. chaos (Chaos81) first brought 93's fights to NHL 94 as a ROM patch. Our own code on NHL 94's RAM: it shares only the NHLPA 93 code both are built from.",
    "recommended": true,
    "needs": [
     "setuplines"
@@ -382,7 +425,8 @@
     "ownLines": 4.8
    },
    "section": "fighting",
-   "source": "From NHLPA Hockey '93 and NHL Hockey (1991), EA; needs your NHLPA 93 cartridge"
+   "source": "From NHLPA Hockey '93 and NHL Hockey (1991), EA; needs your NHLPA 93 cartridge",
+   "by": "Originally created by EA (NHLPA 93, NHL Hockey), chaos"
   },
   {
    "name": "fourlines",
@@ -416,7 +460,8 @@
     "ownLines": 0
    },
    "section": "rosterpack",
-   "source": "From NHL 95 PC (EA, 1994)"
+   "source": "From NHL 95 PC (EA, 1994)",
+   "by": "Originally created by EA (NHL 95 PC)"
   },
   {
    "name": "ice-white",
@@ -450,13 +495,15 @@
     "ownLines": 0
    },
    "section": "rink-ice",
-   "source": "Our own"
+   "source": "Our own",
+   "by": "by Abdul Ahmad"
   },
   {
    "name": "moves",
    "title": "NHL 95 moves (shared part)",
    "about": "The part the fake shot, drop pass and shot block mods share: NHL 95 Genesis's GameFlags bits for the fake shot and drop pass (cleared whenever someone else gets the puck, as 95's CheckNewCarrier) and the moves' animations (95G's fake shot and drop pass, NHL 95 PC's four shot blocks; SPA values from MOVESPA, read through MovesSPAfixU and MovesSPAfixH after the cartridge's or the fight mod's table).",
-   "hidden": true
+   "hidden": true,
+   "by": "by Abdul Ahmad"
   },
   {
    "name": "msu",
@@ -490,7 +537,8 @@
     "ownLines": 0.5
    },
    "section": "sound-music",
-   "source": "The Sega CD's music (your disc), played through MSU-MD or MegaSD MD+"
+   "source": "The Sega CD's music (your disc), played through MSU-MD or MegaSD MD+",
+   "by": "Originally created by EA (NHL '94 Sega CD)"
   },
   {
    "name": "nose4web",
@@ -541,7 +589,8 @@
     "ownLines": 0
    },
    "section": "cartbugs",
-   "source": "NOSE4Web (Tickenest); fixes found by the NHL94 Match Viewer project and others"
+   "source": "NOSE4Web (Tickenest); fixes found by the NHL94 Match Viewer project and others",
+   "by": "Originally created by Tickenest, CoachMac, smozoma"
   },
   {
    "name": "nose4webaggression",
@@ -574,7 +623,8 @@
     "ownLines": 0
    },
    "section": "n4w-checking",
-   "source": "Found by the NHL94 Match Viewer project; brought to ROMs by NOSE4Web (Tickenest)"
+   "source": "Found by the NHL94 Match Viewer project; brought to ROMs by NOSE4Web (Tickenest)",
+   "by": "Originally created by Tickenest"
   },
   {
    "name": "nose4webassist",
@@ -610,7 +660,8 @@
     "ownLines": 0
    },
    "section": "n4w-scoring",
-   "source": "Found by the NHL94 Match Viewer project; brought to ROMs by NOSE4Web (Tickenest)"
+   "source": "Found by the NHL94 Match Viewer project; brought to ROMs by NOSE4Web (Tickenest)",
+   "by": "Originally created by Tickenest"
   },
   {
    "name": "nose4webawareness",
@@ -643,7 +694,8 @@
     "ownLines": 0
    },
    "section": "n4w-skating",
-   "source": "Found by the NHL94 Match Viewer project; brought to ROMs by NOSE4Web (Tickenest)"
+   "source": "Found by the NHL94 Match Viewer project; brought to ROMs by NOSE4Web (Tickenest)",
+   "by": "Originally created by Tickenest"
   },
   {
    "name": "nose4webbaseweight",
@@ -701,7 +753,8 @@
     "ownLines": 0
    },
    "section": "n4w-teams",
-   "source": "Option in NOSE4Web (Tickenest)"
+   "source": "Option in NOSE4Web (Tickenest)",
+   "by": "Originally created by Tickenest"
   },
   {
    "name": "nose4webbcheck",
@@ -734,7 +787,8 @@
     "ownLines": 0
    },
    "section": "n4w-checking",
-   "source": "Found by CoachMac and the NHL94 Match Viewer project; brought to ROMs by NOSE4Web"
+   "source": "Found by CoachMac and the NHL94 Match Viewer project; brought to ROMs by NOSE4Web",
+   "by": "Originally created by Tickenest, CoachMac"
   },
   {
    "name": "nose4webbenchhop",
@@ -767,7 +821,8 @@
     "ownLines": 0
    },
    "section": "n4w-penalties",
-   "source": "Found by the NHL94 Match Viewer project; brought to ROMs by NOSE4Web (Tickenest)"
+   "source": "Found by the NHL94 Match Viewer project; brought to ROMs by NOSE4Web (Tickenest)",
+   "by": "Originally created by Tickenest"
   },
   {
    "name": "nose4webblindring",
@@ -800,7 +855,8 @@
     "ownLines": 0
    },
    "section": "n4w-goalies",
-   "source": "Found and fixed in NOSE4Web (Tickenest)"
+   "source": "Found and fixed in NOSE4Web (Tickenest)",
+   "by": "Originally created by Tickenest"
   },
   {
    "name": "nose4webcentredefence",
@@ -833,7 +889,8 @@
     "ownLines": 0
    },
    "section": "n4w-skating",
-   "source": "Found by chaos (NHL94 forums); fixed in NOSE4Web (Tickenest)"
+   "source": "Found by chaos (NHL94 forums); fixed in NOSE4Web (Tickenest)",
+   "by": "Originally created by Tickenest, chaos"
   },
   {
    "name": "nose4webchoppyice",
@@ -866,7 +923,8 @@
     "ownLines": 1.9
    },
    "section": "n4w-energy",
-   "source": "Option in NOSE4Web (Tickenest)"
+   "source": "Option in NOSE4Web (Tickenest)",
+   "by": "Originally created by Tickenest"
   },
   {
    "name": "nose4webclutch",
@@ -899,7 +957,8 @@
     "ownLines": 0
    },
    "section": "n4w-energy",
-   "source": "Option in NOSE4Web (Tickenest)"
+   "source": "Option in NOSE4Web (Tickenest)",
+   "by": "Originally created by Tickenest"
   },
   {
    "name": "nose4webcomeback",
@@ -932,7 +991,8 @@
     "ownLines": 0
    },
    "section": "n4w-scoring",
-   "source": "Found by the NHL94 Match Viewer project; brought to ROMs by NOSE4Web (Tickenest)"
+   "source": "Found by the NHL94 Match Viewer project; brought to ROMs by NOSE4Web (Tickenest)",
+   "by": "Originally created by Tickenest"
   },
   {
    "name": "nose4webcrowd",
@@ -965,7 +1025,8 @@
     "ownLines": 0
    },
    "section": "n4w-energy",
-   "source": "Found and fixed in NOSE4Web (Tickenest)"
+   "source": "Found and fixed in NOSE4Web (Tickenest)",
+   "by": "Originally created by Tickenest"
   },
   {
    "name": "nose4webenergy",
@@ -1128,7 +1189,8 @@
     "ownLines": 0
    },
    "section": "n4w-energy",
-   "source": "Option in NOSE4Web (Tickenest)"
+   "source": "Option in NOSE4Web (Tickenest)",
+   "by": "Originally created by Tickenest"
   },
   {
    "name": "nose4webfightrules",
@@ -1293,7 +1355,8 @@
     "ownLines": 4.8
    },
    "section": "fighting",
-   "source": "Option in NOSE4Web (Tickenest)"
+   "source": "Option in NOSE4Web (Tickenest)",
+   "by": "Originally created by Tickenest"
   },
   {
    "name": "nose4webfodots",
@@ -1326,7 +1389,8 @@
     "ownLines": 0
    },
    "section": "rosterpack",
-   "source": "Option in NOSE4Web (Tickenest)"
+   "source": "Option in NOSE4Web (Tickenest)",
+   "by": "Originally created by Tickenest"
   },
   {
    "name": "nose4webgoalie",
@@ -1491,7 +1555,8 @@
     "ownLines": 0
    },
    "section": "n4w-goalies",
-   "source": "Option in NOSE4Web (Tickenest)"
+   "source": "Option in NOSE4Web (Tickenest)",
+   "by": "Originally created by Tickenest"
   },
   {
    "name": "nose4webgoalieblade",
@@ -1524,7 +1589,8 @@
     "ownLines": 0
    },
    "section": "n4w-goalies",
-   "source": "Found and fixed in NOSE4Web (Tickenest)"
+   "source": "Found and fixed in NOSE4Web (Tickenest)",
+   "by": "Originally created by Tickenest"
   },
   {
    "name": "nose4webgoalieturn",
@@ -1557,7 +1623,8 @@
     "ownLines": 0
    },
    "section": "n4w-goalies",
-   "source": "Found and fixed in NOSE4Web (Tickenest)"
+   "source": "Found and fixed in NOSE4Web (Tickenest)",
+   "by": "Originally created by Tickenest"
   },
   {
    "name": "nose4webgreenfan",
@@ -1590,7 +1657,8 @@
     "ownLines": 0
    },
    "section": "n4w-looks",
-   "source": "Found and fixed in NOSE4Web (Tickenest)"
+   "source": "Found and fixed in NOSE4Web (Tickenest)",
+   "by": "Originally created by Tickenest"
   },
   {
    "name": "nose4webhitenergy",
@@ -1670,7 +1738,8 @@
     "ownLines": 0
    },
    "section": "n4w-energy",
-   "source": "Option in NOSE4Web (Tickenest)"
+   "source": "Option in NOSE4Web (Tickenest)",
+   "by": "Originally created by Tickenest"
   },
   {
    "name": "nose4webhotcold",
@@ -1728,7 +1797,8 @@
     "ownLines": 0
    },
    "section": "n4w-teams",
-   "source": "Option in NOSE4Web (Tickenest)"
+   "source": "Option in NOSE4Web (Tickenest)",
+   "by": "Originally created by Tickenest"
   },
   {
    "name": "nose4webhybridicing",
@@ -1761,7 +1831,8 @@
     "ownLines": 0
    },
    "section": "rosterpack",
-   "source": "Option in NOSE4Web (Tickenest)"
+   "source": "Option in NOSE4Web (Tickenest)",
+   "by": "Originally created by Tickenest"
   },
   {
    "name": "nose4webinjuries",
@@ -1822,7 +1893,8 @@
     "ownLines": 0
    },
    "section": "n4w-checking",
-   "source": "Option in NOSE4Web (Tickenest), from chaos (NHL94 forums)"
+   "source": "Option in NOSE4Web (Tickenest), from chaos (NHL94 forums)",
+   "by": "Originally created by Tickenest, chaos"
   },
   {
    "name": "nose4webinjurynames",
@@ -1855,7 +1927,8 @@
     "ownLines": 0
    },
    "section": "n4w-penalties",
-   "source": "Option in NOSE4Web (Tickenest)"
+   "source": "Option in NOSE4Web (Tickenest)",
+   "by": "Originally created by Tickenest"
   },
   {
    "name": "nose4webinstigator",
@@ -1891,7 +1964,8 @@
     "ownLines": 4.8
    },
    "section": "fighting",
-   "source": "Option in NOSE4Web (Tickenest)"
+   "source": "Option in NOSE4Web (Tickenest)",
+   "by": "Originally created by Tickenest"
   },
   {
    "name": "nose4weblinebox",
@@ -1949,7 +2023,8 @@
     "ownLines": 0
    },
    "section": "n4w-lines",
-   "source": "Option in NOSE4Web (Tickenest)"
+   "source": "Option in NOSE4Web (Tickenest)",
+   "by": "Originally created by Tickenest"
   },
   {
    "name": "nose4webnoicing",
@@ -1985,7 +2060,8 @@
     "ownLines": 0
    },
    "section": "n4w-league",
-   "source": "Option in NOSE4Web (Tickenest)"
+   "source": "Option in NOSE4Web (Tickenest)",
+   "by": "Originally created by Tickenest"
   },
   {
    "name": "nose4webofflinesc1",
@@ -2018,7 +2094,8 @@
     "ownLines": 0
    },
    "section": "n4w-lines",
-   "source": "Option in NOSE4Web (Tickenest)"
+   "source": "Option in NOSE4Web (Tickenest)",
+   "by": "Originally created by Tickenest"
   },
   {
    "name": "nose4webonetimerassist",
@@ -2054,7 +2131,8 @@
     "ownLines": 0
    },
    "section": "n4w-scoring",
-   "source": "Found by the NHL94 Match Viewer project; brought to ROMs by NOSE4Web (Tickenest)"
+   "source": "Found by the NHL94 Match Viewer project; brought to ROMs by NOSE4Web (Tickenest)",
+   "by": "Originally created by Tickenest"
   },
   {
    "name": "nose4weborgan",
@@ -2087,7 +2165,8 @@
     "ownLines": 0
    },
    "section": "n4w-sound",
-   "source": "Found and fixed in NOSE4Web (Tickenest)"
+   "source": "Found and fixed in NOSE4Web (Tickenest)",
+   "by": "Originally created by Tickenest"
   },
   {
    "name": "nose4webovertime",
@@ -2165,7 +2244,8 @@
     "ownLines": 0
    },
    "section": "n4w-league",
-   "source": "Option in NOSE4Web (Tickenest)"
+   "source": "Option in NOSE4Web (Tickenest)",
+   "by": "Originally created by Tickenest"
   },
   {
    "name": "nose4webpenaltyshot",
@@ -2198,7 +2278,8 @@
     "ownLines": 0
    },
    "section": "n4w-penalties",
-   "source": "Found by the NHL94 Match Viewer project; brought to ROMs by NOSE4Web (Tickenest)"
+   "source": "Found by the NHL94 Match Viewer project; brought to ROMs by NOSE4Web (Tickenest)",
+   "by": "Originally created by Tickenest"
   },
   {
    "name": "nose4webpenaltytime",
@@ -2260,7 +2341,8 @@
     "ownLines": 0
    },
    "section": "n4w-penalties",
-   "source": "Option in NOSE4Web (Tickenest)"
+   "source": "Option in NOSE4Web (Tickenest)",
+   "by": "Originally created by Tickenest"
   },
   {
    "name": "nose4webpowerplay",
@@ -2293,7 +2375,8 @@
     "ownLines": 0
    },
    "section": "n4w-teams",
-   "source": "Found by the NHL94 Match Viewer project; brought to ROMs by NOSE4Web (Tickenest)"
+   "source": "Found by the NHL94 Match Viewer project; brought to ROMs by NOSE4Web (Tickenest)",
+   "by": "Originally created by Tickenest"
   },
   {
    "name": "nose4webpstable",
@@ -2326,7 +2409,8 @@
     "ownLines": 0
    },
    "section": "n4w-penalties",
-   "source": "Found by the NHL94 Match Viewer project; brought to ROMs by NOSE4Web (Tickenest)"
+   "source": "Found by the NHL94 Match Viewer project; brought to ROMs by NOSE4Web (Tickenest)",
+   "by": "Originally created by Tickenest"
   },
   {
    "name": "nose4webpuckfriction",
@@ -2387,7 +2471,8 @@
     "ownLines": 0
    },
    "section": "n4w-skating",
-   "source": "Option in NOSE4Web (Tickenest), from chaos (NHL94 forums)"
+   "source": "Option in NOSE4Web (Tickenest), from chaos (NHL94 forums)",
+   "by": "Originally created by Tickenest, chaos"
   },
   {
    "name": "nose4webrealtime",
@@ -2420,7 +2505,8 @@
     "ownLines": 0
    },
    "section": "n4w-league",
-   "source": "Option in NOSE4Web (Tickenest), from the NHL94 forums"
+   "source": "Option in NOSE4Web (Tickenest), from the NHL94 forums",
+   "by": "Originally created by Tickenest"
   },
   {
    "name": "nose4webreferees",
@@ -2498,7 +2584,8 @@
     "ownLines": 0
    },
    "section": "n4w-penalties",
-   "source": "Option in NOSE4Web (Tickenest)"
+   "source": "Option in NOSE4Web (Tickenest)",
+   "by": "Originally created by Tickenest"
   },
   {
    "name": "nose4webregainassist",
@@ -2534,7 +2621,8 @@
     "ownLines": 0.1
    },
    "section": "n4w-scoring",
-   "source": "Found by the NHL94 Match Viewer project; brought to ROMs by NOSE4Web (Tickenest)"
+   "source": "Found by the NHL94 Match Viewer project; brought to ROMs by NOSE4Web (Tickenest)",
+   "by": "Originally created by Tickenest"
   },
   {
    "name": "nose4webrepeatcheck",
@@ -2567,7 +2655,8 @@
     "ownLines": 0
    },
    "section": "n4w-checking",
-   "source": "Found by the NHL94 Match Viewer project; brought to ROMs by NOSE4Web (Tickenest)"
+   "source": "Found by the NHL94 Match Viewer project; brought to ROMs by NOSE4Web (Tickenest)",
+   "by": "Originally created by Tickenest"
   },
   {
    "name": "nose4webrestedlines",
@@ -2600,7 +2689,8 @@
     "ownLines": 0
    },
    "section": "n4w-lines",
-   "source": "Option in NOSE4Web (Tickenest)"
+   "source": "Option in NOSE4Web (Tickenest)",
+   "by": "Originally created by Tickenest"
   },
   {
    "name": "nose4webrocketpass",
@@ -2633,7 +2723,8 @@
     "ownLines": 0
    },
    "section": "n4w-skating",
-   "source": "Found by the NHL94 Match Viewer project; brought to ROMs by NOSE4Web (Tickenest)"
+   "source": "Found by the NHL94 Match Viewer project; brought to ROMs by NOSE4Web (Tickenest)",
+   "by": "Originally created by Tickenest"
   },
   {
    "name": "nose4webrunaway",
@@ -2666,7 +2757,8 @@
     "ownLines": 0
    },
    "section": "n4w-skating",
-   "source": "Found by the NHL94 Match Viewer project; brought to ROMs by NOSE4Web (Tickenest)"
+   "source": "Found by the NHL94 Match Viewer project; brought to ROMs by NOSE4Web (Tickenest)",
+   "by": "Originally created by Tickenest"
   },
   {
    "name": "nose4webshootoutinj",
@@ -2699,7 +2791,8 @@
     "ownLines": 0
    },
    "section": "n4w-scoring",
-   "source": "Option in NOSE4Web (Tickenest)"
+   "source": "Option in NOSE4Web (Tickenest)",
+   "by": "Originally created by Tickenest"
   },
   {
    "name": "nose4webshootoutsc1",
@@ -2732,7 +2825,8 @@
     "ownLines": 0
    },
    "section": "n4w-lines",
-   "source": "Option in NOSE4Web (Tickenest)"
+   "source": "Option in NOSE4Web (Tickenest)",
+   "by": "Originally created by Tickenest"
   },
   {
    "name": "nose4webshorthanded",
@@ -2765,7 +2859,8 @@
     "ownLines": 0
    },
    "section": "n4w-penalties",
-   "source": "Found by the NHL94 Match Viewer project; brought to ROMs by NOSE4Web (Tickenest)"
+   "source": "Found by the NHL94 Match Viewer project; brought to ROMs by NOSE4Web (Tickenest)",
+   "by": "Originally created by Tickenest"
   },
   {
    "name": "nose4webshotscatter",
@@ -2798,7 +2893,8 @@
     "ownLines": 0
    },
    "section": "n4w-scoring",
-   "source": "Found and fixed in NOSE4Web (Tickenest)"
+   "source": "Found and fixed in NOSE4Web (Tickenest)",
+   "by": "Originally created by Tickenest"
   },
   {
    "name": "nose4websniping",
@@ -2831,7 +2927,8 @@
     "ownLines": 0
    },
    "section": "n4w-scoring",
-   "source": "Found and fixed in NOSE4Web (Tickenest)"
+   "source": "Found and fixed in NOSE4Web (Tickenest)",
+   "by": "Originally created by Tickenest"
   },
   {
    "name": "nose4webstickshots",
@@ -2864,7 +2961,8 @@
     "ownLines": 0
    },
    "section": "n4w-scoring",
-   "source": "Found by the NHL94 Match Viewer project; brought to ROMs by NOSE4Web (Tickenest)"
+   "source": "Found by the NHL94 Match Viewer project; brought to ROMs by NOSE4Web (Tickenest)",
+   "by": "Originally created by Tickenest"
   },
   {
    "name": "nose4webtouch",
@@ -2873,7 +2971,8 @@
    "credits": "Brought to NHL 94 ROMs by NOSE4Web (Tickenest, github.com/nhl94dotcom/NOSE4Web); our own code.",
    "group": "nose4web",
    "hidden": true,
-   "source": "Brought to ROMs by NOSE4Web (Tickenest)"
+   "source": "Brought to ROMs by NOSE4Web (Tickenest)",
+   "by": "Originally created by Tickenest"
   },
   {
    "name": "nose4webweightfix",
@@ -2906,7 +3005,8 @@
     "ownLines": 0
    },
    "section": "cartbugs",
-   "source": "C-then-B found by smozoma; fix by the NHL94 Match Viewer project"
+   "source": "C-then-B found by smozoma; fix by the NHL94 Match Viewer project",
+   "by": "Originally created by Tickenest, smozoma"
   },
   {
    "name": "organ",
@@ -2937,17 +3037,15 @@
     "ownLines": 0.8
    },
    "section": "sound-music",
-   "source": "Our own Hammond-style FM patch"
+   "source": "Our own Hammond-style FM patch",
+   "by": "by Abdul Ahmad"
   },
   {
    "name": "packpics",
    "title": "Packed menu pictures",
    "code": "PACKPICS",
-   "about": "Packs the tiles of the title, setup, team logo, stats and season screen pictures with the tile bytecode the cartridge already unpacks (DecompressGraphics, bit 15 of a picture's tile count), so the ROM has more room below 1 MB for other mods' code and data. No new code; each packed screen takes a few frames longer to appear. Pictures the game reads in play, or reads raw, stay as they are (packPics.js lists the rule). Room only: nothing looks different. Not with a league (expansion): its tables point into the stock pictures by their bytes (relocLeague.js), and a league ROM has its room already.",
+   "about": "Packs the tiles of the title, setup, team logo, stats and season screen pictures with the tile bytecode the cartridge already unpacks (DecompressGraphics, bit 15 of a picture's tile count), so the ROM has more room below 1 MB for other mods' code and data. No new code; each packed screen takes a few frames longer to appear. Pictures the game reads in play, or reads raw, stay as they are (packPics.js lists the rule). Room only: nothing looks different. With a league (expansion), a picture the league's tables point into stays as it is (relocLeague.js checks those bytes).",
    "recommended": true,
-   "conflicts": [
-    "expansion"
-   ],
    "cost": {
     "lowBytes": -49746,
     "codeBytes": -5350,
@@ -2971,7 +3069,8 @@
     "ownLines": 0
    },
    "section": "fixes",
-   "source": "Our own, with EA's own tile packing (the cartridge already unpacks it)"
+   "source": "Our own, with EA's own tile packing (the cartridge already unpacks it)",
+   "by": "by Abdul Ahmad"
   },
   {
    "name": "pcsfaceoff",
@@ -2983,7 +3082,8 @@
     "pcsprites"
    ],
    "section": "rink-players",
-   "source": "the cartridge's face-off close-up in NHL 95 PC's jersey parts; crests from the league's logos"
+   "source": "the cartridge's face-off close-up in NHL 95 PC's jersey parts; crests from the league's logos",
+   "by": "Originally created by EA (NHL 95 PC)"
   },
   {
    "name": "pcsprites",
@@ -3017,7 +3117,8 @@
     "ownLines": 10.3
    },
    "section": "rink-players",
-   "source": "NHL 95 PC player pictures (your disc) in our own jersey templates"
+   "source": "NHL 95 PC player pictures (your disc) in our own jersey templates",
+   "by": "Originally created by EA (NHL 95 PC)"
   },
   {
    "name": "perf",
@@ -3041,7 +3142,8 @@
     "note": "its overlay cannot be measured with perfprobe: speed not measured"
    },
    "section": "developer",
-   "source": "Our own (developer tool)"
+   "source": "Our own (developer tool)",
+   "by": "by Abdul Ahmad"
   },
   {
    "name": "perfprobe",
@@ -3052,13 +3154,15 @@
     "perf"
    ],
    "section": "developer",
-   "source": "Our own (developer tool)"
+   "source": "Our own (developer tool)",
+   "by": "by Abdul Ahmad"
   },
   {
    "name": "rink-art",
    "title": "Rink art (part of the rink mods)",
    "about": "Redraws the cartridge's rink picture from your ROM at build time (rinkArt.js) for the rink-solid and rink-modern mods. The rink's size and every line's place stay the cartridge's. A few bytes of ROM, no code.",
-   "hidden": true
+   "hidden": true,
+   "by": "by Abdul Ahmad"
   },
   {
    "name": "rink-modern",
@@ -3091,7 +3195,8 @@
     "ownLines": 0
    },
    "section": "rosterpack",
-   "source": "Today's NHL rink markings; our own art"
+   "source": "Today's NHL rink markings; our own art",
+   "by": "by Abdul Ahmad"
   },
   {
    "name": "rink-solid",
@@ -3125,7 +3230,8 @@
     "ownLines": 0
    },
    "section": "rink-ice",
-   "source": "Our own"
+   "source": "Our own",
+   "by": "by Abdul Ahmad"
   },
   {
    "name": "rosters",
@@ -3136,13 +3242,15 @@
     "setuplines"
    ],
    "hidden": true,
-   "source": "Our own"
+   "source": "Our own",
+   "by": "by Abdul Ahmad"
   },
   {
    "name": "savemap",
    "title": "Save RAM map (any modded ROM over 2 MB)",
    "about": "Built into every ROM with at least one mod. A cartridge over 2 MB has the ROM and the battery save RAM at the same addresses ($200000 up): the Sega mapper register $A130F1 picks one. This keeps the ROM there and maps the save RAM in only while the game reads or writes a save (the stock save routines, the season mod's save code), so mod code and data may sit anywhere up to 4 MB. VBlank always runs with the ROM mapped and puts back what the main code had. A ROM of 2 MB or less never touches the mapper.",
-   "hidden": true
+   "hidden": true,
+   "by": "by Abdul Ahmad"
   },
   {
    "name": "scorebox92",
@@ -3173,7 +3281,8 @@
     "ownLines": 0
    },
    "section": "scoreboard",
-   "source": "From NHL Hockey (NHL 92, EA 1991)"
+   "source": "From NHL Hockey (NHL 92, EA 1991)",
+   "by": "Originally created by EA (NHL Hockey)"
   },
   {
    "name": "season",
@@ -3204,7 +3313,8 @@
     "ownLines": 0
    },
    "section": "rosters",
-   "source": "From NHL 95 (Genesis, EA 1994); needs your NHL 95 cartridge"
+   "source": "From NHL 95 (Genesis, EA 1994); needs your NHL 95 cartridge",
+   "by": "Originally created by EA (NHL 95)"
   },
   {
    "name": "segacd",
@@ -3246,7 +3356,8 @@
     "lines": -7.3,
     "ownLines": 0.1
    },
-   "section": "segacd"
+   "section": "segacd",
+   "by": "Originally created by EA (NHL '94 Sega CD)"
   },
   {
    "name": "segacd-colours",
@@ -3278,7 +3389,8 @@
     "ownLines": 0
    },
    "section": "segacd-look",
-   "source": "From NHL '94 on Sega CD (EA, 1994)"
+   "source": "From NHL '94 on Sega CD (EA, 1994)",
+   "by": "Originally created by EA (NHL '94 Sega CD)"
   },
   {
    "name": "segacd-corners",
@@ -3310,7 +3422,8 @@
     "ownLines": 0
    },
    "section": "segacd-play",
-   "source": "From NHL '94 on Sega CD (EA, 1994)"
+   "source": "From NHL '94 on Sega CD (EA, 1994)",
+   "by": "Originally created by EA (NHL '94 Sega CD)"
   },
   {
    "name": "segacd-ealogo",
@@ -3342,7 +3455,8 @@
     "ownLines": 0
    },
    "section": "segacd-look",
-   "source": "From NHL '94 on Sega CD (EA, 1994); needs your disc"
+   "source": "From NHL '94 on Sega CD (EA, 1994); needs your disc",
+   "by": "Originally created by EA (NHL '94 Sega CD)"
   },
   {
    "name": "segacd-fourway-play-fix",
@@ -3374,7 +3488,8 @@
     "ownLines": 0
    },
    "section": "segacd-fixes",
-   "source": "Fixed on NHL '94 Sega CD (EA, 1994)"
+   "source": "Fixed on NHL '94 Sega CD (EA, 1994)",
+   "by": "Originally created by EA (NHL '94 Sega CD)"
   },
   {
    "name": "segacd-periodend",
@@ -3405,7 +3520,8 @@
     "ownLines": 0
    },
    "section": "segacd-play",
-   "source": "From NHL '94 on Sega CD (EA, 1994)"
+   "source": "From NHL '94 on Sega CD (EA, 1994)",
+   "by": "Originally created by EA (NHL '94 Sega CD)"
   },
   {
    "name": "segacd-photos",
@@ -3437,7 +3553,8 @@
     "ownLines": 0
    },
    "section": "segacd-look",
-   "source": "From NHL '94 on Sega CD (EA, 1994); needs your disc"
+   "source": "From NHL '94 on Sega CD (EA, 1994); needs your disc",
+   "by": "Originally created by EA (NHL '94 Sega CD)"
   },
   {
    "name": "segacd-psbox",
@@ -3469,7 +3586,8 @@
     "ownLines": 0.1
    },
    "section": "segacd-play",
-   "source": "From NHL '94 on Sega CD (EA, 1994)"
+   "source": "From NHL '94 on Sega CD (EA, 1994)",
+   "by": "Originally created by EA (NHL '94 Sega CD)"
   },
   {
    "name": "segacd-rosters",
@@ -3503,7 +3621,8 @@
     "ownLines": 0
    },
    "section": "segacd-look",
-   "source": "From NHL '94 on Sega CD (EA, 1994)"
+   "source": "From NHL '94 on Sega CD (EA, 1994)",
+   "by": "Originally created by EA (NHL '94 Sega CD)"
   },
   {
    "name": "segacd-screens",
@@ -3535,7 +3654,8 @@
     "ownLines": 0
    },
    "section": "segacd-look",
-   "source": "From NHL '94 on Sega CD (EA, 1994); needs your disc"
+   "source": "From NHL '94 on Sega CD (EA, 1994); needs your disc",
+   "by": "Originally created by EA (NHL '94 Sega CD)"
   },
   {
    "name": "segacd-script",
@@ -3570,7 +3690,8 @@
     "ownLines": 0
    },
    "section": "segacd-look",
-   "source": "From NHL '94 on Sega CD (EA, 1994)"
+   "source": "From NHL '94 on Sega CD (EA, 1994)",
+   "by": "Originally created by EA (NHL '94 Sega CD)"
   },
   {
    "name": "segacd-settings-fix",
@@ -3602,7 +3723,8 @@
     "ownLines": 0
    },
    "section": "segacd-fixes",
-   "source": "Fixed on NHL '94 Sega CD (EA, 1994)"
+   "source": "Fixed on NHL '94 Sega CD (EA, 1994)",
+   "by": "Originally created by EA (NHL '94 Sega CD)"
   },
   {
    "name": "segacd-skating",
@@ -3634,7 +3756,8 @@
     "ownLines": 0
    },
    "section": "segacd-play",
-   "source": "From NHL '94 on Sega CD (EA, 1994)"
+   "source": "From NHL '94 on Sega CD (EA, 1994)",
+   "by": "Originally created by EA (NHL '94 Sega CD)"
   },
   {
    "name": "segacd-songs",
@@ -3666,7 +3789,8 @@
     "ownLines": 0
    },
    "section": "segacd-sound",
-   "source": "From NHL '94 on Sega CD (EA, 1994)"
+   "source": "From NHL '94 on Sega CD (EA, 1994)",
+   "by": "Originally created by EA (NHL '94 Sega CD)"
   },
   {
    "name": "segacd-sounds",
@@ -3698,13 +3822,15 @@
     "ownLines": 0
    },
    "section": "segacd-sound",
-   "source": "From NHL '94 on Sega CD (EA, 1994)"
+   "source": "From NHL '94 on Sega CD (EA, 1994)",
+   "by": "Originally created by EA (NHL '94 Sega CD)"
   },
   {
    "name": "setuplines",
    "title": "Setup menu extra lines",
    "about": "A part of other mods, ticked with them: the game setup menu's lines after Line Changes, one for each mod that adds one (msu's CD Music, fight's Fighting, cpu's CPU Opponent), with the menu's scrolling, Shootout's skips and the values. Each line names its values' Strings (On / Off lines use User Records').",
-   "hidden": true
+   "hidden": true,
+   "by": "by Abdul Ahmad"
   },
   {
    "name": "shotblock",
@@ -3738,7 +3864,8 @@
     "ownLines": 14.3
    },
    "section": "moves",
-   "source": "From NHL 95 PC (EA, 1994), ported from its code"
+   "source": "From NHL 95 PC (EA, 1994), ported from its code",
+   "by": "Originally created by EA (NHL 95 PC)"
   },
   {
    "name": "speed",
@@ -3769,7 +3896,8 @@
     "ownLines": 136.3
    },
    "section": "fixes",
-   "source": "Our own"
+   "source": "Our own",
+   "by": "by Abdul Ahmad"
   },
   {
    "name": "ssffs",
@@ -3779,7 +3907,8 @@
    "needs": [
     "pcsprites"
    ],
-   "hidden": true
+   "hidden": true,
+   "by": "Originally created by krikzz"
   },
   {
    "name": "teamblock",
@@ -3809,7 +3938,8 @@
     "ownLines": 0
    },
    "section": "developer",
-   "source": "Our own (developer tool)"
+   "source": "Our own (developer tool)",
+   "by": "by Abdul Ahmad"
   },
   {
    "name": "ticker",
@@ -3840,7 +3970,8 @@
     "ownLines": 0
    },
    "section": "scoreboard",
-   "source": "Our own"
+   "source": "Our own",
+   "by": "by Abdul Ahmad"
   }
  ],
  "presets": [
@@ -3877,6 +4008,7 @@
     "benchstaff",
     "scorebox92",
     "ticker",
+    "deluxetitle",
     "msu",
     "organ",
     "segacd-ealogo",
@@ -3936,6 +4068,7 @@
     "benchstaff",
     "scorebox92",
     "ticker",
+    "deluxetitle",
     "msu",
     "organ",
     "segacd-ealogo",
@@ -3943,6 +4076,7 @@
     "segacd-psbox",
     "segacd-fourway-play-fix",
     "segacd-settings-fix",
+    "packpics",
     "speed",
     "nose4webaggression",
     "nose4webassist",
