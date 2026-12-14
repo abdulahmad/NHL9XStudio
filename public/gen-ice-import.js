@@ -110,8 +110,8 @@
     return S.team.useDefaults ? Object.assign({}, S.defaults, { useDefaults: true }) : Object.assign({}, S.team, { useDefaults: false });
   }
 
-  function homeWords(abbr) {
-    const L = league(); if (!L) return G.DATA.torHomeWords;
+  function homeWords(abbr, Lg) {
+    const L = Lg || league(); if (!L) return G.DATA.torHomeWords;
     const row = NL.palettes(L, abbr).find((p) => p.palette === 'home');
     if (!row || !row.words) return G.DATA.torHomeWords;
     return row.words.slice(0, 16);
@@ -379,6 +379,11 @@
     NL.setIni(L, 'centre_ice_' + abbr + '_auto', b ? b.lock + (b.iceFallback ? '+ice' : '') : '');
     if (b) NL.setIni(L, 'centre_ice_' + abbr + '_ice', S.autoIce);
     if (b) NL.setIni(L, 'centre_ice_' + abbr + '_style', S.autoStyle);
+    // (Generated art's records: Auto when this is the automatic pick in the recommended style from the league's own pictures)
+    if (window.JedGenRerun) {
+      const own = b && !S.logo && S.autoPick === 0 && S.autoStyle === 'recommended';   // (the ice colour is the rink's, kept for re-runs)
+      window.JedGenRerun.note('icepic', abbr, !own ? 'edit' : b.lock === 'rink' || !L.raw.has('art/ice/big/' + abbr + '.png') ? 'fb' : 'auto');
+    }
     if (window.JedShared) JedShared.status(abbr + ': Genesis centre ice saved (' + exportPath('ownFull') + ')');
     if (window.JedLeague && JedLeague.changed) JedLeague.changed(false);
     renderPaneHook();
@@ -646,6 +651,28 @@
     renderPreview();
   }
 
+  // ---- the automatic pictures without the panel (Generated art's Re-run all Auto, public/genart-rerun.js) -------------
+  // a team's sources: the big pictures (164 x 130) when the league has them, else art/ice/rgba + text (as loadLeagueArt)
+  function sourcesOf(L, abbr) {
+    const big = L.raw.has('art/ice/big/' + abbr + '.png'), filled = big && L.raw.has('art/ice/big/filled/' + abbr + '.png');
+    const lp = 'art/ice/' + (filled ? 'big/filled/' : big ? 'big/' : 'rgba/') + abbr + '.png', tp = 'art/ice/' + (big ? 'big/text/' : 'text/') + abbr + '.png';
+    return L.raw.has(lp) ? { big, logo: lp, text: L.raw.has(tp) ? tp : null, words: homeWords(abbr, L), ice: (NL.getIni(L, 'centre_ice_' + abbr + '_ice') || 'cyan') } : null;
+  }
+  /** the team's Auto centre ice pictures, made as Apply makes them with the automatic pick and the recommended style:
+   * -> { full, realistic (PNG bytes or null), fb (made from a substitute: no big picture, or a team palette build in place of
+   * the rink palette pick), lock } or null when the team has no source picture. Nothing is written. */
+  async function makeAuto(L, abbr) {
+    const src = sourcesOf(L, abbr); if (!A || !src) return null;
+    const logo = await pngRgba(L.raw.get(src.logo)), text = src.text ? await pngRgba(L.raw.get(src.text)) : null;
+    const empty = { w: logo.w, h: logo.h, rgba: new Uint8ClampedArray(logo.w * logo.h * 4) };
+    const bs = A.auto(Object.assign({ team: abbr, logo, text: text || empty, words: src.words, ice: src.ice, line: A.lineType(abbr) }, A.styleOpts('recommended')));
+    const b = bs[0], romB = b && (b.lock !== 'rink' ? b : bs.find((x) => x.lock !== 'rink' && x.fits)), rom = romB && A.toRom(romB, src.words);
+    let rr = null;
+    if (A.realistic && logo.w === 164 && text) { try { const rb = A.realistic({ team: abbr, logo, text, words: src.words, ice: src.ice }); rr = rb.fits ? A.toRom(rb, src.words) : null; } catch (err) { rr = null; } }
+    const png = (r) => r && LA.encodePng8({ width: r.w, height: r.h, indices: r.indices, palette: r.palette });
+    return { full: png(rom), realistic: png(rr), fb: !src.big || romB !== b, lock: b ? b.lock + (b.iceFallback ? '+ice' : '') : '', ice: src.ice };
+  }
+
   function mount(container) {
     if (!G || !container) return;
     container.innerHTML = panelHtml();
@@ -653,5 +680,5 @@
     if (!S.leagueArt || S.leagueArt.abbr !== team()) loadLeagueArt();
   }
 
-  window.NhlGenIceImport = { mount, renderPreview, loadStateFromLeague, S };
+  window.NhlGenIceImport = { mount, renderPreview, loadStateFromLeague, S, sourcesOf, makeAuto };
 }());

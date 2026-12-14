@@ -252,7 +252,7 @@
     if (p === 'lines.csv') return 'lines';
     if (p === 'colours.csv' || p === 'pcjerseys.csv') return 'jerseys';
     if (p === 'pictures.csv' || p.startsWith('art/photos/')) return 'photos';
-    if (p.startsWith('art/logos/faceoff/')) return 'genart';
+    if (p.startsWith('art/logos/faceoff/') || p.startsWith('art/ice/jersey/') || p === 'art/generated.csv') return 'genart';
     if (p.startsWith('art/ice/') || p.startsWith('art/logos/crest/')) return 'ice';
     if (p === 'teams.csv' || p.startsWith('art/')) return 'team';
     if (['format.ini', 'divisions.csv', 'schedule.csv', 'playoffs.csv'].includes(p)) return p.replace(/\..*/, '');
