@@ -300,7 +300,10 @@
     const art = CART.includes(L.arts[abbr]) ? L.arts[abbr] : 'BOS', f = L.files, file = (sub) => f['art/' + sub + '/' + abbr + '.png'];
     let rgb, b;
     if ((b = file('logos/score'))) { const p = await pngRgba(b); rgb = p.width === 16 && p.height === 16 ? overBlack(p) : SB.boxLogo(p.rgba, p.width, p.height); }
-    else if ((b = file('logos/dark') || file('logos/rgba'))) { const p = await pngRgba(b); rgb = SB.boxLogo(p.rgba, p.width, p.height); }
+    else if (file('logos/dark') || file('logos/rgba')) {   // (the dark logo, unless colourless beside a two-tone full-colour one: Toronto)
+      const dk = file('logos/dark') ? await pngRgba(file('logos/dark')) : null, fc = file('logos/rgba') ? await pngRgba(file('logos/rgba')) : null;
+      const p = SB.darkOrRgba(dk, fc); rgb = SB.boxLogo(p.rgba, p.width, p.height);
+    }
     else if (abbr === L.arts[abbr] && CART.includes(abbr)) rgb = await sbCartCrest(SB, abbr);
     else if ((b = file('logos'))) { const p = await pngRgba(b); rgb = SB.boxLogo(p.rgba, p.width, p.height); }
     else rgb = await sbCartCrest(SB, art);
