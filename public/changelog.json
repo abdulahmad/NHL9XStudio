@@ -1,6 +1,15 @@
 {
   "releases": [
     {
+      "version": "1.119.0",
+      "date": "2026-12-14",
+      "changes": [
+        "Generated art: every jersey's centre ice shows what it looks like with that jersey on (the team's one design, repainted in the jersey's colours), not the team picture. Click one for its picker: Nearest colours (automatic), Same places, By lightness, side by side with how far each moves the colours, a colour by colour editor, and Export / Import PNG. The picks go in the league's art/ice/jersey/maps.csv; the ROM build and the native port draw them",
+        "Generated art: Every centre ice shows all the jerseys' centre ices on one screen; the column's buttons switch between the designs the league has (Realistic + text, Realistic, Turned, Upright)",
+        "Generated art: the crest picker says the cartridge now draws the rink colours (the face-off mod's Crest colours setting)"
+      ]
+    },
+    {
       "version": "1.118.4",
       "date": "2026-12-13",
       "changes": [

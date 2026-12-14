@@ -208,7 +208,7 @@
       const t = tpl.get(j.team + ' ' + j.side);
       rows.push('<tr data-j="' + esc(j.team + ' ' + j.side) + '"><td class="ga-name">' + (urlOf('art/logos/' + j.team + '.png') ? '<img src="' + urlOf('art/logos/' + j.team + '.png') + '" class="ga-icon">' : '') + '<b>' + esc(j.team) + '</b> ' + esc(j.name) +
         '<div class="ga-sw">' + crestPal(j).map((c) => '<i style="background:' + hex(c) + '"></i>').join('') + '</div></td>' +
-        '<td>' + (urlOf('art/ice/' + j.team + '.png') ? '<img class="ga-ice" src="' + urlOf('art/ice/' + j.team + '.png') + '"><br>' + badge(j.side === 'home' ? 'auto' : 'fb', j.side === 'home' ? '' : 'Home ice, jersey colours') : '<span class="ga-note">none</span>') + '</td>' +
+        '<td class="ga-icecell"></td>' +
         '<td>' + (urlOf('art/logos/rgba/' + j.team + '.png') ? '<img class="ga-logo" src="' + urlOf('art/logos/rgba/' + j.team + '.png') + '"><br>' + badge('auto', 'team logo') : '') + '</td>' +
         '<td class="ga-tpl" data-kind="nat"></td><td class="ga-tpl" data-kind="rom"></td><td class="ga-fo"></td>' +
         '<td class="ga-crest" data-kind="rom"></td><td class="ga-crest" data-kind="nat"></td></tr>');
@@ -220,11 +220,12 @@
     const fo = await faceoff();
     box.innerHTML = (sprites ? '' : '<p class="ga-note">Jersey templates: the NHL 95 PC sprites could not be loaded (put your NHL 95 PC disc in roms/, or open the game folder on PC jerseys).</p>') +
       (fo ? '' : '<p class="ga-note">Face-off sprite: open your NHL 94 Genesis ROM in a crest\'s picker (or put it in roms/) to see the close-up.</p>') +
-      '<table class="ga-table"><tr><th>Jersey</th><th>Centre ice</th><th>Score box logo</th><th class="ga-nat">Jersey template<br>Native port</th><th class="ga-rom">Jersey template<br>Cartridge, ' + sz + '</th><th class="ga-rom">Face-off sprite<br>Cartridge, ' + sz + '</th><th class="ga-rom">Face-off crest<br>Cartridge (ROM)</th><th class="ga-nat">Face-off crest<br>Native port</th></tr>' + rows.join('') + '</table>';
+      '<table class="ga-table"><tr><th>Jersey</th><th>' + (window.JedGenIce ? window.JedGenIce.header() : 'Centre ice') + '</th><th>Score box logo</th><th class="ga-nat">Jersey template<br>Native port</th><th class="ga-rom">Jersey template<br>Cartridge, ' + sz + '</th><th class="ga-rom">Face-off sprite<br>Cartridge, ' + sz + '</th><th class="ga-rom">Face-off crest<br>Cartridge (ROM)</th><th class="ga-nat">Face-off crest<br>Native port</th></tr>' + rows.join('') + '</table>';
     for (const tr of box.querySelectorAll('tr[data-j]')) {
       const j = jerseys().find((x) => x.team + ' ' + x.side === tr.dataset.j), p = pk.get(tr.dataset.j);
       const m = (p && p.method) || def.method, rk = p ? p.rink === '1' : def.rink;
       const [rom, nat] = tr.querySelectorAll('.ga-crest'), [tn, tc] = tr.querySelectorAll('.ga-tpl'), foc = tr.querySelector('.ga-fo');
+      if (window.JedGenIce) await window.JedGenIce.cell(tr.querySelector('.ga-icecell'), j);
       const tp = sprites ? tplAt(j) : null, look = tp && tp.cur.t >= 0 ? tp.look(tp.cur.t) : null;
       if (tp) {
         tn.appendChild(anthem(tp.look(null), 3)); tn.insertAdjacentHTML('beforeend', '<br>' + badge('auto', 'its own look'));
@@ -281,7 +282,7 @@
     }
     if (!opts.some((o) => o[0] === cur)) cur = cur.slice(0, 2) + '0';   // (+ rink asked, none needed: the plain one is it)
     dlg.innerHTML = '<div class="ga-modal"><div class="ga-mhead"><b>' + esc(j.team + ' ' + j.name) + ' · Face-off crest</b><button type="button" class="ghost-btn" id="ga-x">✕</button></div>' +
-      '<p class="ga-note">Cartridge (ROM): the jersey\'s colours, and rink colours where the jersey has none close (+ rink). Pick one, or edit it by hand. Shown in this jersey\'s Genesis colours; each ROM size snaps it to its own palette. (Rink colours reach the cartridge once its rink crest sprite is built; until then they snap to the jersey\'s.)</p>' +
+      '<p class="ga-note">Cartridge (ROM): the jersey\'s colours, and rink colours where the jersey has none close (+ rink). Pick one, or edit it by hand. Shown in this jersey\'s Genesis colours; each ROM size snaps it to its own palette. The cartridge draws the rink colours with a small sprite over the crest (the face-off mod\'s Crest colours setting; Jersey only snaps them to the jersey\'s).</p>' +
       '<div class="ga-opts" id="ga-opts"></div><div class="ga-edrow"><div class="ga-editor" id="ga-ed"></div><div id="ga-frames" class="ga-frames"></div></div></div>';
     const box = $('ga-opts');
     for (const [id, t, r] of opts) {
@@ -349,5 +350,5 @@
     const b = e.target.closest('[data-gasize]'); if (b) { G.size = b.dataset.gasize; render(); }
   });
   document.addEventListener('change', (e) => { if (e.target.id === 'ga-more') { G.more = e.target.checked; if (!G.more && ['8', '10'].includes(G.size)) G.size = '4'; render(); } });
-  window.JedGenArt = { render, jerseys, crestPal, logoPath };
+  window.JedGenArt = { render, jerseys, crestPal, logoPath, badge, picks, isManual, manualPath, leagueDefault, cell, manualCell, samples, touched };
 }());

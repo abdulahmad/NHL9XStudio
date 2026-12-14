@@ -335,6 +335,16 @@
    "by": "by Abdul Ahmad"
   },
   {
+   "name": "fadehold",
+   "title": "Black until the face-off is drawn",
+   "code": "FADEHOLD",
+   "about": "After a whistle the screen stays black until the face-off is fully drawn, then fades in at the cartridge's speed. The cartridge starts the fade-in before the new picture reaches the screen, so for its first frames you see the last play's picture, half a rink or no players, and colours that change part way down the screen: about 4 frames on the cartridge, about 8 with the PC sprites' face-off close-up and the arena rinks. This holds the fade until two finished frames have been sent (a second at most), a few frames later than the cartridge starts it. About 70 bytes of code; its three hooks replace instructions of the same size, so no room below 1 MB, and no RAM.",
+   "recommended": true,
+   "section": "fixes",
+   "source": "Our own",
+   "by": "by Abdul Ahmad"
+  },
+  {
    "name": "fakeshot",
    "title": "Fake shot (NHL 95)",
    "code": "FAKESHOT",
@@ -373,7 +383,7 @@
    "name": "fight",
    "title": "Fighting (NHLPA 93)",
    "code": "FIGHT93",
-   "about": "NHLPA Hockey '93's fights in NHL 94: a hard check can drop the gloves, both players fight with the pad (high / low punches, grab), the loser falls (or is hurt) and both go to the box, the other skaters watch. Fighting ratings on NHLPA 93's scale (matched by name), and a player out for the game lies bleeding with 93's frames. A Fighting line on the game setup menu turns all of it on or off for each game (and the season setup's, with the season mod). Needs your NHLPA 93 cartridge (NHLPA93_ROM, or ../NHLPA93Genesis): its fight and injury frames and ratings.",
+   "about": "NHLPA Hockey '93's fights in NHL 94: a hard check can drop the gloves, both players fight with the pad (high / low punches, grab), the loser falls (or is hurt) and both go to the box, the gloves and sticks lie on the ice, the other skaters watch. Fighting ratings on NHLPA 93's scale (matched by name), and a player out for the game lies bleeding with 93's frames. A Fighting line on the game setup menu picks the style (Hybrid, NHL 93, NHL 92) or turns all of it off for each game (and the season setup's, with the season mod). Needs your NHLPA 93 cartridge (NHLPA93_ROM, or ../NHLPA93Genesis): its fight and injury frames and ratings.",
    "credits": "Fights from NHLPA Hockey '93 (EA) and NHL Hockey (1991)'s start test. chaos (Chaos81) first brought 93's fights to NHL 94 as a ROM patch. Our own code on NHL 94's RAM: it shares only the NHLPA 93 code both are built from.",
    "recommended": true,
    "needs": [
@@ -382,7 +392,7 @@
    "settings": [
     {
      "env": "FIGHT_STYLE",
-     "title": "Style",
+     "title": "Style (the Fighting line starts at)",
      "choices": [
       {
        "value": "",
@@ -495,6 +505,16 @@
     "ownLines": 0
    },
    "section": "rink-ice",
+   "source": "Our own",
+   "by": "by Abdul Ahmad"
+  },
+  {
+   "name": "loadmusic",
+   "title": "Music keeps time while screens load",
+   "code": "LOADMUS",
+   "about": "The music and sound effects step on every frame while a screen loads. The cartridge moves its music on only in the vertical blank and builds screens with interrupts off, so packed pictures (packpics, the Deluxe title, the Sega CD license page), colour photos, VRAM clears and the PC sprites' benches stopped the song for 5 to 52 frames each time and you heard it slow down. Only the music's own vertical blank is let in while they work; nothing on screen changes. About 200 bytes of code; its two hooks replace instructions of the same size, so no room below 1 MB.",
+   "recommended": true,
+   "section": "sound-music",
    "source": "Our own",
    "by": "by Abdul Ahmad"
   },
@@ -3076,10 +3096,28 @@
    "name": "pcsfaceoff",
    "title": "Face-off close-up in PC jerseys",
    "code": "PCSFACE",
-   "about": "With the PC player sprites, the two big players in the face-off close-up wear their own jerseys as NHL 95 PC draws them: every pixel of the six player frames is an NHL 95 PC colour (Abdul's hand-painted map: yoke, sleeves, arm and waist stripes, pants, socks, helmet, each shade placed by hand), drawn in the nearest of his own jersey's 16 colours, and the front-facing player wears his jersey's crest (the league's logo for that jersey, turned to his chest). When both shoot the same way the visitor's frame is put in the other hand's tiles, which no one shows. Off: the close-up in the pair's joint colours, as the PC player sprites draw it. No VRAM; 9.4 KB of tiles plus 128 bytes a jersey past the PC sprites' tile pool, 1.3 KB of RAM (PALflag+$F00-$1503); a taker's tiles (75 or 76) are made and written to VRAM when his frames change hands.",
+   "about": "With the PC player sprites, the two big players in the face-off close-up wear their own jerseys as NHL 95 PC draws them: every pixel of the six player frames is an NHL 95 PC colour (Abdul's hand-painted map: yoke, sleeves, arm and waist stripes, pants, socks, helmet, each shade placed by hand), drawn in the nearest of his own jersey's 16 colours, and the front-facing player wears his jersey's crest (the league's logo for that jersey, turned to his chest), in his jersey's colours and, where the jersey has none close to a colour of the logo, the rink's (Crest colours: one extra 16 x 16 sprite a taker on palette line 0, its 4 tiles in VRAM the window map leaves unused, $F800). When both shoot the same way the visitor's frame is put in the other hand's tiles, which no one shows. Off: the close-up in the pair's joint colours, as the PC player sprites draw it. No new VRAM but the 8 rink crest tiles at $F800 (unused in the close-up); 9.4 KB of tiles plus 128 bytes a jersey past the PC sprites' tile pool, 384 bytes a jersey half with rink colours, 2.6 KB of RAM (PALflag+$F00-$191F); a taker's tiles (75 or 76) are made and written to VRAM when his frames change hands.",
    "recommended": true,
    "needs": [
     "pcsprites"
+   ],
+   "settings": [
+    {
+     "env": "PCSFO_RINK",
+     "title": "Crest colours",
+     "choices": [
+      {
+       "value": "",
+       "title": "Jersey and rink",
+       "about": "The crest in the jersey's colours, and the rink's where the jersey has none close to a colour of the logo (the crest pick's + rink in the NHL9X Studio's Generated art): one 16 x 16 sprite a taker over his crest. Default and Recommended."
+      },
+      {
+       "value": "off",
+       "title": "Jersey only",
+       "about": "The crest in the jersey's colours only, each of the logo's colours as the nearest of them (as before 2026-12-14)."
+      }
+     ]
+    }
    ],
    "section": "rink-players",
    "source": "the cartridge's face-off close-up in NHL 95 PC's jersey parts; crests from the league's logos",
@@ -4011,6 +4049,8 @@
     "deluxetitle",
     "msu",
     "organ",
+    "loadmusic",
+    "fadehold",
     "segacd-ealogo",
     "segacd-screens",
     "segacd-colours",
@@ -4071,6 +4111,8 @@
     "deluxetitle",
     "msu",
     "organ",
+    "loadmusic",
+    "fadehold",
     "segacd-ealogo",
     "segacd-corners",
     "segacd-psbox",
@@ -4110,6 +4152,8 @@
     "season",
     "msu",
     "organ",
+    "loadmusic",
+    "fadehold",
     "fight",
     "teamblock",
     "scorebox92"
