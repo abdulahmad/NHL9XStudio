@@ -1,6 +1,13 @@
 {
   "releases": [
     {
+      "version": "1.120.3",
+      "date": "2026-12-14",
+      "changes": [
+        "Audio, NHL 94: with the Realistic organ mod, held organ notes play about 3 dB louder, as loud as on the cartridge (whose organ swells on held notes); e.g. the held octaves of $3F were too quiet."
+      ]
+    },
+    {
       "version": "1.120.2",
       "date": "2026-12-14",
       "changes": [
