@@ -595,6 +595,22 @@ const server = http.createServer((req, res) => {
     return;
   }
 
+  // the Jersey library's merges (public/jlib.js): one of the bundled leagues' jersey files rewritten. Only POST, only
+  // pcjerseys.csv / colours.csv of a league that is there, text under 1 MB (the bundled leagues are the master leagues)
+  const demoFile = /^\/api\/league\/demos\/([a-z0-9_-]+)\/file$/.exec(pathname);
+  if (demoFile) {
+    const name = url.searchParams.get('path') || '', dir = path.join(ROOT, 'leagues', demoFile[1]);
+    if (req.method !== 'POST' || !['pcjerseys.csv', 'colours.csv'].includes(name) || !fs.existsSync(path.join(dir, name))) { send(res, 400, 'not allowed', 'text/plain'); return; }
+    const parts = []; let size = 0, over = false;
+    req.on('data', (c) => { size += c.length; if (size > 1 << 20) over = true; else parts.push(c); });
+    req.on('end', () => {
+      const text = Buffer.concat(parts).toString('latin1');
+      if (over || !/^team,/.test(text)) { send(res, 400, 'not a jersey file', 'text/plain'); return; }
+      fs.writeFileSync(path.join(dir, name), text, 'latin1'); send(res, 200, 'ok', 'text/plain');
+    });
+    return;
+  }
+
   // the league editor's "New from game" (lib/league-new.js: the native port's generator on the ROMs in roms/)
   if (pathname === '/api/league/sources') {
     const s = leagueNew.sources(ROOT, ROM_DIR, findRom(gameById('nhl94')));
@@ -935,7 +951,7 @@ const server = http.createServer((req, res) => {
     serveFile(res, file, req);
     return;
   }
-  if (pathname === '/viewer.js' || pathname === '/about.js' || pathname === '/button-icons.js' || pathname === '/loader.js' || pathname === '/skaters-data.js' || pathname === '/pcs-preview-sprites.js' || pathname === '/changelog.json' || pathname === '/viewer.css' || pathname === '/jed.html' || pathname === '/mods.html' || pathname === '/mods.js' || pathname === '/mods.css' || pathname === '/rink-art-loader.js' || pathname === '/jed.js' || pathname === '/ice.js' || pathname === '/fight.js' || pathname === '/rjed.js' || pathname === '/jed-gen.js' || pathname === '/league.js' || pathname === '/pcs-picker.js' || pathname === '/pane-resize.js' || pathname === '/gen-ice-import.js' || pathname === '/rom-usage-bar.js' || pathname === '/rom-map.js' || pathname === '/photo-loader.js' || pathname === '/jed-tabs.js' || pathname === '/genart.js' || pathname === '/pc-edit-tabs.js' || pathname === '/jed.css' || pathname === '/jim.html' || pathname === '/jim.js' || pathname === '/jim.css' || /^\/jed-pals\/[a-zA-Z]+\.act$/.test(pathname) || /^\/frame-pairs\/[a-z0-9]+\.(json|ppv)$/.test(pathname) || pathname === '/audio-engine.js' ||
+  if (pathname === '/viewer.js' || pathname === '/about.js' || pathname === '/button-icons.js' || pathname === '/loader.js' || pathname === '/skaters-data.js' || pathname === '/pcs-preview-sprites.js' || pathname === '/changelog.json' || pathname === '/viewer.css' || pathname === '/jed.html' || pathname === '/mods.html' || pathname === '/mods.js' || pathname === '/mods.css' || pathname === '/rink-art-loader.js' || pathname === '/jed.js' || pathname === '/ice.js' || pathname === '/fight.js' || pathname === '/rjed.js' || pathname === '/jed-gen.js' || pathname === '/league.js' || pathname === '/pcs-picker.js' || pathname === '/pane-resize.js' || pathname === '/gen-ice-import.js' || pathname === '/rom-usage-bar.js' || pathname === '/rom-map.js' || pathname === '/photo-loader.js' || pathname === '/jed-tabs.js' || pathname === '/genart.js' || pathname === '/jlib.js' || pathname === '/pc-edit-tabs.js' || pathname === '/jed.css' || pathname === '/jim.html' || pathname === '/jim.js' || pathname === '/jim.css' || /^\/jed-pals\/[a-zA-Z]+\.act$/.test(pathname) || /^\/frame-pairs\/[a-z0-9]+\.(json|ppv)$/.test(pathname) || pathname === '/audio-engine.js' ||
       pathname === '/chip-lab.html' || pathname === '/chip-lab.js' || pathname === '/chip-lab.css' ||
       pathname === '/sound-test-view.js' || pathname === '/sound-test-pc94.js' || pathname === '/sound-instruments.js' || pathname === '/sound-roll-snes.js' || pathname === '/sound-test-snes.js' || pathname === '/sound-test-snes93.js' ||
       pathname === '/sound-roll.js' || pathname === '/sound-tools.js' || pathname === '/sound-tools-nx.js' || pathname === '/sound-editor-extras.js' || pathname === '/sound-patch-editor.js' || pathname === '/sound-tools-snes.js' || pathname === '/sound-snes-inst-editor.js') {

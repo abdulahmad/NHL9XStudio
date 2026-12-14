@@ -1,5 +1,5 @@
 /* Generated art (League editor tab, Abdul 2026-12-13): every jersey of the open league with the art the build makes from
- * it: centre ice, score box logo, jersey template and the face-off close-up's crest (cartridge and native / NHL Classic).
+ * it: centre ice, score box logo, jersey template and the face-off close-up's crest (cartridge and native port).
  * Each item is Auto (made from the league default), Edited (hand-made: kept, Re-run all Auto skips it) or Fallback.
  * Click a crest: a big picker with every method, with and without rink colours, the hand-made one, and a pixel editor
  * (import / export PNG). What it writes into the league (the ROM build reads both, NHL94Genesis mods/pcsprites/tools/fo7.py):
@@ -81,6 +81,19 @@
   const isManual = (j) => !!raw(manualPath(j));
   function touched() { G.cells.clear(); if (window.JedLeague && window.JedLeague.changed) window.JedLeague.changed(); render(); }
 
+  // ---- the jersey template (public/pcs-picker.js: the PC-style jerseys mod's own fit and fallback picks) ------------------
+  const PK = () => window.NhlPcsPicker;
+  const PCTX = { L: () => L(), NL, files: () => NL.files(L()), changed: () => touched(), romMods: () => [] };
+  const mbOf = (z) => (z === 'unlimited' ? 999 : Number(z));
+  function tplAt(j) {
+    if (!PK() || !L()) return null;
+    if (G.pcsFor !== L()) { G.pcsFor = L(); PK().reset(); }
+    try { return PK().jerseyAt(PCTX, j.team, j.side, mbOf(G.size)); } catch (e) { console.warn('jersey template', e); return null; }
+  }
+  /** the anthem sprite (NHL 95 PC's standing skater: frame 369 counted from 1, 370 in the sprite bank's 0-based list) -> canvas */
+  const ANTHEM = 370;
+  function anthem(look, scale) { const c = document.createElement('canvas'); c.className = 'ga-px ga-anth'; PK().drawLook(c, look, [ANTHEM], scale || 3); return c; }
+
   // ---- drawing ------------------------------------------------------------------------------------------------------
   async function cell(j, method, rink) {
     const key = j.team + j.side + method + (rink ? 1 : 0); if (G.cells.has(key)) return G.cells.get(key);
@@ -104,6 +117,83 @@
   function urlOf(path) { const v = raw(path); return v && typeof v !== 'string' ? URL.createObjectURL(new Blob([v], { type: 'image/png' })) : ''; }
   const badge = (k, t) => '<span class="ga-badge ga-' + k + '">' + ({ auto: 'Auto', edit: '✎ Edited', fb: 'Fallback' }[k]) + (t ? ' · ' + esc(t) : '') + '</span>';
 
+  // ---- the crest on the face-off close-up (frames 1-3; the ROM's own FaceOff.anim, lib/faceoff94.js) ------------------
+  const CRESTV = new Set([0xA1, 0xA2, 0xA3, 0xA5, 0xA6, 0xA7]), ARMV = (v) => v >= 0x90 && v <= 0x9E;
+  const CREST = { 1: [-21, -31], 2: [-18, -29], 3: [-19, -29] };     // (the decided crest centres, NHL94Genesis fo7.py)
+  async function setRom(rom) {
+    const map = await (await fetch('lib/faceoff-map.json')).json();
+    G.fo = { px: window.NhlFaceOff94.frames(rom), lbl: {} };
+    for (const f of [1, 2, 3, 4, 5, 6]) { const m = new Map(); for (const [x, y, v] of map.frames[f]) m.set(x + ',' + y, v); G.fo.lbl[f] = m; }
+  }
+  async function faceoff() {
+    if (G.fo) return G.fo;
+    let rom = null;
+    const RJ = window.JedRosterSets; if (RJ && RJ.state && RJ.state.rom94) rom = RJ.state.rom94.data;
+    if (!rom && !G.triedServer) { G.triedServer = true; try { const r = await fetch('api/games/nhl94/rom'); if (r.ok) rom = window.NhlRom94.open(new Uint8Array(await r.arrayBuffer())).data; } catch (e) { /* none */ } }
+    if (!rom) return null;
+    await setRom(rom); return G.fo;
+  }
+  function pcCols(j) {
+    const t = NL.table(L(), 'pcjerseys.csv'), h = t.header, r = t.rows.find((x) => x[h.indexOf('team')] === j.team && x[h.indexOf('jersey')] === j.side);
+    return r ? String(r[h.indexOf('colours')]).trim().split(/\s+/).map((w) => [parseInt(w.slice(0, 2), 16), parseInt(w.slice(2, 4), 16), parseInt(w.slice(4, 6), 16)]) : null;
+  }
+  /** frame f of the jersey with the crest cell (RGBA 16 x 16) landed by the build's rules -> canvas (scale s) */
+  function frameCanvas(j, f, rgba, s, nat, look) {
+    // (look: the cartridge's template look at this ROM size, public/pcs-picker.js: a fallback jersey wears its template's parts)
+    const fo = G.fo, pts = fo.px[f], lbl = fo.lbl[f], pc = pcCols(j), cp = crestPal(j), LUTI = look && PK() ? PK().LUTI() : null;
+    const lab = cp.map(E.lab), near = (c) => { const l = E.lab(c); let k = 0, b = Infinity; lab.forEach((q, i) => { const d = (q[0] - l[0]) ** 2 + (q[1] - l[1]) ** 2 + (q[2] - l[2]) ** 2; if (d < b) { b = d; k = i; } }); return cp[k]; };
+    let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
+    for (const [x, y] of pts) { x0 = Math.min(x0, x); y0 = Math.min(y0, y); x1 = Math.max(x1, x); y1 = Math.max(y1, y); }
+    const c = document.createElement('canvas'); c.width = (x1 - x0 + 3) * s; c.height = (y1 - y0 + 3) * s; c.className = 'ga-px ga-frame';
+    const g = c.getContext('2d'); g.fillStyle = '#cdebf0'; g.fillRect(0, 0, c.width, c.height);
+    const at = new Map();
+    for (const [x, y, v] of pts) {
+      const pv = lbl.get(x + ',' + y); let col = j.pal[v];
+      if (pv !== undefined && pc && pc[pv - 0x90]) col = nat ? pc[pv - 0x90] : near((LUTI && LUTI[pv] != null && look[LUTI[pv]]) || pc[pv - 0x90]);
+      at.set(x + ',' + y, col);
+    }
+    if (rgba && CREST[f]) {
+      const [cx, cy] = CREST[f];
+      for (let yy = 0; yy < 16; yy++) for (let xx = 0; xx < 16; xx++) {
+        const q = (yy * 16 + xx) * 4; if (!rgba[q + 3]) continue;
+        const x = cx - 8 + xx, y = cy - 8 + yy, k = x + ',' + y;
+        if (!at.has(k) || !CRESTV.has(lbl.get(k))) continue;
+        if (ARMV(lbl.get((x - 1) + ',' + y)) || ARMV(lbl.get((x + 1) + ',' + y))) continue;
+        at.set(k, [rgba[q], rgba[q + 1], rgba[q + 2]]);
+      }
+    }
+    for (const [k, col] of at) { const [x, y] = k.split(',').map(Number); g.fillStyle = 'rgb(' + col.join(',') + ')'; g.fillRect((x - x0 + 1) * s, (y - y0 + 1) * s, s, s); }
+    return c;
+  }
+  // the frames pane of the picker: one frame at a time, flip, enlarge, hover zoom
+  async function framesPane(j, rgbaRom, rgbaNat) {
+    const box = $('ga-frames'); if (!box) return;
+    if (!(await faceoff())) {
+      box.innerHTML = '<div class="ga-lbl">On the face-off sprite</div><p class="ga-note">Open your NHL 94 Genesis ROM to see the crest on the close-up (read here only, never stored).</p><button type="button" class="ghost-btn" id="ga-rom">Open NHL 94 ROM…</button><input type="file" id="ga-romfile" hidden>';
+      $('ga-rom').onclick = () => $('ga-romfile').click();
+      $('ga-romfile').onchange = async (e) => { try { await setRom(window.NhlRom94.open(new Uint8Array(await e.target.files[0].arrayBuffer())).data); framesPane(j, rgbaRom, rgbaNat); } catch (err) { box.insertAdjacentHTML('beforeend', '<p class="ga-note">' + esc(err.message) + '</p>'); } };
+      return;
+    }
+    const f = G.frame || 1, s = G.big ? 6 : 3;
+    box.innerHTML = '<div class="ga-lbl">On the face-off sprite (hover = zoom)</div><div class="ga-fr"><div><div class="ga-sub">Cartridge</div><span id="ga-fr-rom"></span></div><div><div class="ga-sub">Native port</div><span id="ga-fr-nat"></span></div></div>' +
+      '<div class="ga-tools"><button type="button" class="ghost-btn" id="ga-prev">◀</button><b class="ga-fn">Frame ' + f + ' of 3</b><button type="button" class="ghost-btn" id="ga-next">▶</button><button type="button" class="ghost-btn" id="ga-big" aria-pressed="' + !!G.big + '">⤢ Enlarge</button></div><canvas id="ga-lens" class="ga-lens" width="240" height="200" hidden></canvas>';
+    const t = tplAt(j), a = frameCanvas(j, f, rgbaRom, s, false, t && t.cur.t >= 0 ? t.look(t.cur.t) : null), b = frameCanvas(j, f, rgbaNat, s, true);
+    $('ga-fr-rom').appendChild(a); $('ga-fr-nat').appendChild(b);
+    $('ga-prev').onclick = () => { G.frame = f === 1 ? 3 : f - 1; framesPane(j, rgbaRom, rgbaNat); };
+    $('ga-next').onclick = () => { G.frame = f === 3 ? 1 : f + 1; framesPane(j, rgbaRom, rgbaNat); };
+    $('ga-big').onclick = () => { G.big = !G.big; framesPane(j, rgbaRom, rgbaNat); };
+    const lens = $('ga-lens');
+    for (const cv of [a, b]) {
+      cv.onmousemove = (e) => {
+        const r = cv.getBoundingClientRect(), mx = (e.clientX - r.left) * cv.width / r.width, my = (e.clientY - r.top) * cv.height / r.height;
+        const g = lens.getContext('2d'); g.imageSmoothingEnabled = false; g.fillStyle = '#000'; g.fillRect(0, 0, 240, 200);
+        g.drawImage(cv, mx - 10 * s, my - 8 * s, 20 * s, 16 * s, 0, 0, 240, 200);
+        lens.hidden = false; lens.style.left = (e.clientX + 18) + 'px'; lens.style.top = (e.clientY - 100) + 'px';
+      };
+      cv.onmouseleave = () => { lens.hidden = true; };
+    }
+  }
+
   // ---- the page -----------------------------------------------------------------------------------------------------
   async function render() {
     const box = $('ga-body'); if (!box || $('genart-main').hidden) return;
@@ -120,22 +210,61 @@
         '<div class="ga-sw">' + crestPal(j).map((c) => '<i style="background:' + hex(c) + '"></i>').join('') + '</div></td>' +
         '<td>' + (urlOf('art/ice/' + j.team + '.png') ? '<img class="ga-ice" src="' + urlOf('art/ice/' + j.team + '.png') + '"><br>' + badge(j.side === 'home' ? 'auto' : 'fb', j.side === 'home' ? '' : 'Home ice, jersey colours') : '<span class="ga-note">none</span>') + '</td>' +
         '<td>' + (urlOf('art/logos/rgba/' + j.team + '.png') ? '<img class="ga-logo" src="' + urlOf('art/logos/rgba/' + j.team + '.png') + '"><br>' + badge('auto', 'team logo') : '') + '</td>' +
-        '<td>' + (t ? badge('fb', t) : badge('auto', 'closest template')) + '</td>' +
+        '<td class="ga-tpl" data-kind="nat"></td><td class="ga-tpl" data-kind="rom"></td><td class="ga-fo"></td>' +
         '<td class="ga-crest" data-kind="rom"></td><td class="ga-crest" data-kind="nat"></td></tr>');
+      void t;
       void m; void rk; void man;
     }
-    box.innerHTML = '<table class="ga-table"><tr><th>Jersey</th><th>Centre ice</th><th>Score box logo</th><th class="ga-rom">Jersey template<br>Cartridge, ' + esc((SIZES.find((z) => z[0] === G.size) || [])[1]) + '</th><th class="ga-rom">Face-off crest<br>Cartridge (ROM)</th><th class="ga-nat">Face-off crest<br>Native / NHL Classic</th></tr>' + rows.join('') + '</table>';
+    const sz = esc((SIZES.find((z) => z[0] === G.size) || [])[1]);
+    const sprites = PK() && (await PK().ensurePcSprites().catch(() => false));
+    const fo = await faceoff();
+    box.innerHTML = (sprites ? '' : '<p class="ga-note">Jersey templates: the NHL 95 PC sprites could not be loaded (put your NHL 95 PC disc in roms/, or open the game folder on PC jerseys).</p>') +
+      (fo ? '' : '<p class="ga-note">Face-off sprite: open your NHL 94 Genesis ROM in a crest\'s picker (or put it in roms/) to see the close-up.</p>') +
+      '<table class="ga-table"><tr><th>Jersey</th><th>Centre ice</th><th>Score box logo</th><th class="ga-nat">Jersey template<br>Native port</th><th class="ga-rom">Jersey template<br>Cartridge, ' + sz + '</th><th class="ga-rom">Face-off sprite<br>Cartridge, ' + sz + '</th><th class="ga-rom">Face-off crest<br>Cartridge (ROM)</th><th class="ga-nat">Face-off crest<br>Native port</th></tr>' + rows.join('') + '</table>';
     for (const tr of box.querySelectorAll('tr[data-j]')) {
       const j = jerseys().find((x) => x.team + ' ' + x.side === tr.dataset.j), p = pk.get(tr.dataset.j);
       const m = (p && p.method) || def.method, rk = p ? p.rink === '1' : def.rink;
-      const [rom, nat] = tr.querySelectorAll('.ga-crest');
-      if (!logoPath(j)) { rom.innerHTML = nat.innerHTML = '<span class="ga-note">no logo</span>'; continue; }
+      const [rom, nat] = tr.querySelectorAll('.ga-crest'), [tn, tc] = tr.querySelectorAll('.ga-tpl'), foc = tr.querySelector('.ga-fo');
+      const tp = sprites ? tplAt(j) : null, look = tp && tp.cur.t >= 0 ? tp.look(tp.cur.t) : null;
+      if (tp) {
+        tn.appendChild(anthem(tp.look(null), 3)); tn.insertAdjacentHTML('beforeend', '<br>' + badge('auto', 'its own look'));
+        tc.appendChild(anthem(look, 3));
+        tc.insertAdjacentHTML('beforeend', '<br>' + (tp.cur.exact ? badge('auto', 'own template') : badge('fb', tp.cur.name + (tp.cur.auto ? ' (closest)' : ' (picked)'))));
+        tc.classList.add('ga-click'); tc.onclick = () => tplPicker(j);
+      } else { tn.innerHTML = tc.innerHTML = '<span class="ga-note">' + (sprites ? 'no PC jersey' : '–') + '</span>'; }
+      if (!logoPath(j)) { rom.innerHTML = nat.innerHTML = '<span class="ga-note">no logo</span>'; if (fo) foc.appendChild(frameCanvas(j, 1, null, 2, false, look)); continue; }
       const man = isManual(j), r = man ? await manualCell(j) : await cell(j, m, rk), f = await cell(j, 'full', false);
       rom.innerHTML = ''; rom.appendChild(canvasOf(r && r.rgba, j, 3));
       rom.insertAdjacentHTML('beforeend', '<br>' + (man ? badge('edit') : badge('auto', m + (rk && r && r.rinkUsed && r.rinkUsed.length ? ' + rink' : ''))));
       nat.innerHTML = ''; nat.appendChild(canvasOf(f && f.rgba, j, 3)); nat.insertAdjacentHTML('beforeend', '<br>' + badge('auto', 'full colour'));
       rom.onclick = nat.onclick = () => picker(j);
+      if (fo) { foc.appendChild(frameCanvas(j, 1, r && r.rgba, 2, false, look)); foc.classList.add('ga-click'); foc.onclick = () => picker(j); }
     }
+  }
+
+  // ---- the jersey template picker (big pop-up): every template this ROM size has, closest first --------------------------
+  function tplPicker(j) {
+    const tp = tplAt(j); if (!tp) return;
+    const dlg = $('ga-dlg'); dlg.hidden = false; G.open = j;
+    const sz = (SIZES.find((z) => z[0] === G.size) || [])[1];
+    dlg.innerHTML = '<div class="ga-modal"><div class="ga-mhead"><b>' + esc(j.team + ' ' + j.name) + ' · Jersey template, cartridge ' + esc(sz) + '</b><span><button type="button" class="ghost-btn" id="ga-jed">Open in Jersey editor</button> <button type="button" class="ghost-btn" id="ga-x">✕</button></span></div>' +
+      '<p class="ga-note">' + (tp.cur.exact ? 'This jersey has its own template at this size: it keeps it.' : 'No template of its own at this size: it wears another template in its own colours. Pick the one that looks closest (the number is how far off it is; lower is closer).') +
+      ' The 4 MB file has one pick; the SSF2 sizes (7 MB and up) share another. The face-off close-up follows the template.</p><div class="ga-opts" id="ga-topts"></div></div>';
+    const box = $('ga-topts');
+    const card = (lbl, look, sel, onclick) => {
+      const d = document.createElement('div'); d.className = 'ga-opt ga-topt' + (sel ? ' sel' : '');
+      d.appendChild(anthem(look, 4));
+      if (G.fo) { d.appendChild(frameCanvas(j, 1, null, 2, false, look)); }
+      d.insertAdjacentHTML('beforeend', '<div>' + lbl + (sel ? ' ●' : '') + '</div>'); if (onclick) d.onclick = onclick; box.appendChild(d);
+    };
+    card('Its own look (native port)', tp.look(null), false, null);
+    for (const o of tp.opts) {
+      const own = tp.cur.exact && o.t === tp.cur.t;
+      card(esc(o.name) + (own ? ' · own template' : ' · <b>' + o.dE.toFixed(1) + '</b>') + (o.t === tp.opts[0].t && !own ? ' <i>closest</i>' : ''), tp.look(o.t), o.t === tp.cur.t,
+        tp.cur.exact ? null : () => { PK().pickAt(PCTX, j.team, j.side, mbOf(G.size), o.t === tp.opts[0].t ? null : o.t); tplPicker(j); });
+    }
+    $('ga-x').onclick = () => { dlg.hidden = true; G.open = null; };
+    $('ga-jed').onclick = () => { dlg.hidden = true; const JL = window.JedLeague; if (JL) { JL.state.team = j.team; JL.pushJerseys(); } $('tab-rset').click(); };
   }
 
   // ---- the crest picker (big pop-up) --------------------------------------------------------------------------------
@@ -153,16 +282,17 @@
     if (!opts.some((o) => o[0] === cur)) cur = cur.slice(0, 2) + '0';   // (+ rink asked, none needed: the plain one is it)
     dlg.innerHTML = '<div class="ga-modal"><div class="ga-mhead"><b>' + esc(j.team + ' ' + j.name) + ' · Face-off crest</b><button type="button" class="ghost-btn" id="ga-x">✕</button></div>' +
       '<p class="ga-note">Cartridge (ROM): the jersey\'s colours, and rink colours where the jersey has none close (+ rink). Pick one, or edit it by hand. Shown in this jersey\'s Genesis colours; each ROM size snaps it to its own palette. (Rink colours reach the cartridge once its rink crest sprite is built; until then they snap to the jersey\'s.)</p>' +
-      '<div class="ga-opts" id="ga-opts"></div><div class="ga-editor" id="ga-ed"></div></div>';
+      '<div class="ga-opts" id="ga-opts"></div><div class="ga-edrow"><div class="ga-editor" id="ga-ed"></div><div id="ga-frames" class="ga-frames"></div></div></div>';
     const box = $('ga-opts');
     for (const [id, t, r] of opts) {
       const d = document.createElement('div'); d.className = 'ga-opt' + (id === cur ? ' sel' : ''); d.dataset.opt = id;
       d.appendChild(canvasOf(r && r.rgba, j, 6)); d.insertAdjacentHTML('beforeend', '<div>' + esc(t) + (id === cur ? ' ●' : '') + '</div>');
-      d.onclick = () => choose(j, id); box.appendChild(d);
+      d.onclick = () => choose(j, id); d.onmouseenter = () => framesPane(j, r && r.rgba, G.natRgba); d.onmouseleave = () => framesPane(j, G.edit && G.edit.px, G.natRgba); box.appendChild(d);
     }
     const f = await cell(j, 'full', false), nd = document.createElement('div'); nd.className = 'ga-opt ga-natopt';
-    nd.appendChild(canvasOf(f && f.rgba, j, 6)); nd.insertAdjacentHTML('beforeend', '<div>Native / NHL Classic: full colour</div>'); box.appendChild(nd);
+    nd.appendChild(canvasOf(f && f.rgba, j, 6)); nd.insertAdjacentHTML('beforeend', '<div>Native port: full colour</div>'); box.appendChild(nd);
     $('ga-x').onclick = () => { dlg.hidden = true; G.open = null; };
+    G.natRgba = f && f.rgba;
     editor(j, isManual(j) ? (await manualCell(j)).rgba : (opts.find((o) => o[0] === cur) || opts[0])[2].rgba);
   }
   function choose(j, id) {
@@ -188,8 +318,10 @@
       for (let q = 0; q < 256; q++) { const d = document.createElement('div'); d.style.background = px[q * 4 + 3] ? 'rgb(' + px[q * 4] + ',' + px[q * 4 + 1] + ',' + px[q * 4 + 2] + ')' : hex(under(j)); if (!px[q * 4 + 3]) d.style.opacity = '.55'; d.dataset.q = q; grid.appendChild(d); }
     };
     draw();
+    const redrawFrames = () => framesPane(j, px, G.natRgba);
+    redrawFrames();
     let down = false;
-    const paint = (q) => { if (G.edit.erase) px[q * 4 + 3] = 0; else { const c = G.edit.colour; px[q * 4] = c[0]; px[q * 4 + 1] = c[1]; px[q * 4 + 2] = c[2]; px[q * 4 + 3] = 255; } draw(); };
+    const paint = (q) => { if (G.edit.erase) px[q * 4 + 3] = 0; else { const c = G.edit.colour; px[q * 4] = c[0]; px[q * 4 + 1] = c[1]; px[q * 4 + 2] = c[2]; px[q * 4 + 3] = 255; } draw(); clearTimeout(G.ft); G.ft = setTimeout(redrawFrames, 120); };
     grid.onmousedown = (e) => { const q = +e.target.dataset.q; if (isNaN(q)) return; e.preventDefault(); if (e.button === 2) { if (px[q * 4 + 3]) { G.edit.colour = [px[q * 4], px[q * 4 + 1], px[q * 4 + 2]]; G.edit.erase = false; } return; } down = true; paint(q); };
     grid.onmouseover = (e) => { if (down && !isNaN(+e.target.dataset.q)) paint(+e.target.dataset.q); };
     document.addEventListener('mouseup', () => { down = false; });
@@ -201,7 +333,7 @@
     $('ga-file').onchange = async (e) => {
       const f = e.target.files[0]; if (!f) return; const bm = await createImageBitmap(f), c = document.createElement('canvas'); c.width = c.height = 16;
       const x = c.getContext('2d'); x.imageSmoothingEnabled = false; x.drawImage(bm, 0, 0, 16, 16); const d = x.getImageData(0, 0, 16, 16).data;
-      for (let q = 0; q < 1024; q++) px[q] = d[q]; for (let q = 0; q < 256; q++) px[q * 4 + 3] = px[q * 4 + 3] >= 128 ? 255 : 0; draw();
+      for (let q = 0; q < 1024; q++) px[q] = d[q]; for (let q = 0; q < 256; q++) px[q * 4 + 3] = px[q * 4 + 3] >= 128 ? 255 : 0; draw(); redrawFrames();
     };
     $('ga-keep').onclick = () => {
       canvasRaw(px).toBlob(async (b) => {
