@@ -383,7 +383,7 @@
    "name": "fight",
    "title": "Fighting (NHLPA 93)",
    "code": "FIGHT93",
-   "about": "NHLPA Hockey '93's fights in NHL 94: a hard check can drop the gloves, both players fight with the pad (high / low punches, grab), the loser falls (or is hurt) and both go to the box, the gloves and sticks lie on the ice, the other skaters watch. Fighting ratings on NHLPA 93's scale (matched by name), and a player out for the game lies bleeding with 93's frames. A Fighting line on the game setup menu picks the style (Hybrid, NHL 93, NHL 92) or turns all of it off for each game (and the season setup's, with the season mod). Needs your NHLPA 93 cartridge (NHLPA93_ROM, or ../NHLPA93Genesis): its fight and injury frames and ratings.",
+   "about": "NHLPA Hockey '93's fights in NHL 94: a hard check can drop the gloves, both players fight with the pad (high / low punches, grab), the loser falls (or is hurt) and both go to the box, the gloves and sticks lie on the ice, the other skaters watch. Fighting ratings on NHLPA 93's scale (matched by name), and a player out for the game lies bleeding with 93's frames. A Fighting line on the game setup menu picks the style (Hybrid, NHLPA 93, NHL 92) or turns all of it off for each game (and the season setup's, with the season mod). Needs your NHLPA 93 cartridge (NHLPA93_ROM, or ../NHLPA93Genesis): its fight and injury frames and ratings.",
    "credits": "Fights from NHLPA Hockey '93 (EA) and NHL Hockey (1991)'s start test. chaos (Chaos81) first brought 93's fights to NHL 94 as a ROM patch. Our own code on NHL 94's RAM: it shares only the NHLPA 93 code both are built from.",
    "recommended": true,
    "needs": [
