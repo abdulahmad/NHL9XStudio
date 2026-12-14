@@ -225,8 +225,9 @@ def clear_bg(im, holes=False):
                 if 0 <= yy < H and 0 <= xx < W and not clear[yy, xx] and near[yy, xx]:
                     q.append((yy, xx))
     if last is not None:                                       # (the swatch's own anti-aliased edge: a logo never touches it)
-        clear[:3] = clear[-3:] = True
-        clear[:, :3] = clear[:, -3:] = True
+        e = max(3, min(H, W) // 100)                           # (and its corner specks)
+        clear[:e] = clear[-e:] = True
+        clear[:, :e] = clear[:, -e:] = True
     if holes and last is not None:
         clear |= np.abs(a[..., :3].astype(int) - last).sum(-1) < 60
     a[clear, 3] = 0
