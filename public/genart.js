@@ -233,7 +233,7 @@
       if (tp) {
         tn.appendChild(anthem(tp.look(null), 3)); tn.insertAdjacentHTML('beforeend', '<br>' + badge('auto', 'its own look'));
         tc.appendChild(anthem(look, 3));
-        tc.insertAdjacentHTML('beforeend', '<br>' + (tp.cur.exact ? badge('auto', 'own template') : badge('fb', tp.cur.name + (tp.cur.auto ? ' (closest)' : ' (picked)'))));
+        tc.insertAdjacentHTML('beforeend', '<br>' + (tp.cur.exact ? badge('auto', 'own template') : badge('fb', tp.cur.name + (tp.cur.auto ? ' (best)' : ' (picked)'))));
         tc.classList.add('ga-click'); tc.onclick = () => tplPicker(j);
       } else { tn.innerHTML = tc.innerHTML = '<span class="ga-note">' + (sprites ? 'no PC jersey' : '–') + '</span>'; }
       if (!logoPath(j)) { rom.innerHTML = nat.innerHTML = '<span class="ga-note">no logo</span>'; if (fo) foc.appendChild(frameCanvas(j, 1, null, 2, false, look)); continue; }
@@ -248,13 +248,13 @@
     }
   }
 
-  // ---- the jersey template picker (big pop-up): every template this ROM size has, closest first --------------------------
+  // ---- the jersey template picker (big pop-up): every template this ROM size has, best first --------------------------
   function tplPicker(j) {
     const tp = tplAt(j); if (!tp) return;
     const dlg = $('ga-dlg'); dlg.hidden = false; G.open = j;
     const sz = (SIZES.find((z) => z[0] === G.size) || [])[1];
     dlg.innerHTML = '<div class="ga-modal"><div class="ga-mhead"><b>' + esc(j.team + ' ' + j.name) + ' · Jersey template, cartridge ' + esc(sz) + '</b><span><button type="button" class="ghost-btn" id="ga-jed">Open in Jersey editor</button> <button type="button" class="ghost-btn" id="ga-x">✕</button></span></div>' +
-      '<p class="ga-note">' + (tp.cur.exact ? 'This jersey has its own template at this size: it keeps it.' : 'No template of its own at this size: it wears another template in its own colours. Pick the one that looks closest (the number is how far off it is; lower is closer).') +
+      '<p class="ga-note">' + (tp.cur.exact ? 'This jersey has its own template at this size: it keeps it.' : 'No template of its own at this size: it wears another template in its own colours. Pick the one that looks closest (the number is how far off it is; lower is closer). The best one also keeps a yoke in its own colour, or none, over a yoke in the wrong colour.') +
       ' The 4 MB file has one pick; the SSF2 sizes (7 MB and up) share another. The face-off close-up follows the template.</p><div class="ga-opts" id="ga-topts"></div></div>';
     const box = $('ga-topts');
     const card = (lbl, look, sel, onclick) => {
@@ -266,7 +266,7 @@
     card('Its own look (native port)', tp.look(null), false, null);
     for (const o of tp.opts) {
       const own = tp.cur.exact && o.t === tp.cur.t;
-      card(esc(o.name) + (own ? ' · own template' : ' · <b>' + o.dE.toFixed(1) + '</b>') + (o.t === tp.opts[0].t && !own ? ' <i>closest</i>' : ''), tp.look(o.t), o.t === tp.cur.t,
+      card(esc(o.name) + (own ? ' · own template' : ' · <b>' + o.dE.toFixed(1) + '</b>') + (o.t === tp.opts[0].t && !own ? ' <i>best</i>' : ''), tp.look(o.t), o.t === tp.cur.t,
         tp.cur.exact ? null : () => { PK().pickAt(PCTX, j.team, j.side, mbOf(G.size), o.t === tp.opts[0].t ? null : o.t); tplPicker(j); });
     }
     $('ga-x').onclick = () => { dlg.hidden = true; G.open = null; };
