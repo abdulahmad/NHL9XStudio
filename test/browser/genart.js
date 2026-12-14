@@ -2,7 +2,8 @@
  * Browser test: the League editor's Generated art tab (public/genart.js, public/genart-ice.js), centre ice per jersey.
  * Opens the bundled current league, sees every jersey's centre ice drawn in that jersey's colours, opens a jersey's
  * picker, picks Same places and a hand edit (art/ice/jersey/maps.csv), exports and imports the picture, switches the
- * design kind and opens Every centre ice. NHL_GENART_SHOT=<dir> saves screenshots.
+ * design kind and opens Every centre ice. Re-run all Auto: the review before saving, the edited one kept, the typed count
+ * for remaking edits, the "needs a look" badge, and the team picture's maker. NHL_GENART_SHOT=<dir> saves screenshots.
  *
  *   node test/browser/genart.js
  */
@@ -60,6 +61,35 @@ withBrowser('genart', async ({ url, newPage }) => {
   await page.waitForFunction((m) => String(window.JedLeague.state.L.raw.get('art/ice/jersey/maps.csv') || '').includes('BOS,alt1,edit,' + m), edited);
   await page.click('#ga-x');
   await page.waitForSelector('tr[data-j="BOS alt1"] .ga-icecell .ga-edit');
+
+  // Re-run all Auto (public/genart-rerun.js): the hand edit was recorded; nothing is saved before the review; the edited
+  // repaint is skipped; remaking edits needs the count typed; an edited picture whose source changed gets the badge
+  const gen = () => page.evaluate(() => String(window.JedLeague.state.L.raw.get('art/generated.csv') || ''));
+  await page.waitForFunction(() => /ice,BOS alt1,edit,/.test(String(window.JedLeague.state.L.raw.get('art/generated.csv') || '')));
+  await page.click('#ga-rerun');
+  await page.waitForSelector('#ga-rgo', { timeout: 60000 });
+  assert.match(await page.textContent('.ga-rerun'), /Auto pictures?: made again/);
+  assert.match(await page.textContent('.ga-rerun'), /Re-evaluate these fallbacks too \(\d+\)/, 'the centre ice pictures made before records are asked about');
+  assert.match(await page.textContent('.ga-rerun'), /\d+ edited pictures? stays?/);
+  await page.click('.ga-rforce summary'); await page.check('#ga-redit');
+  assert.match(await page.textContent('#ga-rwarn'), /This throws away \d+ hand edits?/);
+  await page.click('#ga-rgo');
+  assert.ok(await page.locator('#ga-rcount').isVisible() && !(await page.locator('#ga-rsave').count()), 'not without the count typed');
+  await page.uncheck('#ga-redit');
+  await page.click('#ga-rgo');
+  await page.waitForSelector('#ga-rsave', { timeout: 120000 });
+  assert.match(await page.textContent('.ga-rerun'), /check before saving/);
+  assert.ok(!/ice,BOS home,/.test(await gen()), 'nothing saved before Save');
+  if (SHOT) await page.screenshot({ path: path.join(SHOT, 'genart-rerun.png') });
+  await page.click('#ga-rsave');
+  await page.waitForFunction(() => /ice,BOS home,auto,/.test(String(window.JedLeague.state.L.raw.get('art/generated.csv') || '')));
+  assert.match(await gen(), /ice,BOS alt1,edit,/, 'the edit is kept');
+  assert.match(await maps(page), /BOS,alt1,edit,/);
+  await page.evaluate(() => { const L = window.JedLeague.state.L, t = String(L.raw.get('art/generated.csv')); L.raw.set('art/generated.csv', t.replace(/(ice,BOS alt1,edit,)\w+/, '$1' + '0000000000000000')); return window.JedGenArt.render(); });
+  await page.waitForSelector('tr[data-j="BOS alt1"] .ga-icecell .ga-look');
+  // the team picture's maker, without the panel: the Auto pictures as PNGs
+  const made = await page.evaluate(async () => { const r = await window.NhlGenIceImport.makeAuto(window.JedLeague.state.L, 'BOS'); return r && [r.full && r.full.length, r.full && Array.from(r.full.slice(1, 4)), typeof r.fb]; });
+  assert.ok(made && made[0] > 100 && made[1].join() === '80,78,71' && made[2] === 'boolean', 'makeAuto: ' + JSON.stringify(made));
 
   // the design kind, then every centre ice
   await page.click('[data-icekind=""]');

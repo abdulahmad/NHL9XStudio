@@ -1,6 +1,7 @@
 /* Generated art (League editor tab, Abdul 2026-12-13): every jersey of the open league with the art the build makes from
  * it: centre ice, score box logo, jersey template and the face-off close-up's crest (cartridge and native port).
- * Each item is Auto (made from the league default), Edited (hand-made: kept, Re-run all Auto skips it) or Fallback.
+ * Each item is Auto (made from the league default), Edited (picked or hand-made: kept, Re-run all Auto skips it) or Fallback
+ * (public/genart-rerun.js: the button, and the records in art/generated.csv).
  * Click a crest: a big picker with every method, with and without rink colours, the hand-made one, and a pixel editor
  * (import / export PNG). What it writes into the league (the ROM build reads both, NHL94Genesis mods/pcsprites/tools/fo7.py):
  *   art/logos/faceoff/picks.csv          team,jersey,method,rink
@@ -74,7 +75,9 @@
   function setPick(j, method, rink) {
     const p = picks(); p.set(j.team + ' ' + j.side, { team: j.team, jersey: j.side, method, rink: rink ? '1' : '0' });
     const txt = 'team,jersey,method,rink\n' + [...p.values()].map((r) => [r.team, r.jersey, r.method, r.rink].join(',')).join('\n') + '\n';
-    L().raw.set(FO + 'picks.csv', txt); touched();
+    L().raw.set(FO + 'picks.csv', txt);
+    if (window.JedGenRerun) window.JedGenRerun.note('crest', j, 'edit');
+    touched();
   }
   const leagueDefault = () => ({ method: (NL.getIni && L() && NL.getIni(L(), 'faceoff_crest')) || 'M6', rink: true });
   const manualPath = (j) => FO + j.team + '_' + j.side + '.png';
@@ -236,7 +239,9 @@
       if (!logoPath(j)) { rom.innerHTML = nat.innerHTML = '<span class="ga-note">no logo</span>'; if (fo) foc.appendChild(frameCanvas(j, 1, null, 2, false, look)); continue; }
       const man = isManual(j), r = man ? await manualCell(j) : await cell(j, m, rk), f = await cell(j, 'full', false);
       rom.innerHTML = ''; rom.appendChild(canvasOf(r && r.rgba, j, 3));
-      rom.insertAdjacentHTML('beforeend', '<br>' + (man ? badge('edit') : badge('auto', m + (rk && r && r.rinkUsed && r.rinkUsed.length ? ' + rink' : ''))));
+      const pk1 = pk.has(tr.dataset.j);
+      rom.insertAdjacentHTML('beforeend', '<br>' + (man ? badge('edit') : pk1 ? badge('edit', m + (rk && r && r.rinkUsed && r.rinkUsed.length ? ' + rink' : '')) : badge('auto', m + (rk && r && r.rinkUsed && r.rinkUsed.length ? ' + rink' : ''))) +
+        (window.JedGenRerun ? window.JedGenRerun.flag('crest', j) : ''));
       nat.innerHTML = ''; nat.appendChild(canvasOf(f && f.rgba, j, 3)); nat.insertAdjacentHTML('beforeend', '<br>' + badge('auto', 'full colour'));
       rom.onclick = nat.onclick = () => picker(j);
       if (fo) { foc.appendChild(frameCanvas(j, 1, r && r.rgba, 2, false, look)); foc.classList.add('ga-click'); foc.onclick = () => picker(j); }
@@ -338,7 +343,9 @@
     };
     $('ga-keep').onclick = () => {
       canvasRaw(px).toBlob(async (b) => {
-        L().raw.set(manualPath(j), new Uint8Array(await b.arrayBuffer())); G.pics.delete(manualPath(j)); touched(); picker(j);
+        L().raw.set(manualPath(j), new Uint8Array(await b.arrayBuffer())); G.pics.delete(manualPath(j));
+        if (window.JedGenRerun) window.JedGenRerun.note('crest', j, 'edit');
+        touched(); picker(j);
       }, 'image/png');
     };
   }

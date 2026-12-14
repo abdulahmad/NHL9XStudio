@@ -68,7 +68,7 @@
     const lk = await look(j);
     if (!lk) { td.innerHTML = '<span class="ga-note">none</span>'; return; }
     td.innerHTML = ''; td.appendChild(canvas(lk, lk.map, zoomOf(lk.pic, 96)));
-    const B = GA().badge, rr = window.JedGenRerun && window.JedGenRerun.flag('ice', j);
+    const B = GA().badge, RR = window.JedGenRerun, rr = RR ? RR.flag('ice', j) + (j.side === 'home' ? RR.flag('icepic', j.team) : '') : '';
     td.insertAdjacentHTML('beforeend', '<br>' + (lk.state === 'edit' ? B('edit', name(lk.method)) : lk.state === 'auto' ? B('auto', 'the design') : B('fb', 'home design, nearest colours')) + (rr || ''));
     td.classList.add('ga-click'); td.onclick = () => picker(j);
   }

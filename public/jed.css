@@ -731,3 +731,21 @@ details.pcs-sec > summary h3 { display: inline; }
 .jl-sw { margin: 6px 0; }
 .jl-filters { width: 100%; margin-top: 6px; display: flex; flex-wrap: wrap; gap: 4px 14px; align-items: center; }
 .jl-lg { font-size: 12px; }
+/* Generated art: Re-run all Auto (public/genart-rerun.js) */
+.ga-rerunbar { display: flex; gap: 12px; align-items: flex-start; margin: 6px 0 4px; }
+.ga-rerunbar #ga-rerun { flex: none; }
+.ga-rerunbar .ga-note { margin: 0; max-width: 980px; line-height: 1.4; }
+.ga-badge.ga-look { background: #6e2a2a; color: #ffc9c4; }
+.ga-rerun .ga-rlist { margin: 8px 0; padding-left: 20px; line-height: 1.6; }
+.ga-rerun .ga-rlist details { margin-left: 22px; }
+.ga-rforce { margin: 10px 0; }
+.ga-warn { margin-top: 8px; padding: 8px 10px; border: 2px solid #d9534f; border-radius: 6px; background: #3a1d1d; color: #ffd6d2; line-height: 1.5; }
+.ga-warn input { margin-left: 6px; }
+.ga-shake { outline: 3px solid #ff6b63; }
+.ga-rbtns { margin-top: 10px; }
+.ga-rbtns .primary-btn { background: var(--amber, #d6a33a); color: #111; border: 1px solid var(--amber, #d6a33a); border-radius: 6px; padding: 5px 12px; font: inherit; font-weight: 600; cursor: pointer; }
+.ga-rpics { display: flex; flex-wrap: wrap; gap: 14px; max-height: 60vh; overflow: auto; }
+.ga-rpic { margin: 0; display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+.ga-rpic figcaption { width: 100%; font-size: 12px; color: var(--muted, #9aa4b2); }
+.ga-rpic img { image-rendering: pixelated; }
+.ga-arrow { font-size: 18px; color: var(--muted, #9aa4b2); }
