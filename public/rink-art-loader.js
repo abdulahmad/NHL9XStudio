@@ -15,6 +15,7 @@
       const b = new Buf(v.length); b.set(v); return b;
     }
     static alloc(n) { return new Buf(n); }
+    static concat(list) { const b = new Buf(list.reduce((n, x) => n + x.length, 0)); let o = 0; for (const x of list) { b.set(x, o); o += x.length; } return b; }
     readUInt16BE(o) { return (this[o] << 8) | this[o + 1]; }
     readUInt32BE(o) { return ((this[o] << 24) | (this[o + 1] << 16) | (this[o + 2] << 8) | this[o + 3]) >>> 0; }
     writeUInt16BE(v, o) { this[o] = (v >> 8) & 255; this[o + 1] = v & 255; return o + 2; }

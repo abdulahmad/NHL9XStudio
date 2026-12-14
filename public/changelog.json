@@ -1,6 +1,13 @@
 {
   "releases": [
     {
+      "version": "1.120.1",
+      "date": "2026-12-14",
+      "changes": [
+        "ROM mods page: the rink previews draw with the ROM build's latest rink code again (Abdul's hand fixes, the near-miss pixels, the pause-banner room)."
+      ]
+    },
+    {
       "version": "1.120.0",
       "date": "2026-12-14",
       "changes": [
