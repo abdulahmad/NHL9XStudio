@@ -29,6 +29,11 @@ frame by frame; otherwise it ends where it would first change them, or goes (824
 (NHL94Genesis #581) and the native port (#609). The NHL94Genesis sound test ROM (`mods/soundtest`) plays the
 cartridge, v1 and v2 of every tune in one ROM (C flips).
 
+Held notes: the cartridge's patch 11 swells while a note is held (about 2-3 dB over its short notes), the Hammond is
+level, so held notes came out about 3 dB quieter (`$3F`'s octaves). `louderHeld` keys organ notes held 12 frames or more
+16 louder (2 steps of the driver's volume table); measured on the retail driver, `$3F`'s held octaves are now within
+about 1 dB of the cartridge and short notes are unchanged.
+
 ## What the check found with the first echo (v1, 2026-12-14)
 
 32 of the 72 tunes lost or swapped a note of the tune with the v1 mod on. Two causes, both in how the echo is fitted into the
