@@ -252,7 +252,7 @@
     renderList(); renderPics();
   }
   // ---- the NHL 92 score box (mods/scorebox92): its logos made as the build makes them (lib/score-box92.js = the mod's
-  // scoreBox92.js, copied whole: crestShrink, then each 8 x 8 tile in the team's, the crowd's or the rink's palette line) ----
+  // scoreBox92.js, copied whole: crestShrink (boxLogo for full-colour league logos), then each 8 x 8 tile in the team's, the crowd's or the rink's palette line) ----
   // where the cartridge keeps each team's home palette (its away palette follows: + 32) and the all-star teams' logos
   const SB92 = {
     pal: { ANH: 21308, BOS: 2418, BUF: 3160, CGY: 3910, CHI: 4672, DAL: 8538, DET: 5434, EDM: 6228, FLA: 20722, HFD: 6992, LA: 7774, MTL: 9290, NJ: 10060, NYI: 10852,
@@ -299,10 +299,10 @@
     if (!L) return { rgb: await sbCartCrest(SB, abbr), home: romWords(SB92.pal[abbr], 16), away: romWords(SB92.pal[abbr] + 32, 16) };
     const art = CART.includes(L.arts[abbr]) ? L.arts[abbr] : 'BOS', f = L.files, file = (sub) => f['art/' + sub + '/' + abbr + '.png'];
     let rgb, b;
-    if ((b = file('logos/score'))) { const p = await pngRgba(b); rgb = p.width === 16 && p.height === 16 ? overBlack(p) : SB.crestShrink(p.rgba, p.width, p.height); }
-    else if ((b = file('logos/dark') || file('logos/rgba'))) { const p = await pngRgba(b); rgb = SB.crestShrink(p.rgba, p.width, p.height); }
+    if ((b = file('logos/score'))) { const p = await pngRgba(b); rgb = p.width === 16 && p.height === 16 ? overBlack(p) : SB.boxLogo(p.rgba, p.width, p.height); }
+    else if ((b = file('logos/dark') || file('logos/rgba'))) { const p = await pngRgba(b); rgb = SB.boxLogo(p.rgba, p.width, p.height); }
     else if (abbr === L.arts[abbr] && CART.includes(abbr)) rgb = await sbCartCrest(SB, abbr);
-    else if ((b = file('logos'))) { const p = await pngRgba(b); rgb = SB.crestShrink(p.rgba, p.width, p.height); }
+    else if ((b = file('logos'))) { const p = await pngRgba(b); rgb = SB.boxLogo(p.rgba, p.width, p.height); }
     else rgb = await sbCartCrest(SB, art);
     return { rgb, home: teamPal(abbr, 'home') || romWords(SB92.pal[art], 16), away: teamPal(abbr, 'away') || romWords(SB92.pal[art] + 32, 16) };
   }
