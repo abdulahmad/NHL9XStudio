@@ -146,3 +146,7 @@ code or running away and with no 68k write to Z80 RAM without the bus; at least 
 0.7 s (51 of 56, 120 of 123); a PCM song streams more than 1,000 `$2A` writes (the bus-wait case); six sounds' YM2612
 write logs (300 frames) match pins and repeat; songs and an SFX are audible through ymfm and do not clip. The pins
 are self-consistency checks, not captures: nothing here was compared with real hardware or an emulator.
+
+## Realistic organ mod
+
+NHL 94 organ tunes can play as the NHL94Genesis `mods/organ` ROM mod plays them, with a note check against the cartridge: see [NHL94-ORGAN-MOD.md](NHL94-ORGAN-MOD.md).

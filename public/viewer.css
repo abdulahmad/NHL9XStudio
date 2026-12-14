@@ -509,6 +509,13 @@ select:focus, input:focus, button:focus-visible {
 .st-progress:focus-visible { outline: 2px solid var(--amber); outline-offset: 2px; }
 .st-exports { flex-wrap: wrap; margin: 0 0 12px; }
 .st-exports .ghost-btn { font-size: 12px; }
+.st-organ-row { margin: 4px 0 6px; gap: 8px; }
+.st-organ-label { color: var(--muted, #9aa4b2); margin-right: 4px; }
+.st-organ-seg[aria-pressed="true"] { color: var(--amber); border-color: var(--amber); }
+.st-organ-check { margin-left: 10px; }
+.st-organ-warn { color: var(--amber); }
+.st-organ-list { margin: 4px 0 12px; padding-left: 18px; font-size: 13px; line-height: 1.7; }
+.st-organ-list .linkish { background: none; border: 0; padding: 0; color: var(--amber); cursor: pointer; font: inherit; text-decoration: underline; }
 .st-bar { height: 100%; width: 0; background: var(--amber); transition: width 0.25s linear; pointer-events: none; }
 .st-bar.is-loop { background: repeating-linear-gradient(90deg, var(--amber) 0 12px, #b8861f 12px 24px); }
 .sound-panel .st-time { margin: 6px 0 0; font-size: 13px; }
