@@ -2291,6 +2291,9 @@ function wire() {
       if (item) item.click();
       toggleSoundTest(state.soundTestItem);
     }
+    else if ((event.key === 'o' || event.key === 'O') && soundPanel() && soundPanel().view() && soundPanel().view().flipOrgan) {
+      if (soundPanel().view().flipOrgan(state[soundPanel().key])) event.preventDefault();
+    }
     else if (soundPanel()) return;
     else if (event.key === 'q' || event.key === 'Q') rotate(-1);
     else if (event.key === 'e' || event.key === 'E') rotate(1);

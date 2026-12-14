@@ -65,6 +65,17 @@ async function playLabel(page, labelPart) {
         });
         assert.ok(fxKeys >= 1, g.id + ': effect roll key-ons ' + fxKeys);
       }
+      if (g.id === 'nhl94') {
+        // Realistic organ mod: flip to it while the organ tune plays, keep playing, and run the note check
+        await page.click('.st-organ-seg:nth-of-type(2)');
+        await page.waitForFunction(() => window.NhlSoundTestView.organMod && /Playing/.test((document.querySelector('.st-status') || {}).textContent || ''), null, { timeout: 30000 });
+        await page.click('.st-organ-check');
+        await page.waitForSelector('.st-organ-list li', { timeout: 120000 });
+        const first = await page.$eval('.st-organ-list li', (li) => li.textContent);
+        assert.ok(/cartridge .*D#2.* · mod /.test(first), 'nhl94 organ check: ' + first);
+        await page.click('.st-organ-seg:nth-of-type(1)');
+        await page.waitForFunction(() => !window.NhlSoundTestView.organMod, null, { timeout: 10000 });
+      }
       await page.click('#sound-test-toggle');
       await page.waitForTimeout(300);
     }
@@ -72,5 +83,5 @@ async function playLabel(page, labelPart) {
     assert.deepStrictEqual(bad, [], bad.join('\n'));
     await page.close();
   });
-  if (ran) console.log('sound-smoke: 92/93/94/95/96 Genesis and 93S/94S Sound test play OK');
+  if (ran) console.log('sound-smoke: 92/93/94/95/96 Genesis and 93S/94S Sound test play OK (94: Realistic organ mod + note check)');
 })().catch((err) => { console.error(err); process.exit(1); });

@@ -71,6 +71,12 @@
   let roll = null;
   let lastStatus = 0;
   const VOLUME_KEY = 'nhl9x.soundTest.volume';
+  // NHL 94 in-game organ tunes ($30-$77) as the "Realistic organ" ROM mod plays them (lib/audio/nhl94-organ.js): a choice
+  // kept across songs and visits, so a listener can walk the list with the mod on, or flip between it and the cartridge.
+  const ORGAN_KEY = 'nhl9x.soundTest.organMod';
+  let organOn = (() => { try { return root.localStorage.getItem(ORGAN_KEY) === '1'; } catch (err) { return false; } })();
+  let organImage = null; // { rom, songs } from Nhl94Organ.romWithOrgan(rom), made on first use
+  const organChecks = new Map(); // song number -> note check result (or the running check)
   let gain = null;
   let volume = loadVolume();
   let onChange = null;
@@ -115,6 +121,8 @@
     nxMap = null;
     customRom = null;
     customOpts = null;
+    organImage = null;
+    organChecks.clear();
     loading = null;
     error = '';
     gmCache.clear();
@@ -397,6 +405,104 @@
     if (onChange) onChange();
   }
   const togglePause = () => (paused ? resume() : Promise.resolve(pause()));
+  const noteName = (n) => (root.YmNoteTracker ? root.YmNoteTracker.NOTE_NAMES[n % 12] : 'n') + Math.floor(n / 12);
+  const fmtNotes = (list) => (list.length ? list.map(noteName).join(' ') : 'none');
+
+  /**
+   * The organ row of an NHL 94 organ tune: Cartridge / Realistic organ mod (flips the playing song at the same place),
+   * and Check notes: the song on the retail driver twice, listing where the tune's own notes differ with the mod on.
+   */
+  function organPanel(id) {
+    const n = Number(id.slice(5));
+    const wrap = make('div', 'st-organ');
+    const row = make('div', 'st-controls st-organ-row');
+    row.appendChild(make('span', 'st-organ-label', 'Organ'));
+    const segs = [[false, 'Cartridge', 'The cartridge\'s own organ patch, no echo'], [true, 'Realistic organ mod', 'NHL94Genesis mods/organ: Hammond-style patch 11 and an FM echo 18 frames later at 45% velocity on a free voice']];
+    const btns = segs.map(([on, text, tip]) => {
+      const b = make('button', 'ghost-btn st-organ-seg', text);
+      b.type = 'button';
+      b.title = tip;
+      b.setAttribute('aria-pressed', String(organOn === on));
+      b.addEventListener('click', () => setOrgan(id, on, btns));
+      return b;
+    });
+    row.append(...btns);
+    const check = make('button', 'ghost-btn st-organ-check', 'Check notes');
+    check.type = 'button';
+    check.title = 'Play this song on the game\'s driver with and without the mod and list the moments where the tune\'s own notes are not the same (dropped, cut short or changed)';
+    row.appendChild(check);
+    wrap.appendChild(row);
+    const info = make('p', 'st-note st-organ-info');
+    const img = organRom().songs[n];
+    info.textContent = 'With the mod: ' + img.kept + ' of ' + img.total + ' echo notes fit on a free voice. Press O to flip between the two while it plays.';
+    wrap.appendChild(info);
+    const out = make('div', 'st-organ-result');
+    wrap.appendChild(out);
+    const show = (r) => showOrganCheck(out, n, r);
+    if (organChecks.has(n) && !organChecks.get(n).running) show(organChecks.get(n));
+    check.addEventListener('click', () => {
+      check.disabled = true;
+      runOrganCheck(n, (frac) => { out.textContent = 'Checking… ' + Math.round(frac * 100) + '%'; })
+        .then((r) => { if (out.isConnected) show(r); })
+        .catch((err) => { out.textContent = 'Check failed: ' + (err && err.message ? err.message : String(err)); })
+        .finally(() => { check.disabled = false; });
+    });
+    return wrap;
+  }
+
+  function setOrgan(id, on, btns) {
+    if (organOn === on) return;
+    organOn = on;
+    try { root.localStorage.setItem(ORGAN_KEY, on ? '1' : '0'); } catch (err) { /* storage blocked */ }
+    if (btns) btns.forEach((b, i) => b.setAttribute('aria-pressed', String((i === 1) === on)));
+    else if (panel) panel.querySelectorAll('.st-organ-seg').forEach((b, i) => b.setAttribute('aria-pressed', String((i === 1) === on)));
+    // Playing this song: carry on from the same place on the other image.
+    if (live && live.id === id && !live.snes) restart(id, live.seeking ? secondsOf(live.seeking.target) : heard(live));
+  }
+
+  function runOrganCheck(n, progress) {
+    const O = root.Nhl94Organ;
+    const img = organRom();
+    const frames = O.songFrames(img.songs[n].bytes) + 30;
+    const check = O.noteCheck({ Chain: Chain(), driver: root[NX.nhl94.driver], stock: rom, organ: img.rom, id: n, frames });
+    organChecks.set(n, { running: true });
+    return new Promise((resolve, reject) => {
+      const slice = () => {
+        try {
+          const done = check.step(60);
+          progress(check.frame / frames);
+          if (!done) { setTimeout(slice, 0); return; }
+          const r = check.result();
+          organChecks.set(n, r);
+          resolve(r);
+        } catch (err) { organChecks.delete(n); reject(err); }
+      };
+      setTimeout(slice, 0);
+    });
+  }
+
+  function showOrganCheck(out, n, r) {
+    out.replaceChildren();
+    if (!r.spans.length) {
+      out.appendChild(make('p', 'st-note', 'Notes match: every note of the tune holds a voice at the same moments with the mod as on the cartridge (' + (r.frames / 59.92).toFixed(1) + ' s checked).'));
+      return;
+    }
+    out.appendChild(make('p', 'st-note st-organ-warn', r.spans.length + (r.spans.length === 1 ? ' place' : ' places') + ' where the tune\'s own notes differ with the mod (click a time to hear it):'));
+    const list = make('ul', 'st-organ-list');
+    r.spans.forEach((sp) => {
+      const li = make('li');
+      const at = Math.max(0, sp.from - 30);
+      const t = make('button', 'linkish', (sp.from / 59.92).toFixed(2) + ' s');
+      t.type = 'button';
+      t.title = 'Play from just before this moment';
+      t.addEventListener('click', () => { play('song-' + n, secondsOf(at)).catch(() => {}); });
+      const nf = sp.to - sp.from + 1;
+      li.append(t, document.createTextNode(' for ' + nf + (nf === 1 ? ' frame' : ' frames') + ': cartridge ' + fmtNotes(sp.stock) + ' · mod ' + fmtNotes(sp.organ)));
+      list.appendChild(li);
+    });
+    out.appendChild(list);
+  }
+
   function makePauseButton() {
     const b = make('button', 'ghost-btn st-pause', '⏸ Pause');
     b.type = 'button';
@@ -647,6 +753,19 @@
       .catch((err) => { if (panel) { const st = panel.querySelector('.st-status'); if (st) st.textContent = 'Seek failed: ' + (err && err.message ? err.message : String(err)); } });
   }
 
+  /** NHL 94 song `id` is one of the in-game organ tunes the Realistic organ mod changes. */
+  function isOrganSong(id) {
+    if (game !== 'nhl94' || !root.Nhl94Organ || !/^song-\d+$/.test(id)) return false;
+    const n = Number(id.slice(5));
+    return n >= root.Nhl94Organ.FIRST && n <= root.Nhl94Organ.LAST_ORGAN;
+  }
+  function organRom() {
+    if (!organImage) organImage = root.Nhl94Organ.romWithOrgan(rom);
+    return organImage;
+  }
+  /** The sound image a song plays from: the organ mod's copy for an organ tune while the mod is on. */
+  const songRom = (id) => (organOn && isOrganSong(id) ? organRom().rom : rom);
+
   async function play(id, startSec) {
     if (isSnes()) return playSnes(id, startSec);
     if (!rom || !Ym) throw new Error(error || 'Audio still loading');
@@ -655,7 +774,7 @@
     if (INST()) INST().stop();
     ensureContext();
     if (ctx.state === 'suspended') await ctx.resume();
-    const sess = newSession(id === TOOL_EDITOR && customRom ? customRom : isFmInst(id) ? instRun(id).rom : rom, true, id === TOOL_EDITOR && customRom ? customOpts : isFmInst(id) ? instRun(id).driverOpts : null);
+    const sess = newSession(id === TOOL_EDITOR && customRom ? customRom : isFmInst(id) ? instRun(id).rom : songRom(id), true, id === TOOL_EDITOR && customRom ? customOpts : isFmInst(id) ? instRun(id).driverOpts : null);
     live = Object.assign(sess, { id, blocks: [], plan: planFor(id), chunks: [], offset: 0, queued: 0, done: false, message: '', seeking: null, frozen: 0 });
     live.resampler = root.NhlChipResampler.create(Chain().SAMPLE_RATE, ctx.sampleRate, pull);
     startPrefetch(live);
@@ -1674,6 +1793,7 @@
     }
     controls.append(vol);
     box.appendChild(controls);
+    if (isOrganSong(id)) box.appendChild(organPanel(id));
 
     if (isNx() && !isFmInst(id) && nxMap && root.Nhl9xSong && root.NhlSoundTools && root.Nhl92Smf) {
       const ex = make('div', 'st-controls st-exports');
@@ -1993,6 +2113,9 @@
     get game() { return game; },
     stop() { stop(); stopBuffer(); if (INST()) INST().stop(); },
     toggle,
+    /** NHL 94 organ tunes: flip between the cartridge organ and the Realistic organ mod (O key); false when `id` is not one. */
+    flipOrgan(id) { if (!isOrganSong(id) || !rom) return false; setOrgan(id, !organOn, null); return true; },
+    get organMod() { return organOn; },
     get playing() { return !!live || !!gmPlay || !!(INST() && INST().playingId); },
     /** The mounted sequencer view (readout of the last drawn frame, mode), or null. */
     get sequencer() { return roll; },

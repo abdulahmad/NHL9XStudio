@@ -1,6 +1,14 @@
 {
   "releases": [
     {
+      "version": "1.120.0",
+      "date": "2026-12-14",
+      "changes": [
+        "Audio, NHL 94: every in-game organ tune ($30-$77) can play as the Realistic organ ROM mod plays it (Hammond-style patch and the FM echo, on the game's own sound driver). The Organ row on a song switches between Cartridge and Realistic organ mod, also while it plays (or press O), and the choice stays as you walk the list.",
+        "Audio, NHL 94: Check notes plays the song with and without the mod and lists every moment where the tune's own notes are not the same (a note dropped, cut short or swapped); click a time to hear it."
+      ]
+    },
+    {
       "version": "1.119.1",
       "date": "2026-12-14",
       "changes": [
