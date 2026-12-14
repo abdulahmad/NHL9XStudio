@@ -64,7 +64,9 @@
     if (text === P.key && P.E) return;
     P.key = text; P.js = F.jerseys(text);
     P.ts = F.templates(P.js);
-    P.E = F.fitMatrix(P.js, P.ts);
+    // E: how far off each jersey looks on each template (picks the template set); EY adds the yoke rule (picks each jersey's
+    // template among the chosen ones), as the cartridge build does (gen7.py)
+    { const m = F.fitMatrices(P.js, P.ts); P.E = m.E; P.EY = m.EY; }
     // template names: the first home or away jersey in it (what the CSV and the build call it)
     for (const t of P.ts) t.name = t.members.find((m) => /\s(home|away)$/.test(m)) || t.members[0];
     P.loaded = false;
@@ -113,7 +115,7 @@
     const set = tierSet(tier), name = P.js[j].name;
     const own = set.find((t) => P.ts[t].members.includes(name));
     if (own != null) return { t: own, dE: 0, exact: true, auto: true };
-    let best = -1; for (const t of set) if (best < 0 || P.E[t][j] < P.E[best][j]) best = t;
+    let best = -1; for (const t of set) if (best < 0 || P.EY[t][j] < P.EY[best][j]) best = t;
     const want = P.picks[tier].get(name);
     const t = want != null && set.includes(want) ? want : best;
     return { t, dE: t < 0 ? Infinity : P.E[t][j], exact: false, auto: t === best };
@@ -398,12 +400,12 @@
       (P.ts[t].members.length > 1 ? ' <span class="muted">+' + (P.ts[t].members.length - 1) + '</span>' : '') + (kind === 'ssf2' ? ' ×' : '') + '</button>';
   }
   function rowHtml(tier, j) {
-    const cur = pickOf(tier, j), set = tierSet(tier).slice().sort((a, b) => P.E[a][j] - P.E[b][j]);
+    const cur = pickOf(tier, j), set = tierSet(tier).slice().sort((a, b) => P.EY[a][j] - P.EY[b][j]);
     const key = tier + ':' + j, open = P.open.has(key);
     const show = open ? set : set.slice(0, 3); if (!show.includes(cur.t)) show.push(cur.t);
-    const cell = (t) => '<button type="button" class="pcs-opt' + (t === cur.t ? ' on' : '') + '" data-pcs-pick="' + tier + ':' + j + ':' + t + '"><canvas data-look="' + j + ':' + t + '"></canvas><span>' + esc(P.ts[t].name) + ' <b>' + fmt(P.E[t][j]) + '</b>' + (t === set[0] ? ' <i>closest</i>' : '') + '</span></button>';
+    const cell = (t) => '<button type="button" class="pcs-opt' + (t === cur.t ? ' on' : '') + '" data-pcs-pick="' + tier + ':' + j + ':' + t + '"><canvas data-look="' + j + ':' + t + '"></canvas><span>' + esc(P.ts[t].name) + ' <b>' + fmt(P.E[t][j]) + '</b>' + (t === set[0] ? ' <i>best</i>' : '') + '</span></button>';
     return '<div class="pcs-row"><div class="pcs-own"><b>' + esc(P.js[j].name) + '</b><canvas data-look="' + j + ':"></canvas><span class="muted">its own look</span>' +
-      (cur.auto ? '' : '<button type="button" class="ghost-btn" data-pcs-unpick="' + tier + ':' + j + '">Back to closest</button>') + '</div>' + show.map(cell).join('') +
+      (cur.auto ? '' : '<button type="button" class="ghost-btn" data-pcs-unpick="' + tier + ':' + j + '">Back to best</button>') + '</div>' + show.map(cell).join('') +
       (set.length > show.length ? '<button type="button" class="pcs-opt pcs-plus" data-pcs-open="' + key + '" title="Show every template"><b>+' + (set.length - show.length) + '</b><span>more templates</span></button>'
         : open && set.length > 3 ? '<button type="button" class="pcs-opt pcs-plus" data-pcs-open="' + key + '" title="Back to the closest 3"><b>−</b><span>fewer</span></button>' : '') + '</div>';
   }
@@ -458,7 +460,7 @@
   /** box.querySelector(sel).addEventListener(ev, fn), when the box has it (the Build ROM page leaves out the ROM's own set-up) */
   const on = (box, sel, ev, fn) => { const el = box.querySelector(sel); if (el) el.addEventListener(ev, fn); };
   /** a league was opened (or made again): start over from its files */
-  function reset() { P.key = ''; P.E = null; P.loaded = false; P.picks = { base: new Map(), ssf2: new Map() }; }
+  function reset() { P.key = ''; P.E = null; P.EY = null; P.loaded = false; P.picks = { base: new Map(), ssf2: new Map() }; }
 
   // ---- for the League editor's Generated art tab (public/genart.js): one jersey's look, its own (native port, full colour)
   // and on the cartridge's template at a ROM size (4 MB = the base templates; bigger sizes add that size's SSF2 templates).
@@ -476,7 +478,7 @@
     if (!prep(ctx)) return null;
     const j = jIndex(team, jersey); if (j < 0) return null;
     const set = sizeSet(ctx, mb), tier = tierOf(mb), name = P.js[j].name;
-    const opts = set.slice().sort((a, b) => P.E[a][j] - P.E[b][j]).map((t) => ({ t, name: P.ts[t].name, members: P.ts[t].members, dE: P.E[t][j] }));
+    const opts = set.slice().sort((a, b) => P.EY[a][j] - P.EY[b][j]).map((t) => ({ t, name: P.ts[t].name, members: P.ts[t].members, dE: P.E[t][j] }));
     const own = set.find((t) => P.ts[t].members.includes(name));
     let cur;
     if (own != null) cur = { t: own, exact: true, auto: true };
