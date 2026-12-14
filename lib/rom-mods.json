@@ -132,6 +132,7 @@
    "title": "Smarter CPU opponent",
    "code": "SMARTCPU",
    "about": "A CPU Opponent line on the game setup menu: Original (the cartridge's computer) or Human-like. Human-like thinks at a human's pace (2 to 4 frames), steers every 3 frames, takes the good shots at once (the open side, a goalie down or moving across), never jumps a face off and aims it back to a defenceman, pulls its goalie 1 down late, leans its defence toward the side you shoot from most, and plays its puck carrier and goalie by the pad player's rule values. Skating, shots, hits, saves and ratings stay the cartridge's; a team with a pad on it keeps the cartridge's computer for its team-mates. The faster thinking only runs in frames with time to spare, and Original costs nothing measurable; mods/cpu/docs/cpu.md has the measurements and the bench.",
+   "recommended": true,
    "needs": [
     "setuplines"
    ],
@@ -191,14 +192,15 @@
     }
    ],
    "section": "scoreboard",
-   "source": "Abdul's Deluxe Edition art (not in this repo: DELUXE_TITLE_DIR); the cartridge's swipe-in",
+   "source": "Abdul's Deluxe Edition art (mods/deluxetitle/art, or DELUXE_TITLE_DIR); the cartridge's swipe-in",
    "by": "by Abdul Ahmad"
   },
   {
    "name": "difficulty",
    "title": "Difficulty ladder",
    "code": "DIFFCLTY",
-   "about": "A Difficulty line on the game setup menu, in place of the CPU Opponent line: Original (the cartridge's computer), 1 Human-like (the smarter CPU opponent), then steps 2 to 10 (6 Pro, 10 All-Star) that add to the computer team's ratings and take from yours as each player comes on the ice, and lean its play (shoots more, reacts quicker, hits more, pulls its goalie earlier, rides its stars). Catch-up (+2 for the computer while it trails by two), Auto Level (a win or loss by 3 moves the next game's step) and Ref Leans (the computer's penalties called less often) lines. The step is kept per play mode in the battery, and each user record shows the step it was set on. Every Original or Off is the cartridge's game; mods/difficulty/docs/difficulty.md has the step table and the bench.",
+   "about": "A Difficulty line on the game setup menu, in place of the CPU Opponent line: Original (the cartridge's computer), 1 Human-like (the smarter CPU opponent), then steps 2 to 10 (6 Pro, 10 All-Star) that add to the computer team's ratings and take from yours as each player comes on the ice, and lean its play (shoots more, reacts quicker, hits more, pulls its goalie earlier, rides its stars), and Custom. A on the line opens the Difficulty page: the step, the Custom values (the computer's and your Offence, Defence, Goalie and Speed, the computer's four leans, each -10 to +10) and the add-ons Catch-up (+2 for the computer while it trails by two), Auto Level (a win or loss by 3 moves the next game's step) and Ref Leans (the computer's penalties called less often). The step is kept per play mode in the battery, and each user record shows the step it was set on. Every Original or Off is the cartridge's game; mods/difficulty/docs/difficulty.md has the step table and the bench.",
+   "recommended": true,
    "needs": [
     "cpu",
     "setuplines"
@@ -212,7 +214,6 @@
    "title": "Drop pass (NHL 95)",
    "code": "DROPPASS",
    "about": "NHL 95 Genesis's drop pass: press A while pulling the pad back (away from the goal he attacks) and the puck carrier leaves the puck behind: a soft pass along the ice, a quarter of the speed, to a team-mate trailing the play (four times as long to reach him), with a short tap of the stick and no pass sound. As 95G's input95.asm (doinput, dopass, passtoa0); the C port's Drop pass option 1 is the same. No new pictures: the cartridge's own swing. Not with nose4webrocketpass yet: both rewrite passtoa0's pass time.",
-   "recommended": true,
    "needs": [
     "moves"
    ],
@@ -351,7 +352,7 @@
    "name": "fadehold",
    "title": "Black until the face-off is drawn",
    "code": "FADEHOLD",
-   "about": "After a whistle the screen stays black until the face-off is fully drawn, then fades in at the cartridge's speed. The cartridge starts the fade-in before the new picture reaches the screen, so for its first frames you see the last play's picture, half a rink or no players, and colours that change part way down the screen: about 4 frames on the cartridge, about 8 with the PC sprites' face-off close-up and the arena rinks. This holds the fade until two finished frames have been sent (a second at most), a few frames later than the cartridge starts it. About 70 bytes of code; its three hooks replace instructions of the same size, so no room below 1 MB, and no RAM.",
+   "about": "After a whistle the screen stays black until the face-off is set, then fades in at the cartridge's speed. The cartridge starts the fade-in before the new picture reaches the screen, so for its first frames you see the last play's picture, half a rink or no players, and colours that change part way down the screen; then the camera pans about 50 pixels and players shift pose while it fades. This settles the camera in the black and holds the fade until six finished frames have been sent (a second at most), so nothing moves while it fades in. About 110 bytes of code; its three hooks replace instructions of the same size, so no room below 1 MB, and no RAM.",
    "recommended": true,
    "section": "fixes",
    "source": "Our own",
@@ -535,7 +536,7 @@
    "name": "matchupsync",
    "title": "Matchup pictures without colour flashes",
    "code": "MATCHSYN",
-   "about": "On the matchups screen each new picture comes in with its own colours: the cartridge shows a new picture a few frames before its colours reach the screen, so the first players' photos flash in the team logos' colours (about 3 frames), and with colour photos every page flashed the last photo's colours (about 5 frames). This blanks a side while its new tiles go in, then puts its map and colours in one vertical blank, so a picture only ever shows in its own colours (a side is black for a frame or two in place of the wrong colours). About 400 bytes of code, 10 bytes of RAM, one hook of the same size (no room below 1 MB).",
+   "about": "On the matchups screen each new picture comes in whole, in its own colours, with no black frame: the cartridge shows a new picture a few frames before its colours reach the screen, so the first players' photos flash in the team logos' colours (about 3 frames), and with colour photos every page flashed the last photo's colours (about 5 frames). This keeps the old picture on screen until one vertical blank puts the new one's tiles, map and colours in together (a packed team logo is unpacked into RAM first). About 700 bytes of code, 10 bytes of RAM, one hook of the same size (no room below 1 MB).",
    "recommended": true,
    "section": "fixes",
    "source": "Our own",
@@ -1407,7 +1408,7 @@
    "code": "NFODOTS",
    "about": "Every faceoff on one of the nine dots, as in today's NHL: centre ice after a goal, the penalised team's end after a penalty, and otherwise the nearest of the four neutral zone dots or the four end zone dots (the cartridge drops the puck near where play stopped). A league rule: a league folder's format.ini [rules] faceoff_dots = 1 ticks it.",
    "credits": "An option in NOSE4Web by Tickenest (github.com/nhl94dotcom/NOSE4Web); our own code.",
-   "recommended": false,
+   "recommended": true,
    "group": "nose4web",
    "cost": {
     "lowBytes": -2,
@@ -1849,7 +1850,7 @@
    "code": "NHYBICE",
    "about": "Icing is decided as the puck crosses the goal line, by who is nearer the end zone dot: a skater of the team that iced it waves it off, the other team (or a tie) gets it called. The cartridge calls it when the other team touches the puck first. A league rule: a league folder's format.ini [rules] icing = hybrid ticks it.",
    "credits": "An option in NOSE4Web by Tickenest (github.com/nhl94dotcom/NOSE4Web); our own code.",
-   "recommended": false,
+   "recommended": true,
    "group": "nose4web",
    "cost": {
     "lowBytes": -2,
@@ -3116,6 +3117,16 @@
    "by": "by Abdul Ahmad"
   },
   {
+   "name": "pausebanners",
+   "title": "Team banners only on the pause screens",
+   "code": "PZBANNER",
+   "about": "The cartridge keeps both teams' banners (44 VRAM tiles) loaded all game, but only draws them on the horizontal screens (pause, a player's walk to the penalty box, the intermission). This loads them there instead, into rink tiles that screen gives up anyway, so in play the rink mods get 44 more tiles (the whole trapezoid, the coaches, full centre ice). Same look (also with a league's own banners); the banners load in about a frame when the screen turns horizontal.",
+   "recommended": true,
+   "section": "rink-screen",
+   "source": "Our own",
+   "by": "by Abdul Ahmad"
+  },
+  {
    "name": "pcsfaceoff",
    "title": "Face-off close-up in PC jerseys",
    "code": "PCSFACE",
@@ -3183,9 +3194,9 @@
   },
   {
    "name": "penname",
-   "title": "Long names fit the penalty line",
+   "title": "Long names fit the penalty line and goal box",
    "code": "PENNAME",
-   "about": "When a penalty is called, the penalized player's name under the scoreboard is shortened when it is wider than the line, as NHL 95 PC does: First Last, else F. Last, else Last, else Last cut. A league's long names no longer run past the frame or leave letters behind. The cartridge's own names already fit, so they show as before. About 130 bytes of code.",
+   "about": "When a penalty is called, the penalized player's name under the scoreboard is shortened when it is wider than the line, as NHL 95 PC does: First Last, else F. Last, else Last, else Last cut. After a goal, a name too long for the goal box is cut to fit with a full stop (97 Nugent-H. (1)). A league's long names no longer run past the frame or leave letters behind. The cartridge's own names already fit, so they show as before. About 160 bytes of code.",
    "recommended": true,
    "section": "scoreboard",
    "source": "Our own, as NHL 95 PC's name formatting",
@@ -3231,7 +3242,7 @@
   {
    "name": "rink-art",
    "title": "Rink art (part of the rink mods)",
-   "about": "Redraws the cartridge's rink picture from your ROM at build time (rinkArt.js) for the rink-solid and rink-modern mods. The rink's size and every line's place stay the cartridge's. A few bytes of ROM, no code.",
+   "about": "Redraws the cartridge's rink picture from your ROM at build time (rinkArt.js) for the rink-solid and rink-modern mods. The rink's size and every line's place stay the cartridge's. Tiles past the VRAM room go in spare VRAM ($F900-$FBFF, never used on the rink screens), sent once at each rink load (RinkSpare): no frame time.",
    "hidden": true,
    "by": "by Abdul Ahmad"
   },
@@ -3239,7 +3250,8 @@
    "name": "rink-modern",
    "title": "Today's rink markings",
    "code": "RINKNEW",
-   "about": "The rink painted as it is today, for current rosters: the goal crease cut off straight beside the posts, the trapezoid behind each net, the L marks round each end zone face-off dot, and every line solid (as rink-solid). The rink's size, the circles, the lines' places and the rules stay the cartridge's. Ten more VRAM tiles than the cartridge's rink.",
+   "about": "The rink painted as it is today, for current rosters: the goal crease cut off straight beside the posts, the trapezoid behind each net, the L marks round each end zone face-off dot, drawn on solid lines with rink-solid or on the cartridge's dithered ones without. The rink's size, the circles, the lines' places and the rules stay the cartridge's. About 20 more VRAM tiles than the cartridge's rink.",
+   "recommended": true,
    "needs": [
     "rink-art"
    ],
@@ -3908,6 +3920,7 @@
    "title": "Shot block (NHL 95 PC)",
    "code": "SHOTBLK",
    "about": "NHL 95 PC's shot block, ported from the PC code: three blocks (standing for a high shot straight at the blocker, kneeling for a low one, the slide across the shot's path), picked and timed as the PC picks them, with the PC's slide speeds; a computer skater tries it where the PC does (looking for a check with nobody to check, more often short-handed and with a better defence rating); you block with the cartridge's hold button (A) when nobody is in reach to hold and a shot is coming (the PC slides then, as here). The puck bounces off a blocker (never caught, no steal from him), and a sliding blocker isn't knocked over again, as on the PC. Needs pcsprites (the blocks are the PC's pictures) and your NHL 95 PC disc (NHL95_ISO, or NHL95.iso in the repo folder) for the pictures' hot spots: without them the build stops.",
+   "recommended": true,
    "needs": [
     "moves",
     "pcsprites"
@@ -3937,6 +3950,15 @@
    "section": "moves",
    "source": "From NHL 95 PC (EA, 1994), ported from its code",
    "by": "Originally created by EA (NHL 95 PC)"
+  },
+  {
+   "name": "soundtest",
+   "title": "Sound test ROM",
+   "code": "SNDTEST",
+   "about": "A sound test instead of the game: after the boot screen it plays every song ($30-$7A: the 72 in-game organ tunes, then the title, intermission and scouting songs) through the game's own sound driver, with whatever sound mods the ROM has (tick organ too to hear the Realistic organ). Shows the song's number, name and time. Left/Right the song before or after, Up/Down 10 back or on, A or C again, B stop, Start auto next on or off. The game itself can't be reached in this ROM.",
+   "section": "sound-music",
+   "source": "Our own",
+   "by": "by Abdul Ahmad"
   },
   {
    "name": "speed",
@@ -4067,6 +4089,7 @@
     "fakeshot",
     "shotblock",
     "cpu",
+    "difficulty",
     "fourlines",
     "fight",
     "arenas",
@@ -4078,7 +4101,9 @@
     "pcsfaceoff",
     "benchstaff",
     "scorebox92",
+    "pausebanners",
     "ticker",
+    "penname",
     "deluxetitle",
     "msu",
     "organ",
@@ -4124,24 +4149,28 @@
    "name": "recommended-current",
    "title": "Recommended current",
    "era": "modern",
-   "about": "Abdul's recommended mods for a ROM with today's teams: a current league (the NHL9X Studio's 2026-27 Current set, unless a current league is already picked), today's rink markings, faceoffs on the dots and hybrid icing, the league's photos in colour (art/photos/cart, in place of the grey ones), shot block, the smarter CPU opponent and the rocket pass fix. No Sega CD rosters, no arena rinks (both are 1993-94 things and can't be built with a league). No bench floor: with a league the code before $100000 has a fixed size, and the bench floor's 512 bytes there don't fit with the rest (398 bytes over, 2026-12-10). The Sega CD EA SPORTS logo and voice are in (its data is read only at power-on, so it sits past $300000); the Sega CD title and licence pages are not (Abdul, 2026-12-10).",
+   "about": "Abdul's recommended mods for a ROM with today's teams: a current league (the NHL9X Studio's 2026-27 Current set, unless a current league is already picked), today's rink markings, faceoffs on the dots and hybrid icing, the league's photos in colour (art/photos/cart, in place of the grey ones), shot block, the smarter CPU opponent and the rocket pass fix. No Sega CD rosters, no arena rinks (both are 1993-94 things and can't be built with a league). The bench floor is in too (left out on 2026-12-10 for space before $100000; it fits since it shrank, 2026-12-14). The Sega CD EA SPORTS logo and voice are in (its data is read only at power-on, so it sits past $300000); the Sega CD title and licence pages are not (Abdul, 2026-12-10).",
    "league": "studio:current",
    "mods": [
     "season",
     "fakeshot",
     "shotblock",
     "cpu",
+    "difficulty",
     "fourlines",
     "fight",
     "ice-white",
     "rink-solid",
+    "bench-floor",
     "rink-modern",
     "colourcards",
     "pcsprites",
     "pcsfaceoff",
     "benchstaff",
     "scorebox92",
+    "pausebanners",
     "ticker",
+    "penname",
     "deluxetitle",
     "msu",
     "organ",
@@ -4192,7 +4221,8 @@
     "matchupsync",
     "fight",
     "teamblock",
-    "scorebox92"
+    "scorebox92",
+    "pausebanners"
    ]
   },
   {
