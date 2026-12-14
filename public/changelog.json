@@ -1,6 +1,13 @@
 {
   "releases": [
     {
+      "version": "1.119.1",
+      "date": "2026-12-14",
+      "changes": [
+        "Current league: defencemen re-rated (the best ones now near the top of every skill: Makar 93, Werenski 89, Bouchard 85) and team ratings to match."
+      ]
+    },
+    {
       "version": "1.119.0",
       "date": "2026-12-14",
       "changes": [
