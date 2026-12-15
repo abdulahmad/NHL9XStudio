@@ -19,6 +19,7 @@ Each league keeps its originals in art/logos/source/ (see leagues/README.md "Ori
                                        gap    -> no original found for the pictures named: the note says where they came from
 
   python3 tools/league-logos.py make  [LEAGUE ...] [--check] [--turned] [--keep-colours]   (every league when none is named)
+  python3 tools/league-logos.py bigs  LEAGUE OUT    the centre ice crests' 384 x 256 layouts for tools/ice-crest.js
   python3 tools/league-logos.py fetch [LEAGUE ...]                        (downloads every row's url again into its file)
 
 make writes every picture its rows make; --check writes nothing and lists the pictures that differ from what the originals
@@ -242,7 +243,7 @@ def original_im(data, holes=False):
     return clear_bg(Image.open(io.BytesIO(data)), holes)
 
 
-def rgba_of(svg, W=48, H=48, pad=1, rotate=0, holes=False, outline=None):
+def rgba_of(svg, W=48, H=48, pad=1, rotate=0, holes=False, outline=None, big_only=False):
     """the logo in full colour, W x H, clear round it, its edges anti-aliased by their cover (blends into any background).
     Any size: this is where a new picture (a bigger crest, a close-up) starts from the original (an SVG, or a picture)."""
     raster = not (svg[:5] in (b'<?xml', b'<svg ') or b'<svg' in svg[:300])
@@ -256,6 +257,8 @@ def rgba_of(svg, W=48, H=48, pad=1, rotate=0, holes=False, outline=None):
     im = im.resize((max(1, round(w * sc)), max(1, round(h * sc))), Image.LANCZOS)
     big = Image.new('RGBA', (W * f, H * f), (0, 0, 0, 0))
     big.alpha_composite(im, ((W * f - im.width) // 2, (H * f - im.height) // 2))
+    if big_only:                                               # (the layout before averaging: the crest converter's input)
+        return big
     out = average(big, W, H, f)
     if outline:                                                # (a 1 px edge in the jersey's colour: the logo reads on black)
         ring = Image.new('RGBA', out.size, tuple(outline) + (0,))
@@ -331,7 +334,7 @@ def flag(abbr, svg):
 ICE = np.array([136, 238, 238.])
 
 
-def turned(ref, svg, W=48, H=32, pad=1):
+def turned(ref, svg, W=48, H=32, pad=1, big_only=False):
     """ref: the arena's centre ice (RGBA). Its logos (inside the face-off circle) are each matched with the original turned
     0/90/180/270 degrees (a single logo always a quarter turn); the whole made as big as fits W x H"""
     from scipy import ndimage
@@ -388,7 +391,7 @@ def turned(ref, svg, W=48, H=32, pad=1):
         Lg = fit(logo.rotate(90 * r, expand=True), bw, bh)
         big.alpha_composite(Lg, (int(round(ox + (sl[1].start - x0) * k * f + (bw - Lg.width) / 2)),
                                  int(round(oy + (sl[0].start - y0) * k * f + (bh - Lg.height) / 2))))
-    return average(big, W, H, f)
+    return big if big_only else average(big, W, H, f)
 
 
 # ---- the leagues ----------------------------------------------------------------------------------------------------------
@@ -460,6 +463,26 @@ def make(league, check=False, want_turned=False, keep_colours=False):
     return diff
 
 
+def bigs(league, out):
+    """the centre ice crests' layouts at 8 x (384 x 256, RGBA, before averaging): OUT/TEAM.png and OUT/turned/TEAM.png, the
+    input of NHL9XStudio tools/ice-crest.js (lib/crest-convert.js), which makes art/ice/TEAM.png and art/ice/turned/TEAM.png"""
+    os.makedirs(os.path.join(out, 'turned'), exist_ok=True)
+    n = 0
+    for r in rows(league):
+        if r['kind'] != 'logo':
+            continue
+        team = os.path.splitext(os.path.basename(r['file']))[0].split('_alt')[0]
+        svg = open(os.path.join(league, 'art', 'logos', 'source', r['file']), 'rb').read()
+        rgba_of(svg, 48, 32, big_only=True).save(os.path.join(out, team + '.png'))
+        ref = os.path.join(league, 'art', 'ice', (r.get('turned_from') or 'rgba'), team + '.png')
+        if os.path.exists(ref):
+            t = turned(Image.open(ref).convert('RGBA'), svg, big_only=True)
+            if t:
+                t.save(os.path.join(out, 'turned', team + '.png'))
+        n += 1
+    print(f'{os.path.basename(league)}: {n} crest layouts -> {out}')
+
+
 def fetch(league):
     import urllib.request
     for r in rows(league):
@@ -477,6 +500,9 @@ def fetch(league):
 
 if __name__ == '__main__':
     args = [a for a in sys.argv[1:] if not a.startswith('--')]
+    if args and args[0] == 'bigs' and len(args) == 3:
+        bigs(args[1] if os.path.isdir(args[1]) else os.path.join(ROOT, args[1]), args[2])
+        sys.exit(0)
     if not args or args[0] not in ('make', 'fetch'):
         print(__doc__)
         sys.exit(2)

@@ -790,12 +790,12 @@
         '<button type="button" class="ghost-btn" data-icefile="' + esc(p) + '">Replace with a PNG…</button><button type="button" class="ghost-btn" data-icedrop="' + esc(p) + '">Remove</button></div></div></div>'; }).join('') : '');
   }
   /** a picture file's pixels: { rgba, w, h } (an SVG drawn at 512 on its long side) */
-  async function readPicture(file) {
+  async function readPicture(file, svgSize = 512) {
     const url = URL.createObjectURL(file);
     try {
       const img = new Image(); img.src = url; await img.decode();
       let w = img.naturalWidth || 512, h = img.naturalHeight || 512;
-      if (/svg/i.test(file.type) || /\.svg$/i.test(file.name)) { const k = 512 / Math.max(w, h); w = Math.round(w * k); h = Math.round(h * k); }
+      if (/svg/i.test(file.type) || /\.svg$/i.test(file.name)) { const k = svgSize / Math.max(w, h); w = Math.round(w * k); h = Math.round(h * k); }
       const c = document.createElement('canvas'); c.width = w; c.height = h;
       const g = c.getContext('2d'); g.drawImage(img, 0, 0, w, h);
       return { rgba: g.getImageData(0, 0, w, h).data, w, h };
@@ -815,13 +815,20 @@
     const home = NL.palettes(S.L, a).find((p) => p.palette === 'home');
     const crest = S.L.raw.get('art/logos/crest/' + a + '.png');
     if (!home || !S.crestPix || S.crestPix.team !== a) return false;
-    NL.setArt(S.L, 'art/ice/' + a + '.png', LA.encodePng8(LA.cartridgeIce(S.crestPix.rgba, home.words)));
+    // (lib/crest-convert.js, Abdul 2026-12-14: from the logo's original when the league has it (art/logos/source/TEAM.svg),
+    // else from the 48 x 32 crest; the old nearest-colour way (LA.cartridgeIce) only without the converter)
+    const CC = window.NhlCrestConvert, words = home.words.slice(0, 16);
+    const ice = CC ? (S.crestPix.big ? CC.convert(S.crestPix.big, words) : CC.convert({ w: LA.CREST_W, h: LA.CREST_H, rgba: S.crestPix.rgba }, words, { box: true }))
+      : LA.cartridgeIce(S.crestPix.rgba, home.words);
+    NL.setArt(S.L, 'art/ice/' + a + '.png', LA.encodePng8(ice));
     return !!crest;
   }
   async function crestPixels(a) {
     const bytes = S.L.raw.get('art/logos/crest/' + a + '.png'); if (!bytes) return null;
     const p = await readPicture(new File([bytes], a + '.png', { type: 'image/png' }));
     S.crestPix = { team: a, rgba: LA.fitRgba(p.rgba, p.w, p.h, LA.CREST_W, LA.CREST_H) };
+    const svg = S.L.raw.get('art/logos/source/' + a + '.svg');
+    if (svg) try { S.crestPix.big = await readPicture(new File([svg], a + '.svg', { type: 'image/svg+xml' }), 1024); } catch (e) { /* the crest then */ }
     return S.crestPix;
   }
   async function iceMake(kind) {
@@ -831,7 +838,7 @@
       if (/svg/i.test(f.type) || /\.svg$/i.test(f.name)) await keepOriginal(a, f);
       const crest = LA.crestFromLogo(p.rgba, p.w, p.h);
       NL.setArt(S.L, 'art/logos/crest/' + a + '.png', LA.encodePngRgba(LA.CREST_W, LA.CREST_H, crest));
-      S.crestPix = { team: a, rgba: crest };
+      S.crestPix = { team: a, rgba: crest, big: p };
       const ok = remakeCart(a);
       status(a + ': team logo kept' + (ok ? ', Cartridge made from it in the home colours' : ' (no home palette in colours.csv: Cartridge not made)'));
     } else {

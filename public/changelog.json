@@ -1,6 +1,13 @@
 {
   "releases": [
     {
+      "version": "1.121.0",
+      "date": "2026-12-14",
+      "changes": [
+        "Centre ice crest for the cartridge (Upright art/ice/TEAM.png and Turned as arena art/ice/turned/TEAM.png) made by a new converter (lib/crest-convert.js; Abdul: the Rangers' crest came out as navy dots on grey): from the logo's original at 8 x the size, the logo's own colours each given a distinct jersey colour (a coloured one stays coloured, a neutral one never takes the skin colours, white with no white in the jersey lets the ice show), each pixel the colour covering most of it unless a thin line or letter of a contrasting colour runs through it. Every crest of the four bundled leagues made again; Remake Cartridge in the League editor uses it; python3 tools/league-logos.py bigs + node tools/ice-crest.js remake a league's"
+      ]
+    },
+    {
       "version": "1.120.5",
       "date": "2026-12-15",
       "changes": [
