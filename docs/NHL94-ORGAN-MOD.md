@@ -29,10 +29,11 @@ frame by frame; otherwise it ends where it would first change them, or goes (824
 (NHL94Genesis #581) and the native port (#609). The NHL94Genesis sound test ROM (`mods/soundtest`) plays the
 cartridge, v1 and v2 of every tune in one ROM (C flips).
 
-Held notes: the cartridge's patch 11 swells while a note is held (about 2-3 dB over its short notes), the Hammond is
-level, so held notes came out about 3 dB quieter (`$3F`'s octaves). `louderHeld` keys organ notes held 12 frames or more
-16 louder (2 steps of the driver's volume table); measured on the retail driver, `$3F`'s held octaves are now within
-about 1 dB of the cartridge and short notes are unchanged.
+Loudness by pitch: on a level meter the Hammond matches the cartridge's patch 11, but the cartridge patch is bright and
+the Hammond close to pure tones, so to the ear (A-weighted) the Hammond is quieter, more for lower notes (1.5 dB from C6
+up, 3 dB at C5, 6 dB at C4, 10.5 dB at C3). `louder` keys each organ note on that much louder (`LOUDER_STEPS`), but not
+past attenuation `$0A`, where the Hammond's four carriers would clip the YM2612 channel. `$3F`'s low C3 / C#3 notes went
+from about 9 dB short of the cartridge to about 3.5 dB; the rest are within about 1 dB.
 
 ## What the check found with the first echo (v1, 2026-12-14)
 

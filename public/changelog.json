@@ -1,6 +1,13 @@
 {
   "releases": [
     {
+      "version": "1.120.4",
+      "date": "2026-12-15",
+      "changes": [
+        "Audio, NHL 94: with the Realistic organ mod, each organ note plays louder by its pitch, so it sounds about as loud as the cartridge's brighter organ (low notes most: $3F's low bass notes were much too quiet). This replaces 1.120.3's held-note boost."
+      ]
+    },
+    {
       "version": "1.120.3",
       "date": "2026-12-14",
       "changes": [
