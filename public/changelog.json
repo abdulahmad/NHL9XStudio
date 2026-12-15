@@ -1,6 +1,14 @@
 {
   "releases": [
     {
+      "version": "1.123.0",
+      "date": "2026-12-15",
+      "changes": [
+        "ROM mods, NHL 92 score box: the bundled 1993-94 score box logos are made the firmer way the league logos already were, so thin lines keep their colour (Florida's navy and gold, Edmonton's blue) instead of averaging into greys",
+        "ROM mods page: the new \"Score box logos in their own colours\" mod (each logo's own colours on the box's rows, cartridge only) is listed with the look mods, and its preview shows the score box before and after"
+      ]
+    },
+    {
       "version": "1.122.0",
       "date": "2026-12-15",
       "changes": [

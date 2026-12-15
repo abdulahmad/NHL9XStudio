@@ -44,7 +44,7 @@ withBrowser('mods', async ({ url, newPage }) => {
   await page.click('[data-preset="all-mods"]');
   assert.strictEqual(await page.getAttribute('[data-preset="all-mods"]', 'aria-pressed'), 'true');
   const cmd = await page.textContent('#md-cmd');
-  assert.strictEqual(cmd.split('\n')[0], 'npm run build -- --mods colourcards,fight,msu,organ,scorebox92,season,segacd,teamblock');
+  assert.strictEqual(cmd.split('\n')[0], 'npm run build -- --mods colourcards,fadehold,fight,loadmusic,matchupsync,msu,organ,pausebanners,scorebox92,scorebox92colours,season,segacd,teamblock');
   assert.match(cmd, /npm run mods -- --preset all-mods/);
   await show('teamblock');
   assert.strictEqual(await page.isChecked('[data-mod="teamblock"]'), true);
@@ -88,7 +88,7 @@ withBrowser('mods', async ({ url, newPage }) => {
   await show('pcsprites');
   await page.check('[data-mod="pcsprites"]');
   await page.click('[data-size="32"]');
-  assert.match(await page.textContent('#md-cmd'), /--sizes 4,7,10,unlimited/);
+  assert.match(await page.textContent('#md-cmd'), /--sizes 4,7,15,unlimited/);
   assert.strictEqual(await page.isHidden('#md-banks'), false, 'the extended ROM banks');
   await page.click('[data-size="32"]');
 
@@ -172,11 +172,13 @@ withBrowser('mods', async ({ url, newPage }) => {
     await page.waitForFunction(() => /NHL 92 score box/.test(document.getElementById('md-pics').textContent));
     const box = await page.evaluate(async () => {
       const MP = window.ModsPage, S = MP.state, lit = (p) => { let n = 0; for (let y = 8; y < 24; y++) for (let x = 8; x < 56; x++) { const o = (y * 64 + x) * 4; if (p.rgba[o] || p.rgba[o + 1] || p.rgba[o + 2]) n++; } return n; };
-      const a = await MP.scoreBox(); S.useLeague = false; const b = await MP.scoreBox(); S.useLeague = true;
-      return [a && lit(a), b && lit(b), b && b.away + '@' + b.home];
+      const a = await MP.scoreBox(); S.useLeague = false; const b = await MP.scoreBox(), c = await MP.scoreBox(true); S.useLeague = true;
+      const diff = b && c ? b.rgba.filter((v, i) => v !== c.rgba[i]).length : -1;
+      return [a && lit(a), b && lit(b), b && b.away + '@' + b.home, c && lit(c), diff];
     });
     assert.ok(box[0] > 100 && box[1] > 100, 'the score box logos are drawn ' + box);
     assert.strictEqual(box[2], 'LA@MTL');
+    assert.ok(box[3] > 100 && box[4] > 0, 'scorebox92colours: the logos drawn in their own colours ' + box);
     // before and after beside the mod under the mouse, and under the keyboard (Tab)
     await show('rink-solid'); await page.hover('.md-mod:has([data-mod="rink-solid"])');
     // (a pop-up beside the mouse, the right pane's picks left as they are; Abdul 2026-12-12)
