@@ -1,6 +1,13 @@
 {
   "releases": [
     {
+      "version": "1.120.5",
+      "date": "2026-12-15",
+      "changes": [
+        "Audio, NHL 94: the Realistic organ mod's low notes now play at full strength, as loud as the cartridge's (Abdul's pick after comparing; the lowest loud notes get a little chip grit)."
+      ]
+    },
+    {
       "version": "1.120.4",
       "date": "2026-12-15",
       "changes": [
