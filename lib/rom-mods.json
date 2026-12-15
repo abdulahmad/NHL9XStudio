@@ -395,7 +395,7 @@
    "name": "fight",
    "title": "Fighting (NHLPA 93)",
    "code": "FIGHT93",
-   "about": "NHLPA Hockey '93's fights in NHL 94: a hard check can drop the gloves, both players fight with the pad (high / low punches, grab), the loser falls (or is hurt) and both go to the box, the gloves and sticks lie on the ice, the other skaters watch. Fighting ratings on NHLPA 93's scale (matched by name), and a player out for the game lies bleeding with 93's frames. A Fighting line on the game setup menu picks the style (Hybrid, NHLPA 93, NHL 92) or turns all of it off for each game (and the season setup's, with the season mod). Needs your NHLPA 93 cartridge (NHLPA93_ROM, or ../NHLPA93Genesis): its fight and injury frames and ratings.",
+   "about": "NHLPA Hockey '93's fights in NHL 94: a hard check can drop the gloves, both players fight with the pad (high / low punches, grab), the loser falls (or is hurt) and both go to the box, the gloves and sticks lie on the ice, the other skaters watch. Fighting ratings on NHLPA 93's scale (matched by name), and a player out for the game lies bleeding with 93's frames. A Fighting line on the game setup menu picks the style (On, NHLPA 93, NHL 92, Arcade) or turns all of it off for each game (and the season setup's, with the season mod). Needs your NHLPA 93 cartridge (NHLPA93_ROM, or ../NHLPA93Genesis): its fight and injury frames and ratings.",
    "credits": "Fights from NHLPA Hockey '93 (EA) and NHL Hockey (1991)'s start test. chaos (Chaos81) first brought 93's fights to NHL 94 as a ROM patch. Our own code on NHL 94's RAM: it shares only the NHLPA 93 code both are built from.",
    "recommended": true,
    "needs": [
@@ -408,18 +408,23 @@
      "choices": [
       {
        "value": "",
-       "title": "Hybrid",
-       "about": "Either game's way starts a fight: NHL 93's, else NHL 92's, each with its own game's tests. Default and the native port's Recommended."
+       "title": "On",
+       "about": "Either game's way starts a fight: NHL 93's, else NHL 92's, each with its own game's tests, NHL 92's a third as often as in NHL 92. Default and the native port's Recommended."
       },
       {
        "value": "93",
-       "title": "NHL 93",
+       "title": "NHLPA 93",
        "about": "NHLPA 93's way: a hit of 10 or more on both while the clock runs, no one knocked down, then each player's fighting rating against how many checks there have been."
       },
       {
        "value": "92",
        "title": "NHL 92",
        "about": "NHL 92's way: any hit can start one, also after the whistle and with a knocked down player, more likely the harder the hit and the more aggressive the two players (their aggression ratings). A shoulder checker who starts it sends a teammate to serve the instigator's minor."
+      },
+      {
+       "value": "arcade",
+       "title": "Arcade",
+       "about": "Either game's way in full (what Hybrid was): NHL 93's, else NHL 92's every time it rolls; a fight NHL 92's way leaves NHL 93's check counts, so 93's fights still come."
       }
      ]
     }
@@ -449,6 +454,16 @@
    "section": "fighting",
    "source": "From NHLPA Hockey '93 and NHL Hockey (1991), EA; needs your NHLPA 93 cartridge",
    "by": "Originally created by EA (NHLPA 93, NHL Hockey), chaos"
+  },
+  {
+   "name": "fospots",
+   "title": "Face-offs on the painted dots",
+   "code": "FOSPOTS",
+   "about": "Face-offs on the dots the rink is painted with. The cartridge's code drops the puck 2 pixels inside the end zone dots (x 70 and y 206 where the paint is at 72 and 208) and 7 pixels inside the neutral zone dots (y 65 where the paint is at 72). The blue lines, red line, goal lines and nets already line up with the paint and stay as they are. Also moves Faceoffs on the dots and Hybrid icing to the painted dots. Today's rink markings (rink-modern) ticks it.",
+   "recommended": false,
+   "section": "fixes",
+   "source": "Our own",
+   "by": "by Abdul Ahmad"
   },
   {
    "name": "fourlines",
@@ -3251,11 +3266,12 @@
    "name": "rink-modern",
    "title": "Today's rink markings",
    "code": "RINKNEW",
-   "about": "The rink painted as it is today, for current rosters: the goal crease cut off straight beside the posts, the trapezoid behind each net, the L marks round each end zone face-off dot, drawn on solid lines with rink-solid or on the cartridge's dithered ones without. The rink's size, the circles, the lines' places and the rules stay the cartridge's. About 20 more VRAM tiles than the cartridge's rink.",
+   "about": "The rink painted as it is today, for current rosters: the goal crease cut off straight beside the posts, the trapezoid behind each net, the L marks round each end zone face-off dot, drawn on solid lines with rink-solid or on the cartridge's dithered ones without. The rink's size, the circles, the lines' places and the rules stay the cartridge's; face-offs go on the painted dots (fospots). About 20 more VRAM tiles than the cartridge's rink.",
    "recommended": true,
    "needs": [
     "rink-art",
-    "rinkhor"
+    "rinkhor",
+    "fospots"
    ],
    "cost": {
     "lowBytes": 324,
@@ -3376,6 +3392,19 @@
    "section": "scoreboard",
    "source": "From NHL Hockey (NHL 92, EA 1991)",
    "by": "Originally created by EA (NHL Hockey)"
+  },
+  {
+   "name": "scorebox92colours",
+   "title": "Score box logos in their own colours",
+   "code": "SB92COL",
+   "about": "With NHL 92's score box: on the logos' rows a line interrupt puts each logo's own colours in 7 crowd colours nothing else there uses (the home logo 4, the visitors' 3), and puts the crowd's back below the box, so Florida keeps its navy and tan and Edmonton its navy and orange. The colours are picked at build for each team's logo. Three short line interrupts a frame (about 1 to 2 scanlines). The crowd's fans in those 7 colours on rows 182-207 take the logos' colours too.",
+   "recommended": true,
+   "needs": [
+    "scorebox92"
+   ],
+   "section": "scoreboard",
+   "source": "Our own",
+   "by": "by Abdul Ahmad"
   },
   {
    "name": "season",
@@ -4112,6 +4141,7 @@
     "pcsfaceoff",
     "benchstaff",
     "scorebox92",
+    "scorebox92colours",
     "pausebanners",
     "ticker",
     "penname",
@@ -4180,6 +4210,7 @@
     "pcsfaceoff",
     "benchstaff",
     "scorebox92",
+    "scorebox92colours",
     "pausebanners",
     "ticker",
     "penname",
@@ -4234,6 +4265,7 @@
     "fight",
     "teamblock",
     "scorebox92",
+    "scorebox92colours",
     "pausebanners"
    ]
   },

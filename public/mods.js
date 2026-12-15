@@ -252,7 +252,7 @@
     renderList(); renderPics();
   }
   // ---- the NHL 92 score box (mods/scorebox92): its logos made as the build makes them (lib/score-box92.js = the mod's
-  // scoreBox92.js, copied whole: crestShrink (boxLogo for full-colour league logos), then each 8 x 8 tile in the team's, the crowd's or the rink's palette line) ----
+  // scoreBox92.js, copied whole: boxLogo (crestShrink + firmUp; the bundled 1993-94 logos made with it too), then each 8 x 8 tile in the team's, the crowd's or the rink's palette line) ----
   // where the cartridge keeps each team's home palette (its away palette follows: + 32) and the all-star teams' logos
   const SB92 = {
     pal: { ANH: 21308, BOS: 2418, BUF: 3160, CGY: 3910, CHI: 4672, DAL: 8538, DET: 5434, EDM: 6228, FLA: 20722, HFD: 6992, LA: 7774, MTL: 9290, NJ: 10060, NYI: 10852,
@@ -307,7 +307,9 @@
     return { rgb, home: teamPal(abbr, 'home') || romWords(SB92.pal[art], 16), away: teamPal(abbr, 'away') || romWords(SB92.pal[art] + 32, 16) };
   }
   /** the score box's inside (48 x 24): the visitors' away logo left, the home team's home logo right, as the ROM draws them */
-  async function scoreBox() {
+  // swap: the scorebox92colours mod is built too: each logo's own colours in the crowd's slots on the box's rows (home 5, 6,
+  // 8, 10; visitors 11, 14, 15), as scoreBox92.js build({ swap }) makes them
+  async function scoreBox(swap = false) {
     const SB = await sbModule();
     if (!SB || !S.rom) return null;
     const teams = lg() ? lg().teams : ['LA', 'MTL'], home = lg() ? S.home : 'MTL', away = lg() && S.away && S.away !== home ? S.away : teams.find((t) => t !== home);
@@ -320,7 +322,12 @@
     }
     const put = (T, pal, teamLine, ox) => {
       if (!T.rgb) return;
-      const s = SB.snapTiles(T.rgb, pal, line(0), line(1), teamLine);
+      let crowd = line(1), forbid;
+      if (swap && SB.ownColours) {
+        const own = teamLine === 2 ? SB.SWAP_HOME : SB.SWAP_AWAY; forbid = teamLine === 2 ? SB.SWAP_AWAY : SB.SWAP_HOME;
+        crowd = SB.ownColours(T.rgb, pal, line(0), line(1), teamLine, null, own, forbid).crowd;
+      }
+      const s = SB.snapTiles(T.rgb, pal, line(0), crowd, teamLine, null, forbid);
       for (let y = 0; y < 16; y++) for (let x = 0; x < 16; x++) { const o = ((8 + y) * 64 + ox + x) * 4, k = (y * 16 + x) * 3; out[o] = s.rgb[k]; out[o + 1] = s.rgb[k + 1]; out[o + 2] = s.rgb[k + 2]; }
     };
     put(A, A.away, 3, 8); put(H, H.home, 2, 40);
@@ -437,7 +444,7 @@
     let err = '';
     try {
       if ($('md-compare').checked) pics.push(['Cartridge', await picture(rink, []), 1.5]);
-      if (built.includes('scorebox92')) { const b = await scoreBox(); if (b) pics.push(['NHL 92 score box: ' + b.away + ' at ' + b.home + ' (scores left out)', b, 4]); }
+      if (built.includes('scorebox92')) { const sw = built.includes('scorebox92colours'), b = await scoreBox(sw); if (b) pics.push(['NHL 92 score box: ' + b.away + ' at ' + b.home + (sw ? ', logos\' own colours' : '') + ' (scores left out)', b, 4]); }
       pics.push([looks.length ? 'With ' + looks.join(', ') : 'With these mods (no look mods ticked: the rink as the cartridge shows it)', await picture(rink, built), pics.length ? 1.5 : 2]);
       // the arena rinks: the whole rink beside Boston Garden, Buffalo's Aud and Chicago Stadium (each its home team's)
       if (built.includes('arenas') && art()) {
@@ -491,6 +498,7 @@
       return [['Before: the whole rink', canvasOf(await picture(rink, [], { whole: true }), 0.42)], ['After: Boston Garden', canvasOf(await picture(rink, mods, { whole: true, map: { w, h, cells } }), 0.42)]];
     }
     if (name === 'scorebox92') { const b = await scoreBox(); if (b) return [['After: the NHL 92 score box', canvasOf(b, 3)]]; }
+    if (name === 'scorebox92colours') { const a = await scoreBox(), b = await scoreBox(true); if (a && b) return [['Before: the NHL 92 score box', canvasOf(a, 3)], ['After: each logo\'s own colours', canvasOf(b, 3)]]; }
     return null;
   }
   let hoverFor = '', hoverN = 0, popFor = '', popN = 0;
@@ -545,7 +553,7 @@
       for (const [cap, el] of pics) { const f = document.createElement('figure'); f.appendChild(el); const c = document.createElement('figcaption'); c.textContent = cap; f.appendChild(c); row.appendChild(f); }
       box.appendChild(row);
     } else {
-      box.insertAdjacentHTML('beforeend', '<p class="muted">' + (err ? 'Not drawn: ' + esc(err) : !S.jims && (LOOKS.includes(name) || name === 'arenas' || name === 'scorebox92')
+      box.insertAdjacentHTML('beforeend', '<p class="muted">' + (err ? 'Not drawn: ' + esc(err) : !S.jims && (LOOKS.includes(name) || name === 'arenas' || name === 'scorebox92' || name === 'scorebox92colours')
         ? 'Open your NHL 94 ROM to see it before and after.'
         : 'No pictures of this mod here: it changes how the game plays or sounds, or what it shows in places this page cannot draw. With node server.js next to the NHL 94 source, its preview pictures (made by its capture script) show here.') + '</p>');
     }
