@@ -31,9 +31,9 @@ cartridge, v1 and v2 of every tune in one ROM (C flips).
 
 Loudness by pitch: on a level meter the Hammond matches the cartridge's patch 11, but the cartridge patch is bright and
 the Hammond close to pure tones, so to the ear (A-weighted) the Hammond is quieter, more for lower notes (1.5 dB from C6
-up, 3 dB at C5, 6 dB at C4, 10.5 dB at C3). `louder` keys each organ note on that much louder (`LOUDER_STEPS`), but not
-past attenuation `$0A`, where the Hammond's four carriers would clip the YM2612 channel. `$3F`'s low C3 / C#3 notes went
-from about 9 dB short of the cartridge to about 3.5 dB; the rest are within about 1 dB.
+up, 3 dB at C5, 6 dB at C4, 10.5 dB at C3). `louder` keys each organ note on that much louder (`LOUDER_STEPS`), all the
+way (Abdul picked "full bass" over a clean cap at attenuation `$0A`): `$3F`'s low C3 / C#3 notes match the cartridge; the
+lowest loud notes clip the YM2612 channel a little (the Hammond's four carriers).
 
 ## What the check found with the first echo (v1, 2026-12-14)
 
