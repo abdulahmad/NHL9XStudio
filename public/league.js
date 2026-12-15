@@ -776,7 +776,7 @@
         '<p class="muted">' + esc(l.note) + (mine ? '' : ' This team has none: ' + (l.key === 'cart' ? 'it shows its art team\'s.' : 'the game shows the cartridge\'s look here.')) + '</p>' +
         '<div class="lg-btns"><button type="button" class="ghost-btn" data-icefile="' + esc(path) + '">Replace with a PNG…</button>' +
         (mine ? '<button type="button" class="ghost-btn" data-icedrop="' + esc(path) + '">Remove</button>' : '') +
-        (l.key === 'cart' && has('art/logos/crest/' + a + '.png') ? '<button type="button" class="ghost-btn" data-iceremake>Remake from the team logo</button>' : '') + '</div></div></div>';
+        (l.key === 'cart' && has('art/logos/crest/' + a + '.png') ? iceMethodPick() + '<button type="button" class="ghost-btn" data-iceremake>Remake from the team logo</button>' : '') + '</div></div></div>';
     };
     return '<div class="lg-icestart"><h3>Start from one picture</h3>' +
       '<div class="lg-icepick"><button type="button" class="ghost-btn" data-icemake="logo">Team logo…</button><span class="muted">PNG or SVG with a clear background. Makes <b>Cartridge</b>' +
@@ -811,15 +811,26 @@
     lines.push(a + '.svg,' + a + ',logo,,,,"given in the League editor (' + file.name.replace(/"/g, '') + ')"');
     S.L.raw.set(list, lines.join('\n') + '\n');
   }
+  // (the Cartridge crest's drawing method and the team-colour step, lib/crest-methods.js; Abdul 2026-12-14 10:19 PM)
+  const ICE_METHODS = [['blend', 'Blend (anti-aliased)'], ['M1', 'M1 snap'], ['M3', 'M3 error diffusion'], ['M4', 'M4 ordered dither'],
+    ['M5', 'M5 majority'], ['M6', 'M6 point + details'], ['M7', 'M7 2x then majority'], ['pixel', 'Pixel (flat, 1.121)']];
+  const iceMethod = () => localStorage.getItem('nhl9x-ice-method') || 'blend';
+  const iceNormalize = () => localStorage.getItem('nhl9x-ice-normalize') === '1';
+  function iceMethodPick() {
+    return '<select data-icemethod title="How the logo is drawn in 48 x 32">' + ICE_METHODS.map(([k, t]) => '<option value="' + k + '"' + (k === iceMethod() ? ' selected' : '') + '>' + esc(t) + '</option>').join('') + '</select>' +
+      '<label class="muted" title="Each logo colour first becomes the home colour it gets, so faded or off-team shades come out in the team\'s own colours"><input type="checkbox" data-icenorm' + (iceNormalize() ? ' checked' : '') + '> Team colours first</label>';
+  }
   function remakeCart(a) {
     const home = NL.palettes(S.L, a).find((p) => p.palette === 'home');
     const crest = S.L.raw.get('art/logos/crest/' + a + '.png');
     if (!home || !S.crestPix || S.crestPix.team !== a) return false;
     // (lib/crest-convert.js, Abdul 2026-12-14: from the logo's original when the league has it (art/logos/source/TEAM.svg),
     // else from the 48 x 32 crest; the old nearest-colour way (LA.cartridgeIce) only without the converter)
-    const CC = window.NhlCrestConvert, words = home.words.slice(0, 16);
-    const ice = CC ? (S.crestPix.big ? CC.convert(S.crestPix.big, words) : CC.convert({ w: LA.CREST_W, h: LA.CREST_H, rgba: S.crestPix.rgba }, words, { box: true }))
-      : LA.cartridgeIce(S.crestPix.rgba, home.words);
+    // (lib/crest-methods.js, Abdul 2026-12-14 10:19 PM: the method picked beside the button, Blend by default, and the
+    // team-colour step when ticked)
+    const CM = window.NhlCrestMethods, words = home.words.slice(0, 16);
+    const big = S.crestPix.big ? CM && CM.layout(S.crestPix.big, 8) : { w: LA.CREST_W, h: LA.CREST_H, rgba: S.crestPix.rgba };
+    const ice = CM ? CM.render(big, words, { method: iceMethod(), normalize: iceNormalize() }) : LA.cartridgeIce(S.crestPix.rgba, home.words);
     NL.setArt(S.L, 'art/ice/' + a + '.png', LA.encodePng8(ice));
     return !!crest;
   }
@@ -1370,6 +1381,8 @@
         const tr = el.closest('tr'), file = el.closest('table').dataset.file;
         edit(() => NL.setCell(S.L, file, Number(tr.dataset.i), el.dataset.cell, el.value.trim()), el.dataset.cell === 'number');
       } else if (el.hasAttribute('data-lnjersey')) { LN.jersey = el.value; renderPane(); }
+      else if (el.hasAttribute('data-icemethod')) localStorage.setItem('nhl9x-ice-method', el.value);
+      else if (el.hasAttribute('data-icenorm')) localStorage.setItem('nhl9x-ice-normalize', el.checked ? '1' : '0');
       else if (el.hasAttribute('data-skin')) { const tr = el.closest('tr'); edit(() => NL.setTone(S.L, a, tr.querySelector('[data-cell=number]').value, tr.querySelector('[data-cell=name]').value, Number(el.value)), true); }
       else if (el.dataset.palname) edit(() => { const v = NL.setJerseyTitle(S.L, a, el.dataset.palname, el.value); status(a + ' ' + el.dataset.palname + ': ' + (v ? 'named ' + v : 'no name')); pushJerseys(); });
       else if (el.hasAttribute('data-picname')) edit(() => NL.setPicture(S.L, a, el.closest('tr').dataset.num, el.value));

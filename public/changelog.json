@@ -1,6 +1,14 @@
 {
   "releases": [
     {
+      "version": "1.122.0",
+      "date": "2026-12-15",
+      "changes": [
+        "Centre ice crest (Cartridge): the bundled leagues' crests are the earlier anti-aliased ones again (Abdul: mostly better than 1.121's pixel converter). The All-Star teams' crests (CAN, USA, SWE, FIN, WLD in current and opening27) were drawn in colours their jerseys don't have, so the game showed them mostly black: made again from the All-Star Game logo in each team's own home colours",
+        "League editor, Centre ice, Cartridge: pick how Remake from the team logo draws (Blend anti-aliased (default), M1 snap, M3 error diffusion, M4 ordered dither, M5 majority, M6 point + details, M7 2x then majority, Pixel (1.121)) and tick Team colours first to put each logo colour to the home colour it gets before drawing (lib/crest-methods.js; node tools/ice-crest.js LEAGUE BIGS --method=M --normalize)"
+      ]
+    },
+    {
       "version": "1.121.0",
       "date": "2026-12-14",
       "changes": [
