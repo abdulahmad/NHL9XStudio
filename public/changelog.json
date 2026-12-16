@@ -1,6 +1,13 @@
 {
   "releases": [
     {
+      "version": "1.123.1",
+      "date": "2026-12-16",
+      "changes": [
+        "League jerseys (Jersey editor): shaded mode shows every exact uniform colour in the palette; right-click pick and painting write that RGB with no shade derivation. Shades are made from each zone's prime only when you switch Flat → Shaded (after flat anchors are known)"
+      ]
+    },
+    {
       "version": "1.123.0",
       "date": "2026-12-15",
       "changes": [
