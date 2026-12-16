@@ -65,7 +65,7 @@ withBrowser('rjed', async ({ url, newPage }) => {
   let out = await page.inputValue('#rset-out');
   const line = out.split('\n').find((l) => l.startsWith('2026-27 AAA alt1 '));
   assert.ok(line, out);
-  assert.match(line, /px\.96=A10000 px\.97=CC0000 px\.98=FF0000 px\.C2=- gen\.10=000E$/);
+  assert.match(line, /px\.96=FF0000 px\.97=FF0000 px\.98=FF0000 px\.C2=- gen\.10=000E$/, 'shaded: painting a part writes the exact colour on every shade');
   assert.strictEqual(await page.locator('#rset-list .item.edited').count(), 1);
 
   // the slider edits the selected colour; a slider drag is one undo step
@@ -84,7 +84,7 @@ withBrowser('rjed', async ({ url, newPage }) => {
   await page.locator('.rset-partname', { hasText: 'Sock' }).first().click();
   assert.match(await page.inputValue('#rset-out'), /2026-27 AAA alt1 .*px\.\w\w=102030/);
   out = await page.inputValue('#rset-out');
-  assert.match(out, /px\.BE=0D1B28 px\.BF=102030/, 'a dark part colour stays dark (Abdul 2026-12-08): only its other shades go darker');
+  assert.match(out, /px\.BE=102030 px\.BF=102030/, 'shaded: paint writes the exact picked colour on every shade of the part');
 
   // PC -> Genesis, Genesis -> PC
   await page.click('#rset-pc2gen');
