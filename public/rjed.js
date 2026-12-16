@@ -99,6 +99,23 @@
     }
   }
   const setFlat = (e, z, c) => setFlatNums(e, z.members.map(([v]) => v), c);
+  const writeExact = (pc, nums, r) => { const c = r.map((x) => Math.round(x)); for (const v of nums) pc[v - R.FIRST] = c.slice(); };
+  /** shaded -> flat: remember each number's prime (medium) for flat painting; the saved shades stay as they are */
+  function syncFlatAnchors(e = cur()) {
+    const pc = now(e).pc, st = flatStyle(e);
+    let fs = T.flatSet.get(e.id); if (!fs) T.flatSet.set(e.id, (fs = new Map()));
+    for (const v of Object.keys(R.PARTS).map(Number)) {
+      const flat = R.numFlat(pc, v, st);
+      fs.set(v, { flat: flat.slice(), shade: R.hex6(pc[v - R.FIRST]) });
+    }
+  }
+  /** flat -> shaded: make every zone's shades from its flat colour (the only place shades are derived while editing) */
+  function restyleFromFlats(e = cur()) {
+    const pc = now(e).pc, st = editStyle(e), zs = zonesOf(e);
+    R.restyleFromFlats(pc, zs, (z) => flatOf(e, z), st);
+    T.design.delete(e.id);
+    infoCache.delete(e.id);
+  }
   const flatPcOf = (c, e = cur()) => {
     const out = c.pc.map((x) => x.slice()), fams = familiesOf(e);
     for (const f of fams) for (const v of f.nums) out[v - R.FIRST] = f.rgb.slice();
@@ -116,7 +133,9 @@
   const zonesOfPart = (part) => { const ns = new Set(R.partNumbers(part).map(([v]) => v)); return zonesOf().filter((z) => z.members.some(([v]) => ns.has(v))); };
   const paletteOf = (e = cur()) => {
     const c = e && now(e); if (!c || !c.pc) return [];
-    const i = infoOf(e), pal = R.palette(c.pc, i);
+    const i = infoOf(e);
+    if (!T.paintFlat) return R.paletteExact(c.pc, i);
+    const pal = R.palette(c.pc, i);
     if (!T.flatSet.get(e.id)) return pal;
     // (flat colours painted here: the families as painted)
     const zones = zonesOf(e), crest = pal.filter((p) => !p.nums.length);
@@ -276,6 +295,16 @@
       if (t.kind === 'pc' && !zs.length) col.pc[t.v - R.FIRST] = r;
     }
     else if (t.kind === 'pal' && t.extra != null) { const xs = T.extra.get(e.id) || []; xs[t.extra] = r; T.extra.set(e.id, xs); t.rgb = r; t.hex = R.hex6(r); }
+    else if (!T.paintFlat) {
+      const nums = t.kind === 'pal' ? (t.nums || []).slice()
+        : t.kind === 'zone' ? ((zoneById(t.id) || { members: [] }).members.map(([v]) => v))
+          : t.kind === 'num' || t.kind === 'pc' ? [t.v]
+            : t.kind === 'part' ? R.partNumbers(t.part).map(([v]) => v) : [];
+      if (t.kind === 'pal') for (const v of (t.crest || [])) col.pc[v - R.FIRST] = r.slice();
+      writeExact(col.pc, nums, r);
+      if (t.kind === 'pal') { t.rgb = r; t.hex = R.hex6(r); }
+      if (T.design.has(e.id)) { T.design.delete(e.id); infoCache.delete(e.id); }
+    }
     else if (t.kind === 'pal') { const had = T.design.has(e.id), i = infoOf(e); R.recolour(col.pc, i, t, r, editStyle(e)); if (had) keepDesign(e, i, editStyle(e)); t.rgb = r; t.hex = R.hex6(r); }
     else if (t.kind === 'zone') {
       const had = T.design.has(e.id), i = infoOf(e), z = zoneById(t.id); if (!z) return;
@@ -293,7 +322,7 @@
   function clickTarget(t, ev) {
     // (a palette colour paints a whole spot: every shade of the zone a sprite pixel is in, as JED paints)
     // (a palette colour on the sprite paints that one colour number, in its own shade of it: stripes inside a part)
-    if (paints(ev) && T.sel.kind === 'pal' && t.kind === 'pc' && R.PARTS[t.v]) t = { kind: 'num', v: t.v };
+    if (paints(ev) && T.sel.kind === 'pal' && t.kind === 'pc' && R.PARTS[t.v]) t = T.paintFlat ? { kind: 'num', v: t.v } : { kind: 'pc', v: t.v };
     if (paints(ev) && t.kind === 'pal') { select(t); return; }
     if (paints(ev) && !(t.kind === T.sel.kind && (t.v === T.sel.v && t.part === T.sel.part && t.n === T.sel.n))) {
       setTarget(t, selColour());
@@ -304,10 +333,18 @@
   /** right-click (JED's pick): the palette colour of what was clicked, else the thing itself */
   function pickFrom(t) {
     if (t.kind === 'gen') { select(t); return; }
+    const e = cur();
+    if (!T.paintFlat && t.kind === 'pc' && e && now(e).pc) {
+      const rgb = now(e).pc[t.v - R.FIRST], hex = R.hex6(rgb);
+      const z = zoneAt(t.v);
+      select({ kind: 'pal', hex, rgb: rgb.slice(), nums: [t.v], zones: z ? [z.id] : [], crest: R.CREST.flat().includes(t.v) ? [t.v] : [] });
+      X.status('Picked ' + hex + ' (exact shade)');
+      return;
+    }
     const z = t.kind === 'pc' ? zoneAt(t.v) : null, cell = t.kind === 'pc' && R.CREST.flat().includes(t.v) ? t.v : null;
     const zid = z ? z.id : t.kind === 'part' ? (zonesOf().find((x) => R.partNumbers(t.part).some(([v]) => x.members.some((m) => m[0] === v))) || {}).id : null;
     const p = paletteOf().find((x) => (t.kind === 'pc' && x.nums && x.nums.includes(t.v)) || (t.kind !== 'pc' && zid && x.zones.includes(zid)) || (cell != null && x.crest.includes(cell)));
-    if (p) { select(Object.assign({ kind: 'pal' }, p)); X.status('Picked ' + p.hex + ': ' + palUse(p)); } else select(t);
+    if (p) { select(Object.assign({ kind: 'pal' }, p, { rgb: p.rgb.slice() })); X.status('Picked ' + p.hex + ': ' + palUse(p)); } else select(t);
   }
   const ZONE_NAMES = { 'yoke.9F': 'Shoulder patch (line 3)', 'yoke.A0': 'Shoulder patch (line 2)', 'yoke.A1': 'Yoke line 3', 'yoke.A2': 'Yoke line 1 (collar)', 'yoke.A3': 'Yoke line 2' };
   // (a zone's second or third design, as Anaheim's angled arm stripes: 'sC~2')
@@ -815,13 +852,22 @@
     try { localStorage.setItem('nhl9x-rjed-views', JSON.stringify([...T.views])); } catch (e) { /* private mode */ }
     renderPalette(); renderPreview(false);
   }
-  /** Shaded / Flat: paint every shade, or each part one colour with its shades made from it (nothing changes by switching) */
+  /** Shaded / Flat: paint exact shades, or each zone one prime with shades made on switch to Shaded */
   function setPaint(flat) {
+    const was = T.paintFlat;
+    if (was !== flat) {
+      const e = cur();
+      if (e && now(e).pc) {
+        if (flat) syncFlatAnchors(e);
+        else if ((T.flatSet.get(e.id) || new Map()).size) restyleFromFlats(e);
+      }
+    }
     T.paintFlat = flat; if (flat) T.views.add('flat');
     try { localStorage.setItem('nhl9x-rjed-paint', flat ? 'flat' : 'shaded'); } catch (e) { /* private mode */ }
     if (T.sel.kind === 'pal') T.sel = { kind: 'part', part: 'body' };
     setEdit('pc');
-    X.status(flat ? 'Painting flat: each part one colour, the shades made from it in the Shading style (the jersey\'s shades are kept: switching back changes nothing)' : 'Painting the shades themselves');
+    X.status(flat ? 'Painting flat: each part one prime colour; switching to Shaded makes its shades from that prime' : 'Painting exact shades: right-click picks the pixel colour as it is');
+    renderAll();
   }
 
   /** until the game files the 95 PC switch asked for are in (X.loaded runs), at most 20 s */

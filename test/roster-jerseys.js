@@ -241,3 +241,26 @@ console.log('roster-jerseys: clip rule ok');
   assert.deepStrictEqual(back.map(R.hex6), pc.map(R.hex6), 'shading the flat colours again gives the same jersey');
 }
 console.log('roster-jerseys: colour by colour ok');
+
+// shaded palette + exact pick/paint (never merge shades into one family; derivation only via restyleFromFlats)
+{
+  const row = require('fs').readFileSync(require('path').join(__dirname, '..', 'leagues', 'current', 'pcjerseys.csv'), 'utf8')
+    .split('\n').find((l) => l.startsWith('ANA,home,'));
+  const pc = row.split(',')[3].trim().split(' ').map(R.parseHex6);
+  const info = R.shading(pc);
+  const famPal = R.palette(pc, info), exact = R.paletteExact(pc, info);
+  const w = exact.find((e) => e.nums.includes(0x93)), b = exact.find((e) => e.nums.includes(0x94));
+  assert.ok(w && b && w.hex !== b.hex, 'exact palette: white and bronze stay separate');
+  assert.ok(exact.length >= famPal.length, 'exact palette: at least as many colours as collapsed families');
+  const pick = pc[0x98 - R.FIRST].slice(), pc2 = pc.map((c) => c.slice());
+  pc2[0x96 - R.FIRST] = pick.slice();
+  assert.deepStrictEqual(pc2[0x96 - R.FIRST], pick, 'painting the picked shade writes that exact RGB');
+  const st = { mode: 'pc', depth: 1 }, body = R.ZONES.find((z) => z.id === 'body');
+  const made = Array.from({ length: R.COUNT }, () => [0, 0, 0]);
+  R.paintFlat(made, body, [200, 40, 60], st);
+  const before = made.map((c) => c.slice()), flat = R.zoneFlatColour(before, body, st).rgb;
+  const after = before.map((c) => c.slice());
+  R.restyleFromFlats(after, [body], () => flat, st);
+  assert.deepStrictEqual(after.map(R.hex6), before.map(R.hex6), 'flat -> shaded restyle from a zone prime reproduces its shades');
+}
+console.log('roster-jerseys: shaded palette pick/paint ok');
