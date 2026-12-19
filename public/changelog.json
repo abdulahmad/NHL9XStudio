@@ -1,6 +1,13 @@
 {
   "releases": [
     {
+      "version": "1.125.1",
+      "date": "2026-12-18",
+      "changes": [
+        "Current and 2026-27 Opening Night leagues: defencemen's skating speed no longer counted three times (Adam Fox 68 to 73)."
+      ]
+    },
+    {
       "version": "1.125.0",
       "date": "2026-12-18",
       "changes": [
