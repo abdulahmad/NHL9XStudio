@@ -1,6 +1,14 @@
 {
   "releases": [
     {
+      "version": "1.125.0",
+      "date": "2026-12-18",
+      "changes": [
+        "Current league as of December 18: each team's latest rosters, today's lines, 84 new players with their photos (Quinn Hughes now in Minnesota).",
+        "All four modern leagues re-rated with the new defencemen ratings (Current: Hughes 93, Makar 92; 2026-27 Opening Night: Makar 97)."
+      ]
+    },
+    {
       "version": "1.124.0",
       "date": "2026-12-18",
       "changes": [
