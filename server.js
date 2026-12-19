@@ -595,6 +595,27 @@ const server = http.createServer((req, res) => {
     return;
   }
 
+  // the 1992-93 / 1993-94 leagues' extras (leagues/extras/<season>/, tools/league-extras.py): what the League editor lays over
+  // a league it makes from the user's own NHL 94 ROM (PC jerseys, full-colour logos, centre ice, colour photos). WHAT is the
+  // maker's roster set (cartridge, sega-cd, 1993-94-opening, 1993-94-deadline); its pictures/WHAT.csv comes as pictures.csv
+  const extras = /^\/api\/league\/extras\/([a-z0-9-]+)\.zip$/.exec(pathname);
+  if (extras) {
+    const base = path.join(ROOT, 'leagues', 'extras');
+    const season = fs.existsSync(base) && fs.readdirSync(base).find((s) => {
+      const ini = path.join(base, s, 'extras.ini');
+      return fs.existsSync(ini) && ((/^sets\s*=\s*(.+)$/m.exec(fs.readFileSync(ini, 'latin1')) || [])[1] || '').trim().split(/\s+/).includes(extras[1]);
+    });
+    if (!season) { send(res, 404, 'no extras for ' + extras[1], 'text/plain'); return; }
+    const dir = path.join(base, season), entries = [];
+    const walk = (r) => { for (const e of fs.readdirSync(path.join(dir, r), { withFileTypes: true })) { const q = r ? r + '/' + e.name : e.name; if (e.isDirectory()) { if (q !== 'pictures') walk(q); } else entries.push({ name: q, data: new Uint8Array(fs.readFileSync(path.join(dir, q))) }); } };
+    walk('');
+    const pics = path.join(dir, 'pictures', extras[1] + '.csv');
+    if (fs.existsSync(pics)) entries.push({ name: 'pictures.csv', data: new Uint8Array(fs.readFileSync(pics)) });
+    const zip = require('./lib/zip-store').zipStore(entries);
+    res.writeHead(200, { 'Content-Type': 'application/zip', 'Content-Length': zip.length }); res.end(Buffer.from(zip));
+    return;
+  }
+
   // the Jersey library's merges (public/jlib.js): one of the bundled leagues' jersey files rewritten. Only POST, only
   // pcjerseys.csv / colours.csv of a league that is there, text under 1 MB (the bundled leagues are the master leagues)
   const demoFile = /^\/api\/league\/demos\/([a-z0-9_-]+)\/file$/.exec(pathname);
