@@ -238,7 +238,24 @@
     status('Making the league from ' + label + '…');
     const m = await runMaker(rom, what);
     if (m.code !== 0) throw new Error(m.msg || 'The league maker stopped (' + m.code + ')');
+    await addExtras(m, what);
     opened(m, label, what, 'rom');
+  }
+  /** Studio's extras for a 1992-93 / 1993-94 league made from the ROM (leagues/extras/, tools/league-extras.py): its PC
+   *  jerseys, full-colour logos and their originals, the season's real centre ice, colour photos (and pictures.csv naming
+   *  them), laid over the maker's files; the league takes the extras' name. None there: the league stays as made. */
+  async function addExtras(m, what) {
+    const r = await fetch('api/league/extras/' + encodeURIComponent(what) + '.zip').catch(() => null);
+    if (!r || !r.ok) return;
+    const x = await unzip(await r.arrayBuffer());
+    const ini = x['extras.ini'] || '', name = (new RegExp('^name\\.' + what.replace(/-/g, '\\-') + '\\s*=\\s*(.+?)\\s*$', 'm').exec(ini) || [])[1];
+    delete x['extras.ini'];
+    Object.assign(m.files, x);
+    if (name) {
+      m.name = name;
+      const ri = m.files['rosters.ini'] || '';
+      m.files['rosters.ini'] = /^\s*name\s*=.*$/m.test(ri) ? ri.replace(/^\s*name\s*=.*$/m, 'name = ' + name) : 'name = ' + name + '\n' + ri;
+    }
   }
   const confirmLeave = () => window.confirm('The league open now has changes that are not saved. Open another anyway?');
 

@@ -335,7 +335,14 @@ withBrowser('league', async ({ url, newPage }) => {
       // NHL 94's other rosters: the original ROM is kept, so no picker
       await p2.click('#lg-open-btn');
       await p2.click('[data-lgfrom="sega-cd"]');
-      await p2.waitForFunction(() => /opened from NHL 94 Sega CD/.test(document.getElementById('jed-status').textContent), null, { timeout: 60000 });
+      await p2.waitForFunction(() => /opened from 1992-93, NHL 94 Sega CD/.test(document.getElementById('jed-status').textContent), null, { timeout: 60000 });
+      // with Studio's extras (leagues/extras/1992-93): PC jerseys, full-colour logos and centre ice, colour photos
+      if (fs.existsSync(path.join(__dirname, '..', '..', 'leagues', 'extras', '1992-93', 'extras.ini'))) {
+        assert.match(await p2.textContent('#lg-name'), /1992-93 NHL 94 Sega CD \(PC jerseys, full colour\)/);
+        assert.match(await p2.textContent('#lg-artstate'), /Full-colour art/);
+        const has = await p2.evaluate(() => { const r = JedLeague.state.L.raw; return ['pcjerseys.csv', 'art/logos/rgba/BOS.png', 'art/ice/rgba/BOS.png', 'art/photos/full/CardAdamOates.png'].map((k) => r.has(k)); });
+        assert.deepStrictEqual(has, [true, true, true, true]);
+      }
       // another game's ROM: NHL 95 (when there)
       const r95 = path.join(__dirname, '..', '..', 'roms', 'nhl95.bin');
       if (fs.existsSync(r95)) {

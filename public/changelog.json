@@ -1,6 +1,13 @@
 {
   "releases": [
     {
+      "version": "1.124.0",
+      "date": "2026-12-18",
+      "changes": [
+        "League editor, Open: 1992-93 (NHL 94 cartridge, Sega CD) and 1993-94 (opening night, trade deadline) leagues now open with PC jerseys, full-colour logos (nhl.com's of that season), the season's real centre ice and colour player photos laid over the rosters made from your ROM (leagues/extras, tools/league-extras.py)"
+      ]
+    },
+    {
       "version": "1.123.1",
       "date": "2026-12-16",
       "changes": [
