@@ -147,7 +147,7 @@
     $('md-presets').innerHTML = M.MENU_PRESETS.map((mp) => {
       const p = D.presets.find((x) => x.name === M.eraPreset(mp.name, leagueArg(), leagueTeamCount()));
       const about = mp.name === 'custom' ? 'Your last customized picks in this browser.' : (p ? p.title + ': ' : '') + ((p && p.about) || '');
-      const era = mp.name === 'recommended' ? ' <span class="muted">' + (M.leagueIsModern(leagueArg(), leagueTeamCount()) ? '(current)' : '(93/94)') + '</span>' : '';
+      const era = '';   // (one Recommended for every league since 2026-12-14)
       return '<button type="button" class="md-seg' + (mp.name === 'recommended' ? ' md-rec-btn' : '') + '" data-preset="' + esc(mp.name) + '" aria-pressed="' + (S.preset === mp.name) + '" title="' + esc(about) + '">' + esc(mp.title) + era + '</button>';
     }).join('');
     const lp = lgPresets();

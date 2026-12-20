@@ -101,8 +101,9 @@ if (fs.existsSync(romFile)) {
     const pages = []; const walkP = (g) => { pages.push(M.page(G, g.id)); g.sub.forEach(walkP); }; G.forEach(walkP);
     for (const p of pages) assert.ok(p.mods.length <= 9 && !p.mods.some((m) => m.parent), p.node.id + ': at most 9 mods, no parent rows');
     assert.ok(vis.filter((m) => !m.parent).every((m) => m.source), 'every mod has its source');
-    assert.strictEqual(M.eraPreset('recommended', 'studio:current'), 'recommended-current');
-    assert.strictEqual(M.eraPreset('recommended', ''), 'recommended-classic');
+    assert.strictEqual(M.eraPreset('recommended-current'), 'recommended');
+    assert.strictEqual(M.eraPreset('recommended-classic'), 'recommended');
+    assert.ok(M.presetMods(D, 'recommended', '').includes('arenas') && !M.presetMods(D, 'recommended', 'studio:current').includes('arenas'), 'arena rinks with the cartridge rosters only');
     assert.strictEqual(M.sizesArg(M.DEFAULT_SIZES), '');
     assert.match(M.command(['pcsprites'], {}, '', '4,32'), /--sizes 4,32$/);
     const all = []; const walk = (g) => { all.push(...g.own); g.sub.forEach(walk); }; G.forEach(walk);
