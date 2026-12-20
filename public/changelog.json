@@ -1,6 +1,13 @@
 {
   "releases": [
     {
+      "version": "1.126.0",
+      "date": "2026-12-20",
+      "changes": [
+        "League editor and Generated art: PC jersey template suggestions now keep a jersey's yoke (shoulder panel), the same pick the ROM build makes."
+      ]
+    },
+    {
       "version": "1.125.1",
       "date": "2026-12-18",
       "changes": [
