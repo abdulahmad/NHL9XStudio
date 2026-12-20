@@ -289,7 +289,7 @@
       {
        "value": "",
        "title": "Kept",
-       "about": "The league folder's own text files (rosters.ini and its .csv files, about 50 KB zipped) go in the ROM past the game's data, so the native port's romleague --export and NHL9XStudio's League editor can open the ROM again as this league."
+       "about": "The league folder's own text files (rosters.ini and its .csv files, about 50 KB zipped) go in the ROM past the game's data, so tools/league/romleague.js --export and NHL9XStudio's League editor can open the ROM again as this league."
       },
       {
        "value": "none",
@@ -499,6 +499,15 @@
    "section": "rosterpack",
    "source": "From NHL 95 PC (EA, 1994)",
    "by": "Originally created by EA (NHL 95 PC)"
+  },
+  {
+   "name": "glovefix",
+   "title": "Glove and jersey pixel fixes",
+   "code": "GLOVEFIX",
+   "about": "Abdul's hand-painted fixes to the skater sprites: gloves drawn in the jersey's colours put back in black, and stray glove black on the dark jersey put back to the dark jersey shade, 520 pixels in 113 sprite tiles on 71 skater frames (pixels.txt). Only those pixels change, each checked to hold the cartridge's colour first; no tile it changes is shown by any other frame. Data only: no code, no ROM space, no VRAM, no CPU. With pcsprites it changes nothing (the players come from its templates).",
+   "section": "rink-players",
+   "source": "Our own (Abdul's hand-painted fixes)",
+   "by": "by Abdul Ahmad"
   },
   {
    "name": "ice-white",
@@ -3256,6 +3265,16 @@
    "by": "by Abdul Ahmad"
   },
   {
+   "name": "puckshadow",
+   "title": "Puck shadow in the players' shadow colour",
+   "code": "PUCKSHAD",
+   "about": "The puck's shadow drawn in the players' ice shadow blue instead of the cartridge's pale pink (the rink palette's colour 8), which shows on white ice and beside white jerseys. Data only: the shadow's one 8 x 8 piece takes the team palette's shadow colour. No ROM space, no extra VRAM or CPU.",
+   "recommended": true,
+   "section": "rink-players",
+   "source": "Our own",
+   "by": "by Abdul Ahmad"
+  },
+  {
    "name": "rink-art",
    "title": "Rink art (part of the rink mods)",
    "about": "Redraws the cartridge's rink picture from your ROM at build time (rinkArt.js) for the rink-solid and rink-modern mods. The rink's size and every line's place stay the cartridge's. Tiles past the VRAM room go in spare VRAM ($F900-$FBFF, never used on the rink screens), sent once at each rink load (RinkSpare): no frame time.",
@@ -4115,14 +4134,23 @@
    "mods": []
   },
   {
-   "name": "recommended-classic",
-   "title": "Recommended 93/94",
+   "name": "recommended",
+   "title": "Recommended",
    "aliases": [
-    "recommended"
+    "recommended-classic",
+    "recommended-current"
    ],
-   "era": "classic",
-   "about": "Abdul's recommended play, look and fix mods for a 1993-94 ROM: the cartridge's rosters (or pick Sega CD rosters in the League row; the Sega CD's Ron Barr script comes with them). Arena rinks, colour photos, NOSE4Web's rocket pass fix with the drop pass, shot block and the smarter CPU opponent.",
-   "league": "",
+   "aliasLeague": {
+    "recommended-classic": {
+     "era": "classic",
+     "league": ""
+    },
+    "recommended-current": {
+     "era": "modern",
+     "league": "studio:current"
+    }
+   },
+   "about": "Abdul's recommended play, look and fix mods: one set for every league (Abdul 2026-12-14: no era presets, the league brings its era's mods). Colour photos, the PC sprites, NHL 95 PC's 4 lines, shot block, fake shot and drop pass with NOSE4Web's rocket pass fix, the smarter CPU opponent, the bench floor, the Sega CD EA SPORTS logo, corners and fixes. The league adds the rest: a league folder's format.ini [rules] ticks its rule mods (today's rink markings, faceoffs on the dots, hybrid icing, arena rinks, lines, overtime), and the cartridge's and the Sega CD's 1993-94 rosters bring arena rinks and the Sega CD's opening pages, team colours and player photos (the Sega CD rosters also the Ron Barr script). Builds with the league picked (the cartridge's when none is). The old names still build: recommended-classic (the cartridge's rosters unless 1993-94 rosters are picked) and recommended-current (the NHL9X Studio's Current set unless a current league is picked).",
    "mods": [
     "season",
     "fakeshot",
@@ -4132,79 +4160,9 @@
     "difficulty",
     "fourlines",
     "fight",
-    "arenas",
     "bench-floor",
     "ice-white",
     "rink-solid",
-    "colourcards",
-    "pcsprites",
-    "pcsfaceoff",
-    "benchstaff",
-    "scorebox92",
-    "scorebox92colours",
-    "pausebanners",
-    "ticker",
-    "penname",
-    "deluxetitle",
-    "msu",
-    "organ",
-    "loadmusic",
-    "fadehold",
-    "matchupsync",
-    "segacd-ealogo",
-    "segacd-screens",
-    "segacd-colours",
-    "segacd-photos",
-    "segacd-corners",
-    "segacd-psbox",
-    "segacd-fourway-play-fix",
-    "segacd-settings-fix",
-    "speed",
-    "packpics",
-    "nose4webaggression",
-    "nose4webassist",
-    "nose4webawareness",
-    "nose4webbcheck",
-    "nose4webbenchhop",
-    "nose4webcomeback",
-    "nose4webgreenfan",
-    "nose4webonetimerassist",
-    "nose4weborgan",
-    "nose4webpenaltyshot",
-    "nose4webpowerplay",
-    "nose4webpstable",
-    "nose4webregainassist",
-    "nose4webrepeatcheck",
-    "nose4webshorthanded",
-    "nose4webstickshots",
-    "nose4webweightfix",
-    "nose4webrocketpass"
-   ],
-   "whenLeague": {
-    "segacd": [
-     "segacd-script"
-    ]
-   }
-  },
-  {
-   "name": "recommended-current",
-   "title": "Recommended current",
-   "era": "modern",
-   "about": "Abdul's recommended mods for a ROM with today's teams: a current league (the NHL9X Studio's 2026-27 Current set, unless a current league is already picked), today's rink markings, faceoffs on the dots and hybrid icing, the league's photos in colour (art/photos/cart, in place of the grey ones), shot block, the drop pass, the smarter CPU opponent and the rocket pass fix. No Sega CD rosters, no arena rinks (both are 1993-94 things and can't be built with a league). The bench floor is in too (left out on 2026-12-10 for space before $100000; it fits since it shrank, 2026-12-14). The Sega CD EA SPORTS logo and voice are in (its data is read only at power-on, so it sits past $300000); the Sega CD title and licence pages are not (Abdul, 2026-12-10).",
-   "league": "studio:current",
-   "mods": [
-    "season",
-    "fakeshot",
-    "droppass",
-    "shotblock",
-    "cpu",
-    "difficulty",
-    "fourlines",
-    "fight",
-    "ice-white",
-    "rink-solid",
-    "bench-floor",
-    "rink-modern",
     "colourcards",
     "pcsprites",
     "pcsfaceoff",
@@ -4225,8 +4183,8 @@
     "segacd-psbox",
     "segacd-fourway-play-fix",
     "segacd-settings-fix",
-    "packpics",
     "speed",
+    "packpics",
     "nose4webaggression",
     "nose4webassist",
     "nose4webawareness",
@@ -4245,9 +4203,23 @@
     "nose4webstickshots",
     "nose4webweightfix",
     "nose4webrocketpass",
-    "nose4webfodots",
-    "nose4webhybridicing"
-   ]
+    "puckshadow"
+   ],
+   "whenLeague": {
+    "cartridge": [
+     "arenas",
+     "segacd-screens",
+     "segacd-colours",
+     "segacd-photos"
+    ],
+    "segacd": [
+     "arenas",
+     "segacd-screens",
+     "segacd-colours",
+     "segacd-photos",
+     "segacd-script"
+    ]
+   }
   },
   {
    "name": "all-mods",
@@ -4266,7 +4238,8 @@
     "teamblock",
     "scorebox92",
     "scorebox92colours",
-    "pausebanners"
+    "pausebanners",
+    "puckshadow"
    ]
   },
   {

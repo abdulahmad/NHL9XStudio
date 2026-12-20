@@ -41,7 +41,10 @@ assert.strictEqual(F.greedy(E, best[0].set, 2, cols).length, 2);
 // jerseys, 37 teams) -> 6 base templates (#480: indexed face-off tables, tables in the pool's alignment gap), pool at $140000; Recommended 93/94 (56 jerseys, 28 teams) -> 6, pool at $140000 (#482: packpics)
 const M = require('../lib/rom-mods.json');
 const sizes = {}; for (const m of M.mods) if (m.cost) sizes[m.name] = { code: (m.cost.lowBytes || 0) + (m.cost.codeBytes || 0), high: m.cost.highBytes || 0 };
-const pm = (n) => M.presets.find((p) => p.name === n).mods;
+// (one Recommended since 2026-12-14: the 1993-94 build = it with the cartridge's rosters' extras, the current one = it with the
+// Current set's format.ini rule mods, as the ROM build ticks them)
+const rec = M.presets.find((p) => p.name === 'recommended');
+const pm = (n) => n === 'recommended-classic' ? rec.mods.concat(rec.whenLeague.cartridge) : rec.mods.concat(['rink-modern', 'nose4webfodots', 'nose4webhybridicing', 'nose4webovertime']);
 const r = R.room({ mods: pm('recommended-current').concat('expansion'), jerseys: 132, teams: 37, mb: 10, sizes });
 assert.strictEqual(r.base, 6, 'current base ' + r.base); assert.strictEqual(r.poolAt, 0x140000, 'current pool $' + r.poolAt.toString(16)); assert.strictEqual(r.ssf2, 12);
 const c = R.room({ mods: pm('recommended-classic'), jerseys: 56, teams: 28, mb: 7, sizes });

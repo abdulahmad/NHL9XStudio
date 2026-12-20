@@ -1,6 +1,14 @@
 {
   "releases": [
     {
+      "version": "1.127.0",
+      "date": "2026-12-20",
+      "changes": [
+        "ROM mods page: one Recommended preset for every league. The league brings its era's mods: today's leagues add their rink markings, faceoffs on the dots and hybrid icing from their format.ini, and the cartridge's 1993-94 rosters add arena rinks and the Sega CD look.",
+        "Current, 2026-27 Opening Night, Opening and Deadline leagues: faceoffs on the dots are on in their format.ini."
+      ]
+    },
+    {
       "version": "1.126.0",
       "date": "2026-12-20",
       "changes": [
