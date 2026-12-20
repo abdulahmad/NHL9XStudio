@@ -16,6 +16,22 @@ assert.deepStrictEqual(ts.map((t) => t.P), want.templates.map((t) => t.P));
 assert.deepStrictEqual(ts.map((t) => t.generic), want.templates.map((t) => t.generic));
 const E = F.fitMatrix(js, ts);
 E.forEach((row, t) => row.forEach((e, j) => assert.ok(Math.abs(e - want.E[t][j]) < 1e-4, `E ${t} ${js[j].name}: ${e} vs ${want.E[t][j]}`)));
+// the yoke rule (fallback2.py yoke_pen, 2026-12-14): body 0xA6 white, yoke lines A2/A3 blue, edge A1 blue
+{
+  const wh = [240, 240, 240], bl = [20, 40, 160], rd = [200, 20, 20], lb = [30, 50, 170];
+  const jy = { 0xA6: wh, 0xA2: bl, 0xA3: bl, 0xA1: bl }, plain = { 0xA6: wh, 0xA2: wh, 0xA3: wh, 0xA1: wh };
+  const Y = F.YOKE_RULE, pen = F.yokePen;
+  assert.strictEqual(pen(jy, { 0xA6: wh, 0xA2: bl, 0xA3: bl, 0xA1: bl }), 0, 'right colour');
+  assert.strictEqual(pen(jy, { 0xA6: wh, 0xA2: lb, 0xA3: bl, 0xA1: bl }), 0, 'near enough');
+  assert.strictEqual(pen(jy, { 0xA6: wh, 0xA2: bl, 0xA3: bl, 0xA1: wh }), Y.EDGE, 'outer edge lost');
+  assert.strictEqual(pen(jy, { 0xA6: wh, 0xA2: wh, 0xA3: wh, 0xA1: bl }), Y.LOST, 'no yoke');
+  assert.strictEqual(pen(jy, { 0xA6: wh, 0xA2: bl, 0xA3: wh, 0xA1: bl }), Y.WRONG, 'top line only');
+  assert.strictEqual(pen(jy, { 0xA6: wh, 0xA2: rd, 0xA3: rd, 0xA1: rd }), Y.WRONG, 'wrong colour');
+  assert.strictEqual(pen(plain, { 0xA6: wh, 0xA2: wh, 0xA3: wh, 0xA1: wh }), 0, 'none on a plain jersey');
+  assert.strictEqual(pen(plain, { 0xA6: wh, 0xA2: rd, 0xA3: wh, 0xA1: wh }), Y.WRONG, 'a yoke line a plain jersey lacks');
+  const M = F.fitMatrices(js, ts);
+  M.E.forEach((row, t) => row.forEach((e, j) => { assert.strictEqual(e, E[t][j]); assert.ok(M.EY[t][j] >= e); }));
+}
 // picking
 const cols = js.map((_, j) => j);
 const best = F.bestSets(E, ts.map((_, i) => i), 2, cols, 3);
