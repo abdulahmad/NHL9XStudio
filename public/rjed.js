@@ -61,7 +61,7 @@
   /** the style the jersey is in: the one picked here, else the one it was made with (hand: an artist's own shades) */
   function styleOf(e = cur()) {
     if (T.style.has(e.id)) return T.style.get(e.id);
-    const i = infoOf(e); return i ? Object.assign({}, i.style, { hand: i.hand }) : { mode: 'pc', depth: 1 };
+    const i = infoOf(e); return i ? Object.assign({}, i.style, { hand: i.hand }) : { mode: 'pc', depth: R.PC_DEPTH };
   }
   /** the style edits are shaded in: the jersey's, but darks stay dark (never the scripts' lit-up darks) */
   const editStyle = (e = cur()) => { const x = styleOf(e); return { mode: x.mode, depth: x.depth || 1 }; };
@@ -88,19 +88,24 @@
     return s && s.shade === R.hex6(pc[v - R.FIRST]) ? s.flat : R.numFlat(pc, v, flatStyle(e));
   }
   /** a zone's flat colour (selection, the Parts list): its medium number's */
-  const flatOf = (e, z) => flatNum(e, (z.members.find(([, k]) => k >= 0.8 && k <= 0.9) || z.members[0])[0]);
-  function setFlatNums(e, nums, c) {
+  // (the member nearest 95 PC's medium shade, 0.87: the body's 0.9 number (A4) is a grey of its own on some jerseys, Buffalo's
+  // D0D0D0 under E0E0E0, and read as the medium it made every shade darker when painted flat and shaded again)
+  const flatOf = (e, z) => flatNum(e, R.nearMid(z.members)[0]);
+  // (shown: the flat colour the part showed when painted as a whole, from the Parts list. Painting it that colour again gives
+  // back every number's shade, also those whose own flat reading differs, as a body painted one colour in Shaded)
+  function setFlatNums(e, nums, c, shown) {
     const pc = now(e).pc, r = c.map((x) => Math.round(x)), st = flatStyle(e);
     let memo = T.flatMemo.get(e.id); if (!memo) T.flatMemo.set(e.id, (memo = new Map()));
     let fs = T.flatSet.get(e.id); if (!fs) T.flatSet.set(e.id, (fs = new Map()));
     for (const v of nums) {
-      if (!memo.has(v)) memo.set(v, { flat: flatNum(e, v).slice(), pc: pc[v - R.FIRST].slice() });
+      if (!memo.has(v)) memo.set(v, { flat: flatNum(e, v).slice(), shown: shown && R.hex6(shown), pc: pc[v - R.FIRST].slice() });
       const m = memo.get(v);
-      if (R.hex6(r) === R.hex6(m.flat)) pc[v - R.FIRST] = m.pc.slice(); else R.paintNum(pc, v, r, st);
-      fs.set(v, { flat: r, shade: R.hex6(pc[v - R.FIRST]) });
+      const back = R.hex6(r) === R.hex6(m.flat) || R.hex6(r) === m.shown;
+      if (back) pc[v - R.FIRST] = m.pc.slice(); else R.paintNum(pc, v, r, st);
+      fs.set(v, { flat: r, shade: R.hex6(pc[v - R.FIRST]), painted: !back });
     }
   }
-  const setFlat = (e, z, c) => setFlatNums(e, z.members.map(([v]) => v), c);
+  const setFlat = (e, z, c) => setFlatNums(e, z.members.map(([v]) => v), c, flatOf(e, z));
   const writeExact = (pc, nums, r) => { const c = r.map((x) => Math.round(x)); for (const v of nums) pc[v - R.FIRST] = c.slice(); };
   /** shaded -> flat: remember each number's prime (medium) for flat painting; the saved shades stay as they are */
   function syncFlatAnchors(e = cur()) {
@@ -112,8 +117,11 @@
     }
   }
   /** flat -> shaded: make every zone's shades from its flat colour (the only place shades are derived while editing) */
+  // (only the zones painted here: a zone only looked at in Flat keeps its own shades, so Flat and back changes nothing. It made
+  // EA's hand shading over in 95 PC's steps before, read from the wrong number: Buffalo's whites went FC E0 C8 -> E7 C9 A2)
   function restyleFromFlats(e = cur()) {
-    const pc = now(e).pc, st = editStyle(e), zs = zonesOf(e);
+    const pc = now(e).pc, st = editStyle(e), fs = T.flatSet.get(e.id) || new Map();
+    const zs = zonesOf(e).filter((z) => z.members.some(([v]) => { const x = fs.get(v); return x && x.painted && x.shade === R.hex6(pc[v - R.FIRST]); }));
     R.restyleFromFlats(pc, zs, (z) => flatOf(e, z), st);
     T.design.delete(e.id);
     infoCache.delete(e.id);
@@ -291,7 +299,8 @@
       // (a sprite click: that one number; a part: all its numbers; a palette colour: its family)
       const nums = t.kind === 'pal' ? (t.nums || []) : t.kind === 'zone' ? ((zoneById(t.id) || { members: [] }).members.map(([v]) => v))
         : t.kind === 'pc' || t.kind === 'num' ? (R.PARTS[t.v] ? [t.v] : []) : t.kind === 'part' ? R.partNumbers(t.part).map(([v]) => v) : [];
-      setFlatNums(e, nums, r);
+      const z0 = t.kind === 'zone' ? zoneById(t.id) : t.kind === 'part' ? zonesOfPart(t.part)[0] : null;
+      setFlatNums(e, nums, r, t.kind === 'pal' ? t.rgb : z0 ? flatOf(e, z0) : null);
       const zs = nums;
       if (t.kind === 'pal') { for (const v of t.crest) col.pc[v - R.FIRST] = r.slice(); t.rgb = r; t.hex = R.hex6(r); }
       if (t.kind === 'pc' && !zs.length) col.pc[t.v - R.FIRST] = r;
