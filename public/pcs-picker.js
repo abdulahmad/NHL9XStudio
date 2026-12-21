@@ -57,12 +57,25 @@
   const fmt = (x) => (x === Infinity ? '—' : x.toFixed(1));
   const hjOnly = (cols) => cols.filter((j) => /^(home|away)$/.test(P.js[j].jersey));
 
+  // Yoke line 1 (0xA2) is light on every ROM size (Abdul 2026-12-21: "lets do it everywhere for now and if it ends up being
+  // a problem we can switch ... an option on the fallback page for each size"). rosters.ini rom_yoke1_medium lists the sizes
+  // (MB, 999 = unlimited) that keep it medium like the other yoke lines; NHL94Genesis mods/pcsprites makeData.js reads it.
+  const yokeMedium = (ctx) => new Set(String(ctx.NL.getIni(ctx.L(), 'rom_yoke1_medium') || '').split(/[\s,]+/).filter(Boolean).map(Number));
+  function setYokeMedium(ctx, mb, medium) {
+    const m = yokeMedium(ctx); if (medium) m.add(mb); else m.delete(mb);
+    ctx.NL.setIni(ctx.L(), 'rom_yoke1_medium', [...m].sort((a, b) => a - b).join(' '));
+  }
+  const sizeName = (mb) => (mb === 999 ? 'unlimited' : mb + ' MB');
+
   // ---- the league's numbers (worked out again when pcjerseys.csv changes) ----
   function compute(ctx) {
     const src = ctx.files()['pcjerseys.csv'];
     const text = src == null ? '' : typeof src === 'string' ? src : new TextDecoder('latin1').decode(src);
-    if (text === P.key && P.E) return;
-    P.key = text; P.js = F.jerseys(text);
+    // (yoke line 1 light or medium, as the ROM makes the biggest size picked: rosters.ini rom_yoke1_medium)
+    const mode = yokeMedium(ctx).has(roomSet().mb) ? 'medium' : 'light', key = text + '\0' + mode;
+    if (key === P.key && P.E) return;
+    F.setYoke1(mode);
+    P.key = key; P.js = F.jerseys(text);
     P.ts = F.templates(P.js);
     // E: how far off each jersey looks on each template (picks the template set); EY adds the yoke rule (picks each jersey's
     // template among the chosen ones), as the cartridge build does (gen7.py)
@@ -386,6 +399,9 @@
     h += sec('fallbacks', (room.ssf2 ? 4 : 3) + '. Fallbacks', 'jerseys with no template of their own on this ROM', '' +
       (room.ssf2 ? '<p class="muted">One section: the tabs are <b>Plain 4 MB cartridge</b> vs <b>With the SSF2 banks</b> — two ROM builds (4 MB only vs ' + (r.mb === 999 ? 'unlimited' : r.mb + ' MB') + ' with SSF2), not a second fallback block.</p>' : '') +
       '<nav class="jed-tabs pcs-tiers">' + tiers.map(([k, t]) => '<button type="button" role="tab" data-pcs-tier="' + k + '" aria-selected="' + (k === P.tier) + '">' + t + ' <span class="muted">' + exactAll(k) + ' exact · ' + need(k).length + ' fall back · ' + far(k) + ' look different</span></button>').join('') + '</nav>' +
+      '<p class="pcs-yoke1">Yoke line 1 (the top shoulder line) in its light shade, as on the PC: ' + [...new Set([4, r.mb])].map((mb) =>
+        '<label class="check"><input type="checkbox" data-pcs-yoke1="' + mb + '"' + (yokeMedium(ctx).has(mb) ? '' : ' checked') + '> ' + (mb === 4 ? 'the 4 MB file' : sizeName(mb)) + '</label>').join(' ') +
+        ' <span class="muted">Off = medium like the other yoke lines: jerseys that share a template match it a little better. The numbers on this page follow ' + sizeName(r.mb) + '.</span></p>' +
       '<label class="check"><input type="checkbox" data-pcs-far' + (P.onlyFar ? ' checked' : '') + '> Hide the close ones (dE 6 or under)</label>' +
       '<div class="pcs-list">' + (list.length ? list.map((j) => rowHtml(P.tier, j)).join('') : '<p class="muted">None: every jersey here has its own template or a close one.</p>') + '</div>');
     h += '<div class="lg-btns">' + (P.fromFiles ? '<span class="muted">Saved in the league (pcsprites-templates.csv, pcsprites.csv).</span>' : '<button type="button" class="ghost-btn" data-pcs-keep>Keep this plan in the league</button><span class="muted">Not in the league\'s files yet: this is the automatic plan.</span>') + '</div>';
@@ -450,6 +466,7 @@
     const auto = box.querySelector('[data-pcs-autossf2]'); if (auto) auto.addEventListener('click', () => { P.ssf2 = F.greedy(P.E, P.base, room().ssf2, cols()); keep(); });
     const add = box.querySelector('[data-pcs-addssf2]'); if (add) add.addEventListener('change', () => { if (add.value !== '') { P.ssf2.push(Number(add.value)); keep(); } });
     box.querySelectorAll('[data-pcs-tier]').forEach((b) => b.addEventListener('click', () => { P.tier = b.dataset.pcsTier; again(); }));
+    box.querySelectorAll('[data-pcs-yoke1]').forEach((c) => c.addEventListener('change', () => { setYokeMedium(ctx, Number(c.dataset.pcsYoke1), !c.checked); ctx.changed(); again(); }));
     on(box, '[data-pcs-far]', 'change', (e) => { P.onlyFar = e.target.checked; again(); });
     const pick = (tier, j, t) => { const name = P.js[j].name; if (t == null) P.picks[tier].delete(name); else P.picks[tier].set(name, t); keep(); };
     box.querySelectorAll('[data-pcs-pick]').forEach((b) => b.addEventListener('click', () => { const [tier, j, t] = b.dataset.pcsPick.split(':'); pick(tier, Number(j), Number(t)); }));

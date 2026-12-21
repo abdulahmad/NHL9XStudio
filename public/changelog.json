@@ -4,6 +4,7 @@
       "version": "1.129.0",
       "date": "2026-12-21",
       "changes": [
+        "Cartridge jerseys, Fallbacks: yoke line 1 (the top shoulder line) is now its light shade, as on the PC, at every ROM size. A switch for each size picked (the 4 MB file and the biggest) keeps it medium like the other yoke lines (rosters.ini rom_yoke1_medium, which the NHL 94 ROM's PC sprites data reads). Jerseys that share a template match it a little better at medium.",
         "League jerseys, 95 PC shading: lighter steps by default, like NHL 95 PC's lighter jerseys (Buffalo, Edmonton, Hartford, Dallas, Quebec home): the medium shade 0.90 of the light one and the dark 0.78, where it was 0.87 and 0.70 (the Depth slider starts at 75%; 100% is the old step). Buffalo home's whites shaded again come back FF / E6 / C6 beside EA's FC / E0 / C8, where they went E7 / C9 / A2.",
         "Painting Flat: a part's flat colour is read from its medium shade. The body's 0.9 number, a grey of its own on some jerseys (Buffalo's D0D0D0), was read as the medium and made every shade darker.",
         "Flat and back to Shaded changes only the parts you painted: the rest keep their own shades, EA's hand shading included.",

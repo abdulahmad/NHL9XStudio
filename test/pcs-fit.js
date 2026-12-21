@@ -5,6 +5,8 @@ const assert = require('assert'), fs = require('fs'), path = require('path');
 const F = require('../lib/pcs-fit.js'), R = require('../lib/pcs-room.js');
 const dir = path.join(__dirname, 'fixtures', 'pcs-fit');
 const want = JSON.parse(fs.readFileSync(path.join(dir, 'expected.json'), 'utf8'));
+// (expected.json was made when the ROM's tdef.json gave yoke line 1 the medium: PCS_YOKE1=medium, here setYoke1)
+F.setYoke1('medium');
 const js = F.jerseys(fs.readFileSync(path.join(dir, 'pcjerseys.csv'), 'utf8'));
 assert.deepStrictEqual(js.map((j) => j.name), want.names);
 assert.deepStrictEqual(js.map((j) => j.lvl), want.levels);
@@ -16,6 +18,14 @@ assert.deepStrictEqual(ts.map((t) => t.P), want.templates.map((t) => t.P));
 assert.deepStrictEqual(ts.map((t) => t.generic), want.templates.map((t) => t.generic));
 const E = F.fitMatrix(js, ts);
 E.forEach((row, t) => row.forEach((e, j) => assert.ok(Math.abs(e - want.E[t][j]) < 1e-4, `E ${t} ${js[j].name}: ${e} vs ${want.E[t][j]}`)));
+// yoke line 1 light (Abdul 2026-12-21, the ROM's default): a jersey's own look takes its yoke family's light shade at 0xA2
+{
+  const j0 = js.find((j) => j.lay.some(([p]) => p.split('.')[0] === 'yolk1'));
+  const med = F.own(j0)[0xA2];
+  F.setYoke1('light'); const j1 = F.jerseys(fs.readFileSync(path.join(dir, 'pcjerseys.csv'), 'utf8')).find((j) => j.name === j0.name);
+  const lit = F.own(j1)[0xA2]; F.setYoke1('medium');
+  assert.ok(F.lab(lit)[0] > F.lab(med)[0], 'yoke line 1 lighter with setYoke1 light: ' + lit + ' vs ' + med);
+}
 // the yoke rule (fallback2.py yoke_pen, 2026-12-14): body 0xA6 white, yoke lines A2/A3 blue, edge A1 blue
 {
   const wh = [240, 240, 240], bl = [20, 40, 160], rd = [200, 20, 20], lb = [30, 50, 170];
