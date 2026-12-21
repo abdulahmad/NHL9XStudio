@@ -276,3 +276,16 @@ console.log('roster-jerseys: colour by colour ok');
   assert.deepStrictEqual(after.map(R.hex6), before.map(R.hex6), 'flat -> shaded restyle from a zone prime reproduces its shades');
 }
 console.log('roster-jerseys: shaded palette pick/paint ok');
+{
+  // All leagues' Save (public/rjed.js saveAll): a jersey's colours put into a league's files, the rest of each line kept
+  const pcText = 'team,jersey,record,colours\r\nTOR,home,home,' + Array(112).fill('000000').join(' ') + '\r\nTOR,away,away,AAAAAA\r\n';
+  const pc = Array.from({ length: 112 }, () => [0x12, 0x34, 0x56]);
+  const out = R.putColours(pcText, 'pcjerseys.csv', [{ team: 'TOR', jersey: 'home', pc, gen: null }]);
+  assert.strictEqual(out.split('\n')[1], 'TOR,home,home,' + Array(112).fill('123456').join(' ') + '\r');
+  assert.strictEqual(out.split('\n')[2], 'TOR,away,away,AAAAAA\r');
+  const genText = 'team,palette,colours,name\nTOR,home,' + Array(16).fill('0000').join(' ') + ',Hometown Remix\n';
+  const g = R.putColours(genText, 'colours.csv', [{ team: 'TOR', jersey: 'home', pc: null, gen: Array(16).fill(0xEEE) }]);
+  assert.strictEqual(g.split('\n')[1], 'TOR,home,' + Array(16).fill('0EEE').join(' ') + ',Hometown Remix');
+  assert.strictEqual(R.putColours(genText, 'colours.csv', [{ team: 'TOR', jersey: 'away', gen: Array(16).fill(1) }]), genText, 'a row not there: nothing added');
+}
+console.log('roster-jerseys: putColours ok');

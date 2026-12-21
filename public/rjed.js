@@ -176,7 +176,7 @@
     }
     if (!sets.length) throw new Error('No roster set there: pick a folder with teams.csv, colours.csv and pcjerseys.csv (or the sets folder)');
     sets.sort((a, b) => a.order - b.order || a.label.localeCompare(b.label));
-    T.sets = sets; T.leagueOnly = false; T.edits = new Map(); T.undo = []; T.redo = []; T.entry = null;
+    T.sets = sets; T.leagueOnly = false; T.allLeagues = false; T.edits = new Map(); T.undo = []; T.redo = []; T.entry = null;
     await findRom94(); await loadPairs(); regroup();
     X.status(sets.length + ' roster set' + (sets.length > 1 ? 's' : '') + ' opened (' + sets.map((s) => s.label).join(', ') + '): ' +
       T.entries.length + ' jerseys, each once however many sets wear it');
@@ -186,8 +186,8 @@
   const allSets = () => T.sets.concat(T.classic);
   /** the entries again (after a set, the ROM or the PC records came or went); ids, and so edits and undo, stay */
   function regroup() {
-    T.classic = T.leagueOnly ? [] : classicSets();
-    T.entries = R.groupJerseys(allSets());
+    T.classic = T.leagueOnly || T.allLeagues ? [] : classicSets();
+    T.entries = R.groupJerseys(allSets(), { alias: T.allLeagues ? NHL94_AS_TODAY : null });
     // (a jersey looked at before the PC records or the ROM came has no PC or Genesis colours yet in its working copy: give it them)
     for (const e of T.entries) {
       const c = T.edits.get(e.id), j = first(e); if (!c) continue;
@@ -388,7 +388,13 @@
   function renderEdited() { renderPalette(); renderPreview(true); renderUndo(); renderOut(); markListItem(); renderSave(); }
   /** Save (a league open from Teams & players): how many jerseys are changed and not saved */
   function renderSave() {
-    const b = $('rset-save'), on = !!T.leagueOnly && !!(window.JedLeague && window.JedLeague.saveJerseys); b.hidden = !on; if (!on) return;
+    const b = $('rset-save'), on = T.allLeagues || (!!T.leagueOnly && !!(window.JedLeague && window.JedLeague.saveJerseys)); b.hidden = !on; if (!on) return;
+    if (T.allLeagues) {
+      const k = T.entries.filter(edited).length;
+      b.innerHTML = 'Save' + (k ? ' <span class="lg-count">' + k + '</span>' : ''); b.classList.toggle('lg-dirty', k > 0);
+      b.dataset.tip = k ? k + ' jersey(s) to save into every league that wears them (pcjerseys.csv, colours.csv) · Ctrl+S' : 'Nothing to save: every jersey is as the leagues have it';
+      return;
+    }
     const n = leagueEdits().length || (window.JedLeague.unsavedJerseys ? window.JedLeague.unsavedJerseys() : 0);
     b.innerHTML = 'Save' + (n ? ' <span class="lg-count">' + n + '</span>' : ''); b.classList.toggle('lg-dirty', n > 0);
     b.dataset.tip = n ? n + ' change(s) to save into the league (colours.csv, pcjerseys.csv) · Ctrl+S' : 'Nothing to save: every jersey is as the league has it';
@@ -414,18 +420,19 @@
       : S.game !== '95' ? 'PC sprites need NHL 95 PC (the game folder open is NHL 94 PC).' : !S.sprites ? 'PC sprites: the game folder has no PPV sprite sheets.' : '';
     $('rset-season').textContent = allSets().map((s) => s.label).join(' · ');
   }
-  const isTeam = (q) => T.entries.some((e) => e.team.toLowerCase() === q);
+  const isTeam = (q) => T.entries.some((e) => e.team.toLowerCase() === q || (e.group || '').toLowerCase() === q);
   function renderList() {
     const box = $('rset-list'); box.innerHTML = '';
     if (!T.entries.length) { box.innerHTML = '<p class="muted">Open roster sets (NHL94Genesis-C-Port mods/rosters-modern/sets, all at once, or one set folder). The 1992-93 and 1993-94 jerseys come from your NHL 94 ROM and NHL 95 PC game folder.</p>'; return; }
     const q = $('rset-filter').value.trim().toLowerCase(); let team = null;
     for (const e of T.entries) {
       // (a team's letters show that team; anything else is looked for in the team and the jersey's name)
-      if (q && (isTeam(q) ? e.team.toLowerCase() !== q : !(e.team + ' ' + e.label).toLowerCase().includes(q))) continue;
-      if (e.team !== team) { team = e.team; const h = document.createElement('div'); h.className = 'team'; h.textContent = team; box.appendChild(h); }
+      if (q && (isTeam(q) ? e.team.toLowerCase() !== q && (e.group || '').toLowerCase() !== q : !(e.team + ' ' + e.label).toLowerCase().includes(q))) continue;
+      const g = e.group || e.team;
+      if (g !== team) { team = g; const h = document.createElement('div'); h.className = 'team'; h.textContent = team; box.appendChild(h); }
       const d = document.createElement('div'); d.className = 'item' + (edited(e) ? ' edited' : ''); d.setAttribute('role', 'option'); d.dataset.id = e.id;
       d.setAttribute('aria-selected', String(e.id === T.entry));
-      const b = document.createElement('b'); b.textContent = e.label; d.appendChild(b);
+      const b = document.createElement('b'); b.textContent = (e.group && e.group !== e.team ? e.team + ' · ' : '') + e.label; d.appendChild(b);
       d.title = e.members.map((m) => m.set.label + ': ' + m.jersey.jersey).join('\n') + (first(e).pc ? '' : '\n(no PC row)') + (first(e).gen ? '' : '\n(no Genesis row)');
       d.addEventListener('click', () => { T.entry = e.id; lastKey = null; renderAll(); });
       box.appendChild(d);
@@ -914,7 +921,7 @@
         // (the roster sets' PC side is NHL 95 PC's: with the server's 94 and 95 PC both there, switch to 95 PC)
         const b95 = $('jed-game-95'); if (st().game !== '95' && b95 && !b95.hidden && !$('jed-game').hidden) { b95.click(); await waitLoaded(); }
         await findRom94(); await loadPairs(); regroup(); framesCache.key = ''; buildStrip(); renderAll(); })();
-      if (!T.sets.length) X.status('Open a league on Teams & players (or Open leagues… here) to edit its jerseys; the 1992-93 and 1993-94 ones come from your NHL 94 ROM and NHL 95 PC folder');
+      if (!T.sets.length) X.status('Open a league on Teams & players (or All leagues / Open leagues… here) to edit its jerseys; the 1992-93 and 1993-94 ones come from your NHL 94 ROM and NHL 95 PC folder');
     }
   }
   function wireSplit() {
@@ -933,6 +940,7 @@
   function wire() {
     $('tab-rset').addEventListener('click', () => tab(true));
     for (const id of ['tab-jerseys', 'tab-ice', 'tab-fight']) $(id).addEventListener('click', () => tab(false));
+    $('rset-all').addEventListener('click', X.guard(async () => { await openAllLeagues(); }));
     $('rset-open').addEventListener('click', () => { $('rset-folder').value = ''; $('rset-folder').click(); });
     $('rset-folder').addEventListener('change', X.guard(async (e) => { if (e.target.files.length) await openFolder(e.target.files); }));
     $('rset-filter').addEventListener('input', renderList);
@@ -1074,7 +1082,7 @@
       if ($('rset-main').hidden) return;
       if ((e.ctrlKey || e.metaKey) && !/textarea|input/i.test(e.target.tagName)) {
         const k = e.key.toLowerCase();
-        if (k === 's' && T.leagueOnly) { e.preventDefault(); X.guard(save)(); return; }
+        if (k === 's' && (T.leagueOnly || T.allLeagues)) { e.preventDefault(); X.guard(save)(); return; }
         if (k === 'z' && !e.shiftKey) { swap(T.undo, T.redo); e.preventDefault(); }
         else if ((k === 'z' && e.shiftKey) || k === 'y') { swap(T.redo, T.undo); e.preventDefault(); }
         return;
@@ -1106,15 +1114,91 @@
   function openLeague(files, label, team, quiet) {
     const set = R.openSet(files);
     set.label = label; set.order = 0; set.league = true;
-    T.sets = [set]; T.leagueOnly = true; T.edits = new Map(); T.undo = []; T.redo = []; T.entry = null;
+    T.sets = [set]; T.leagueOnly = true; T.allLeagues = false; T.edits = new Map(); T.undo = []; T.redo = []; T.entry = null;
     regroup();
     if (team) { const e = T.entries.find((x) => x.team.toUpperCase() === String(team).toUpperCase()); if (e) T.entry = e.id; }
     if (quiet) return;
     X.status(label + ': ' + T.entries.length + ' jerseys. What you change here goes back into the league (colours.csv, pcjerseys.csv).');
     buildStrip(); renderAll();
   }
+  /**
+   * All leagues (Abdul 2026-12-21: "see all of the jerseys across all of the leagues ... edit every jersey in a list once and go
+   * through every team once"): every league that comes with Studio (leagues/NAME) and the 1992-93 / 1993-94 PC jerseys
+   * (leagues/extras/SEASON, their cartridge colours the ROM's own), each jersey once however many leagues wear it
+   * (R.groupJerseys). Save writes each edited jersey into every league that wears it (server: api/league/jersey-sets/file).
+   * keep: { team, label } the jersey to open again (after a save)
+   */
+  // (All leagues: NHL 94's letters for a team that is the same club today, listed with it; Hartford, Quebec and the first
+  // Winnipeg stay as they are, HFD, QUE, and WPG beside today's WPG)
+  const NHL94_AS_TODAY = { ANH: 'ANA', LA: 'LAK', NJ: 'NJD', OTW: 'OTT', SJ: 'SJS', TB: 'TBL' };
+  async function openAllLeagues(keep) {
+    const r = await fetch('api/league/jersey-sets');
+    if (!r.ok) throw new Error('All leagues needs Studio\'s own server (node server.js): the leagues that come with it are read from there');
+    const list = await r.json();
+    await findRom94();
+    const sets = [];
+    for (const d of list) {
+      let files = d.files;
+      if (d.extras) {
+        // (an extras season has PC jerseys only: its teams are its rows' 95 PC codes, its cartridge colours the ROM's)
+        const teams = [...new Set(files['pcjerseys.csv'].split(/\r?\n/).slice(1).map((l) => l.split(',')[0]).filter(Boolean))];
+        files = Object.assign({ 'teams.csv': 'team,art\n' + teams.map((t) => t + ',' + t).join('\n') }, files);
+      }
+      const set = R.openSet(files);
+      if (d.extras) {
+        set.season = d.season;
+        for (const j of set.jerseys) {
+          let g = null; try { g = T.rom94 && R.PCN.slice(0, 26).includes(j.team) ? NhlRom94.teamWords(T.rom94, j.team, j.jersey !== 'away') : null; } catch (err) { g = null; }
+          j.gen = g ? Array.from(g) : null;
+        }
+      }
+      set.label = d.extras ? R.seasonName(d.season) + ' (NHL 94)' : R.setName(d.name, set.season);
+      set.order = d.order; set.src = { id: d.id, files: d.files, writable: d.writable, extras: !!d.extras };
+      sets.push(set);
+    }
+    // (today's league first: the list goes team by team in its order; NHL 94's seasons after, their teams with today's)
+    sets.sort((a, b) => Number(a.src.extras) - Number(b.src.extras) || b.order - a.order || a.label.localeCompare(b.label));
+    T.sets = sets; T.leagueOnly = false; T.allLeagues = true; T.edits = new Map(); T.undo = []; T.redo = []; T.entry = null;
+    await loadPairs(); regroup();
+    if (keep) { const back = T.entries.find((x) => x.team === keep.team && x.label === keep.label) || T.entries.find((x) => x.team === keep.team); if (back) T.entry = back.id; }
+    X.status('All leagues: ' + sets.map((x) => x.label).join(', ') + ': ' + T.entries.length + ' jerseys, each once however many leagues wear it. Save puts a change into every league that wears it.');
+    buildStrip(); renderAll();
+  }
+  /** All leagues' Save: each edited jersey into every league that wears it (the 1992-93 / 1993-94 ones: PC colours only) */
+  async function saveAll() {
+    const todo = new Map();   // set -> { 'pcjerseys.csv': rows, 'colours.csv': rows }
+    let n = 0, genKept = 0;
+    for (const e of T.entries) {
+      if (!edited(e)) continue; n++;
+      const c = T.edits.get(e.id), o = orig(e), genChanged = R.diffFields({ pc: null, gen: o.gen }, { pc: null, gen: c.gen }) !== '';
+      for (const m of e.members) {
+        const src = m.set.src; if (!src) continue;
+        if (!todo.has(m.set)) todo.set(m.set, { 'pcjerseys.csv': [], 'colours.csv': [] });
+        const row = { team: m.jersey.team, jersey: m.jersey.jersey, pc: m.jersey.pc ? c.pc : null, gen: null };
+        todo.get(m.set)['pcjerseys.csv'].push(row);
+        if (genChanged && m.jersey.gen) { if (src.writable.includes('colours.csv')) todo.get(m.set)['colours.csv'].push(Object.assign({}, row, { gen: c.gen })); else genKept++; }
+      }
+    }
+    if (!n) { X.status('Nothing to save: every jersey is as the leagues have it'); return; }
+    const done = [];
+    for (const [set, byFile] of todo) {
+      for (const [file, rows] of Object.entries(byFile)) {
+        if (!rows.length || !set.src.writable.includes(file)) continue;
+        const text = R.putColours(set.src.files[file], file, rows);
+        if (text === set.src.files[file]) continue;
+        const r = await fetch('api/league/jersey-sets/file?id=' + encodeURIComponent(set.src.id) + '&path=' + encodeURIComponent(file), { method: 'POST', body: text });
+        if (!r.ok) throw new Error('Could not save ' + set.label + ' ' + file + ': ' + await r.text());
+        done.push(set.label + ' ' + file);
+      }
+    }
+    const e = cur(), keep = e ? { team: e.team, label: e.label } : null, frame = T.frame;
+    await openAllLeagues(keep); T.frame = frame;
+    X.status('Saved ' + n + ' jersey' + (n > 1 ? 's' : '') + ' into ' + (done.length ? done.join(', ') : 'no file (no change)') +
+      (genKept ? '. The 1992-93 / 1993-94 cartridge colours are the ROM\'s own: their Genesis change was not saved' : ''));
+  }
   /** Save: the league's jerseys go into its files and the league is saved (league.js), this jersey still the one open */
   async function save() {
+    if (T.allLeagues) { await saveAll(); renderAll(); return; }
     const L = window.JedLeague; if (!L || !L.saveJerseys) return;
     const e = cur(), keep = e ? { team: e.team, label: e.label, frame: T.frame } : null;
     await L.saveJerseys();
@@ -1133,5 +1217,5 @@
     }
     return out;
   }
-  window.JedRosterSets = { frames, loadPairs, genForPc, state: T, openFolder, openLeague, leagueEdits, tab, exportText, setEdit, setView };
+  window.JedRosterSets = { frames, loadPairs, genForPc, state: T, openFolder, openLeague, openAllLeagues, leagueEdits, tab, exportText, setEdit, setView };
 }());

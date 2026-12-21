@@ -1,0 +1,68 @@
+/**
+ * Browser test: the jersey editor's All leagues (public/rjed.js openAllLeagues, Abdul 2026-12-21: "edit every jersey in a
+ * list once and go through every team once"). Opens every league that comes with Studio in one list, each jersey once,
+ * paints one jersey and saves: the change goes into every league that wears that jersey (pcjerseys.csv), the cartridge
+ * colours (colours.csv) stay. The server reads and writes a copy of leagues/ (NHL9X_LEAGUES), never the real one.
+ *
+ *   node test/browser/rjed-all.js
+ */
+const assert = require('assert');
+const fs = require('fs');
+const os = require('os');
+const path = require('path');
+const { withBrowser, ROOT } = require('./harness');
+
+// (the jersey files of leagues/ copied: the server started below writes there)
+const LG = fs.mkdtempSync(path.join(os.tmpdir(), 'rjed-all-'));
+const copy = (from, to) => { for (const e of fs.readdirSync(from, { withFileTypes: true })) { if (e.isDirectory()) { if (e.name !== 'art' && e.name !== 'pictures') { fs.mkdirSync(path.join(to, e.name)); copy(path.join(from, e.name), path.join(to, e.name)); } } else if (/\.(csv|ini)$/.test(e.name)) fs.copyFileSync(path.join(from, e.name), path.join(to, e.name)); } };
+copy(path.join(ROOT, 'leagues'), LG);
+process.env.NHL9X_LEAGUES = LG;
+const files = [];
+for (const n of fs.readdirSync(LG)) for (const f of ['pcjerseys.csv', 'colours.csv']) if (fs.existsSync(path.join(LG, n, f))) files.push(path.join(LG, n, f));
+for (const n of fs.existsSync(path.join(LG, 'extras')) ? fs.readdirSync(path.join(LG, 'extras')) : []) { const f = path.join(LG, 'extras', n, 'pcjerseys.csv'); if (fs.existsSync(f)) files.push(f); }
+const before = new Map(files.map((f) => [f, fs.readFileSync(f)]));
+const rowOf = (f, team, jersey) => fs.readFileSync(f, 'latin1').split(/\r?\n/).find((l) => l.startsWith(team + ',' + jersey + ','));
+
+withBrowser('rjed-all', async ({ url, newPage }) => {
+  try {
+    const page = await newPage(1500);
+    await page.goto(url + 'jed.html#pc');
+    await page.click('#tab-rset');
+    await page.click('#rset-all');
+    await page.waitForSelector('#rset-list .item');
+    // every bundled league's rows, each jersey once: fewer entries than rows (the same jersey in many leagues is one)
+    const rows = files.filter((f) => f.endsWith('pcjerseys.csv')).reduce((n, f) => n + fs.readFileSync(f, 'latin1').split(/\r?\n/).filter((l) => l && !l.startsWith('team,')).length, 0);
+    const items = await page.locator('#rset-list .item').count();
+    assert.ok(items > 100 && items < rows, items + ' jerseys listed of ' + rows + ' rows');
+    assert.strictEqual(await page.locator('#rset-list .team', { hasText: /^TOR$/ }).count(), 1, 'each team once in the list');
+    assert.ok(await page.isVisible('#rset-save'));
+
+    // Toronto's home: which leagues wear it (its tooltip), paint the body, Save
+    const tor = page.locator('#rset-list .item[data-id^="20"][data-id$=" TOR home"]').first();
+    const wears = (await tor.getAttribute('title')).split('\n').filter((l) => /: home$/.test(l));
+    assert.ok(wears.length >= 2, 'Toronto home worn by more than one league: ' + wears.join(' | '));
+    await tor.click();
+    await page.click('[data-rpaint="shaded"]');
+    await page.locator('.rset-partname', { hasText: /^Body/ }).first().click({ button: 'right' });
+    await page.fill('#rset-hex', '123456');
+    assert.match(await page.textContent('#rset-save'), /1/);
+    await page.click('#rset-save');
+    await page.waitForFunction(() => /Saved 1 jersey/.test(document.getElementById('jed-status').textContent));
+
+    const changed = files.filter((f) => !fs.readFileSync(f).equals(before.get(f)));
+    assert.ok(changed.length >= 2 && changed.every((f) => f.endsWith('pcjerseys.csv')), 'only PC jerseys written: ' + changed.map((f) => path.relative(LG, f)).join(', '));
+    for (const f of changed) assert.match(rowOf(f, 'TOR', 'home'), /123456/, path.relative(LG, f));
+    // (nothing else in those files changed: only Toronto's home row)
+    for (const f of changed) {
+      const a = before.get(f).toString('latin1').split('\n'), b = fs.readFileSync(f, 'latin1').split('\n');
+      assert.strictEqual(a.length, b.length);
+      assert.deepStrictEqual(a.map((l, i) => (l === b[i] ? null : l.split(',').slice(0, 2).join(','))).filter(Boolean), ['TOR,home'], path.relative(LG, f));
+    }
+    // after the save the list is read again: Toronto's home still the one open, nothing left to save
+    assert.match(await page.textContent('#rset-list [aria-selected="true"]'), /Home/);
+    assert.strictEqual(await page.locator('#rset-list .item.edited').count(), 0);
+    console.log('rjed-all: ' + items + ' jerseys from ' + rows + ' rows; Toronto home saved into ' + changed.length + ' leagues OK');
+  } finally {
+    fs.rmSync(LG, { recursive: true, force: true });
+  }
+});
