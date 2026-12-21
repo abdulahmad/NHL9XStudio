@@ -1,6 +1,13 @@
 {
   "releases": [
     {
+      "version": "1.128.2",
+      "date": "2026-12-21",
+      "changes": [
+        "League jerseys preview: the backported poses draw the pants side stripe the way the cartridge's own sprites do (the shoulder band's colour beside the stripe's dark colour), not one wide stripe in a single colour."
+      ]
+    },
+    {
       "version": "1.128.1",
       "date": "2026-12-21",
       "changes": [
