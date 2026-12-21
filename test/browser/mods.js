@@ -104,13 +104,13 @@ withBrowser('mods', async ({ url, newPage }) => {
     await page.click('[data-row="pcsprites"] .md-modtext');
     await page.waitForSelector('#md-pcsbox .pcs-roomline', { timeout: 60000 });
     assert.match(await page.textContent('#md-pcsbox'), /\d+ base \+ \d+ SSF2 templates/);
-    // yoke line 1: light at every size (rosters.ini rom_yoke1_medium lists the sizes that keep it medium)
-    assert.ok(await page.locator('#md-pcsbox [data-pcs-yoke1="4"]').count(), 'yoke line 1 switch for the 4 MB file');
-    assert.strictEqual(await page.isChecked('#md-pcsbox [data-pcs-yoke1="4"]'), true, 'light by default');
-    await page.uncheck('#md-pcsbox [data-pcs-yoke1="4"]');
-    await page.waitForFunction(() => window.NhlPcsPicker.state.key.endsWith('\0light') || window.NhlPcsPicker.state.key.endsWith('\0medium'));
-    assert.strictEqual(await page.isChecked('#md-pcsbox [data-pcs-yoke1="4"]'), false, 'kept medium at 4 MB');
-    await page.check('#md-pcsbox [data-pcs-yoke1="4"]');
+    // yoke line 1: light at every size, a switch for each (rosters.ini rom_yoke1_medium) and the tab's own size in the tab
+    assert.ok(await page.locator('#md-pcsbox .pcs-yoke1 [data-pcs-yoke1="999"]').count(), 'a switch for every size');
+    assert.strictEqual(await page.locator('#md-pcsbox .pcs-yoke1-tab [data-pcs-yoke1="4"]').count(), 1, 'the 4 MB tab has its own');
+    assert.strictEqual(await page.isChecked('#md-pcsbox .pcs-yoke1-tab [data-pcs-yoke1="4"]'), true, 'light by default');
+    await page.uncheck('#md-pcsbox .pcs-yoke1-tab [data-pcs-yoke1="4"]');
+    await page.waitForFunction(() => !document.querySelector('#md-pcsbox .pcs-yoke1:not(.pcs-yoke1-tab) [data-pcs-yoke1="4"]').checked);
+    await page.check('#md-pcsbox .pcs-yoke1-tab [data-pcs-yoke1="4"]');
     await page.locator('#md-pcsbox [data-pcs-pick]').first().click();
     await page.waitForSelector('[data-pcsdl]');   // (a Studio league can't be written to: its files come down)
     await page.keyboard.press('Escape');

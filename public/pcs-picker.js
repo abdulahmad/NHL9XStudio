@@ -66,6 +66,7 @@
     ctx.NL.setIni(ctx.L(), 'rom_yoke1_medium', [...m].sort((a, b) => a - b).join(' '));
   }
   const sizeName = (mb) => (mb === 999 ? 'unlimited' : mb + ' MB');
+  const yokeBox = (ctx, mb, label) => '<label class="check"><input type="checkbox" data-pcs-yoke1="' + mb + '"' + (yokeMedium(ctx).has(mb) ? '' : ' checked') + '> ' + label + '</label>';
 
   // ---- the league's numbers (worked out again when pcjerseys.csv changes) ----
   function compute(ctx) {
@@ -393,15 +394,18 @@
         (P.ssf2.length < room.ssf2 ? '<select data-pcs-addssf2><option value="">Add a template…</option>' + left.map((t) => '<option value="' + t + '">' + esc(P.ts[t].name) + ' (' + P.ts[t].members.length + ' jerseys)</option>').join('') + '</select>' : '') + '</div>');
     }
     // 4. fallbacks
-    const tiers = room.ssf2 ? [['base', 'Plain 4 MB cartridge'], ['ssf2', 'With the SSF2 banks']] : [['base', 'Plain 4 MB cartridge']];
+    const tiers = room.ssf2 ? [['base', 'Plain 4 MB cartridge'], ['ssf2', 'With the SSF2 banks (' + sizeName(r.mb) + ')']] : [['base', 'Plain 4 MB cartridge']];
     if (!tiers.some(([k]) => k === P.tier)) P.tier = 'base';
+    const tierMb = P.tier === 'base' ? 4 : r.mb;
     const list = need(P.tier).filter((j) => !P.onlyFar || pickOf(P.tier, j).dE > 6).sort((a, b) => pickOf(P.tier, b).dE - pickOf(P.tier, a).dE);
     h += sec('fallbacks', (room.ssf2 ? 4 : 3) + '. Fallbacks', 'jerseys with no template of their own on this ROM', '' +
       (room.ssf2 ? '<p class="muted">One section: the tabs are <b>Plain 4 MB cartridge</b> vs <b>With the SSF2 banks</b> — two ROM builds (4 MB only vs ' + (r.mb === 999 ? 'unlimited' : r.mb + ' MB') + ' with SSF2), not a second fallback block.</p>' : '') +
+      // yoke line 1: a switch for every ROM size (rosters.ini rom_yoke1_medium), and the tab's own size again inside the tab
+      '<p class="pcs-yoke1">Yoke line 1 (the top shoulder line) in its light shade, as on the PC, at: ' + R.ROM_SIZES.map((z) => yokeBox(ctx, z.mb, sizeName(z.mb))).join(' ') +
+        ' <span class="muted">Off = medium like the other yoke lines: jerseys that share a template match it a little better.</span></p>' +
       '<nav class="jed-tabs pcs-tiers">' + tiers.map(([k, t]) => '<button type="button" role="tab" data-pcs-tier="' + k + '" aria-selected="' + (k === P.tier) + '">' + t + ' <span class="muted">' + exactAll(k) + ' exact · ' + need(k).length + ' fall back · ' + far(k) + ' look different</span></button>').join('') + '</nav>' +
-      '<p class="pcs-yoke1">Yoke line 1 (the top shoulder line) in its light shade, as on the PC: ' + [...new Set([4, r.mb])].map((mb) =>
-        '<label class="check"><input type="checkbox" data-pcs-yoke1="' + mb + '"' + (yokeMedium(ctx).has(mb) ? '' : ' checked') + '> ' + (mb === 4 ? 'the 4 MB file' : sizeName(mb)) + '</label>').join(' ') +
-        ' <span class="muted">Off = medium like the other yoke lines: jerseys that share a template match it a little better. The numbers on this page follow ' + sizeName(r.mb) + '.</span></p>' +
+      '<p class="pcs-yoke1 pcs-yoke1-tab">' + yokeBox(ctx, tierMb, 'Yoke line 1 light on ' + (tierMb === 4 ? 'the plain 4 MB cartridge' : 'this ' + sizeName(tierMb) + ' ROM')) +
+        (yokeMedium(ctx).has(tierMb) !== yokeMedium(ctx).has(r.mb) ? ' <span class="muted">(the numbers on this page follow ' + sizeName(r.mb) + ', yoke line 1 ' + (yokeMedium(ctx).has(r.mb) ? 'medium' : 'light') + ')</span>' : '') + '</p>' +
       '<label class="check"><input type="checkbox" data-pcs-far' + (P.onlyFar ? ' checked' : '') + '> Hide the close ones (dE 6 or under)</label>' +
       '<div class="pcs-list">' + (list.length ? list.map((j) => rowHtml(P.tier, j)).join('') : '<p class="muted">None: every jersey here has its own template or a close one.</p>') + '</div>');
     h += '<div class="lg-btns">' + (P.fromFiles ? '<span class="muted">Saved in the league (pcsprites-templates.csv, pcsprites.csv).</span>' : '<button type="button" class="ghost-btn" data-pcs-keep>Keep this plan in the league</button><span class="muted">Not in the league\'s files yet: this is the automatic plan.</span>') + '</div>';
