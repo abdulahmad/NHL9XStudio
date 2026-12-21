@@ -632,6 +632,50 @@ const server = http.createServer((req, res) => {
     return;
   }
 
+  // League jerseys' reference pictures (Abdul 2026-12-21: "pull up the reference images from NHL uniforms for these jerseys"):
+  // nhluniforms.com's team page for a season, read here (the site wants Accept: text/html) and its pictures passed on, so the
+  // page can read their pixels (the colour picker). Kept in out/nhluniforms/ (git-ignored): never in this repo.
+  //   GET api/uniform-ref?season=2026-27&team=TOR  -> { page, images: ['api/uniform-ref/img?p=/MapleLeafs/Images/..png', ...] }
+  //   GET api/uniform-ref/img?p=/Nick/Images/Name.png
+  if (pathname === '/api/uniform-ref' || pathname === '/api/uniform-ref/img') {
+    const UR = require('./lib/uniform-ref'), UCACHE = process.env.NHL9X_UNIFORM_CACHE || path.join(ROOT, 'out', 'nhluniforms');   // (a made-up one: test/browser/rjed-all.js)
+    const go = pathname === '/api/uniform-ref'
+      ? UR.pictures(UCACHE, url.searchParams.get('season') || '', url.searchParams.get('team') || '').then((r) => send(res, 200, JSON.stringify(r), MIME['.json']))
+      : UR.picture(UCACHE, url.searchParams.get('p') || '').then((b) => { res.writeHead(200, { 'Content-Type': 'image/png', 'Content-Length': b.length, 'Cache-Control': 'max-age=86400' }); res.end(b); });
+    go.catch((e) => send(res, pathname === '/api/uniform-ref' ? 200 : 404, JSON.stringify({ error: e.message }), MIME['.json']));   // (no page: said on the pane, not a failed load)
+    return;
+  }
+
+  // the jersey editor's "All leagues" (public/rjed.js openAllLeagues, Abdul 2026-12-21: "edit every jersey in a list once"):
+  // every bundled league's jersey files (leagues/NAME) and the 1992-93 / 1993-94 extras' PC jerseys (leagues/extras/SEASON),
+  // as text. POST .../file?id=ID&path=FILE writes one back: pcjerseys.csv or colours.csv of a bundled league, pcjerseys.csv of
+  // an extras season (its cartridge colours are the ROM's own)
+  if (pathname === '/api/league/jersey-sets' || pathname === '/api/league/jersey-sets/file') {
+    const base = process.env.NHL9X_LEAGUES || path.join(ROOT, 'leagues'), sets = [];   // (a copy: test/browser/rjed-all.js)
+    const read = (f) => (fs.existsSync(f) ? fs.readFileSync(f, 'latin1') : null);
+    if (fs.existsSync(base)) for (const n of fs.readdirSync(base).sort()) {
+      const d = path.join(base, n), ini = read(path.join(d, 'rosters.ini')); if (ini == null) continue;
+      const files = {}; for (const f of ['rosters.ini', 'teams.csv', 'colours.csv', 'pcjerseys.csv']) { const t = read(path.join(d, f)); if (t != null) files[f] = t; }
+      sets.push({ id: n, dir: d, writable: ['pcjerseys.csv', 'colours.csv'], name: ((/^name\s*=\s*(.+)$/m.exec(ini) || [])[1] || n).trim(), order: Number((/^order\s*=\s*(\d+)/m.exec(ini) || [])[1]) || 99, files });
+    }
+    const ex = path.join(base, 'extras');
+    if (fs.existsSync(ex)) for (const n of fs.readdirSync(ex).sort()) {
+      const d = path.join(ex, n), pcj = read(path.join(d, 'pcjerseys.csv')); if (!/^\d{4}-\d\d$/.test(n) || pcj == null) continue;
+      sets.push({ id: 'extras-' + n, dir: d, writable: ['pcjerseys.csv'], name: n + ' (NHL 94)', season: n === '1992-93' ? '1992-93-cart' : n, extras: true, order: 0, files: { 'pcjerseys.csv': pcj } });
+    }
+    if (pathname === '/api/league/jersey-sets') { send(res, 200, JSON.stringify(sets.map(({ dir, ...x }) => x)), MIME['.json']); return; }
+    const set = sets.find((x) => x.id === url.searchParams.get('id')), name = url.searchParams.get('path') || '';
+    if (req.method !== 'POST' || !set || !set.writable.includes(name) || !fs.existsSync(path.join(set.dir, name))) { send(res, 400, 'not allowed', 'text/plain'); return; }
+    const parts = []; let size = 0, over = false;
+    req.on('data', (c) => { size += c.length; if (size > 1 << 20) over = true; else parts.push(c); });
+    req.on('end', () => {
+      const text = Buffer.concat(parts).toString('latin1');
+      if (over || !/^team,/.test(text)) { send(res, 400, 'not a jersey file', 'text/plain'); return; }
+      fs.writeFileSync(path.join(set.dir, name), text, 'latin1'); send(res, 200, 'ok', 'text/plain');
+    });
+    return;
+  }
+
   // the league editor's "New from game" (lib/league-new.js: the native port's generator on the ROMs in roms/)
   if (pathname === '/api/league/sources') {
     const s = leagueNew.sources(ROOT, ROM_DIR, findRom(gameById('nhl94')));

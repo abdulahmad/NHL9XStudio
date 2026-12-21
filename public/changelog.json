@@ -1,6 +1,23 @@
 {
   "releases": [
     {
+      "version": "1.129.0",
+      "date": "2026-12-21",
+      "changes": [
+        "Cartridge jerseys, Fallbacks: yoke line 1 (the top shoulder line) is now its light shade, as on the PC, at every ROM size. A switch for every ROM size, and the size's own switch in each size tab, keeps it medium like the other yoke lines (rosters.ini rom_yoke1_medium, which the NHL 94 ROM's PC sprites data reads). Jerseys that share a template match it a little better at medium.",
+        "League jerseys, 95 PC shading: lighter steps by default, like NHL 95 PC's lighter jerseys (Buffalo, Edmonton, Hartford, Dallas, Quebec home): the medium shade 0.90 of the light one and the dark 0.78, where it was 0.87 and 0.70 (the Depth slider starts at 75%; 100% is the old step). Buffalo home's whites shaded again come back FF / E6 / C6 beside EA's FC / E0 / C8, where they went E7 / C9 / A2.",
+        "Painting Flat: a part's flat colour is read from its medium shade. The body's 0.9 number, a grey of its own on some jerseys (Buffalo's D0D0D0), was read as the medium and made every shade darker.",
+        "Flat and back to Shaded changes only the parts you painted: the rest keep their own shades, EA's hand shading included.",
+        "One colour shades the same in every part: every part's medium shade is 0.87 and its dark 0.7, as NHL 95 PC's own jerseys measure (the old part-by-part numbers, 0.8 / 0.63 on sleeve stripe B, 0.85 on A, 0.86 on the cuff, made Detroit's red arm stripe drift from the upper arm and cuff, and its white stripes B and C apart). Picking 95 PC shading shades each colour family from its light shade, and the yoke's lines go light / medium / medium top down (line 3 stays at the medium, as the hand-made jerseys have it: at the dark, Toronto's alt 1 and Vancouver's alt 2 yoke line 3 turned another colour). Dark colours (black, dark navy) keep their own shades.",
+        "League jerseys: All leagues, beside Open leagues…: every league that comes with Studio and the 1992-93 and 1993-94 PC jerseys in one list, team by team, each jersey once however many leagues wear it (2025-26 to 2026-27 ...). Save puts a change into every league that wears that jersey (pcjerseys.csv, colours.csv; the 1992-93 and 1993-94 cartridge colours are the ROM's own and stay).",
+        "League jerseys: the built-in 1992-93 and 1993-94 jerseys (from your NHL 95 PC disc) now wear Abdul's fixed NHL 95 PC jerseys (lib/pc95-fixes.js, the bytes his HOMEPALS / AWAYPALS change), as the leagues' extras already did: they showed the disc's own (Dallas, LA and Toronto home, Philadelphia, Anaheim, Florida ...).",
+        "Every league's PC jerseys (2025-26, 2026-27 and the 1992-93 / 1993-94 extras) shaded again from flat in 95 PC shading (tools/reshade-leagues.js): each colour family's medium and dark from its light, yoke line 3 at the medium, dark colours and crests as they were. Cartridge colours unchanged.",
+        "League jerseys: Reference at the bottom of the palette: the jersey's team that season on nhluniforms.com (the season list: the jersey's own, and 1994-95 for the 1992-93 / 1993-94 ones), opened at the jersey's row. Mouse wheel zooms, middle-drag (or Shift-drag) pans, a click takes the colour under it. Read through Studio's server and kept in out/nhluniforms (nothing of the site in the repo).",
+        "League jerseys: a Bright bar under the colour picker: lighter or darker as the eye sees it (OKLab lightness), the hue kept; where a channel runs out the colour gives up a little saturation instead of drifting.",
+        "League jerseys: the palette folds to a rail like the jerseys list (« in its title), and its right edge drags wider or narrower."
+      ]
+    },
+    {
       "version": "1.128.2",
       "date": "2026-12-21",
       "changes": [

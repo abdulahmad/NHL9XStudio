@@ -128,7 +128,7 @@ withBrowser('rjed', async ({ url, newPage }) => {
   assert.strictEqual(bodyFlat.toUpperCase(), medium, 'the body\'s flat colour as the rule reads it');
   await page.fill('#rset-hex', '6080A0');
   assert.match(await page.inputValue('#rset-out'), /px\.A6=6080A0/, 'the flat colour is the medium shade');
-  assert.match(await page.inputValue('#rset-out'), /px\.A5=6E93B8/, 'the light shade made from it (95 PC: medium 0.87 of light)');
+  assert.match(await page.inputValue('#rset-out'), /px\.A5=6A8EB1/, 'the light shade made from it (95 PC at its lighter default depth 0.75: medium 0.9025 of light)');
   await page.fill('#rset-hex', bodyFlat);
   assert.strictEqual(await page.inputValue('#rset-out'), out0, 'its old colour again: its shades as they were');
   await page.click('[data-rpaint="shaded"]'); await page.click('[data-rpaint="flat"]'); await page.click('[data-rpaint="shaded"]');
@@ -174,11 +174,12 @@ withBrowser('rjed', async ({ url, newPage }) => {
   assert.strictEqual(await page.locator(SETS).count(), 6, 'each jersey once');
   assert.match(await page.textContent('#rset-list'), /Home \(2025-26 to 2026-27\)/);
   await page.locator('#rset-list .item', { hasText: 'Home' }).nth(1).click(); // BBB home
+  // (painting Shaded writes the exact colour: Abdul 2026-12-11. The helmet's two numbers both take it)
   await page.locator('.rset-partname', { hasText: 'Helmet' }).click({ button: 'right' });
   await page.fill('#rset-hex', '102030');
   out = await page.inputValue('#rset-out');
-  assert.match(out, /\n2026-27 BBB home px\.BE=0D1B28 px\.BF=102030\n/);
-  assert.match(out, /\n2025-26 BBB home px\.BE=0D1B28 px\.BF=102030\n/);
+  assert.match(out, /\n2026-27 BBB home px\.BE=102030 px\.BF=102030\n/);
+  assert.match(out, /\n2025-26 BBB home px\.BE=102030 px\.BF=102030\n/);
 
   // reading the export back gives the same lines
   const before = await page.inputValue('#rset-out');

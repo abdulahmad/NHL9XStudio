@@ -61,7 +61,7 @@
   /** the style the jersey is in: the one picked here, else the one it was made with (hand: an artist's own shades) */
   function styleOf(e = cur()) {
     if (T.style.has(e.id)) return T.style.get(e.id);
-    const i = infoOf(e); return i ? Object.assign({}, i.style, { hand: i.hand }) : { mode: 'pc', depth: 1 };
+    const i = infoOf(e); return i ? Object.assign({}, i.style, { hand: i.hand }) : { mode: 'pc', depth: R.PC_DEPTH };
   }
   /** the style edits are shaded in: the jersey's, but darks stay dark (never the scripts' lit-up darks) */
   const editStyle = (e = cur()) => { const x = styleOf(e); return { mode: x.mode, depth: x.depth || 1 }; };
@@ -88,19 +88,24 @@
     return s && s.shade === R.hex6(pc[v - R.FIRST]) ? s.flat : R.numFlat(pc, v, flatStyle(e));
   }
   /** a zone's flat colour (selection, the Parts list): its medium number's */
-  const flatOf = (e, z) => flatNum(e, (z.members.find(([, k]) => k >= 0.8 && k <= 0.9) || z.members[0])[0]);
-  function setFlatNums(e, nums, c) {
+  // (the member nearest 95 PC's medium shade, 0.87: the body's 0.9 number (A4) is a grey of its own on some jerseys, Buffalo's
+  // D0D0D0 under E0E0E0, and read as the medium it made every shade darker when painted flat and shaded again)
+  const flatOf = (e, z) => flatNum(e, R.nearMid(z.members)[0]);
+  // (shown: the flat colour the part showed when painted as a whole, from the Parts list. Painting it that colour again gives
+  // back every number's shade, also those whose own flat reading differs, as a body painted one colour in Shaded)
+  function setFlatNums(e, nums, c, shown) {
     const pc = now(e).pc, r = c.map((x) => Math.round(x)), st = flatStyle(e);
     let memo = T.flatMemo.get(e.id); if (!memo) T.flatMemo.set(e.id, (memo = new Map()));
     let fs = T.flatSet.get(e.id); if (!fs) T.flatSet.set(e.id, (fs = new Map()));
     for (const v of nums) {
-      if (!memo.has(v)) memo.set(v, { flat: flatNum(e, v).slice(), pc: pc[v - R.FIRST].slice() });
+      if (!memo.has(v)) memo.set(v, { flat: flatNum(e, v).slice(), shown: shown && R.hex6(shown), pc: pc[v - R.FIRST].slice() });
       const m = memo.get(v);
-      if (R.hex6(r) === R.hex6(m.flat)) pc[v - R.FIRST] = m.pc.slice(); else R.paintNum(pc, v, r, st);
-      fs.set(v, { flat: r, shade: R.hex6(pc[v - R.FIRST]) });
+      const back = R.hex6(r) === R.hex6(m.flat) || R.hex6(r) === m.shown;
+      if (back) pc[v - R.FIRST] = m.pc.slice(); else R.paintNum(pc, v, r, st);
+      fs.set(v, { flat: r, shade: R.hex6(pc[v - R.FIRST]), painted: !back });
     }
   }
-  const setFlat = (e, z, c) => setFlatNums(e, z.members.map(([v]) => v), c);
+  const setFlat = (e, z, c) => setFlatNums(e, z.members.map(([v]) => v), c, flatOf(e, z));
   const writeExact = (pc, nums, r) => { const c = r.map((x) => Math.round(x)); for (const v of nums) pc[v - R.FIRST] = c.slice(); };
   /** shaded -> flat: remember each number's prime (medium) for flat painting; the saved shades stay as they are */
   function syncFlatAnchors(e = cur()) {
@@ -112,9 +117,14 @@
     }
   }
   /** flat -> shaded: make every zone's shades from its flat colour (the only place shades are derived while editing) */
+  // (only the zones painted here: a zone only looked at in Flat keeps its own shades, so Flat and back changes nothing. It made
+  // EA's hand shading over in 95 PC's steps before, read from the wrong number: Buffalo's whites went FC E0 C8 -> E7 C9 A2)
   function restyleFromFlats(e = cur()) {
-    const pc = now(e).pc, st = editStyle(e), zs = zonesOf(e);
-    R.restyleFromFlats(pc, zs, (z) => flatOf(e, z), st);
+    const pc = now(e).pc, st = editStyle(e), fs = T.flatSet.get(e.id) || new Map();
+    const zs = zonesOf(e).filter((z) => z.members.some(([v]) => { const x = fs.get(v); return x && x.painted && x.shade === R.hex6(pc[v - R.FIRST]); }));
+    // (each number from its colour family's flat colour: one colour shades alike in every part, the yoke's lines top down)
+    const fam = new Map(); for (const f of familiesOf(e)) for (const v of f.nums) fam.set(v, f.rgb);
+    for (const z of zs) for (const [v] of z.members) if (fam.has(v)) R.paintNum(pc, v, fam.get(v), st);
     T.design.delete(e.id);
     infoCache.delete(e.id);
   }
@@ -166,7 +176,7 @@
     }
     if (!sets.length) throw new Error('No roster set there: pick a folder with teams.csv, colours.csv and pcjerseys.csv (or the sets folder)');
     sets.sort((a, b) => a.order - b.order || a.label.localeCompare(b.label));
-    T.sets = sets; T.leagueOnly = false; T.edits = new Map(); T.undo = []; T.redo = []; T.entry = null;
+    T.sets = sets; T.leagueOnly = false; T.allLeagues = false; T.edits = new Map(); T.undo = []; T.redo = []; T.entry = null;
     await findRom94(); await loadPairs(); regroup();
     X.status(sets.length + ' roster set' + (sets.length > 1 ? 's' : '') + ' opened (' + sets.map((s) => s.label).join(', ') + '): ' +
       T.entries.length + ' jerseys, each once however many sets wear it');
@@ -176,8 +186,8 @@
   const allSets = () => T.sets.concat(T.classic);
   /** the entries again (after a set, the ROM or the PC records came or went); ids, and so edits and undo, stay */
   function regroup() {
-    T.classic = T.leagueOnly ? [] : classicSets();
-    T.entries = R.groupJerseys(allSets());
+    T.classic = T.leagueOnly || T.allLeagues ? [] : classicSets();
+    T.entries = R.groupJerseys(allSets(), { alias: T.allLeagues ? NHL94_AS_TODAY : null });
     // (a jersey looked at before the PC records or the ROM came has no PC or Genesis colours yet in its working copy: give it them)
     for (const e of T.entries) {
       const c = T.edits.get(e.id), j = first(e); if (!c) continue;
@@ -190,7 +200,7 @@
    * The built-in roster sets' jerseys (the game builds 1992-93's cartridge and Sega CD sets and 1993-94's from the cartridge):
    * each team's two cartridge palettes (lib/rom94.js, the port's rom94.c) and NHL 95 PC's own home and away records, side by
    * side as the game pairs them (rosters/jerseyfixes-classic.txt: a home line's gen. is the cartridge's home palette, its px.
-   * the team's HOMEPALS record). The Sega CD's set keeps its own jerseys (alone): it never shares an entry with the
+   * the team's HOMEPALS record, with Abdul's fixes: lib/pc95-fixes.js). The Sega CD's set keeps its own jerseys (alone): it never shares an entry with the
    * cartridge's, though it starts from the same colours.
    */
   function classicSets() {
@@ -199,7 +209,9 @@
     if (!rom && !pcOk) return [];
     const recPc = (side, t) => {
       const f = S.files[side]; if (!pcOk || !f || t >= J.teamCount(f.file)) return null;
-      const pal = J.spritePalette(f.file, t, S.base, side);
+      // (Abdul's fixed 1994-95 jerseys over the disc's: lib/pc95-fixes.js)
+      const file = window.NhlPc95Fixes ? Object.assign({}, f.file, { bytes: NhlPc95Fixes.fixed(f.file.bytes, side) }) : f.file;
+      const pal = J.spritePalette(file, t, S.base, side);
       return Array.from({ length: R.COUNT }, (_, i) => pal[R.FIRST + i].slice());
     };
     const teams = [], jerseys = [];
@@ -291,7 +303,8 @@
       // (a sprite click: that one number; a part: all its numbers; a palette colour: its family)
       const nums = t.kind === 'pal' ? (t.nums || []) : t.kind === 'zone' ? ((zoneById(t.id) || { members: [] }).members.map(([v]) => v))
         : t.kind === 'pc' || t.kind === 'num' ? (R.PARTS[t.v] ? [t.v] : []) : t.kind === 'part' ? R.partNumbers(t.part).map(([v]) => v) : [];
-      setFlatNums(e, nums, r);
+      const z0 = t.kind === 'zone' ? zoneById(t.id) : t.kind === 'part' ? zonesOfPart(t.part)[0] : null;
+      setFlatNums(e, nums, r, t.kind === 'pal' ? t.rgb : z0 ? flatOf(e, z0) : null);
       const zs = nums;
       if (t.kind === 'pal') { for (const v of t.crest) col.pc[v - R.FIRST] = r.slice(); t.rgb = r; t.hex = R.hex6(r); }
       if (t.kind === 'pc' && !zs.length) col.pc[t.v - R.FIRST] = r;
@@ -364,7 +377,7 @@
   }
 
   // ---- UI ----
-  function renderAll() { renderList(); renderPalette(); renderPreview(true); renderUndo(); renderOut(); renderNotes(); renderLeague(); }
+  function renderAll() { renderList(); renderPalette(); renderPreview(true); renderUndo(); renderOut(); renderNotes(); renderLeague(); renderRef(); }
   /** with a league open from Teams & players: its buttons, and what the league adds for this jersey (league.js draws it) */
   function renderLeague() {
     const on = !!T.leagueOnly; $('rset-back').hidden = !on; $('rset-pc2gen-all').hidden = !on; $('rset-outbox').hidden = on;
@@ -377,7 +390,13 @@
   function renderEdited() { renderPalette(); renderPreview(true); renderUndo(); renderOut(); markListItem(); renderSave(); }
   /** Save (a league open from Teams & players): how many jerseys are changed and not saved */
   function renderSave() {
-    const b = $('rset-save'), on = !!T.leagueOnly && !!(window.JedLeague && window.JedLeague.saveJerseys); b.hidden = !on; if (!on) return;
+    const b = $('rset-save'), on = T.allLeagues || (!!T.leagueOnly && !!(window.JedLeague && window.JedLeague.saveJerseys)); b.hidden = !on; if (!on) return;
+    if (T.allLeagues) {
+      const k = T.entries.filter(edited).length;
+      b.innerHTML = 'Save' + (k ? ' <span class="lg-count">' + k + '</span>' : ''); b.classList.toggle('lg-dirty', k > 0);
+      b.dataset.tip = k ? k + ' jersey(s) to save into every league that wears them (pcjerseys.csv, colours.csv) · Ctrl+S' : 'Nothing to save: every jersey is as the leagues have it';
+      return;
+    }
     const n = leagueEdits().length || (window.JedLeague.unsavedJerseys ? window.JedLeague.unsavedJerseys() : 0);
     b.innerHTML = 'Save' + (n ? ' <span class="lg-count">' + n + '</span>' : ''); b.classList.toggle('lg-dirty', n > 0);
     b.dataset.tip = n ? n + ' change(s) to save into the league (colours.csv, pcjerseys.csv) · Ctrl+S' : 'Nothing to save: every jersey is as the league has it';
@@ -385,8 +404,8 @@
   /** pick a style for the whole jersey (Flat, 95 PC, Genesis steps): every part shaded again from its colour */
   function setStyle(mode, depth, key) {
     const e = cur(); if (!e || !now(e).pc) return;
-    const style = { mode, depth: mode === 'flat' ? 1 : depth }, i = infoOf(e);
-    remember(key); T.style.set(e.id, style); R.restyle(now(e).pc, i, style); keepDesign(e, i, style); follow(now(e));
+    const style = { mode, depth: mode === 'flat' ? 1 : depth };
+    const was = editStyle(e); remember(key); R.restyleFamilies(now(e).pc, style, was); T.design.delete(e.id); infoCache.delete(e.id); T.style.set(e.id, style); follow(now(e));
     renderEdited();
     X.status(e.team + ' ' + e.label + ': ' + (mode === 'flat' ? 'flat (each part one colour)' : mode === 'gen' ? 'shaded in whole Genesis steps' : mode === 'mod' ? 'shaded as the sprite mod (one step up and down from medium)' : 'shaded like NHL 95 PC') + (mode !== 'flat' && depth !== 1 ? ', depth ' + Math.round(depth * 100) + '%' : '') + ' (Undo takes it back)');
   }
@@ -403,18 +422,19 @@
       : S.game !== '95' ? 'PC sprites need NHL 95 PC (the game folder open is NHL 94 PC).' : !S.sprites ? 'PC sprites: the game folder has no PPV sprite sheets.' : '';
     $('rset-season').textContent = allSets().map((s) => s.label).join(' · ');
   }
-  const isTeam = (q) => T.entries.some((e) => e.team.toLowerCase() === q);
+  const isTeam = (q) => T.entries.some((e) => e.team.toLowerCase() === q || (e.group || '').toLowerCase() === q);
   function renderList() {
     const box = $('rset-list'); box.innerHTML = '';
     if (!T.entries.length) { box.innerHTML = '<p class="muted">Open roster sets (NHL94Genesis-C-Port mods/rosters-modern/sets, all at once, or one set folder). The 1992-93 and 1993-94 jerseys come from your NHL 94 ROM and NHL 95 PC game folder.</p>'; return; }
     const q = $('rset-filter').value.trim().toLowerCase(); let team = null;
     for (const e of T.entries) {
       // (a team's letters show that team; anything else is looked for in the team and the jersey's name)
-      if (q && (isTeam(q) ? e.team.toLowerCase() !== q : !(e.team + ' ' + e.label).toLowerCase().includes(q))) continue;
-      if (e.team !== team) { team = e.team; const h = document.createElement('div'); h.className = 'team'; h.textContent = team; box.appendChild(h); }
+      if (q && (isTeam(q) ? e.team.toLowerCase() !== q && (e.group || '').toLowerCase() !== q : !(e.team + ' ' + e.label).toLowerCase().includes(q))) continue;
+      const g = e.group || e.team;
+      if (g !== team) { team = g; const h = document.createElement('div'); h.className = 'team'; h.textContent = team; box.appendChild(h); }
       const d = document.createElement('div'); d.className = 'item' + (edited(e) ? ' edited' : ''); d.setAttribute('role', 'option'); d.dataset.id = e.id;
       d.setAttribute('aria-selected', String(e.id === T.entry));
-      const b = document.createElement('b'); b.textContent = e.label; d.appendChild(b);
+      const b = document.createElement('b'); b.textContent = (e.group && e.group !== e.team ? e.team + ' · ' : '') + e.label; d.appendChild(b);
       d.title = e.members.map((m) => m.set.label + ': ' + m.jersey.jersey).join('\n') + (first(e).pc ? '' : '\n(no PC row)') + (first(e).gen ? '' : '\n(no Genesis row)');
       d.addEventListener('click', () => { T.entry = e.id; lastKey = null; renderAll(); });
       box.appendChild(d);
@@ -519,6 +539,114 @@
     $('rset-shade-note').textContent = (T.paintFlat ? 'painting flat: shades made in this style · ' : '') + (i && i.hand && !picked ? 'as made: shaded by hand (edits shade like 95 PC; pick a style to shade it all again)'
       : (st0.mode === 'flat' ? 'flat: one colour a part' : st0.mode === 'gen' ? 'whole Genesis steps' : st0.mode === 'mod' ? 'sprite mod: medium, one step up and down' : '95 PC\'s steps') + (st0.mode !== 'flat' && d !== 100 ? ', ' + d + '%' : ''));
   }
+  // ---- brightness as the eye sees it (OKLab, Abdul 2026-12-21: "not just adding numbers evenly to all of the colours") ----
+  const lin = (u) => { u /= 255; return u <= 0.04045 ? u / 12.92 : ((u + 0.055) / 1.055) ** 2.4; };
+  const unlin = (u) => 255 * (u <= 0.0031308 ? 12.92 * u : 1.055 * u ** (1 / 2.4) - 0.055);
+  function oklab(c) {
+    const [r, g, b] = c.map(lin);
+    const l = Math.cbrt(0.4122214708 * r + 0.5363325363 * g + 0.0514459929 * b), m = Math.cbrt(0.2119034982 * r + 0.6806995451 * g + 0.1073969566 * b), s = Math.cbrt(0.0883024619 * r + 0.2817188376 * g + 0.6299787005 * b);
+    return [0.2104542553 * l + 0.7936177850 * m - 0.0040720468 * s, 1.9779984951 * l - 2.4285922050 * m + 0.4505937099 * s, 0.0259040371 * l + 0.7827717662 * m - 0.8086757660 * s];
+  }
+  function fromOklab([L, a, b]) {
+    const l = (L + 0.3963377774 * a + 0.2158037573 * b) ** 3, m = (L - 0.1055613458 * a - 0.0638541728 * b) ** 3, s = (L - 0.0894841775 * a - 1.2914855480 * b) ** 3;
+    return [4.0767416621 * l - 3.3077115913 * m + 0.2309699292 * s, -1.2684380046 * l + 2.6097574011 * m - 0.3413193965 * s, -0.0041960863 * l - 0.7034186147 * m + 1.7076147010 * s].map(unlin);
+  }
+  /** c at OKLab lightness L (0-1), its hue kept; where a channel would leave 0-255 the chroma gives way instead */
+  function withLightness(c, L) {
+    const [, a, b] = oklab(c); let lo = 0, hi = 1;
+    const inside = (k) => fromOklab([L, a * k, b * k]).every((v) => v >= -0.5 && v <= 255.5);
+    if (inside(1)) lo = 1; else for (let i = 0; i < 20; i++) { const k = (lo + hi) / 2; if (inside(k)) lo = k; else hi = k; }
+    return fromOklab([L, a * lo, b * lo]).map((v) => Math.max(0, Math.min(255, Math.round(v))));
+  }
+  // ---- the reference picture: nhluniforms.com's page of the jersey's team that season (server.js api/uniform-ref) ----
+  const REF = { key: '', img: null, scale: 1, x: 0, y: 0, pix: null, pics: [], at: 0 };
+  /** the seasons to look at: the jersey's own (newest first); the 1992-93 / 1993-94 ones also 1994-95 (NHL 95 PC's jerseys) */
+  function refSeasons(e) {
+    const ss = [...new Set((e.seasons || []).map((x) => x.replace(/-(cart|segacd)$/, '')))].sort().reverse();
+    if (ss.some((x) => x < '1995') && !ss.includes('1994-95')) ss.push('1994-95');
+    return ss;
+  }
+  function renderRef() {
+    const box = $('rset-ref'); if (!box) return;
+    const e = cur(); if (!e || !box.open || $('rset-main').hidden) return;
+    const sel = $('rset-ref-season'), ss = refSeasons(e), want = 'e' + e.id;
+    if (sel.dataset.for !== want) { sel.dataset.for = want; sel.innerHTML = ''; for (const x of ss) { const o = document.createElement('option'); o.value = o.textContent = x; sel.appendChild(o); } }
+    if (!sel.value) { $('rset-ref-note').textContent = 'No season for this jersey'; return; }
+    const key = sel.value + '|' + e.team;
+    if (REF.key === key) { refPick(); return; }
+    REF.key = key; REF.img = null; REF.pics = []; refDraw();
+    $('rset-ref-note').textContent = 'Reading nhluniforms.com…'; $('rset-ref-pics').innerHTML = ''; $('rset-ref-link').hidden = true;
+    fetch('api/uniform-ref?season=' + encodeURIComponent(sel.value) + '&team=' + encodeURIComponent(e.team)).then(async (r) => {
+      const d = await r.json().catch(() => ({ error: 'Studio\'s own server (node server.js) reads nhluniforms.com' }));
+      if (REF.key !== key) return;
+      if (!r.ok || d.error) { $('rset-ref-note').textContent = d.error || 'Not found'; return; }
+      REF.pics = d.images; $('rset-ref-link').href = d.page; $('rset-ref-link').hidden = false;
+      const pics = $('rset-ref-pics');
+      d.images.forEach((src, i) => { const b = document.createElement('button'); b.type = 'button'; b.className = 'ghost-btn'; b.textContent = /Special/.test(decodeURIComponent(src)) ? 'Special ' + i : 'Jerseys'; b.addEventListener('click', () => refLoad(i)); pics.appendChild(b); });
+      refPick();
+    }).catch((err) => { if (REF.key === key) $('rset-ref-note').textContent = String(err.message || err); });
+  }
+  /** the picture that shows this jersey: the jerseys one (home, away, alternates in rows), a special by its name */
+  function refPick() {
+    const e = cur(); if (!e || !REF.pics.length) return;
+    const j = first(e), special = e.name && REF.pics.length > 1 && !/^(home|away)$/.test(j.jersey);
+    const k = special ? 1 : 0; if (REF.img && REF.at === k && REF.forEntry === e.id) return;
+    REF.forEntry = e.id; refLoad(k);
+  }
+  function refLoad(k) {
+    REF.at = k; const img = new Image(), key = REF.key;
+    $('rset-ref-pics').querySelectorAll('button').forEach((b, i) => b.setAttribute('aria-pressed', String(i === k)));
+    img.onload = () => {
+      if (REF.key !== key) return;
+      const c = document.createElement('canvas'); c.width = img.width; c.height = img.height; c.getContext('2d').drawImage(img, 0, 0);
+      REF.img = img; REF.pix = c.getContext('2d').getImageData(0, 0, img.width, img.height);
+      // (fit the width; the jerseys picture: scroll to this jersey's row, home, away, then the alternates)
+      const cv = $('rset-ref-canvas'), W = cv.clientWidth || 400; REF.scale = W / img.width; REF.x = 0; REF.y = 0;
+      const j = cur() && first(cur()), rows = img.width === 480 ? Math.max(1, Math.round(img.height / 225)) : 1;
+      if (j && rows > 1 && k === 0) { const r = j.jersey === 'home' ? 0 : j.jersey === 'away' ? 1 : 1 + Number(j.jersey.slice(3)); if (r < rows) { REF.scale = Math.min(W / img.width * 1.4, 4); REF.y = -r * (img.height / rows) * REF.scale; } }
+      $('rset-ref-note').textContent = 'nhluniforms.com · ' + decodeURIComponent(REF.pics[k]).split('/').pop();
+      refDraw();
+    };
+    img.onerror = () => { if (REF.key === key) $('rset-ref-note').textContent = 'Could not load the picture'; };
+    img.src = REF.pics[k];
+  }
+  function refDraw() {
+    const cv = $('rset-ref-canvas'); if (!cv) return;
+    const W = cv.clientWidth, H = cv.clientHeight; if (!W || !H) return;
+    if (cv.width !== W || cv.height !== H) { cv.width = W; cv.height = H; }
+    const x = cv.getContext('2d'); x.imageSmoothingEnabled = false; x.clearRect(0, 0, W, H);
+    if (REF.img) x.drawImage(REF.img, REF.x, REF.y, REF.img.width * REF.scale, REF.img.height * REF.scale);
+  }
+  function refAt(ev) {
+    const cv = $('rset-ref-canvas'), r = cv.getBoundingClientRect();
+    const px = Math.floor((ev.clientX - r.left - REF.x) / REF.scale), py = Math.floor((ev.clientY - r.top - REF.y) / REF.scale);
+    if (!REF.pix || px < 0 || py < 0 || px >= REF.pix.width || py >= REF.pix.height) return null;
+    const o = (py * REF.pix.width + px) * 4, d = REF.pix.data; return d[o + 3] < 128 ? null : [d[o], d[o + 1], d[o + 2]];
+  }
+  function wireRef() {
+    const cv = $('rset-ref-canvas'); if (!cv) return;
+    $('rset-ref').addEventListener('toggle', () => { renderRef(); refDraw(); });
+    $('rset-ref-season').addEventListener('change', () => { REF.key = ''; renderRef(); });
+    cv.addEventListener('wheel', (ev) => {
+      if (!REF.img) return; ev.preventDefault();
+      const r = cv.getBoundingClientRect(), mx = ev.clientX - r.left, my = ev.clientY - r.top;
+      const s = Math.max(0.2, Math.min(24, REF.scale * (ev.deltaY < 0 ? 1.25 : 0.8)));
+      REF.x = mx - (mx - REF.x) * s / REF.scale; REF.y = my - (my - REF.y) * s / REF.scale; REF.scale = s; refDraw();
+    }, { passive: false });
+    let pan = null;
+    cv.addEventListener('pointerdown', (ev) => {
+      if (ev.button === 1 || (ev.button === 0 && ev.shiftKey)) { ev.preventDefault(); pan = { x: ev.clientX - REF.x, y: ev.clientY - REF.y }; cv.setPointerCapture(ev.pointerId); cv.classList.add('panning'); return; }
+      if (ev.button === 0) { const c = refAt(ev); if (c && cur()) { setTarget(T.sel, c, 'ref ' + Date.now()); X.status('Took ' + R.hex6(c) + ' from the reference picture'); } }
+    });
+    cv.addEventListener('auxclick', (ev) => ev.preventDefault());
+    cv.addEventListener('pointermove', (ev) => {
+      if (pan) { REF.x = ev.clientX - pan.x; REF.y = ev.clientY - pan.y; refDraw(); return; }
+      const c = refAt(ev); if (REF.img) $('rset-ref-note').textContent = (c ? R.hex6(c) + ' · ' : '') + 'nhluniforms.com · ' + decodeURIComponent(REF.pics[REF.at] || '').split('/').pop();
+    });
+    const end = () => { pan = null; cv.classList.remove('panning'); };
+    cv.addEventListener('pointerup', end); cv.addEventListener('pointercancel', end);
+    if (window.ResizeObserver) new ResizeObserver(() => refDraw()).observe(cv);
+  }
   function renderColor() {
     const c = selColour(), gen = T.sel.kind === 'gen';
     $('rset-big').style.background = rgb(c);
@@ -530,6 +658,9 @@
       for (const id of ['rset-' + k, 'rset-' + k + 'n']) { $(id).max = String(max); if (document.activeElement !== $(id)) $(id).value = String(v); }
     });
     $('rset-picker').value = hex(c);
+    const L = Math.round(oklab(c)[0] * 1000) / 10; $('rset-light').disabled = gen;
+    if (document.activeElement !== $('rset-light')) $('rset-light').value = String(L);
+    $('rset-light-val').textContent = gen ? '' : L.toFixed(0);
   }
   function hoverOn(v) { if ($('rset-hover-outline').checked && T.hover !== v) { T.hover = v; drawOverlays(); } }
   function hoverOff(v) { if (T.hover === v) { T.hover = null; drawOverlays(); } }
@@ -903,7 +1034,7 @@
         // (the roster sets' PC side is NHL 95 PC's: with the server's 94 and 95 PC both there, switch to 95 PC)
         const b95 = $('jed-game-95'); if (st().game !== '95' && b95 && !b95.hidden && !$('jed-game').hidden) { b95.click(); await waitLoaded(); }
         await findRom94(); await loadPairs(); regroup(); framesCache.key = ''; buildStrip(); renderAll(); })();
-      if (!T.sets.length) X.status('Open a league on Teams & players (or Open leagues… here) to edit its jerseys; the 1992-93 and 1993-94 ones come from your NHL 94 ROM and NHL 95 PC folder');
+      if (!T.sets.length) X.status('Open a league on Teams & players (or All leagues / Open leagues… here) to edit its jerseys; the 1992-93 and 1993-94 ones come from your NHL 94 ROM and NHL 95 PC folder');
     }
   }
   function wireSplit() {
@@ -922,6 +1053,7 @@
   function wire() {
     $('tab-rset').addEventListener('click', () => tab(true));
     for (const id of ['tab-jerseys', 'tab-ice', 'tab-fight']) $(id).addEventListener('click', () => tab(false));
+    $('rset-all').addEventListener('click', X.guard(async () => { await openAllLeagues(); }));
     $('rset-open').addEventListener('click', () => { $('rset-folder').value = ''; $('rset-folder').click(); });
     $('rset-folder').addEventListener('change', X.guard(async (e) => { if (e.target.files.length) await openFolder(e.target.files); }));
     $('rset-filter').addEventListener('input', renderList);
@@ -946,6 +1078,15 @@
     });
     $('rset-hex').addEventListener('blur', () => renderColor());
     $('rset-picker').addEventListener('input', (e) => { if (cur()) setTarget(T.sel, R.parseHex6(e.target.value), 'picker ' + keyOf()); });
+    // Bright: the colour's OKLab lightness, its hue kept (from the colour the drag started on: no drift)
+    let lightFrom = null;
+    $('rset-light').addEventListener('input', (e) => {
+      if (!cur() || T.sel.kind === 'gen') return;
+      if (!lightFrom) lightFrom = selColour().slice();
+      setTarget(T.sel, withLightness(lightFrom, Number(e.target.value) / 100), 'light ' + keyOf());
+    });
+    $('rset-light').addEventListener('change', () => { lightFrom = null; renderColor(); });
+    wireRef();
     $('rset-crest-body').addEventListener('click', () => { const e = cur(); if (e && now(e).pc) setTarget({ kind: 'pc', v: R.CREST[Math.floor(T.cell / 5)][T.cell % 5] }, now(e).pc[R.BODY - R.FIRST]); });
     $('rset-crest-fill').addEventListener('click', () => {
       const e = cur(); if (!e || !now(e).pc) return; remember(); const c = now(e).pc, b = c[R.BODY - R.FIRST];
@@ -985,6 +1126,10 @@
     const fold = (v) => { main.classList.toggle('rset-fold', v); try { localStorage.setItem(FOLD, v ? '1' : '0'); } catch (err) { /* private */ } };
     try { main.classList.toggle('rset-fold', localStorage.getItem(FOLD) === '1'); } catch (err) { /* private */ }
     main.addEventListener('click', (ev) => { if (ev.target.closest('[data-rfold]')) fold(!main.classList.contains('rset-fold')); });
+    // (the palette folds to a rail as well: Abdul 2026-12-21)
+    const PFOLD = 'rset.pfold', pfold = (v) => { main.classList.toggle('rset-pfold', v); try { localStorage.setItem(PFOLD, v ? '1' : '0'); } catch (err) { /* private */ } };
+    try { main.classList.toggle('rset-pfold', localStorage.getItem(PFOLD) === '1'); } catch (err) { /* private */ }
+    main.addEventListener('click', (ev) => { if (ev.target.closest('[data-pfold]')) { pfold(!main.classList.contains('rset-pfold')); refDraw(); } });
     if (window.PaneResize) window.PaneResize.attach(main, 'rset.cols', [
       { pane: $('rset-left'), side: 'right', prop: '--rset-c1', min: 160, max: 520 },
       { pane: $('rset-mid'), side: 'right', prop: '--rset-c2', min: 300, max: 900 }
@@ -1063,7 +1208,7 @@
       if ($('rset-main').hidden) return;
       if ((e.ctrlKey || e.metaKey) && !/textarea|input/i.test(e.target.tagName)) {
         const k = e.key.toLowerCase();
-        if (k === 's' && T.leagueOnly) { e.preventDefault(); X.guard(save)(); return; }
+        if (k === 's' && (T.leagueOnly || T.allLeagues)) { e.preventDefault(); X.guard(save)(); return; }
         if (k === 'z' && !e.shiftKey) { swap(T.undo, T.redo); e.preventDefault(); }
         else if ((k === 'z' && e.shiftKey) || k === 'y') { swap(T.redo, T.undo); e.preventDefault(); }
         return;
@@ -1095,15 +1240,91 @@
   function openLeague(files, label, team, quiet) {
     const set = R.openSet(files);
     set.label = label; set.order = 0; set.league = true;
-    T.sets = [set]; T.leagueOnly = true; T.edits = new Map(); T.undo = []; T.redo = []; T.entry = null;
+    T.sets = [set]; T.leagueOnly = true; T.allLeagues = false; T.edits = new Map(); T.undo = []; T.redo = []; T.entry = null;
     regroup();
     if (team) { const e = T.entries.find((x) => x.team.toUpperCase() === String(team).toUpperCase()); if (e) T.entry = e.id; }
     if (quiet) return;
     X.status(label + ': ' + T.entries.length + ' jerseys. What you change here goes back into the league (colours.csv, pcjerseys.csv).');
     buildStrip(); renderAll();
   }
+  /**
+   * All leagues (Abdul 2026-12-21: "see all of the jerseys across all of the leagues ... edit every jersey in a list once and go
+   * through every team once"): every league that comes with Studio (leagues/NAME) and the 1992-93 / 1993-94 PC jerseys
+   * (leagues/extras/SEASON, their cartridge colours the ROM's own), each jersey once however many leagues wear it
+   * (R.groupJerseys). Save writes each edited jersey into every league that wears it (server: api/league/jersey-sets/file).
+   * keep: { team, label } the jersey to open again (after a save)
+   */
+  // (All leagues: NHL 94's letters for a team that is the same club today, listed with it; Hartford, Quebec and the first
+  // Winnipeg stay as they are, HFD, QUE, and WPG beside today's WPG)
+  const NHL94_AS_TODAY = { ANH: 'ANA', LA: 'LAK', NJ: 'NJD', OTW: 'OTT', SJ: 'SJS', TB: 'TBL' };
+  async function openAllLeagues(keep) {
+    const r = await fetch('api/league/jersey-sets');
+    if (!r.ok) throw new Error('All leagues needs Studio\'s own server (node server.js): the leagues that come with it are read from there');
+    const list = await r.json();
+    await findRom94();
+    const sets = [];
+    for (const d of list) {
+      let files = d.files;
+      if (d.extras) {
+        // (an extras season has PC jerseys only: its teams are its rows' 95 PC codes, its cartridge colours the ROM's)
+        const teams = [...new Set(files['pcjerseys.csv'].split(/\r?\n/).slice(1).map((l) => l.split(',')[0]).filter(Boolean))];
+        files = Object.assign({ 'teams.csv': 'team,art\n' + teams.map((t) => t + ',' + t).join('\n') }, files);
+      }
+      const set = R.openSet(files);
+      if (d.extras) {
+        set.season = d.season;
+        for (const j of set.jerseys) {
+          let g = null; try { g = T.rom94 && R.PCN.slice(0, 26).includes(j.team) ? NhlRom94.teamWords(T.rom94, j.team, j.jersey !== 'away') : null; } catch (err) { g = null; }
+          j.gen = g ? Array.from(g) : null;
+        }
+      }
+      set.label = d.extras ? R.seasonName(d.season) + ' (NHL 94)' : R.setName(d.name, set.season);
+      set.order = d.order; set.src = { id: d.id, files: d.files, writable: d.writable, extras: !!d.extras };
+      sets.push(set);
+    }
+    // (today's league first: the list goes team by team in its order; NHL 94's seasons after, their teams with today's)
+    sets.sort((a, b) => Number(a.src.extras) - Number(b.src.extras) || b.order - a.order || a.label.localeCompare(b.label));
+    T.sets = sets; T.leagueOnly = false; T.allLeagues = true; T.edits = new Map(); T.undo = []; T.redo = []; T.entry = null;
+    await loadPairs(); regroup();
+    if (keep) { const back = T.entries.find((x) => x.team === keep.team && x.label === keep.label) || T.entries.find((x) => x.team === keep.team); if (back) T.entry = back.id; }
+    X.status('All leagues: ' + sets.map((x) => x.label).join(', ') + ': ' + T.entries.length + ' jerseys, each once however many leagues wear it. Save puts a change into every league that wears it.');
+    buildStrip(); renderAll();
+  }
+  /** All leagues' Save: each edited jersey into every league that wears it (the 1992-93 / 1993-94 ones: PC colours only) */
+  async function saveAll() {
+    const todo = new Map();   // set -> { 'pcjerseys.csv': rows, 'colours.csv': rows }
+    let n = 0, genKept = 0;
+    for (const e of T.entries) {
+      if (!edited(e)) continue; n++;
+      const c = T.edits.get(e.id), o = orig(e), genChanged = R.diffFields({ pc: null, gen: o.gen }, { pc: null, gen: c.gen }) !== '';
+      for (const m of e.members) {
+        const src = m.set.src; if (!src) continue;
+        if (!todo.has(m.set)) todo.set(m.set, { 'pcjerseys.csv': [], 'colours.csv': [] });
+        const row = { team: m.jersey.team, jersey: m.jersey.jersey, pc: m.jersey.pc ? c.pc : null, gen: null };
+        todo.get(m.set)['pcjerseys.csv'].push(row);
+        if (genChanged && m.jersey.gen) { if (src.writable.includes('colours.csv')) todo.get(m.set)['colours.csv'].push(Object.assign({}, row, { gen: c.gen })); else genKept++; }
+      }
+    }
+    if (!n) { X.status('Nothing to save: every jersey is as the leagues have it'); return; }
+    const done = [];
+    for (const [set, byFile] of todo) {
+      for (const [file, rows] of Object.entries(byFile)) {
+        if (!rows.length || !set.src.writable.includes(file)) continue;
+        const text = R.putColours(set.src.files[file], file, rows);
+        if (text === set.src.files[file]) continue;
+        const r = await fetch('api/league/jersey-sets/file?id=' + encodeURIComponent(set.src.id) + '&path=' + encodeURIComponent(file), { method: 'POST', body: text });
+        if (!r.ok) throw new Error('Could not save ' + set.label + ' ' + file + ': ' + await r.text());
+        done.push(set.label + ' ' + file);
+      }
+    }
+    const e = cur(), keep = e ? { team: e.team, label: e.label } : null, frame = T.frame;
+    await openAllLeagues(keep); T.frame = frame;
+    X.status('Saved ' + n + ' jersey' + (n > 1 ? 's' : '') + ' into ' + (done.length ? done.join(', ') : 'no file (no change)') +
+      (genKept ? '. The 1992-93 / 1993-94 cartridge colours are the ROM\'s own: their Genesis change was not saved' : ''));
+  }
   /** Save: the league's jerseys go into its files and the league is saved (league.js), this jersey still the one open */
   async function save() {
+    if (T.allLeagues) { await saveAll(); renderAll(); return; }
     const L = window.JedLeague; if (!L || !L.saveJerseys) return;
     const e = cur(), keep = e ? { team: e.team, label: e.label, frame: T.frame } : null;
     await L.saveJerseys();
@@ -1122,5 +1343,5 @@
     }
     return out;
   }
-  window.JedRosterSets = { frames, loadPairs, genForPc, state: T, openFolder, openLeague, leagueEdits, tab, exportText, setEdit, setView };
+  window.JedRosterSets = { frames, loadPairs, genForPc, state: T, openFolder, openLeague, openAllLeagues, leagueEdits, tab, exportText, setEdit, setView };
 }());
