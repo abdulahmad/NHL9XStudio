@@ -67,14 +67,26 @@ console.log('roster-jerseys: ok');
 assert.strictEqual(R.q([200, 30, 45]), 0x20A); assert.strictEqual(R.q([253, 202, 19]), 0x0CE); assert.strictEqual(R.q([52, 52, 184]), 0xA22);
 {
   const pc = R.cloneColours(set.jerseys[0]).pc, gen = set.jerseys[0].gen.slice();
-  R.paintPart(pc, 'body', [200, 30, 45]); R.paintPart(pc, 'sA', [255, 255, 255]); R.paintPart(pc, 'sB', [0, 0, 0]); R.paintPart(pc, 'pants', [0, 0, 0]);
+  R.paintPart(pc, 'body', [200, 30, 45]); R.paintPart(pc, 'yoke', [20, 30, 120]); R.paintPart(pc, 'pants', [0, 0, 0]);
+  for (const p of ['sA', 'sC', 'wA', 'wC', 'kA']) R.paintPart(pc, p, [255, 255, 255]);
+  for (const p of ['sB', 'wB', 'kB']) R.paintPart(pc, p, [0, 0, 0]);
+  // zone by zone (Abdul 2026-12-21): body 11-13 its own shades, 10 the yoke (the cartridge's shoulder band), 8-9 the stripe
+  // colour painted most (white: five parts to black's three), pants 3-5; never the sleeve's middle stripe on the yoke
   const g = R.pcToGen(pc, gen);
-  assert.deepStrictEqual([g[3], g[4], g[5]], [0, 0, 0x222]);
-  assert.deepStrictEqual([g[8], g[9], g[10]], [0xCCC, 0xEEE, 0x222]);
-  assert.deepStrictEqual([g[11], g[12], g[13]], [0x208, 0x20A, 0x006], 'uniforms.py body3 of 200,30,45');
+  const w = (v) => R.genOf(pc[v - R.FIRST]);
+  assert.deepStrictEqual([g[11], g[12], g[13]], [w(0xA6), w(0xA5), w(0xA7)], 'body: medium, light, dark');
+  assert.strictEqual(g[10], w(0xA2), 'yoke on 10'); assert.notStrictEqual(g[10], g[12]);
+  assert.deepStrictEqual([g[8], g[9]], [w(0x9A), 0xEEE], 'stripe 1: the white stripes');
+  assert.deepStrictEqual([g[3], g[4], g[5]], [0, w(0xB1), w(0xB4)], 'pants: outline black, shade, pants');
+  // with the ROM mod's colours (lib/pcs-fit.js): every slot a colour the mod gives the zone
+  {
+    const F = require('../lib/pcs-fit.js'), look = R.modLook(pc, F), gf = R.pcToGen(pc, gen, { fit: F });
+    assert.deepStrictEqual([gf[11], gf[12], gf[13], gf[10], gf[9], gf[5]], [0xA6, 0xA5, 0xA7, 0xA2, 0x99, 0xB4].map((v) => R.genOf(look[v])));
+    assert.strictEqual(gf[9], 0xEEE);
+  }
   for (const n of [0, 1, 2, 6, 7, 14, 15]) assert.strictEqual(g[n], gen[n], 'kept ' + n);
   const back = R.genToPc(g, pc);
-  assert.deepStrictEqual(R.partColour(back, 'body'), R.shade(R.genRgb(0x20A), 1), 'in the PC shades (a dark colour lightened)');
+  assert.deepStrictEqual(R.partColour(back, 'body'), R.shade(R.genRgb(g[12]), 1), 'in the PC shades');
   assert.deepStrictEqual(R.partColour(back, 'sC'), [255, 255, 255]);
   for (const v of R.CREST.flat()) assert.deepStrictEqual(back[v - R.FIRST], pc[v - R.FIRST], 'crest kept');
 }

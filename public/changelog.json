@@ -1,6 +1,14 @@
 {
   "releases": [
     {
+      "version": "1.128.0",
+      "date": "2026-12-21",
+      "changes": [
+        "League jerseys: PC → Genesis now maps zone by zone in the PC sprites ROM mod's own colours: body to the jersey colours, the yoke to the cartridge's shoulder band (it was getting the sleeve's middle stripe, which put a black band under Boston's yoke), and the stripe colour painted most to the stripes (one the pants already show comes last: Anaheim's stripes are teal, its pants eggplant). Dark colours keep their hue (Anaheim's eggplant no longer turns grey).",
+        "League jerseys preview: the PC side of a cartridge frame is now the picture the PC sprites ROM mod draws (goalie ready frames and the other gap drawings, NHL 93's drawings for 353-376, reused and mirrored frames), and NHL 93/94's PC drawings are the latest (Dec 18) banks."
+      ]
+    },
+    {
       "version": "1.127.0",
       "date": "2026-12-20",
       "changes": [

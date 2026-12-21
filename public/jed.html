@@ -62,7 +62,7 @@
           <button type="button" data-jedit="pc" aria-pressed="true" title="The PC team palette (HOMEPALS / AWAYPALS)">PC</button>
           <button type="button" data-jedit="gen" aria-pressed="false" title="This team's NHL 94 Genesis jersey (16 colours from your NHL 94 ROM)">Genesis</button>
         </div>
-        <button type="button" id="jedg-pc2gen" class="ghost-btn" title="Make this team's Genesis jersey from its PC one: body to 11-13, sleeve stripe A to 8-9, stripe B to 10, pants to 3-5">PC → Genesis</button>
+        <button type="button" id="jedg-pc2gen" class="ghost-btn" title="Make this team's Genesis jersey from its PC one, zone by zone in the ROM mod's colours: body to 11-13, yoke to 10 (the cartridge's shoulder band), the stripe colour painted most to 8-9, pants to 3-5">PC → Genesis</button>
         <button type="button" id="jedg-gen2pc" class="ghost-btn" title="Make this team's PC jersey colours from its Genesis jersey, in the PC's shades (body, yoke, sleeves, socks, helmet; stripes; pants). The crests are kept.">Genesis → PC</button>
       </div>
       <div id="jedg-pane" class="jedg-pane" hidden>
@@ -352,7 +352,7 @@
         <button type="button" data-rview="both" aria-pressed="true" title="Every sprite side by side (each button above shows or hides its own)">All</button>
       </div>
       <span class="rset-sep" aria-hidden="true"></span>
-      <button type="button" id="rset-pc2gen" class="ghost-btn" title="Make this jersey's Genesis colours from its PC colours: body to 11-13, sleeve stripe A to 8-9, stripe B to 10, pants to 3-5 (as the rosters scripts make a palette row)">PC → Genesis</button>
+      <button type="button" id="rset-pc2gen" class="ghost-btn" title="Make this jersey's Genesis colours from its PC colours, zone by zone in the ROM mod's colours (never each shade snapped alone): body to 11-13, yoke to 10 (the cartridge's shoulder band), the stripe colour painted most to 8-9, pants to 3-5">PC → Genesis</button>
       <button type="button" id="rset-pc2gen-all" class="ghost-btn" hidden title="Every jersey of the open league: its Genesis colours made from its PC colours (the same mapping as PC → Genesis). Undo takes it back.">PC → Genesis, all jerseys</button>
       <label class="check" title="On: every PC edit makes this jersey's Genesis colours again from the PC ones (as PC → Genesis does). Off: the Genesis row is edited on its own."><input type="checkbox" id="rset-follow"> Genesis follows PC</label>
       <button type="button" id="rset-gen2pc" class="ghost-btn" title="Make this jersey's PC parts from its Genesis colours, in the PC's shades: body, yoke, sleeves, socks and helmet the jersey colour, outer stripes stripe 1, middle stripes stripe 2, pants the pants. The crest is kept.">Genesis → PC</button>
