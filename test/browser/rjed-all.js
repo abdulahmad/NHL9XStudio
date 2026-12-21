@@ -17,6 +17,13 @@ const LG = fs.mkdtempSync(path.join(os.tmpdir(), 'rjed-all-'));
 const copy = (from, to) => { for (const e of fs.readdirSync(from, { withFileTypes: true })) { if (e.isDirectory()) { if (e.name !== 'art' && e.name !== 'pictures') { fs.mkdirSync(path.join(to, e.name)); copy(path.join(from, e.name), path.join(to, e.name)); } } else if (/\.(csv|ini)$/.test(e.name)) fs.copyFileSync(path.join(from, e.name), path.join(to, e.name)); } };
 copy(path.join(ROOT, 'leagues'), LG);
 process.env.NHL9X_LEAGUES = LG;
+// (a made-up nhluniforms.com cache: the season's index, Toronto's page and a 480 x 450 picture, two rows: home red, away green)
+const UC = path.join(LG, 'uniform-cache'); fs.mkdirSync(UC);
+fs.writeFileSync(path.join(UC, '2026-27_2026-27.html'), '<a href="/2026-27/MapleLeafs.html">x</a>');
+fs.writeFileSync(path.join(UC, '2026-27_MapleLeafs.html'), '<img src="/MapleLeafs/Images/MapleLeafs59.png">');
+const rgba = new Uint8Array(480 * 450 * 4); for (let i = 0; i < 480 * 450; i++) rgba.set(i < 480 * 225 ? [200, 16, 46, 255] : [0, 120, 60, 255], i * 4);
+fs.writeFileSync(path.join(UC, 'MapleLeafs_Images_MapleLeafs59.png'), require('../../lib/league-art.js').encodePngRgba(480, 450, rgba));
+process.env.NHL9X_UNIFORM_CACHE = UC;
 const files = [];
 for (const n of fs.readdirSync(LG)) for (const f of ['pcjerseys.csv', 'colours.csv']) if (fs.existsSync(path.join(LG, n, f))) files.push(path.join(LG, n, f));
 for (const n of fs.existsSync(path.join(LG, 'extras')) ? fs.readdirSync(path.join(LG, 'extras')) : []) { const f = path.join(LG, 'extras', n, 'pcjerseys.csv'); if (fs.existsSync(f)) files.push(f); }
@@ -58,6 +65,27 @@ withBrowser('rjed-all', async ({ url, newPage }) => {
       assert.strictEqual(a.length, b.length);
       assert.deepStrictEqual(a.map((l, i) => (l === b[i] ? null : l.split(',').slice(0, 2).join(','))).filter(Boolean), ['TOR,home'], path.relative(LG, f));
     }
+    // the reference picture (nhluniforms.com, here the made-up cache): Toronto 2026-27, its home row; a click takes the colour
+    await page.waitForFunction(() => /MapleLeafs59/.test(document.getElementById('rset-ref-note').textContent));
+    assert.strictEqual(await page.inputValue('#rset-ref-season'), '2026-27');
+    await page.locator('#rset-ref-canvas').scrollIntoViewIfNeeded();
+    const cb = await page.locator('#rset-ref-canvas').boundingBox();
+    await page.mouse.click(cb.x + 40, cb.y + 20);
+    assert.strictEqual(await page.inputValue('#rset-hex'), 'C8102E', 'the home row (red) is shown first and a click takes its colour');
+    // the wheel zooms (the colour under the pointer stays put)
+    await page.mouse.move(cb.x + 40, cb.y + 20); await page.mouse.wheel(0, -300); await page.waitForTimeout(100);
+    await page.mouse.click(cb.x + 40, cb.y + 20);
+    assert.strictEqual(await page.inputValue('#rset-hex'), 'C8102E');
+    // Bright: darker keeps the hue (red stays red, not grey); its OKLab lightness follows the bar
+    await page.fill('#rset-light', '30'); await page.dispatchEvent('#rset-light', 'change');
+    const dark = (await page.inputValue('#rset-hex')).match(/../g).map((h) => parseInt(h, 16));
+    assert.ok(dark[0] > 3 * dark[1] && dark[0] > 3 * dark[2] && dark[0] < 200, 'darker red: ' + dark);
+    assert.strictEqual(Math.round(Number(await page.inputValue('#rset-light'))), 30);
+    // the palette folds to a rail and back
+    await page.click('#rset-mid .lg-fold'); assert.ok(await page.isHidden('#rset-hex'));
+    await page.click('#rset-mid .lg-rail'); assert.ok(await page.isVisible('#rset-hex'));
+    await page.click('#rset-undo'); await page.click('#rset-undo'); await page.click('#rset-undo');
+
     // after the save the list is read again: Toronto's home still the one open, nothing left to save
     assert.match(await page.textContent('#rset-list [aria-selected="true"]'), /Home/);
     assert.strictEqual(await page.locator('#rset-list .item.edited').count(), 0);

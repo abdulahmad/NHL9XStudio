@@ -632,6 +632,20 @@ const server = http.createServer((req, res) => {
     return;
   }
 
+  // League jerseys' reference pictures (Abdul 2026-12-21: "pull up the reference images from NHL uniforms for these jerseys"):
+  // nhluniforms.com's team page for a season, read here (the site wants Accept: text/html) and its pictures passed on, so the
+  // page can read their pixels (the colour picker). Kept in out/nhluniforms/ (git-ignored): never in this repo.
+  //   GET api/uniform-ref?season=2026-27&team=TOR  -> { page, images: ['api/uniform-ref/img?p=/MapleLeafs/Images/..png', ...] }
+  //   GET api/uniform-ref/img?p=/Nick/Images/Name.png
+  if (pathname === '/api/uniform-ref' || pathname === '/api/uniform-ref/img') {
+    const UR = require('./lib/uniform-ref'), UCACHE = process.env.NHL9X_UNIFORM_CACHE || path.join(ROOT, 'out', 'nhluniforms');   // (a made-up one: test/browser/rjed-all.js)
+    const go = pathname === '/api/uniform-ref'
+      ? UR.pictures(UCACHE, url.searchParams.get('season') || '', url.searchParams.get('team') || '').then((r) => send(res, 200, JSON.stringify(r), MIME['.json']))
+      : UR.picture(UCACHE, url.searchParams.get('p') || '').then((b) => { res.writeHead(200, { 'Content-Type': 'image/png', 'Content-Length': b.length, 'Cache-Control': 'max-age=86400' }); res.end(b); });
+    go.catch((e) => send(res, pathname === '/api/uniform-ref' ? 200 : 404, JSON.stringify({ error: e.message }), MIME['.json']));   // (no page: said on the pane, not a failed load)
+    return;
+  }
+
   // the jersey editor's "All leagues" (public/rjed.js openAllLeagues, Abdul 2026-12-21: "edit every jersey in a list once"):
   // every bundled league's jersey files (leagues/NAME) and the 1992-93 / 1993-94 extras' PC jerseys (leagues/extras/SEASON),
   // as text. POST .../file?id=ID&path=FILE writes one back: pcjerseys.csv or colours.csv of a bundled league, pcjerseys.csv of

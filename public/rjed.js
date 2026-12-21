@@ -377,7 +377,7 @@
   }
 
   // ---- UI ----
-  function renderAll() { renderList(); renderPalette(); renderPreview(true); renderUndo(); renderOut(); renderNotes(); renderLeague(); }
+  function renderAll() { renderList(); renderPalette(); renderPreview(true); renderUndo(); renderOut(); renderNotes(); renderLeague(); renderRef(); }
   /** with a league open from Teams & players: its buttons, and what the league adds for this jersey (league.js draws it) */
   function renderLeague() {
     const on = !!T.leagueOnly; $('rset-back').hidden = !on; $('rset-pc2gen-all').hidden = !on; $('rset-outbox').hidden = on;
@@ -539,6 +539,114 @@
     $('rset-shade-note').textContent = (T.paintFlat ? 'painting flat: shades made in this style · ' : '') + (i && i.hand && !picked ? 'as made: shaded by hand (edits shade like 95 PC; pick a style to shade it all again)'
       : (st0.mode === 'flat' ? 'flat: one colour a part' : st0.mode === 'gen' ? 'whole Genesis steps' : st0.mode === 'mod' ? 'sprite mod: medium, one step up and down' : '95 PC\'s steps') + (st0.mode !== 'flat' && d !== 100 ? ', ' + d + '%' : ''));
   }
+  // ---- brightness as the eye sees it (OKLab, Abdul 2026-12-21: "not just adding numbers evenly to all of the colours") ----
+  const lin = (u) => { u /= 255; return u <= 0.04045 ? u / 12.92 : ((u + 0.055) / 1.055) ** 2.4; };
+  const unlin = (u) => 255 * (u <= 0.0031308 ? 12.92 * u : 1.055 * u ** (1 / 2.4) - 0.055);
+  function oklab(c) {
+    const [r, g, b] = c.map(lin);
+    const l = Math.cbrt(0.4122214708 * r + 0.5363325363 * g + 0.0514459929 * b), m = Math.cbrt(0.2119034982 * r + 0.6806995451 * g + 0.1073969566 * b), s = Math.cbrt(0.0883024619 * r + 0.2817188376 * g + 0.6299787005 * b);
+    return [0.2104542553 * l + 0.7936177850 * m - 0.0040720468 * s, 1.9779984951 * l - 2.4285922050 * m + 0.4505937099 * s, 0.0259040371 * l + 0.7827717662 * m - 0.8086757660 * s];
+  }
+  function fromOklab([L, a, b]) {
+    const l = (L + 0.3963377774 * a + 0.2158037573 * b) ** 3, m = (L - 0.1055613458 * a - 0.0638541728 * b) ** 3, s = (L - 0.0894841775 * a - 1.2914855480 * b) ** 3;
+    return [4.0767416621 * l - 3.3077115913 * m + 0.2309699292 * s, -1.2684380046 * l + 2.6097574011 * m - 0.3413193965 * s, -0.0041960863 * l - 0.7034186147 * m + 1.7076147010 * s].map(unlin);
+  }
+  /** c at OKLab lightness L (0-1), its hue kept; where a channel would leave 0-255 the chroma gives way instead */
+  function withLightness(c, L) {
+    const [, a, b] = oklab(c); let lo = 0, hi = 1;
+    const inside = (k) => fromOklab([L, a * k, b * k]).every((v) => v >= -0.5 && v <= 255.5);
+    if (inside(1)) lo = 1; else for (let i = 0; i < 20; i++) { const k = (lo + hi) / 2; if (inside(k)) lo = k; else hi = k; }
+    return fromOklab([L, a * lo, b * lo]).map((v) => Math.max(0, Math.min(255, Math.round(v))));
+  }
+  // ---- the reference picture: nhluniforms.com's page of the jersey's team that season (server.js api/uniform-ref) ----
+  const REF = { key: '', img: null, scale: 1, x: 0, y: 0, pix: null, pics: [], at: 0 };
+  /** the seasons to look at: the jersey's own (newest first); the 1992-93 / 1993-94 ones also 1994-95 (NHL 95 PC's jerseys) */
+  function refSeasons(e) {
+    const ss = [...new Set((e.seasons || []).map((x) => x.replace(/-(cart|segacd)$/, '')))].sort().reverse();
+    if (ss.some((x) => x < '1995') && !ss.includes('1994-95')) ss.push('1994-95');
+    return ss;
+  }
+  function renderRef() {
+    const box = $('rset-ref'); if (!box) return;
+    const e = cur(); if (!e || !box.open || $('rset-main').hidden) return;
+    const sel = $('rset-ref-season'), ss = refSeasons(e), want = 'e' + e.id;
+    if (sel.dataset.for !== want) { sel.dataset.for = want; sel.innerHTML = ''; for (const x of ss) { const o = document.createElement('option'); o.value = o.textContent = x; sel.appendChild(o); } }
+    if (!sel.value) { $('rset-ref-note').textContent = 'No season for this jersey'; return; }
+    const key = sel.value + '|' + e.team;
+    if (REF.key === key) { refPick(); return; }
+    REF.key = key; REF.img = null; REF.pics = []; refDraw();
+    $('rset-ref-note').textContent = 'Reading nhluniforms.com…'; $('rset-ref-pics').innerHTML = ''; $('rset-ref-link').hidden = true;
+    fetch('api/uniform-ref?season=' + encodeURIComponent(sel.value) + '&team=' + encodeURIComponent(e.team)).then(async (r) => {
+      const d = await r.json().catch(() => ({ error: 'Studio\'s own server (node server.js) reads nhluniforms.com' }));
+      if (REF.key !== key) return;
+      if (!r.ok || d.error) { $('rset-ref-note').textContent = d.error || 'Not found'; return; }
+      REF.pics = d.images; $('rset-ref-link').href = d.page; $('rset-ref-link').hidden = false;
+      const pics = $('rset-ref-pics');
+      d.images.forEach((src, i) => { const b = document.createElement('button'); b.type = 'button'; b.className = 'ghost-btn'; b.textContent = /Special/.test(decodeURIComponent(src)) ? 'Special ' + i : 'Jerseys'; b.addEventListener('click', () => refLoad(i)); pics.appendChild(b); });
+      refPick();
+    }).catch((err) => { if (REF.key === key) $('rset-ref-note').textContent = String(err.message || err); });
+  }
+  /** the picture that shows this jersey: the jerseys one (home, away, alternates in rows), a special by its name */
+  function refPick() {
+    const e = cur(); if (!e || !REF.pics.length) return;
+    const j = first(e), special = e.name && REF.pics.length > 1 && !/^(home|away)$/.test(j.jersey);
+    const k = special ? 1 : 0; if (REF.img && REF.at === k && REF.forEntry === e.id) return;
+    REF.forEntry = e.id; refLoad(k);
+  }
+  function refLoad(k) {
+    REF.at = k; const img = new Image(), key = REF.key;
+    $('rset-ref-pics').querySelectorAll('button').forEach((b, i) => b.setAttribute('aria-pressed', String(i === k)));
+    img.onload = () => {
+      if (REF.key !== key) return;
+      const c = document.createElement('canvas'); c.width = img.width; c.height = img.height; c.getContext('2d').drawImage(img, 0, 0);
+      REF.img = img; REF.pix = c.getContext('2d').getImageData(0, 0, img.width, img.height);
+      // (fit the width; the jerseys picture: scroll to this jersey's row, home, away, then the alternates)
+      const cv = $('rset-ref-canvas'), W = cv.clientWidth || 400; REF.scale = W / img.width; REF.x = 0; REF.y = 0;
+      const j = cur() && first(cur()), rows = img.width === 480 ? Math.max(1, Math.round(img.height / 225)) : 1;
+      if (j && rows > 1 && k === 0) { const r = j.jersey === 'home' ? 0 : j.jersey === 'away' ? 1 : 1 + Number(j.jersey.slice(3)); if (r < rows) { REF.scale = Math.min(W / img.width * 1.4, 4); REF.y = -r * (img.height / rows) * REF.scale; } }
+      $('rset-ref-note').textContent = 'nhluniforms.com · ' + decodeURIComponent(REF.pics[k]).split('/').pop();
+      refDraw();
+    };
+    img.onerror = () => { if (REF.key === key) $('rset-ref-note').textContent = 'Could not load the picture'; };
+    img.src = REF.pics[k];
+  }
+  function refDraw() {
+    const cv = $('rset-ref-canvas'); if (!cv) return;
+    const W = cv.clientWidth, H = cv.clientHeight; if (!W || !H) return;
+    if (cv.width !== W || cv.height !== H) { cv.width = W; cv.height = H; }
+    const x = cv.getContext('2d'); x.imageSmoothingEnabled = false; x.clearRect(0, 0, W, H);
+    if (REF.img) x.drawImage(REF.img, REF.x, REF.y, REF.img.width * REF.scale, REF.img.height * REF.scale);
+  }
+  function refAt(ev) {
+    const cv = $('rset-ref-canvas'), r = cv.getBoundingClientRect();
+    const px = Math.floor((ev.clientX - r.left - REF.x) / REF.scale), py = Math.floor((ev.clientY - r.top - REF.y) / REF.scale);
+    if (!REF.pix || px < 0 || py < 0 || px >= REF.pix.width || py >= REF.pix.height) return null;
+    const o = (py * REF.pix.width + px) * 4, d = REF.pix.data; return d[o + 3] < 128 ? null : [d[o], d[o + 1], d[o + 2]];
+  }
+  function wireRef() {
+    const cv = $('rset-ref-canvas'); if (!cv) return;
+    $('rset-ref').addEventListener('toggle', () => { renderRef(); refDraw(); });
+    $('rset-ref-season').addEventListener('change', () => { REF.key = ''; renderRef(); });
+    cv.addEventListener('wheel', (ev) => {
+      if (!REF.img) return; ev.preventDefault();
+      const r = cv.getBoundingClientRect(), mx = ev.clientX - r.left, my = ev.clientY - r.top;
+      const s = Math.max(0.2, Math.min(24, REF.scale * (ev.deltaY < 0 ? 1.25 : 0.8)));
+      REF.x = mx - (mx - REF.x) * s / REF.scale; REF.y = my - (my - REF.y) * s / REF.scale; REF.scale = s; refDraw();
+    }, { passive: false });
+    let pan = null;
+    cv.addEventListener('pointerdown', (ev) => {
+      if (ev.button === 1 || (ev.button === 0 && ev.shiftKey)) { ev.preventDefault(); pan = { x: ev.clientX - REF.x, y: ev.clientY - REF.y }; cv.setPointerCapture(ev.pointerId); cv.classList.add('panning'); return; }
+      if (ev.button === 0) { const c = refAt(ev); if (c && cur()) { setTarget(T.sel, c, 'ref ' + Date.now()); X.status('Took ' + R.hex6(c) + ' from the reference picture'); } }
+    });
+    cv.addEventListener('auxclick', (ev) => ev.preventDefault());
+    cv.addEventListener('pointermove', (ev) => {
+      if (pan) { REF.x = ev.clientX - pan.x; REF.y = ev.clientY - pan.y; refDraw(); return; }
+      const c = refAt(ev); if (REF.img) $('rset-ref-note').textContent = (c ? R.hex6(c) + ' · ' : '') + 'nhluniforms.com · ' + decodeURIComponent(REF.pics[REF.at] || '').split('/').pop();
+    });
+    const end = () => { pan = null; cv.classList.remove('panning'); };
+    cv.addEventListener('pointerup', end); cv.addEventListener('pointercancel', end);
+    if (window.ResizeObserver) new ResizeObserver(() => refDraw()).observe(cv);
+  }
   function renderColor() {
     const c = selColour(), gen = T.sel.kind === 'gen';
     $('rset-big').style.background = rgb(c);
@@ -550,6 +658,9 @@
       for (const id of ['rset-' + k, 'rset-' + k + 'n']) { $(id).max = String(max); if (document.activeElement !== $(id)) $(id).value = String(v); }
     });
     $('rset-picker').value = hex(c);
+    const L = Math.round(oklab(c)[0] * 1000) / 10; $('rset-light').disabled = gen;
+    if (document.activeElement !== $('rset-light')) $('rset-light').value = String(L);
+    $('rset-light-val').textContent = gen ? '' : L.toFixed(0);
   }
   function hoverOn(v) { if ($('rset-hover-outline').checked && T.hover !== v) { T.hover = v; drawOverlays(); } }
   function hoverOff(v) { if (T.hover === v) { T.hover = null; drawOverlays(); } }
@@ -967,6 +1078,15 @@
     });
     $('rset-hex').addEventListener('blur', () => renderColor());
     $('rset-picker').addEventListener('input', (e) => { if (cur()) setTarget(T.sel, R.parseHex6(e.target.value), 'picker ' + keyOf()); });
+    // Bright: the colour's OKLab lightness, its hue kept (from the colour the drag started on: no drift)
+    let lightFrom = null;
+    $('rset-light').addEventListener('input', (e) => {
+      if (!cur() || T.sel.kind === 'gen') return;
+      if (!lightFrom) lightFrom = selColour().slice();
+      setTarget(T.sel, withLightness(lightFrom, Number(e.target.value) / 100), 'light ' + keyOf());
+    });
+    $('rset-light').addEventListener('change', () => { lightFrom = null; renderColor(); });
+    wireRef();
     $('rset-crest-body').addEventListener('click', () => { const e = cur(); if (e && now(e).pc) setTarget({ kind: 'pc', v: R.CREST[Math.floor(T.cell / 5)][T.cell % 5] }, now(e).pc[R.BODY - R.FIRST]); });
     $('rset-crest-fill').addEventListener('click', () => {
       const e = cur(); if (!e || !now(e).pc) return; remember(); const c = now(e).pc, b = c[R.BODY - R.FIRST];
@@ -1006,6 +1126,10 @@
     const fold = (v) => { main.classList.toggle('rset-fold', v); try { localStorage.setItem(FOLD, v ? '1' : '0'); } catch (err) { /* private */ } };
     try { main.classList.toggle('rset-fold', localStorage.getItem(FOLD) === '1'); } catch (err) { /* private */ }
     main.addEventListener('click', (ev) => { if (ev.target.closest('[data-rfold]')) fold(!main.classList.contains('rset-fold')); });
+    // (the palette folds to a rail as well: Abdul 2026-12-21)
+    const PFOLD = 'rset.pfold', pfold = (v) => { main.classList.toggle('rset-pfold', v); try { localStorage.setItem(PFOLD, v ? '1' : '0'); } catch (err) { /* private */ } };
+    try { main.classList.toggle('rset-pfold', localStorage.getItem(PFOLD) === '1'); } catch (err) { /* private */ }
+    main.addEventListener('click', (ev) => { if (ev.target.closest('[data-pfold]')) { pfold(!main.classList.contains('rset-pfold')); refDraw(); } });
     if (window.PaneResize) window.PaneResize.attach(main, 'rset.cols', [
       { pane: $('rset-left'), side: 'right', prop: '--rset-c1', min: 160, max: 520 },
       { pane: $('rset-mid'), side: 'right', prop: '--rset-c2', min: 300, max: 900 }
