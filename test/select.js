@@ -80,7 +80,7 @@ const RULES = [
   { re: /^(lib\/league(-rules|-new|-art)?\.js|lib\/photoderive\.js|public\/(league|photo-loader)\.js|test\/photoderive\/|test\/league(-sample)?\.js)$/, tests: ['league', 'browser:league'], why: 'league editor' },
   { re: /^public\/(jed|jed-gen|jed-tabs)\.(js|css|html)$/, tests: ['browser:jed', 'browser:jed-ice', 'browser:jed-server', 'browser:rjed', 'browser:rjed-all', 'browser:league', 'browser:pc-tabs'], why: 'jersey editor page' },
   { re: /^(public\/(pc-edit-tabs|button-icons)\.js|test\/browser\/pc-tabs\.js)$/, tests: ['browser:pc-tabs', 'browser:mods', 'browser:load-errors'], why: 'PC editor tabs / button icons' },
-  { re: /^(lib\/roster-jerseys\.js|public\/rjed\.js|public\/frame-pairs\/|tools\/build-frame-pairs\.js|test\/fixtures\/roster-set\/)/, tests: ['roster-jerseys', 'browser:rjed', 'browser:rjed-all', 'browser:league'], why: 'roster set jerseys tab' },
+  { re: /^(lib\/roster-jerseys\.js|lib\/pc95-fixes\.js|public\/rjed\.js|public\/frame-pairs\/|tools\/build-frame-pairs\.js|test\/fixtures\/roster-set\/)/, tests: ['roster-jerseys', 'browser:rjed', 'browser:rjed-all', 'browser:league'], why: 'roster set jerseys tab' },
   { re: /^(lib\/ice-jersey-map\.js|lib\/genart-records\.js|public\/genart(-ice|-rerun)?\.js)$/, tests: ['ice-jersey-map', 'genart-records', 'browser:genart', 'browser:league', 'browser:load-errors'], why: 'Generated art page' },
   { re: /^public\/ice\.js$/, tests: ['browser:jed-ice'], why: 'centre ice tab' },
   { re: /^lib\/pc95\.js$/, tests: ['core', 'pc94-shape', 'pc-rink'], why: 'PC QFS/QPP catalog' },

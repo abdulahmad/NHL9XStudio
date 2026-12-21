@@ -289,3 +289,14 @@ console.log('roster-jerseys: shaded palette pick/paint ok');
   assert.strictEqual(R.putColours(genText, 'colours.csv', [{ team: 'TOR', jersey: 'away', gen: Array(16).fill(1) }]), genText, 'a row not there: nothing added');
 }
 console.log('roster-jerseys: putColours ok');
+{
+  // Abdul's fixed NHL 95 PC jerseys (lib/pc95-fixes.js) over a disc's records: only a 28-record file, and twice is once
+  const F = require('../lib/pc95-fixes.js');
+  assert.ok(F.FIX.home.length > 500 && F.FIX.away.length > 500);
+  const disc = new Uint8Array(448 * 28), once = F.fixed(disc, 'home');
+  assert.ok(once !== disc && disc.every((b) => b === 0), 'a copy, the file left as it is');
+  assert.strictEqual(once[7 * 448 + 358], 0x94, 'LA home');
+  assert.deepStrictEqual(Array.from(F.fixed(once, 'home')), Array.from(once));
+  assert.deepStrictEqual(Array.from(F.fixed(new Uint8Array(448 * 26), 'home')), Array.from(new Uint8Array(448 * 26)), 'NHL 94 PC: not its records');
+}
+console.log('roster-jerseys: pc95-fixes ok');

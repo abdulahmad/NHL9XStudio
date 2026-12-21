@@ -200,7 +200,7 @@
    * The built-in roster sets' jerseys (the game builds 1992-93's cartridge and Sega CD sets and 1993-94's from the cartridge):
    * each team's two cartridge palettes (lib/rom94.js, the port's rom94.c) and NHL 95 PC's own home and away records, side by
    * side as the game pairs them (rosters/jerseyfixes-classic.txt: a home line's gen. is the cartridge's home palette, its px.
-   * the team's HOMEPALS record). The Sega CD's set keeps its own jerseys (alone): it never shares an entry with the
+   * the team's HOMEPALS record, with Abdul's fixes: lib/pc95-fixes.js). The Sega CD's set keeps its own jerseys (alone): it never shares an entry with the
    * cartridge's, though it starts from the same colours.
    */
   function classicSets() {
@@ -209,7 +209,9 @@
     if (!rom && !pcOk) return [];
     const recPc = (side, t) => {
       const f = S.files[side]; if (!pcOk || !f || t >= J.teamCount(f.file)) return null;
-      const pal = J.spritePalette(f.file, t, S.base, side);
+      // (Abdul's fixed 1994-95 jerseys over the disc's: lib/pc95-fixes.js)
+      const file = window.NhlPc95Fixes ? Object.assign({}, f.file, { bytes: NhlPc95Fixes.fixed(f.file.bytes, side) }) : f.file;
+      const pal = J.spritePalette(file, t, S.base, side);
       return Array.from({ length: R.COUNT }, (_, i) => pal[R.FIRST + i].slice());
     };
     const teams = [], jerseys = [];
