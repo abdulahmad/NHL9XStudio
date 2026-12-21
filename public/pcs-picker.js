@@ -68,13 +68,20 @@
   const sizeName = (mb) => (mb === 999 ? 'unlimited' : mb + ' MB');
   const yokeBox = (ctx, mb, label) => '<label class="check"><input type="checkbox" data-pcs-yoke1="' + mb + '"' + (yokeMedium(ctx).has(mb) ? '' : ' checked') + '> ' + label + '</label>';
 
+  const csvText = (ctx) => { const src = ctx.files()['pcjerseys.csv']; return src == null ? '' : typeof src === 'string' ? src : new TextDecoder('latin1').decode(src); };
+  function keyOf(ctx, text) { const mode = yokeMedium(ctx).has(P.tier === 'ssf2' ? roomSet().mb : 4) ? 'medium' : 'light'; return { mode, key: text + '\0' + mode }; }
   // ---- the league's numbers (worked out again when pcjerseys.csv changes) ----
   function compute(ctx) {
     const src = ctx.files()['pcjerseys.csv'];
     const text = src == null ? '' : typeof src === 'string' ? src : new TextDecoder('latin1').decode(src);
-    // (yoke line 1 light or medium, as the ROM makes the biggest size picked: rosters.ini rom_yoke1_medium)
-    const mode = yokeMedium(ctx).has(roomSet().mb) ? 'medium' : 'light', key = text + '\0' + mode;
+    // (yoke line 1 light or medium, as the ROM makes the open tab's size: rosters.ini rom_yoke1_medium. Its switches work the
+    // whole page out again, templates included, so the effect shows at once: Abdul 2026-12-21)
+    const { mode, key } = keyOf(ctx, text);
     if (key === P.key && P.E) return;
+    // the same league with yoke line 1 the other way: a plan kept in the league stays (templates and picks by name) across the
+    // new numbers; the automatic plan is picked again for them
+    const carry = P.E && P.loaded && P.fromFiles && P.key.split('\0')[0] === text ? { base: P.base.map((i) => P.ts[i].name), ssf2: P.ssf2.map((i) => P.ts[i].name),
+      picks: Object.fromEntries(['base', 'ssf2'].map((k) => [k, [...P.picks[k]].map(([n, i]) => [n, P.ts[i].name])])), fromFiles: P.fromFiles } : null;
     F.setYoke1(mode);
     P.key = key; P.js = F.jerseys(text);
     P.ts = F.templates(P.js);
@@ -84,6 +91,13 @@
     // template names: the first home or away jersey in it (what the CSV and the build call it)
     for (const t of P.ts) t.name = t.members.find((m) => /\s(home|away)$/.test(m)) || t.members[0];
     P.loaded = false;
+    if (carry) {
+      const idx = (names) => [...new Set(names.map(tIndex).filter((i) => i >= 0))];
+      P.base = idx(carry.base); P.ssf2 = idx(carry.ssf2).filter((i) => !P.base.includes(i));
+      P.picks = { base: new Map(), ssf2: new Map() };
+      for (const k of ['base', 'ssf2']) for (const [n, tn] of carry.picks[k]) { const i = tIndex(tn); if (i >= 0) P.picks[k].set(n, i); }
+      P.fromFiles = carry.fromFiles; P.loaded = true;
+    }
   }
   const tIndex = (name) => P.ts.findIndex((t) => t.members.some((m) => m.toLowerCase() === String(name).toLowerCase()));
   /** the plan from the league's files, or the automatic one */
@@ -319,6 +333,10 @@
     if (!ctx.files()['pcjerseys.csv']) { box.innerHTML = '<p class="lg-empty">This league has no pcjerseys.csv: the PC-style jerseys mod draws a league\'s PC jerseys.</p>'; return; }
     const r = roomSet(), teams = ctx.NL.teams(L).length;
     if (!P.E) { box.innerHTML = '<p class="muted">Working out how every jersey looks on every template…</p>'; setTimeout(() => { compute(ctx); render(box, ctx); }, 20); return; }
+    if (keyOf(ctx, csvText(ctx)).key !== P.key) {   // (a yoke line 1 switch or another size tab: worked out again, the page stays)
+      box.querySelectorAll('.pcs-yoke1-tab').forEach((el) => el.insertAdjacentHTML('beforeend', ' <b class="pcs-working">Working out the templates again…</b>'));
+      setTimeout(() => { compute(ctx); if (gen === P.renderGen) render(box, ctx); }, 20); return;
+    }
     compute(ctx);
     ensurePcSprites().then(() => { if (gen !== P.renderGen) return; paint(box, ctx); });
   }
@@ -405,7 +423,7 @@
         ' <span class="muted">Off = medium like the other yoke lines: jerseys that share a template match it a little better.</span></p>' +
       '<nav class="jed-tabs pcs-tiers">' + tiers.map(([k, t]) => '<button type="button" role="tab" data-pcs-tier="' + k + '" aria-selected="' + (k === P.tier) + '">' + t + ' <span class="muted">' + exactAll(k) + ' exact · ' + need(k).length + ' fall back · ' + far(k) + ' look different</span></button>').join('') + '</nav>' +
       '<p class="pcs-yoke1 pcs-yoke1-tab">' + yokeBox(ctx, tierMb, 'Yoke line 1 light on ' + (tierMb === 4 ? 'the plain 4 MB cartridge' : 'this ' + sizeName(tierMb) + ' ROM')) +
-        (yokeMedium(ctx).has(tierMb) !== yokeMedium(ctx).has(r.mb) ? ' <span class="muted">(the numbers on this page follow ' + sizeName(r.mb) + ', yoke line 1 ' + (yokeMedium(ctx).has(r.mb) ? 'medium' : 'light') + ')</span>' : '') + '</p>' +
+        ' <span class="muted">(the templates and numbers on this page follow this tab: yoke line 1 ' + (yokeMedium(ctx).has(tierMb) ? 'medium' : 'light') + ')</span></p>' +
       '<label class="check"><input type="checkbox" data-pcs-far' + (P.onlyFar ? ' checked' : '') + '> Hide the close ones (dE 6 or under)</label>' +
       '<div class="pcs-list">' + (list.length ? list.map((j) => rowHtml(P.tier, j)).join('') : '<p class="muted">None: every jersey here has its own template or a close one.</p>') + '</div>');
     h += '<div class="lg-btns">' + (P.fromFiles ? '<span class="muted">Saved in the league (pcsprites-templates.csv, pcsprites.csv).</span>' : '<button type="button" class="ghost-btn" data-pcs-keep>Keep this plan in the league</button><span class="muted">Not in the league\'s files yet: this is the automatic plan.</span>') + '</div>';
