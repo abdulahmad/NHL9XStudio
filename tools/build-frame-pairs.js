@@ -6,7 +6,9 @@
  *   backport.json the backport (pc_to_genesis_backport: the PC's poses redrawn in the cartridge's style): its idx/ PNGs
  *                 (the latest drawing; pack/ can lag), else pack/ decoded as native/genposes.c decode() does: pixels palette line * 16 + colour, 0 clear, base64
  *   x93g.ppv, x94g.ppv  ppv_banks/X93G.PPV and X94G.PPV: NHL 93's and NHL 94's own frames drawn for the PC (tag: the frame)
- * Usage: node tools/build-frame-pairs.js <EA-NHL-Tools folder> */
+ *   xgap.ppv      the native port's mods/pc-sprite-gaps/XGAP.PPV (goalie ready frames, skater gaps: the cartridge frame redrawn
+ *                 in the PC's colours, tag: the frame), when the port's folder is given; the pcsprites ROM mod draws these
+ * Usage: node tools/build-frame-pairs.js <EA-NHL-Tools folder> [<NHL94Genesis-C-Port folder>] */
 'use strict';
 const fs = require('fs');
 const path = require('path');
@@ -110,4 +112,5 @@ for (const r of csv(path.join(B, 'frame_table.csv'))) {
 }
 fs.writeFileSync(path.join(OUT, 'backport.json'), JSON.stringify(back) + '\n');
 for (const b of ['X93G', 'X94G']) fs.copyFileSync(path.join(X, 'ppv_banks', b + '.PPV'), path.join(OUT, b.toLowerCase() + '.ppv'));
+if (process.argv[3]) fs.copyFileSync(path.join(process.argv[3], 'mods', 'pc-sprite-gaps', 'XGAP.PPV'), path.join(OUT, 'xgap.ppv'));
 console.log('frame-pairs: %d 94G rows, %d 93G-only, %d PC-only, %d backport frames (%d from idx/)', g94.length, g93.length, pcOnly.length, Object.keys(back).length, fromIdx);

@@ -15,6 +15,8 @@
 (function () {
   'use strict';
   const R = NhlRosterJerseys, J = NhlPcJersey, X = window.JedShared;
+  /** PC -> Genesis takes the ROM mod's colour families (lib/pcs-fit.js) when the page has it */
+  const FIT = () => (window.NhlPcsFit ? { fit: window.NhlPcsFit } : null);
   const $ = (id) => document.getElementById(id);
   const G94 = { record: '94', boundsAt: 2, sprites: 384634, hotlist: 672968, palette: 366884 };
   const T = {
@@ -142,7 +144,7 @@
     return familiesOf(e).map((f) => ({ hex: f.hex, rgb: f.rgb.slice(), nums: f.nums, crest: [], zones: zones.filter((z) => z.members.some(([v]) => f.nums.includes(v))).map((z) => z.id) })).concat(crest);
   };
   /** the PC colours changed: the Genesis row made again from them when Genesis follows PC is on */
-  function follow(col) { if ($('rset-follow').checked && col.pc && col.gen) col.gen = R.pcToGen(col.pc, col.gen); }
+  function follow(col) { if ($('rset-follow').checked && col.pc && col.gen) col.gen = R.pcToGen(col.pc, col.gen, FIT()); }
 
   // ---- loading ----
   async function openFolder(list) {
@@ -614,15 +616,15 @@
   // ---- the combined frame list (public/frame-pairs, tools/build-frame-pairs.js) ----
   // NHL 94 Genesis's frames with their NHL 95 PC frame ("94G:12 · PC:11"), then NHL 93's frames 94 does not have ("93G:353":
   // the fights; the PC side Abdul's X93G drawings), then the PC's frames the cartridge never had ("PC:369": the Genesis side
-  // Abdul's backport, the pose redrawn in the cartridge's style). A 94G frame without a PC one shows Abdul's X94G drawing.
-  const FP = { pairs: null, back: {}, x93: new Map(), x94: new Map(), rom93: null, loading: null };
+  // Abdul's backport, the pose redrawn in the cartridge's style). A 94G frame's PC side is the picture the pcsprites ROM mod draws for it (romPcFrame).
+  const FP = { pairs: null, back: {}, x93: new Map(), x94: new Map(), xg: new Map(), rom93: null, loading: null };
   async function loadPairs() {
     if (FP.pairs || FP.loading) return FP.loading;
     FP.loading = (async () => {
       const get = async (u, bin) => { try { const r = await fetch(u); return r.ok ? (bin ? new Uint8Array(await r.arrayBuffer()) : r.json()) : null; } catch (e) { return null; } };
-      const [pairs, back, x93, x94] = await Promise.all([get('frame-pairs/pairs.json'), get('frame-pairs/backport.json'), get('frame-pairs/x93g.ppv', 1), get('frame-pairs/x94g.ppv', 1)]);
+      const [pairs, back, x93, x94, xg] = await Promise.all([get('frame-pairs/pairs.json'), get('frame-pairs/backport.json'), get('frame-pairs/x93g.ppv', 1), get('frame-pairs/x94g.ppv', 1), get('frame-pairs/xgap.ppv', 1)]);
       FP.back = back || {};
-      for (const [m, b] of [[FP.x93, x93], [FP.x94, x94]]) {
+      for (const [m, b] of [[FP.x93, x93], [FP.x94, x94], [FP.xg, xg]]) {
         const bank = b && Nhl95Pc.parseShapeBank(b);
         if (bank) for (const sh of bank.shapes) if (/^\d+$/.test(sh.tag)) m.set(Number(sh.tag), sh);
       }
@@ -660,12 +662,29 @@
     if (Number.isFinite(f.y0)) return -f.y0;
     return 0;
   }
+  // ---- the picture the pcsprites ROM mod draws for a cartridge frame (NHL94Genesis mods/pcsprites/tools/gen7.py source()):
+  // NHL 93's drawings for 353-376, the native port's gap drawings (XGAP: goalie ready frames, skater gaps; some reused or
+  // mirrored), 94's own injury drawings for 641-652, then the NHL 95 PC frame (290 takes PC 926), else 94's own drawing
+  const REUSE = { 757: [773, 0], 789: [773, 0], 745: [777, 0], 753: [785, 0], 788: [756, 0], 786: [754, 1], 787: [755, 1], 816: [802, 1] };
+  const mirrorShape = (f) => {
+    if (!f) return f; const px = new Uint8Array(f.pixels.length);
+    for (let y = 0; y < f.height; y++) for (let x = 0; x < f.width; x++) px[y * f.width + x] = f.pixels[y * f.width + f.width - 1 - x];
+    return Object.assign({}, f, { pixels: px, xOffset: f.width - 1 - f.xOffset });
+  };
+  function romPcFrame(g, p) {
+    if (g >= 353 && g <= 376 && FP.x93.has(g)) return FP.x93.get(g);
+    if (REUSE[g] && FP.xg.has(REUSE[g][0])) { const f = FP.xg.get(REUSE[g][0]); return REUSE[g][1] ? mirrorShape(f) : f; }
+    if (FP.xg.has(g)) return FP.xg.get(g);
+    if (g >= 641 && g <= 652 && FP.x94.has(g)) return FP.x94.get(g);
+    if (g === 290) return pcFrameOf(927);
+    return (p >= 0 ? pcFrameOf(p + 1) : null) || FP.x94.get(g) || null;
+  }
   const g93Frame = (n) => { try { return FP.rom93 ? NhlRom93.decode(FP.rom93, n) : null; } catch (e) { return null; } };
   /** every pair: { key, label, gen(), pc() } */
   function allPairs() {
     const P = FP.pairs; if (!P) return [];
     const out = [];
-    for (const [g, p] of P.g94) out.push({ key: 'g' + g + (p >= 0 ? 'p' + p : ''), label: '94G:' + g + (p >= 0 ? ' PC:' + p : ''), gen: () => genFrameOf(g), pc: () => (p >= 0 ? pcFrameOf(p + 1) : FP.x94.get(g) || null) });
+    for (const [g, p] of P.g94) out.push({ key: 'g' + g + (p >= 0 ? 'p' + p : ''), label: '94G:' + g + (p >= 0 ? ' PC:' + p : ''), gen: () => genFrameOf(g), pc: () => romPcFrame(g, p) });
     for (const n of P.g93) out.push({ key: 'h' + n, label: '93G:' + n, gen: () => g93Frame(n), pc: () => FP.x93.get(n) || null });
     for (const [p] of P.pc) out.push({ key: 'p' + p, label: 'PC:' + p, gen: () => backFrame(p), pc: () => pcFrameOf(p + 1) }); // (a PC-only frame: no 94G frame, the backport's when it has one)
     return out;
@@ -939,12 +958,12 @@
     });
     $('rset-pc2gen').addEventListener('click', X.guard(() => {
       const e = cur(); if (!e) return; const c = now(e); if (!c.pc || !c.gen) throw new Error('This jersey needs both a PC and a Genesis row');
-      remember(); c.gen = R.pcToGen(c.pc, c.gen); renderEdited(); X.status(e.team + ' ' + e.label + ': Genesis colours made from the PC ones (Undo to take it back)');
+      remember(); c.gen = R.pcToGen(c.pc, c.gen, FIT()); renderEdited(); X.status(e.team + ' ' + e.label + ': Genesis colours made from the PC ones (Undo to take it back)');
     }));
     $('rset-pc2gen-all').addEventListener('click', X.guard(() => {
       const list = T.entries.filter((e) => { const c = now(e); return c.pc && c.gen; }); if (!list.length) throw new Error('No jersey has both PC and Genesis colours');
       for (const e of list) T.undo.push({ id: e.id, c: R.cloneColours(now(e)) });
-      T.redo = []; for (const e of list) { const c = now(e); c.gen = R.pcToGen(c.pc, c.gen); }
+      T.redo = []; for (const e of list) { const c = now(e); c.gen = R.pcToGen(c.pc, c.gen, FIT()); }
       renderAll(); X.status(list.length + ' jerseys: Genesis colours made from the PC ones (Undo takes them back one by one)');
     }));
     $('rset-back').addEventListener('click', () => { const t = document.getElementById('tab-league'); if (t) t.click(); });

@@ -134,7 +134,7 @@
     $('jedg-pc2gen').addEventListener('click', X.guard(async () => {
       await findRom(); const c = X.current(); if (!c) throw new Error('Open a game folder first');
       const w = words(c); if (!w) throw new Error(G.rom ? 'The NHL 94 ROM has no ' + c.code : 'Open your NHL 94 ROM first (its skin, stick and glove colours are kept)');
-      G.undo.push({ k: key(c), w: w.slice() }); setWords(c, R.pcToGen(pc112(), w));
+      G.undo.push({ k: key(c), w: w.slice() }); setWords(c, R.pcToGen(pc112(), w, window.NhlPcsFit ? { fit: window.NhlPcsFit } : null));
       if (G.view === 'pc') G.view = 'both'; render(); X.status(c.code + ' ' + c.side + ': Genesis jersey made from the PC one');
     }));
     $('jedg-gen2pc').addEventListener('click', X.guard(async () => {
