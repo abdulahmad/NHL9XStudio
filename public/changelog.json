@@ -1,6 +1,13 @@
 {
   "releases": [
     {
+      "version": "1.128.1",
+      "date": "2026-12-21",
+      "changes": [
+        "League jerseys preview: the backported poses (PC:357 and the other PC frames the cartridge never had) now take their team colours zone by zone: each PC colour number goes to one cartridge colour, so the sleeve's light, medium and dark columns stay that way and both yoke corners match."
+      ]
+    },
+    {
       "version": "1.128.0",
       "date": "2026-12-21",
       "changes": [
