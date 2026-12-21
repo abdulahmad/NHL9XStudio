@@ -180,11 +180,11 @@ console.log('roster-jerseys: palette and shading ok');
         // (a one-shade zone keeps one number: its colour comes back within 1 a channel; the editor keeps what was painted)
         assert.ok(back.rgb.every((x, n) => Math.abs(x - c[n]) <= (z.members.length === 1 ? 1 : 0)), z.id + ' ' + c + ' ' + style.mode + ': painted flat, read back flat: ' + back.rgb);
       }
-  // a white yoke line drawn at its shade (0.88) reads back white; the sprite mod's steps: medium, one step (36) up and down
-  const y3 = R.ZONES.find((z) => z.id === 'yoke.A1'); pc[0xA1 - R.FIRST] = [179, 179, 179];
-  assert.strictEqual(R.hex6(R.zoneFlatColour(pc, y3).rgb), 'FFFFFF', 'yoke line 3 (dark) of white reads white');
+  // a white yoke line drawn at its shade (medium) reads back white; the sprite mod's steps: medium, one step (36) up and down
+  const y3 = R.ZONES.find((z) => z.id === 'yoke.A1'); pc[0xA1 - R.FIRST] = [222, 222, 222];
+  assert.strictEqual(R.hex6(R.zoneFlatColour(pc, y3).rgb), 'FFFFFF', 'yoke line 3 (medium) of white reads white');
   for (const id of ['yoke.A2', 'yoke.A3', 'yoke.A1']) R.paintFlat(pc, R.ZONES.find((z) => z.id === id), [255, 255, 255], { mode: 'pc', depth: 1 });
-  assert.deepStrictEqual([0xA2, 0xA3, 0xA1].map((v) => R.hex6(pc[v - R.FIRST])), ['FFFFFF', 'DEDEDE', 'B2B2B2'], 'yoke lines 1-3 white: light, medium, dark');
+  assert.deepStrictEqual([0xA2, 0xA3, 0xA1].map((v) => R.hex6(pc[v - R.FIRST])), ['FFFFFF', 'DEDEDE', 'DEDEDE'], 'yoke lines 1-3 white: light, medium, medium (line 3 at the medium: Abdul 2026-12-21)');
   assert.deepStrictEqual(R.shadeFrom([216, 216, 216], 0.87, 1, { mode: 'mod' }), [252, 252, 252]);
   assert.deepStrictEqual(R.shadeFrom([180, 0, 0], 0.87, 0.7, { mode: 'mod' }), [144, 0, 0]);
   const fp = R.flatPc(pc);
