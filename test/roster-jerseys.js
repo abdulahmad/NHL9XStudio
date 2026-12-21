@@ -41,7 +41,7 @@ n.pc[0xD4 - R.FIRST] = [1, 2, 3];
 n.gen[10] = R.genOf([255, 0, 0]);
 assert.strictEqual(R.diffFields(o, R.cloneColours(j)), '', 'no edit, no line');
 const f = R.diffFields(o, n);
-assert.ok(/^px\.96=A10000 px\.97=CC0000 px\.98=FF0000 px\.C2=- px\.D4=010203 gen\.10=000E$/.test(f), f);
+assert.ok(/^px\.96=B20000 px\.97=DE0000 px\.98=FF0000 px\.C2=- px\.D4=010203 gen\.10=000E$/.test(f), f);
 const out = R.exportLines([{ team: 'AAA', jersey: 'alt1', orig: o, now: n }], ['2025-26', '2026-27']);
 assert.strictEqual(out.lines, 2);
 assert.ok(out.text.includes('\n2025-26 AAA alt1 px.96=') && out.text.includes('\n2026-27 AAA alt1 px.96='));

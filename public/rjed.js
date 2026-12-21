@@ -122,7 +122,9 @@
   function restyleFromFlats(e = cur()) {
     const pc = now(e).pc, st = editStyle(e), fs = T.flatSet.get(e.id) || new Map();
     const zs = zonesOf(e).filter((z) => z.members.some(([v]) => { const x = fs.get(v); return x && x.painted && x.shade === R.hex6(pc[v - R.FIRST]); }));
-    R.restyleFromFlats(pc, zs, (z) => flatOf(e, z), st);
+    // (each number from its colour family's flat colour: one colour shades alike in every part, the yoke's lines top down)
+    const fam = new Map(); for (const f of familiesOf(e)) for (const v of f.nums) fam.set(v, f.rgb);
+    for (const z of zs) for (const [v] of z.members) if (fam.has(v)) R.paintNum(pc, v, fam.get(v), st);
     T.design.delete(e.id);
     infoCache.delete(e.id);
   }
@@ -394,8 +396,8 @@
   /** pick a style for the whole jersey (Flat, 95 PC, Genesis steps): every part shaded again from its colour */
   function setStyle(mode, depth, key) {
     const e = cur(); if (!e || !now(e).pc) return;
-    const style = { mode, depth: mode === 'flat' ? 1 : depth }, i = infoOf(e);
-    remember(key); T.style.set(e.id, style); R.restyle(now(e).pc, i, style); keepDesign(e, i, style); follow(now(e));
+    const style = { mode, depth: mode === 'flat' ? 1 : depth };
+    const was = editStyle(e); remember(key); R.restyleFamilies(now(e).pc, style, was); T.design.delete(e.id); infoCache.delete(e.id); T.style.set(e.id, style); follow(now(e));
     renderEdited();
     X.status(e.team + ' ' + e.label + ': ' + (mode === 'flat' ? 'flat (each part one colour)' : mode === 'gen' ? 'shaded in whole Genesis steps' : mode === 'mod' ? 'shaded as the sprite mod (one step up and down from medium)' : 'shaded like NHL 95 PC') + (mode !== 'flat' && depth !== 1 ? ', depth ' + Math.round(depth * 100) + '%' : '') + ' (Undo takes it back)');
   }
