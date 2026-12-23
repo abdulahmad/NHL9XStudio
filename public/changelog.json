@@ -1,6 +1,13 @@
 {
   "releases": [
     {
+      "version": "1.129.3",
+      "date": "2026-12-23",
+      "changes": [
+        "Jersey library: NHL 94's own seasons are in it too (1992-93 cartridge, 1992-93 Sega CD, 1993-94 Opening Night, 1993-94 Trade Deadline), their teams beside today's (ANH with ANA and so on). A merge changes their PC jerseys only (their cartridge colours are the ROM's), written back in NHL 94's letters. An NHL 94 jersey isn't suggested to merge with a different jersey of today's that only shares its name."
+      ]
+    },
+    {
       "version": "1.129.2",
       "date": "2026-12-23",
       "changes": [

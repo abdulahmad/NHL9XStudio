@@ -3,18 +3,32 @@
  * what differs"). The first suggestion opens; its sprites are drawn in the jerseys' real PC colours (two jerseys this close
  * are one colour in the cartridge look), each differing colour is listed big with its part, both hex values and its pixel
  * count, and the changed pixels flash magenta on both sprites. A colour the anthem skater doesn't draw gets another pose
- * that does (Abdul: "the Anthem sprite plus a sprite that shows ... the color that changed").
+ * that does (Abdul: "the Anthem sprite plus a sprite that shows ... the color that changed"). NHL 94's four seasons are in the
+ * library too (Abdul: "where are the other leagues?"), and a merge into one writes its PC jerseys in NHL 94's letters.
  *
  *   node test/browser/jlib-merge.js [shot.png]
  */
 const assert = require('assert');
-const { withBrowser } = require('./harness');
+const fs = require('fs');
+const os = require('os');
+const path = require('path');
+const { withBrowser, ROOT } = require('./harness');
+
+// (the leagues' jersey files copied: a merge below writes there, never into leagues/)
+const LG = fs.mkdtempSync(path.join(os.tmpdir(), 'jlib-merge-'));
+const copy = (from, to) => { for (const e of fs.readdirSync(from, { withFileTypes: true })) { if (e.isDirectory()) { if (e.name !== 'art' && e.name !== 'pictures') { fs.mkdirSync(path.join(to, e.name)); copy(path.join(from, e.name), path.join(to, e.name)); } } else if (/\.(csv|ini)$/.test(e.name)) fs.copyFileSync(path.join(from, e.name), path.join(to, e.name)); } };
+copy(path.join(ROOT, 'leagues'), LG);
+process.env.NHL9X_LEAGUES = LG;
 
 withBrowser('jlib-merge', async ({ url, newPage }) => {
   const page = await newPage(1400);
   await page.goto(url + 'jed.html#pc');
   await page.click('#tab-jlib');
   await page.waitForSelector('#jl-merge', { timeout: 60000 });
+  const lgs = await page.$$eval('#jl-bar .jl-lg', (x) => x.map((l) => l.textContent.trim()));
+  console.log('leagues:', lgs.join(' / '));
+  for (const n of ['1992-93 NHL 94 cartridge', '1992-93 NHL 94 Sega CD', '1993-94 Opening Night', '1993-94 Trade Deadline']) assert.ok(lgs.includes(n), n + ' listed');
+  if (process.argv[4]) await page.locator('#jl-bar').screenshot({ path: process.argv[4] });
   await page.click('#jl-merge');
   await page.waitForSelector('#jl-dlg .jl-drow');
   const read = () => page.evaluate(() => {
@@ -39,13 +53,31 @@ withBrowser('jlib-merge', async ({ url, newPage }) => {
   const first = await read(); console.log(first.title, '|', first.rows.join(' / '), '|', first.labels.slice(1).join(' / ')); check(first);
   if (process.argv[2]) await page.locator('#jl-dlg .ga-modal').screenshot({ path: process.argv[2] });
   // (every suggestion: one with a colour off the anthem skater gets more poses when the bank has them)
-  let more = null;
+  let more = null, nyi = /NYI Away/.test(first.title) ? 0 : -1, at = 0;
   for (let got = first; ; ) {
     if (!more && got.poses.length > 1) more = got;
     if (!got.next) break;
+    at++;
     await page.click('#jl-next'); await page.waitForSelector('#jl-dlg .jl-drow'); got = await read(); check(got);
+    if (nyi < 0 && /NYI Away/.test(got.title)) nyi = at;
     if (got.poses.length > 1 && !more) { more = got; if (process.argv[3]) await page.locator('#jl-dlg .ga-modal').screenshot({ path: process.argv[3] }); }
   }
+  // (NYI away: 1992-93's against today's, worn by 1993-94 as well. Keep today's: NHL 94's file gets its colours)
+  assert.ok(nyi >= 0, 'NYI away suggested');
+  const f9293 = path.join(LG, 'extras', '1992-93', 'pcjerseys.csv'), b9293 = fs.readFileSync(f9293, 'latin1');
+  await page.click('#jl-x'); await page.click('#jl-merge'); await page.waitForSelector('#jl-dlg .jl-drow');
+  for (let k = 0; k < nyi; k++) { await page.click('#jl-next'); await page.waitForSelector('#jl-dlg .jl-drow'); }
+  const t = await page.textContent('#jl-dlg .ga-mhead b'); assert.ok(/NYI Away/.test(t), t);
+  const left = await page.textContent('#jl-ka'); console.log('merge:', t, '|', left);
+  await page.click('#jl-ka');
+  await page.waitForFunction(() => document.getElementById('jl-dlg').hidden || /Not written/.test(document.getElementById('jl-msg').textContent));
+  assert.strictEqual(await page.textContent('#jl-msg').catch(() => ''), '', 'written');
+  const a9293 = fs.readFileSync(f9293, 'latin1');
+  assert.notStrictEqual(a9293, b9293, '1992-93 PC jerseys written');
+  const row = (txt, j) => txt.split(/\r?\n/).find((l) => l.startsWith('NYI,' + j + ','));
+  assert.ok(a9293.split(/\r?\n/).every((l) => !/^(ANA|LAK|NJD|OTT|SJS|TBL),/.test(l)), 'NHL 94 letters kept');
+  const bl = b9293.split(/\r?\n/), changed = a9293.split(/\r?\n/).filter((l, i) => l !== bl[i]);
+  assert.deepStrictEqual(changed, [row(a9293, 'away')], 'only NYI away changed');
   console.log(more ? 'more poses: ' + more.title + ' | ' + more.labels.slice(1).join(' / ') : 'no suggestion needs another pose with this sprite bank');
   console.log('jlib-merge ok');
 });

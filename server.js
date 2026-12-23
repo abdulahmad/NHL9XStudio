@@ -663,6 +663,7 @@ const server = http.createServer((req, res) => {
       const d = path.join(ex, n), pcj = read(path.join(d, 'pcjerseys.csv')); if (!/^\d{4}-\d\d$/.test(n) || pcj == null) continue;
       // (colours.csv: only the cartridge rows edited here, laid over the ROM's own: the ROM's colours are never written out)
       const files = { 'pcjerseys.csv': pcj }, col = read(path.join(d, 'colours.csv')); if (col != null) files['colours.csv'] = col;
+      const ini = read(path.join(d, 'extras.ini')); if (ini != null) files['extras.ini'] = ini;   // (its leagues' names: the Jersey library lists each)
       sets.push({ id: 'extras-' + n, dir: d, writable: ['pcjerseys.csv', 'colours.csv'], name: n + ' (NHL 94)', season: n === '1992-93' ? '1992-93-cart' : n, extras: true, order: 0, files });
     }
     if (pathname === '/api/league/jersey-sets') { send(res, 200, JSON.stringify(sets.map(({ dir, ...x }) => x)), MIME['.json']); return; }
