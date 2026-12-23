@@ -1252,7 +1252,8 @@
    * through every team once"): every league that comes with Studio (leagues/NAME) and the 1992-93 / 1993-94 PC jerseys
    * (leagues/extras/SEASON, their cartridge colours the ROM's own), each jersey once however many leagues wear it
    * (R.groupJerseys). Save writes each edited jersey into every league that wears it (server: api/league/jersey-sets/file).
-   * keep: { team, label } the jersey to open again (after a save)
+   * keep: { team, label } the jersey to open again (after a save), or { match(entry) } the one to open (the Jersey library's
+   * click: public/jlib.js)
    */
   // (All leagues: NHL 94's letters for a team that is the same club today, listed with it; Hartford, Quebec and the first
   // Winnipeg stay as they are, HFD, QUE, and WPG beside today's WPG)
@@ -1287,7 +1288,7 @@
     sets.sort((a, b) => Number(a.src.extras) - Number(b.src.extras) || b.order - a.order || a.label.localeCompare(b.label));
     T.sets = sets; T.leagueOnly = false; T.allLeagues = true; T.edits = new Map(); T.undo = []; T.redo = []; T.entry = null;
     await loadPairs(); regroup();
-    if (keep) { const back = T.entries.find((x) => x.team === keep.team && x.label === keep.label) || T.entries.find((x) => x.team === keep.team); if (back) T.entry = back.id; }
+    if (keep) { const back = keep.match ? T.entries.find(keep.match) : T.entries.find((x) => x.team === keep.team && x.label === keep.label) || T.entries.find((x) => x.team === keep.team); if (back) T.entry = back.id; }
     X.status('All leagues: ' + sets.map((x) => x.label).join(', ') + ': ' + T.entries.length + ' jerseys, each once however many leagues wear it. Save puts a change into every league that wears it.');
     buildStrip(); renderAll();
   }

@@ -1,6 +1,14 @@
 {
   "releases": [
     {
+      "version": "1.129.4",
+      "date": "2026-12-23",
+      "changes": [
+        "Jersey library: after Keep (left / middle) or Keep both, the next jersey to merge opens in the same window; it closes after the last one.",
+        "Jersey library: click a jersey to edit it. League jerseys opens on it in All leagues, where Save puts the change into every league that wears it."
+      ]
+    },
+    {
       "version": "1.129.3",
       "date": "2026-12-23",
       "changes": [
