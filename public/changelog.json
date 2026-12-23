@@ -1,6 +1,13 @@
 {
   "releases": [
     {
+      "version": "1.129.1",
+      "date": "2026-12-23",
+      "changes": [
+        "League jerseys, All leagues: a 1992-93 / 1993-94 (NHL 94) jersey's Genesis colours are saved now. They go into that season's own colours.csv (only the rows you edited, over the ROM's own colours), are read back from it, and a league made from the ROM takes them. Before, Save put them back to the ROM's colours (Anaheim home)."
+      ]
+    },
+    {
       "version": "1.129.0",
       "date": "2026-12-21",
       "changes": [

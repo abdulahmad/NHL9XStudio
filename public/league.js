@@ -250,7 +250,20 @@
     const x = await unzip(await r.arrayBuffer());
     const ini = x['extras.ini'] || '', name = (new RegExp('^name\\.' + what.replace(/-/g, '\\-') + '\\s*=\\s*(.+?)\\s*$', 'm').exec(ini) || [])[1];
     delete x['extras.ini'];
+    // (its colours.csv: only the cartridge rows edited in Studio's All leagues, laid row by row over the ROM's own)
+    const col = x['colours.csv']; delete x['colours.csv'];
     Object.assign(m.files, x);
+    if (col && m.files['colours.csv']) {
+      const dec = (t) => (typeof t === 'string' ? t : new TextDecoder('latin1').decode(t));
+      const over = dec(col).split(/\r?\n/).slice(1).filter(Boolean).map((l) => l.split(',')).filter((f) => f.length >= 3);
+      const lines = dec(m.files['colours.csv']).split('\n');
+      for (const f of over) {
+        const k = lines.findIndex((l, i) => i > 0 && l.split(',')[0] === f[0] && l.split(',')[1] === f[1]);
+        if (k > 0) { const g = lines[k].replace(/\r$/, '').split(','); g[2] = f[2]; lines[k] = g.join(',') + (lines[k].endsWith('\r') ? '\r' : ''); }
+        else lines.splice(lines[lines.length - 1] === '' ? lines.length - 1 : lines.length, 0, f.join(','));
+      }
+      m.files['colours.csv'] = lines.join('\n');
+    }
     if (name) {
       m.name = name;
       const ri = m.files['rosters.ini'] || '';
