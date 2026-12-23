@@ -92,27 +92,47 @@
   // (the flashing layer), dim: the rest faded grey }.
   const R = window.NhlRosterJerseys;
   const rgbOf = (h) => [0, 2, 4].map((i) => parseInt(h.substr(i, 2), 16));
+  // Abdul 2026-12-23: "this is using the genesis sprite, we should be using the full color pc sprite and full color pc palette".
+  // The pictures are NHL 95 PC's own sprites only (never the bundled stand-ins or NHL 94 PC's), in NHL 95 PC's own palette
+  // (createjerseyShadowfixed.act: skin, skates, sticks and the ice shadow as the PC draws them; 0x90-0xFF the jersey's 112).
+  // The open PC game files when they are NHL 95 PC's, else the server's NHL 95 PC (node server.js); without either, no pictures.
+  const PCS = { bank: null, pal: null, tried: null };
+  const rgbList = (b) => (b && b.length >= 768 ? Array.from({ length: 256 }, (_, i) => [b[i * 3], b[i * 3 + 1], b[i * 3 + 2]]) : null);
+  const good = (bank) => { const f = bank && bank.renderFrame(ANTHEM); return !!(f && f.width > 1); };
+  async function ensurePc() {
+    const S = (window.JedShared && window.JedShared.state) || {};
+    if (!PCS.bank && S.game === '95' && S.sprites && !/bundled/.test(S.spriteNote || '') && good(S.sprites)) PCS.bank = S.sprites;
+    if (!PCS.pal && S.base && S.base.jersey) PCS.pal = rgbList(S.base.jersey);
+    if (PCS.bank && PCS.pal) return true;
+    if (!PCS.tried) PCS.tried = (async () => {
+      const get = async (u) => { try { const r = await fetch(u); return r.ok ? new Uint8Array(await r.arrayBuffer()) : null; } catch (e) { return null; } };
+      if (!PCS.bank) { const b = await get('api/games/nhl95pc/sprites?bank=sprites'); const bank = b && window.Nhl95Pc ? Nhl95Pc.openSpriteBundle(b, 'nhl95pc') : null; if (good(bank)) PCS.bank = bank; }
+      if (!PCS.pal) PCS.pal = rgbList(await get('jed-pals/createjerseyShadowfixed.act'));
+    })();
+    await PCS.tried;
+    return !!(PCS.bank && PCS.pal);
+  }
+  const pcFrame = (k) => { const f = PCS.bank && PCS.bank.renderFrame(k); return f && f.width > 1 ? f : null; };
   function pcSprite(j, scale, o) {
     o = o || {};
-    const P = window.NhlPcsPicker, f = P && P.frame && P.frame(o.pose || ANTHEM);
-    if (!f) return sprite(j, scale);
-    const c = document.createElement('canvas'); c.className = 'jl-spr'; c.width = f.width; c.height = f.height;
-    c.style.width = f.width * scale + 'px'; c.style.height = f.height * scale + 'px';
-    const l = look(j) || {}, LUTI = P.LUTI(), x = c.getContext('2d'), img = x.createImageData(f.width, f.height);
+    const f = pcFrame(o.pose || ANTHEM), c = document.createElement('canvas'); c.className = 'jl-spr';
+    if (!f || !PCS.pal) return c;
+    c.width = f.width; c.height = f.height; c.style.width = f.width * scale + 'px'; c.style.height = f.height * scale + 'px';
+    const x = c.getContext('2d'), img = x.createImageData(f.width, f.height);
     for (let q = 0; q < f.pixels.length; q++) {
-      const v = f.pixels[q], it = LUTI[v]; if (it == null) continue;
+      const v = f.pixels[q]; if (v === 255) continue;   // (the PC sprite's see-through colour)
       const m = o.mark && o.mark.has(v); if (o.only && !m) continue;
-      let col = v >= 0x90 && v < 0x90 + 112 ? rgbOf(j.pc[v - 0x90]) : it === 'S' ? [60, 90, 150] : l[it]; if (!col) continue;
+      let col = v >= 0x90 ? rgbOf(j.pc[v - 0x90]) : PCS.pal[v]; if (!col) continue;
       if (m) col = [255, 0, 255];
       else if (o.dim) { const g = Math.round((col[0] * 0.3 + col[1] * 0.59 + col[2] * 0.11) * 0.45 + 70); col = [g, g, g]; }
-      img.data.set([col[0], col[1], col[2], it === 'S' ? 120 : 255], q * 4);
+      img.data.set([col[0], col[1], col[2], 255], q * 4);
     }
     x.putImageData(img, 0, 0); return c;
   }
   /** how many pixels of a pose each number paints (kept for each pose of the bank in use) */
   const COUNTS = new WeakMap();
   function pixelCounts(pose) {
-    const P = window.NhlPcsPicker, f = P && P.frame && P.frame(pose); if (!f) return new Map();
+    const f = pcFrame(pose); if (!f) return new Map();
     if (COUNTS.has(f)) return COUNTS.get(f);
     const n = new Map(); for (const v of f.pixels) n.set(v, (n.get(v) || 0) + 1);
     COUNTS.set(f, n); return n;
@@ -124,7 +144,7 @@
    * At most 4 more; a number no pose draws is left (only the bundled two poses are there without the game folder).
    */
   function posesFor(nums) {
-    const P = window.NhlPcsPicker, poses = [ANTHEM], n = (P && P.frameCount && P.frameCount()) || 0;
+    const poses = [ANTHEM], n = (PCS.bank && PCS.bank.numFrames) || 0;
     let left = nums.filter((v) => !pixelCounts(ANTHEM).get(v));
     while (left.length && poses.length < 5) {
       let best = null;
@@ -215,14 +235,15 @@
 
   // ---- merging ----------------------------------------------------------------------------------------------------------
   function mergePage(i) { const s = G.lib.suggestions[i]; if (s) mergeDialog(s.a, s.b, i); }
-  function mergeDialog(aId, bId, si) {
+  async function mergeDialog(aId, bId, si) {
     const a = G.lib.jerseys.find((x) => x.id === aId), b = G.lib.jerseys.find((x) => x.id === bId); if (!a || !b) return;
+    const pcOk = await ensurePc();
     const d = J.diff(a, b), dlg = $('jl-dlg'); dlg.hidden = false;
     const sw = a.pc.map((h, i) => [0x90 + i, h, b.pc[i]]).filter(([, x, y]) => x.toUpperCase() !== y.toUpperCase());
     const mark = new Set(sw.map(([v]) => v)), poses = posesFor([...mark]), cnt = pixelCounts(ANTHEM);
     const poseName = (k) => (k === ANTHEM ? 'anthem pose' : 'pose ' + (k - 1));      // (frame numbers counted from 1, as ANTHEM's note)
     const where = (v) => { if (cnt.get(v)) return cnt.get(v) + ' pixel' + (cnt.get(v) > 1 ? 's' : '') + ' on the anthem skater';
-      const k = poses.find((q) => pixelCounts(q).get(v)); return k ? 'not on the anthem skater: ' + pixelCounts(k).get(v) + ' pixels on ' + poseName(k) + ' below' : 'not drawn on any pose Studio has'; };
+      const k = poses.find((q) => pixelCounts(q).get(v)); return k ? 'not on the anthem skater: ' + pixelCounts(k).get(v) + ' pixels on ' + poseName(k) + ' below' : pcOk ? 'not drawn on any pose' : 'no NHL 95 PC sprites to show it on'; };
     const step = (x, y) => { const p = rgbOf(x), q = rgbOf(y); return ['R', 'G', 'B'].map((k, i) => q[i] - p[i]).map((dd, i) => ['R', 'G', 'B'][i] + ' ' + (dd > 0 ? '+' : '') + dd).join(' · '); };
     const swRow = ([v, x, y]) => '<div class="jl-drow"><div class="jl-dpart"><b>' + esc(partName(v)) + '</b><br><span class="ga-note">number ' + v.toString(16).toUpperCase() + ' · ' +
       where(v) + '</span></div>' +
@@ -240,8 +261,9 @@
       '<button type="button" class="ghost-btn" id="jl-both">Keep both</button>' + (si != null && si + 1 < total ? '<button type="button" class="ghost-btn" id="jl-next">Skip ▶</button>' : '') + '</div><p class="ga-note" id="jl-msg"></p></div>';
     // (one row of three pictures a pose: left, middle, and the middle faded with the changed pixels magenta)
     const box = $('jl-poses');
+    if (!pcOk) box.innerHTML = '<p class="ga-note">No pictures: they are NHL 95 PC\'s own sprites in its own colours. Open your NHL 95 PC game folder on PC jerseys, or run Studio with node server.js and NHL 95 PC in roms/.</p>';
     const shown = new Set();
-    for (const k of poses) {
+    for (const k of pcOk ? poses : []) {
       const c = pixelCounts(k), on = [...mark].filter((v) => c.get(v)), px = on.reduce((s, v) => s + c.get(v), 0), adds = on.filter((v) => !shown.has(v));
       on.forEach((v) => shown.add(v));
       box.insertAdjacentHTML('beforeend', '<div class="ga-note jl-plabel">' + poseName(k) + ': ' + (px ? px + ' changed pixel' + (px > 1 ? 's' : '') + (k === ANTHEM ? '' : ', added for ' + esc(adds.map(partName).join(', ')) + ' (not on the anthem skater)') : 'none of the changed colours are drawn here') + '</div>');

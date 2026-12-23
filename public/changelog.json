@@ -1,6 +1,13 @@
 {
   "releases": [
     {
+      "version": "1.129.6",
+      "date": "2026-12-23",
+      "changes": [
+        "Jersey library, Merge: the skaters are NHL 95 PC's own sprites in NHL 95 PC's own colours (skin, skates, sticks as the PC draws them). Before, without the PC jerseys tab opened first, they could be the small stand-in sprites bundled for previews, with cartridge skin colours. With no NHL 95 PC to read, the page says so instead of drawing a stand-in."
+      ]
+    },
+    {
       "version": "1.129.5",
       "date": "2026-12-23",
       "changes": [
