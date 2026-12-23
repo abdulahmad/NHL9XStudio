@@ -37,7 +37,29 @@
         G.demos.push({ id: d.id, name: d.name, files: out, bundled: true });
       }
     } catch (e) { /* Studio Web: no bundled leagues, the open one only */ }
+    try { G.demos.push(...await nhl94Seasons()); } catch (e) { /* Studio Web: no server */ }
     return G.demos;
+  }
+  // ---- NHL 94's own seasons (Abdul 2026-12-23: "where are the other leagues? they should be included here too": 1992-93
+  // cartridge, 1992-93 Sega CD, 1993-94 opening night, 1993-94 trade deadline). Their PC jerseys are leagues/extras/SEASON
+  // (api/league/jersey-sets; one file for both leagues of a season, its extras.ini names them); their cartridge colours
+  // are the ROM's own, so a merge changes only their PC colours. NHL 94's letters for a club that is the same one today go
+  // with today's (ANH with ANA ...: as in the jersey editor's All leagues); a merge writes them back in NHL 94's letters.
+  const NHL94_AS_TODAY = { ANH: 'ANA', LA: 'LAK', NJ: 'NJD', OTW: 'OTT', SJ: 'SJS', TB: 'TBL' };
+  const TODAY_AS_NHL94 = Object.fromEntries(Object.entries(NHL94_AS_TODAY).map(([k, v]) => [v, k]));
+  const recode = (text, map) => String(text).split(/\r?\n/).map((l, i) => { if (!i || !l.trim()) return l; const c = l.split(','); c[0] = map[c[0].trim()] || c[0]; return c.join(','); }).join('\n');
+  async function nhl94Seasons() {
+    const r = await fetch('api/league/jersey-sets'); if (!r.ok) return [];
+    const out = [];
+    for (const d of (await r.json()).filter((x) => x.extras)) {
+      const ini = d.files['extras.ini'] || '', sets = ((/^sets\s*=\s*(.+)$/m.exec(ini) || [])[1] || '').trim().split(/\s+/).filter(Boolean);
+      const files = { 'pcjerseys.csv': recode(d.files['pcjerseys.csv'], NHL94_AS_TODAY) };   // (one object: both leagues of the season)
+      for (const k of sets.length ? sets : [d.id]) {
+        const name = ((new RegExp('^name\\.' + k.replace(/[^\w-]/g, '') + '\\s*=\\s*(.+)$', 'm').exec(ini) || [])[1] || d.name).replace(/\s*\(.*\)\s*$/, '').trim();
+        out.push({ id: d.id + ':' + k, name, files, bundled: true, nhl94: d.id, era: 'nhl94' });
+      }
+    }
+    return out;
   }
   function openLeague() {
     const L = S().L; if (!L) return null;
@@ -219,13 +241,19 @@
   }
   async function apply(winner, loser) {
     const edits = J.mergeEdits(G.lib, winner, loser, G.leagues), msg = $('jl-msg'), bad = [];
+    const done = new Set();
     for (const e of edits) {
       const lg = G.leagues.find((l) => l.id === e.league);
       if (lg.open) { S().L.raw.set(e.path, e.text); continue; }
+      // (an NHL 94 season: its PC jerseys only, one file for both its leagues, in NHL 94's letters)
+      if (lg.nhl94 && e.path !== 'pcjerseys.csv') continue;
+      const key = (lg.nhl94 || lg.id) + '/' + e.path; if (done.has(key)) { lg.files[e.path] = e.text; continue; }
       try {
-        const r = await fetch('api/league/demos/' + encodeURIComponent(lg.id) + '/file?path=' + encodeURIComponent(e.path), { method: 'POST', body: e.text });
+        const r = lg.nhl94
+          ? await fetch('api/league/jersey-sets/file?id=' + encodeURIComponent(lg.nhl94) + '&path=pcjerseys.csv', { method: 'POST', body: recode(e.text, TODAY_AS_NHL94) })
+          : await fetch('api/league/demos/' + encodeURIComponent(lg.id) + '/file?path=' + encodeURIComponent(e.path), { method: 'POST', body: e.text });
         if (!r.ok) throw new Error(await r.text());
-        lg.files[e.path] = e.text;
+        lg.files[e.path] = e.text; done.add(key);
       } catch (err) { bad.push(lg.name); }
     }
     if (edits.some((e) => G.leagues.find((l) => l.id === e.league).open) && window.JedLeague.changed) window.JedLeague.changed();
