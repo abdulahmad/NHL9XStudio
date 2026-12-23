@@ -1,6 +1,14 @@
 {
   "releases": [
     {
+      "version": "1.129.5",
+      "date": "2026-12-23",
+      "changes": [
+        "Leagues: the 2025-26 leagues' FLA home, LAK home, LAK away and MIN home helmets are the 2026-27 ones now (the darker helmet fix), so the Jersey library has four fewer jerseys to merge.",
+        "Jersey library: a merge keeps each line's own line ending in the league files, so only the merged rows change."
+      ]
+    },
+    {
       "version": "1.129.4",
       "date": "2026-12-23",
       "changes": [
