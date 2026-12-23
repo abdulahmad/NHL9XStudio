@@ -2,7 +2,8 @@
  * seasons (leagues) that wear it, merges and "Add to this league".
  *  - Copies (exact, or apart only by rounding nobody can see) are one jersey by themselves.
  *  - "⚠ N jerseys to merge": same team and name but different colours. The merge page shows both on the anthem skater (with
- *    the crest) and the differences in magenta: keep one (every league that wears the other gets its colours) or keep both.
+ *    the crest) in their real PC colours, the changed pixels flashing magenta, and each differing colour big with its part,
+ *    hex values and pixel count: keep one (every league that wears the other gets its colours) or keep both.
  *  - Drag a jersey onto another of the same team to merge any two by hand.
  *  - The open league's jerseys are marked; another season's jersey can be added to it (a new alternate, its name with the
  *    year, e.g. "Away 2025-26").
@@ -62,13 +63,71 @@
     return Object.assign({}, F.own(js[0]), { crest: Object.fromEntries(js[0].crest.map((c, k) => [0xC0 + k, c])) });
   }
   function sprite(j, scale) { const c = document.createElement('canvas'); c.className = 'jl-spr'; const l = look(j); if (l) window.NhlPcsPicker.drawLook(c, l, [ANTHEM], scale); return c; }
-  function diffSprite(a, b, scale) {
-    const ca = sprite(a, 1), cb = sprite(b, 1), c = document.createElement('canvas'); c.className = 'jl-spr'; c.width = cb.width; c.height = cb.height;
-    c.style.width = cb.width * scale + 'px'; c.style.height = cb.height * scale + 'px';
-    const x = c.getContext('2d'), da = ca.getContext('2d').getImageData(0, 0, ca.width, ca.height).data, im = cb.getContext('2d').getImageData(0, 0, cb.width, cb.height);
-    for (let q = 0; q < im.data.length; q += 4) if (im.data[q + 3] && (da[q] !== im.data[q] || da[q + 1] !== im.data[q + 1] || da[q + 2] !== im.data[q + 2])) { im.data[q] = 255; im.data[q + 1] = 0; im.data[q + 2] = 255; }
-    x.putImageData(im, 0, 0); return c;
+  // ---- the merge page's pictures: the anthem skater in a jersey's REAL PC colours (Abdul 2026-12-23: "it says 1 color
+  // differs. i can't even see what differs"). The cards above draw the cartridge look (3-bit shades), where two jerseys this
+  // close are the same colour; here every uniform number 0x90-0xFF is its own PC colour, and the numbers that differ can be
+  // marked: { pose: the bank's frame (the anthem skater by default), mark: Set of numbers, only: draw just the marked pixels
+  // (the flashing layer), dim: the rest faded grey }.
+  const R = window.NhlRosterJerseys;
+  const rgbOf = (h) => [0, 2, 4].map((i) => parseInt(h.substr(i, 2), 16));
+  function pcSprite(j, scale, o) {
+    o = o || {};
+    const P = window.NhlPcsPicker, f = P && P.frame && P.frame(o.pose || ANTHEM);
+    if (!f) return sprite(j, scale);
+    const c = document.createElement('canvas'); c.className = 'jl-spr'; c.width = f.width; c.height = f.height;
+    c.style.width = f.width * scale + 'px'; c.style.height = f.height * scale + 'px';
+    const l = look(j) || {}, LUTI = P.LUTI(), x = c.getContext('2d'), img = x.createImageData(f.width, f.height);
+    for (let q = 0; q < f.pixels.length; q++) {
+      const v = f.pixels[q], it = LUTI[v]; if (it == null) continue;
+      const m = o.mark && o.mark.has(v); if (o.only && !m) continue;
+      let col = v >= 0x90 && v < 0x90 + 112 ? rgbOf(j.pc[v - 0x90]) : it === 'S' ? [60, 90, 150] : l[it]; if (!col) continue;
+      if (m) col = [255, 0, 255];
+      else if (o.dim) { const g = Math.round((col[0] * 0.3 + col[1] * 0.59 + col[2] * 0.11) * 0.45 + 70); col = [g, g, g]; }
+      img.data.set([col[0], col[1], col[2], it === 'S' ? 120 : 255], q * 4);
+    }
+    x.putImageData(img, 0, 0); return c;
   }
+  /** how many pixels of a pose each number paints (kept for each pose of the bank in use) */
+  const COUNTS = new WeakMap();
+  function pixelCounts(pose) {
+    const P = window.NhlPcsPicker, f = P && P.frame && P.frame(pose); if (!f) return new Map();
+    if (COUNTS.has(f)) return COUNTS.get(f);
+    const n = new Map(); for (const v of f.pixels) n.set(v, (n.get(v) || 0) + 1);
+    COUNTS.set(f, n); return n;
+  }
+  /**
+   * Abdul 2026-12-23: "If it's on the Anthem sprite, that's fine. If it's not ... you need the Anthem sprite plus a sprite
+   * that shows ... the color that changed". The anthem pose, then (when it misses some numbers) the fewest more poses that
+   * show them, picked one by one: each the pose showing most of the numbers still missing (then the most of their pixels).
+   * At most 4 more; a number no pose draws is left (only the bundled two poses are there without the game folder).
+   */
+  function posesFor(nums) {
+    const P = window.NhlPcsPicker, poses = [ANTHEM], n = (P && P.frameCount && P.frameCount()) || 0;
+    let left = nums.filter((v) => !pixelCounts(ANTHEM).get(v));
+    while (left.length && poses.length < 5) {
+      let best = null;
+      for (let k = 1; k <= n; k++) {
+        if (poses.includes(k)) continue;
+        const c = pixelCounts(k), hit = left.filter((v) => c.get(v)); if (!hit.length) continue;
+        const px = hit.reduce((s, v) => s + c.get(v), 0);
+        if (!best || hit.length > best.hit.length || (hit.length === best.hit.length && px > best.px)) best = { k, hit, px };
+      }
+      if (!best) break;
+      poses.push(best.k); left = left.filter((v) => !best.hit.includes(v));
+    }
+    return poses;
+  }
+  /** a uniform number's part, in the editor's words: "Crest row 2, cell 3", "Yoke line 1 (shade 1)" */
+  function partName(v) {
+    const k = R.CREST.flat().indexOf(v);
+    if (k >= 0) return 'Crest row ' + (Math.floor(k / 5) + 1) + ', cell ' + (k % 5 + 1);
+    const YK = { 0x9F: 'Shoulder patch (line 3)', 0xA0: 'Shoulder patch (line 2)', 0xA1: 'Yoke line 3', 0xA2: 'Yoke line 1 (collar)', 0xA3: 'Yoke line 2' };
+    if (YK[v]) return YK[v];
+    const p = R.PARTS[v]; if (!p) return 'Colour ' + v.toString(16).toUpperCase();
+    const name = (R.PART_LIST.find((x) => x[0] === p[0]) || [p[0], p[0]])[1];
+    return name + (p[1] === 1 ? ' (light)' : p[1] >= 0.8 ? ' (medium)' : ' (dark)');
+  }
+  const ink = (h) => { const [r, g, b] = rgbOf(h); return r * 0.3 + g * 0.59 + b * 0.11 > 140 ? '#000' : '#fff'; };
   const chips = (j) => j.wears.map((w) => '<span class="jl-chip' + (G.leagues.find((l) => l.id === w.league && l.open) ? ' own' : '') + '" title="' + esc(w.leagueName + ': ' + w.name + ' (' + w.side + ')') + '">' + esc(w.leagueName) + '</span>').join('');
   const inOpen = (j) => j.wears.some((w) => G.leagues.find((l) => l.id === w.league && l.open));
 
@@ -119,17 +178,39 @@
   function mergeDialog(aId, bId, si) {
     const a = G.lib.jerseys.find((x) => x.id === aId), b = G.lib.jerseys.find((x) => x.id === bId); if (!a || !b) return;
     const d = J.diff(a, b), dlg = $('jl-dlg'); dlg.hidden = false;
-    const sw = a.pc.map((h, i) => [h, b.pc[i]]).filter(([x, y]) => x.toUpperCase() !== y.toUpperCase());
+    const sw = a.pc.map((h, i) => [0x90 + i, h, b.pc[i]]).filter(([, x, y]) => x.toUpperCase() !== y.toUpperCase());
+    const mark = new Set(sw.map(([v]) => v)), poses = posesFor([...mark]), cnt = pixelCounts(ANTHEM);
+    const poseName = (k) => (k === ANTHEM ? 'anthem pose' : 'pose ' + (k - 1));      // (frame numbers counted from 1, as ANTHEM's note)
+    const where = (v) => { if (cnt.get(v)) return cnt.get(v) + ' pixel' + (cnt.get(v) > 1 ? 's' : '') + ' on the anthem skater';
+      const k = poses.find((q) => pixelCounts(q).get(v)); return k ? 'not on the anthem skater: ' + pixelCounts(k).get(v) + ' pixels on ' + poseName(k) + ' below' : 'not drawn on any pose Studio has'; };
+    const step = (x, y) => { const p = rgbOf(x), q = rgbOf(y); return ['R', 'G', 'B'].map((k, i) => q[i] - p[i]).map((dd, i) => ['R', 'G', 'B'][i] + ' ' + (dd > 0 ? '+' : '') + dd).join(' · '); };
+    const swRow = ([v, x, y]) => '<div class="jl-drow"><div class="jl-dpart"><b>' + esc(partName(v)) + '</b><br><span class="ga-note">number ' + v.toString(16).toUpperCase() + ' · ' +
+      where(v) + '</span></div>' +
+      '<span class="jl-big" style="background:#' + x + ';color:' + ink(x) + '">#' + x.toUpperCase() + '<br><small>left</small></span><span class="jl-arrow">→</span>' +
+      '<span class="jl-big" style="background:#' + y + ';color:' + ink(y) + '">#' + y.toUpperCase() + '<br><small>middle</small></span>' +
+      '<span class="jl-pair" title="the two side by side, touching"><i style="background:#' + x + '"></i><i style="background:#' + y + '"></i></span>' +
+      '<span class="ga-note">' + step(x, y) + '</span></div>';
     const total = G.lib.suggestions.length, pos = si == null ? '' : ' · ' + (si + 1) + ' of ' + total;
     dlg.innerHTML = '<div class="ga-modal"><div class="ga-mhead"><b>Merge ' + esc(a.team + ' ' + a.name) + (a.name !== b.name ? ' and ' + esc(b.name) : '') + pos + '</b><button type="button" class="ghost-btn" id="jl-x">✕</button></div>' +
-      '<p class="ga-note">' + d.n + ' of 112 PC colours differ. Keep one: every league that wears the other gets its colours (each keeps its own jersey name). Or keep both: they stay two jerseys and are not suggested again.</p>' +
-      '<div class="jl-mrow" id="jl-mrow"></div><div class="jl-sw">' + sw.slice(0, 24).map(([x, y]) => '<span class="jl-chip"><i style="background:#' + x + '"></i>→<i style="background:#' + y + '"></i></span>').join('') + '</div>' +
+      '<p class="ga-note">' + d.n + ' of 112 PC colours differ' + (d.max <= 12 ? ', and by very little: at most ' + d.max + ' of 255 in any of red, green or blue (one cartridge shade step is 36), so they look the same. ' : '. ') + 'Keep one: every league that wears the other gets its colours (each keeps its own jersey name). Or keep both: they stay two jerseys and are not suggested again.</p>' +
+      '<div class="ga-note jl-plabel">PC sprites (full colour) · <label class="jl-flashlbl"><input type="checkbox" id="jl-flash" checked> flash the changed pixels</label></div>' +
+      '<div id="jl-poses"></div><div class="jl-sw">' + sw.slice(0, 24).map(swRow).join('') + (sw.length > 24 ? '<p class="ga-note">… and ' + (sw.length - 24) + ' more</p>' : '') + '</div>' +
       '<div class="ga-tools"><button type="button" class="jl-btn" id="jl-ka">Keep ' + esc(a.wears.map((w) => year(w.leagueName)).filter((v, k, z) => z.indexOf(v) === k).join(', ')) + ' (left)</button>' +
       '<button type="button" class="jl-btn" id="jl-kb">Keep ' + esc(b.wears.map((w) => year(w.leagueName)).filter((v, k, z) => z.indexOf(v) === k).join(', ')) + ' (middle)</button>' +
       '<button type="button" class="ghost-btn" id="jl-both">Keep both</button>' + (si != null && si + 1 < total ? '<button type="button" class="ghost-btn" id="jl-next">Skip ▶</button>' : '') + '</div><p class="ga-note" id="jl-msg"></p></div>';
-    const row = $('jl-mrow');
-    const col = (cv, cap) => { const c = document.createElement('div'); c.className = 'jl-mcol'; c.appendChild(cv); c.insertAdjacentHTML('beforeend', '<div>' + cap + '</div>'); row.appendChild(c); };
-    col(sprite(a, 5), chips(a)); col(sprite(b, 5), chips(b)); col(diffSprite(a, b, 5), '<span class="jl-chip jl-mag">differences</span>');
+    // (one row of three pictures a pose: left, middle, and the middle faded with the changed pixels magenta)
+    const box = $('jl-poses');
+    const shown = new Set();
+    for (const k of poses) {
+      const c = pixelCounts(k), on = [...mark].filter((v) => c.get(v)), px = on.reduce((s, v) => s + c.get(v), 0), adds = on.filter((v) => !shown.has(v));
+      on.forEach((v) => shown.add(v));
+      box.insertAdjacentHTML('beforeend', '<div class="ga-note jl-plabel">' + poseName(k) + ': ' + (px ? px + ' changed pixel' + (px > 1 ? 's' : '') + (k === ANTHEM ? '' : ', added for ' + esc(adds.map(partName).join(', ')) + ' (not on the anthem skater)') : 'none of the changed colours are drawn here') + '</div>');
+      const row = document.createElement('div'); row.className = 'jl-mrow'; box.appendChild(row);
+      const col = (cv, cap) => { const d = document.createElement('div'); d.className = 'jl-mcol'; d.appendChild(cv); d.insertAdjacentHTML('beforeend', '<div>' + cap + '</div>'); row.appendChild(d); };
+      const flashing = (j) => { const w = document.createElement('div'); w.className = 'jl-flashw'; w.appendChild(pcSprite(j, 6, { pose: k })); const t = pcSprite(j, 6, { pose: k, mark, only: true }); t.classList.add('jl-flash'); w.appendChild(t); return w; };
+      col(flashing(a), chips(a)); col(flashing(b), chips(b)); col(pcSprite(b, 6, { pose: k, mark, dim: true }), '<span class="jl-chip jl-mag">where they differ</span>');
+    }
+    $('jl-flash').onchange = (e) => box.classList.toggle('jl-noflash', !e.target.checked);
     $('jl-x').onclick = () => { dlg.hidden = true; };
     if ($('jl-next')) $('jl-next').onclick = () => mergePage(si + 1);
     $('jl-both').onclick = () => { const k = keepBoth(); k.add(a.id + '|' + b.id); localStorage.setItem(KEEP, JSON.stringify([...k])); dlg.hidden = true; render(); };

@@ -19,7 +19,7 @@ const SUITES = [
   'jim-roundtrip', 'genesis-quantize', 'genesis-centre-ice', 'jim-compress', 'sjim', 'sscr', 'indexed-image', 'snes94-pals', 'snes95', 'segacd-disc', 'segacd-rips', 'frame-number', 'league', 'league-fix', 'league-logos', 'pcs-fit', 'pcs-preview-sprites', 'rom-mods', 'romleague-wasm', 'jersey-library', 'ice-jersey-map', 'genart-records'
 ];
 // Playwright scripts under test/browser/ that test.js runs.
-const BROWSER = ['load-errors', 'audio-list', 'sound-smoke', 'snes93-roll', 'nhl95-sequencer', 'rev-switch', 'revision-picker', 'jed', 'jed-ice', 'jed-server', 'rjed', 'rjed-all', 'league', 'jim', 'indexed-export', 'frame-numbers', 'mods', 'pc-tabs', 'genart'];
+const BROWSER = ['load-errors', 'audio-list', 'sound-smoke', 'snes93-roll', 'nhl95-sequencer', 'rev-switch', 'revision-picker', 'jed', 'jed-ice', 'jed-server', 'rjed', 'rjed-all', 'jlib-merge', 'league', 'jim', 'indexed-export', 'frame-numbers', 'mods', 'pc-tabs', 'genart'];
 const NON_SOUND = ['fingerprint-site', 'pc-jersey', 'roster-jerseys', 'pc-rink', 'pc-palette', 'pc-crests', 'jim-roundtrip', 'genesis-quantize', 'genesis-centre-ice', 'jim-compress', 'sjim', 'sscr', 'pc94-shape', 'indexed-image', 'snes94-pals', 'snes95', 'segacd-disc', 'segacd-rips', 'frame-number', 'league', 'league-fix', 'league-logos', 'pcs-fit', 'pcs-preview-sprites', 'rom-mods', 'romleague-wasm', 'jersey-library', 'ice-jersey-map', 'genart-records'];
 const SOUND = SUITES.filter((s) => !NON_SOUND.includes(s));
 const M68K = ['m68k-cpu', 'nhl92-68k-driver', 'nhl92-sound-chain', 'nhl9x-sound-chain', 'nhl95-sound-chain', 'nhl96-sound-chain', 'nhl92-sequencer'];
@@ -75,10 +75,10 @@ const RULES = [
   { re: /^(lib\/romleague(-run\.js|\.wasm(\.txt)?)|tools\/romleague-wasm\/.*|test\/romleague-wasm\.js)$/, tests: ['romleague-wasm', 'browser:league'], why: 'league maker (WebAssembly)' },
   { re: /^(lib\/pcs-(fit|fit-data|room)\.js|public\/pcs-picker\.js|public\/pcs-preview-sprites\.js|tools\/build-pcs-preview-sprites\.js|test\/pcs-(fit|preview-sprites)\.js|test\/fixtures\/pcs-fit\/)/, tests: ['pcs-fit', 'pcs-preview-sprites', 'browser:league'], why: 'cartridge jerseys picker' },
   { re: /^(leagues\/[^/]+\/art\/logos\/|tools\/league-logos\.py$|test\/league-logos\.js$)/, tests: ['league-logos', 'browser:league'], why: 'league original logos' },
-  { re: /^(lib\/jersey-library\.js|public\/jlib\.js|test\/jersey-library\.js|leagues\/[^/]+\/(pcjerseys|colours)\.csv)$/, tests: ['jersey-library'], why: 'jersey library' },
+  { re: /^(lib\/jersey-library\.js|public\/jlib\.js|test\/jersey-library\.js|test\/browser\/jlib-merge\.js|leagues\/[^/]+\/(pcjerseys|colours)\.csv)$/, tests: ['jersey-library', 'browser:jlib-merge'], why: 'jersey library' },
   { re: /^(lib\/league-(fix|rules)\.js|test\/league-fix\.js)$/, tests: ['league-fix', 'league', 'browser:league'], why: 'league file fixes' },
   { re: /^(lib\/league(-rules|-new|-art)?\.js|lib\/photoderive\.js|public\/(league|photo-loader)\.js|test\/photoderive\/|test\/league(-sample)?\.js)$/, tests: ['league', 'browser:league'], why: 'league editor' },
-  { re: /^public\/(jed|jed-gen|jed-tabs)\.(js|css|html)$/, tests: ['browser:jed', 'browser:jed-ice', 'browser:jed-server', 'browser:rjed', 'browser:rjed-all', 'browser:league', 'browser:pc-tabs'], why: 'jersey editor page' },
+  { re: /^public\/(jed|jed-gen|jed-tabs)\.(js|css|html)$/, tests: ['browser:jed', 'browser:jed-ice', 'browser:jed-server', 'browser:rjed', 'browser:rjed-all', 'browser:jlib-merge', 'browser:league', 'browser:pc-tabs'], why: 'jersey editor page' },
   { re: /^(public\/(pc-edit-tabs|button-icons)\.js|test\/browser\/pc-tabs\.js)$/, tests: ['browser:pc-tabs', 'browser:mods', 'browser:load-errors'], why: 'PC editor tabs / button icons' },
   { re: /^(lib\/roster-jerseys\.js|lib\/pc95-fixes\.js|lib\/uniform-ref\.js|public\/rjed\.js|public\/frame-pairs\/|tools\/build-frame-pairs\.js|test\/fixtures\/roster-set\/)/, tests: ['roster-jerseys', 'browser:rjed', 'browser:rjed-all', 'browser:league'], why: 'roster set jerseys tab' },
   { re: /^(lib\/ice-jersey-map\.js|lib\/genart-records\.js|public\/genart(-ice|-rerun)?\.js)$/, tests: ['ice-jersey-map', 'genart-records', 'browser:genart', 'browser:league', 'browser:load-errors'], why: 'Generated art page' },

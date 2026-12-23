@@ -1,6 +1,13 @@
 {
   "releases": [
     {
+      "version": "1.129.2",
+      "date": "2026-12-23",
+      "changes": [
+        "Jersey library, Merge: you can see what differs now. The skaters are drawn in the jerseys' real PC colours (the cartridge look made colours this close the same), the changed pixels flash magenta on both, and each differing colour is listed big with its part, both hex values, how far apart they are and how many pixels it paints. A colour the anthem skater doesn't draw gets another pose that does."
+      ]
+    },
+    {
       "version": "1.129.1",
       "date": "2026-12-23",
       "changes": [

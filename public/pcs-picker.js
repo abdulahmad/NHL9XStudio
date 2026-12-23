@@ -533,5 +533,9 @@
     const m = P.picks[tierOf(mb)]; if (t == null) m.delete(P.js[j].name); else m.set(P.js[j].name, t);
     write(ctx);
   }
-  window.NhlPcsPicker = { render, reset, state: P, jerseyAt, pickAt, drawLook, ensurePcSprites, spritesReady, LUTI: () => F.DATA.LUTI };
+  // (frame(k): one pose's pixel numbers from the sprite bank, for pictures drawn in a jersey's own PC colours)
+  // (frameCount: how many the bank holds; the bundled one has only the two preview poses, the game folder's every pose)
+  const frame = (k) => { const b = previewSpriteBank(), f = b && b.renderFrame(k); return f && f.width > 1 ? f : null; };
+  const frameCount = () => { const b = previewSpriteBank(); return (b && b.numFrames) || 0; };
+  window.NhlPcsPicker = { render, reset, state: P, jerseyAt, pickAt, drawLook, ensurePcSprites, spritesReady, frame, frameCount, LUTI: () => F.DATA.LUTI };
 }());
