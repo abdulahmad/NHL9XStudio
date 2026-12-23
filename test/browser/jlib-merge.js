@@ -5,6 +5,7 @@
  * count, and the changed pixels flash magenta on both sprites. A colour the anthem skater doesn't draw gets another pose
  * that does (Abdul: "the Anthem sprite plus a sprite that shows ... the color that changed"). NHL 94's four seasons are in the
  * library too (Abdul: "where are the other leagues?"), and a merge into one writes its PC jerseys in NHL 94's letters.
+ * After a merge or Keep both the next suggestion opens; a click on a jersey opens it in League jerseys' All leagues.
  *
  *   node test/browser/jlib-merge.js [shot.png]
  */
@@ -70,14 +71,34 @@ withBrowser('jlib-merge', async ({ url, newPage }) => {
   const t = await page.textContent('#jl-dlg .ga-mhead b'); assert.ok(/NYI Away/.test(t), t);
   const left = await page.textContent('#jl-ka'); console.log('merge:', t, '|', left);
   await page.click('#jl-ka');
-  await page.waitForFunction(() => document.getElementById('jl-dlg').hidden || /Not written/.test(document.getElementById('jl-msg').textContent));
-  assert.strictEqual(await page.textContent('#jl-msg').catch(() => ''), '', 'written');
+  // (the next suggestion opens in its place: Abdul, "pop up the next conflict rather than just close the window")
+  await page.waitForFunction((t0) => { const b = document.querySelector('#jl-dlg .ga-mhead b'); return /Not written/.test((document.getElementById('jl-msg') || {}).textContent || '') || (b && b.textContent !== t0); }, t, { timeout: 60000 });
+  assert.strictEqual(await page.textContent('#jl-msg'), '', 'written');
+  assert.ok(!(await page.$eval('#jl-dlg', (d) => d.hidden)), 'the dialog stays open');
+  const t2 = await page.textContent('#jl-dlg .ga-mhead b'); console.log('next:', t2);
+  assert.ok(new RegExp('· ' + (nyi + 1) + ' of ' + (Number(/of (\d+)/.exec(t)[1]) - 1) + '$').test(t2), 'the next suggestion, one fewer: ' + t2);
+  // (Keep both: the next again)
+  await page.click('#jl-both');
+  await page.waitForFunction((t0) => document.querySelector('#jl-dlg .ga-mhead b').textContent !== t0, t2);
+  const t3 = await page.textContent('#jl-dlg .ga-mhead b'); console.log('after Keep both:', t3);
+  assert.ok(!(await page.$eval('#jl-dlg', (d) => d.hidden)) && / of /.test(t3), 'Keep both: the next opens');
   const a9293 = fs.readFileSync(f9293, 'latin1');
   assert.notStrictEqual(a9293, b9293, '1992-93 PC jerseys written');
   const row = (txt, j) => txt.split(/\r?\n/).find((l) => l.startsWith('NYI,' + j + ','));
   assert.ok(a9293.split(/\r?\n/).every((l) => !/^(ANA|LAK|NJD|OTT|SJS|TBL),/.test(l)), 'NHL 94 letters kept');
   const bl = b9293.split(/\r?\n/), changed = a9293.split(/\r?\n/).filter((l, i) => l !== bl[i]);
   assert.deepStrictEqual(changed, [row(a9293, 'away')], 'only NYI away changed');
+  // (click a jersey: League jerseys' All leagues opens on it. Abdul: "click a jersey to open it in an editor")
+  await page.click('#jl-x');
+  const card = page.locator('.jl-card', { has: page.locator('.jl-chip', { hasText: '1993-94 Opening Night' }) }).filter({ has: page.locator('b', { hasText: /^Home$/ }) });
+  const ana = page.locator('.jl-team', { has: page.locator('.jl-tn', { hasText: /^ANA$/ }) }).locator(card).first();
+  await ana.click();
+  await page.waitForSelector('#rset-list .item[aria-selected="true"]', { timeout: 60000 });
+  const sel = await page.$eval('#rset-list .item[aria-selected="true"]', (d) => ({ id: d.dataset.id, title: d.title }));
+  console.log('editing:', sel.id, '|', sel.title.replace(/\n/g, ' / '));
+  assert.ok(/ ANH home$/.test(sel.id) && /1993-94/.test(sel.title), 'the NHL 94 ANA home jersey open in All leagues');
+  assert.strictEqual(await page.getAttribute('#tab-rset', 'aria-selected'), 'true', 'on League jerseys');
+  if (process.argv[5]) { await page.waitForTimeout(1500); await page.screenshot({ path: process.argv[5] }); }
   console.log(more ? 'more poses: ' + more.title + ' | ' + more.labels.slice(1).join(' / ') : 'no suggestion needs another pose with this sprite bank');
   console.log('jlib-merge ok');
 });

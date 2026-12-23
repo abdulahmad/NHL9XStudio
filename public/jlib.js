@@ -183,7 +183,7 @@
   }
   function card(j) {
     const own = inOpen(j), c = document.createElement('div');
-    c.className = 'jl-card' + (own ? ' own' : ''); c.draggable = true; c.dataset.id = j.id;
+    c.className = 'jl-card' + (own ? ' own' : ''); c.draggable = true; c.dataset.id = j.id; c.title = 'Click to edit this jersey; drag it onto another of its team to merge them';
     c.appendChild(sprite(j, 3));
     c.insertAdjacentHTML('beforeend', '<div><b>' + esc(j.name) + '</b></div><div>' + chips(j) + '</div>' +
       (S().L ? (own ? '<span class="jl-btn own">✓ In this league</span>' : '<button type="button" class="jl-btn" data-add="' + esc(j.id) + '">+ Add to this league</button>') : ''));
@@ -192,7 +192,25 @@
     c.ondragleave = () => c.classList.remove('drop');
     c.ondrop = (e) => { e.preventDefault(); c.classList.remove('drop'); if (G.drag && G.drag !== j.id) mergeDialog(G.drag, j.id); };
     const add = c.querySelector('[data-add]'); if (add) add.onclick = () => addToLeague(j);
+    c.onclick = (e) => { if (!e.target.closest('button')) edit(j); };
     return c;
+  }
+  /**
+   * Click a jersey to edit it (Abdul 2026-12-23: "you should be able to edit jerseys from the jersey library, click a jersey
+   * to open it in an editor"): League jerseys' All leagues (public/rjed.js), every league that comes with Studio in one list,
+   * opened on this jersey; its Save puts the change into every league that wears it. A jersey only the open league wears
+   * (not one of Studio's leagues): League jerseys on the open league, this jersey's team first.
+   */
+  async function edit(j) {
+    const RS = window.JedRosterSets, alias = (t) => NHL94_AS_TODAY[t] || t;
+    const w = j.wears.find((x) => { const l = G.all.find((y) => y.id === x.league); return l && l.bundled; });
+    if (!w || !RS || !RS.openAllLeagues) { const JL = window.JedLeague; if (JL && JL.state.L) { JL.state.team = j.team; if (JL.pushJerseys) JL.pushJerseys(); } $('tab-rset').click(); return; }
+    const lg = G.all.find((y) => y.id === w.league), src = lg.nhl94 || lg.id;
+    $('tab-rset').click();
+    G.demos = null;   // (read again when the library comes back: Save there may have changed the leagues)
+    try {
+      await RS.openAllLeagues({ match: (e) => e.members.some((m) => m.set.src && m.set.src.id === src && m.jersey.jersey === w.side && alias(m.jersey.team) === j.team) });
+    } catch (err) { if (window.JedShared && window.JedShared.status) window.JedShared.status(err.message); }
   }
 
   // ---- merging ----------------------------------------------------------------------------------------------------------
@@ -235,11 +253,20 @@
     $('jl-flash').onchange = (e) => box.classList.toggle('jl-noflash', !e.target.checked);
     $('jl-x').onclick = () => { dlg.hidden = true; };
     if ($('jl-next')) $('jl-next').onclick = () => mergePage(si + 1);
-    $('jl-both').onclick = () => { const k = keepBoth(); k.add(a.id + '|' + b.id); localStorage.setItem(KEEP, JSON.stringify([...k])); dlg.hidden = true; render(); };
-    $('jl-ka').onclick = () => apply(a.id, b.id);
-    $('jl-kb').onclick = () => apply(b.id, a.id);
+    $('jl-both').onclick = () => { const k = keepBoth(); k.add(a.id + '|' + b.id); localStorage.setItem(KEEP, JSON.stringify([...k])); nextAfter(si); };
+    $('jl-ka').onclick = () => apply(a.id, b.id, si);
+    $('jl-kb').onclick = () => apply(b.id, a.id, si);
   }
-  async function apply(winner, loser) {
+  /** after a merge or Keep both (Abdul 2026-12-23: "it should pop up the next conflict rather than just close the window"):
+   *  the page drawn again, then the suggestion now where this one was (the next; the first after a hand merge), or closed
+   *  when none is left */
+  async function nextAfter(si) {
+    $('jl-dlg').hidden = true;
+    await render();
+    const n = G.lib.suggestions.length;
+    if (n) mergePage(Math.min(si == null ? 0 : si, n - 1));
+  }
+  async function apply(winner, loser, si) {
     const edits = J.mergeEdits(G.lib, winner, loser, G.leagues), msg = $('jl-msg'), bad = [];
     const done = new Set();
     for (const e of edits) {
@@ -258,7 +285,7 @@
     }
     if (edits.some((e) => G.leagues.find((l) => l.id === e.league).open) && window.JedLeague.changed) window.JedLeague.changed();
     if (bad.length) { msg.textContent = 'Not written (open that league and merge there, or run Studio with node server.js): ' + bad.join(', '); return; }
-    $('jl-dlg').hidden = true; render();
+    await nextAfter(si);
   }
 
   // ---- add another season's jersey to the open league: the next alternate, named with its year ------------------------
