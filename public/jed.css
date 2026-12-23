@@ -745,7 +745,21 @@ details.pcs-sec > summary h3 { display: inline; }
 .jl-warn { border: 0; border-radius: 6px; padding: 5px 12px; background: #8a5a00; color: #fff; font-weight: 700; cursor: pointer; }
 .jl-mrow { display: flex; gap: 24px; align-items: flex-end; margin: 10px 0; }
 .jl-mcol { text-align: center; }
-.jl-sw { margin: 6px 0; }
+.jl-sw { margin: 6px 0; display: flex; flex-direction: column; gap: 6px; }
+.jl-plabel { margin-top: 8px; }
+.jl-flashlbl { display: inline; cursor: pointer; }
+.jl-flashlbl input { vertical-align: middle; margin: 0 3px 0 0; }
+.jl-drow { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.jl-dpart { min-width: 190px; }
+.jl-big { display: inline-block; width: 92px; padding: 10px 0; border-radius: 5px; text-align: center; font: 700 13px/1.2 monospace; border: 1px solid #555; }
+.jl-big small { font-weight: 400; opacity: .8; }
+.jl-arrow { font-size: 18px; }
+.jl-pair { display: inline-flex; border: 1px solid #555; }
+.jl-pair i { display: block; width: 28px; height: 44px; }
+.jl-flashw { position: relative; display: inline-block; line-height: 0; }
+.jl-flashw .jl-flash { position: absolute; left: 0; top: 0; animation: jl-blink 1s steps(1) infinite; }
+.jl-noflash .jl-flash { display: none; }
+@keyframes jl-blink { 50% { opacity: 0; } }
 .jl-filters { width: 100%; margin-top: 6px; display: flex; flex-wrap: wrap; gap: 4px 14px; align-items: center; }
 .jl-lg { font-size: 12px; }
 /* Generated art: Re-run all Auto (public/genart-rerun.js) */
