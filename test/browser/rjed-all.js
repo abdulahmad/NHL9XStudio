@@ -86,6 +86,27 @@ withBrowser('rjed-all', async ({ url, newPage }) => {
     await page.click('#rset-mid .lg-rail'); assert.ok(await page.isVisible('#rset-hex'));
     await page.click('#rset-undo'); await page.click('#rset-undo'); await page.click('#rset-undo');
 
+    // an NHL 94 season's cartridge colours (Abdul 2026-12-23: Anaheim home went back to the ROM's on Save): saved as their
+    // own rows of the season's colours.csv, over the ROM's, and read back from it (only with the ROM in roms/: gen from it)
+    const anh = page.locator('#rset-list .item[data-id$=" ANH home"]').first();
+    const romGen = fs.existsSync(path.join(__dirname, '..', '..', 'roms', 'nhl94.bin'));
+    if (romGen && await anh.count()) {
+      await anh.click();
+      await page.click('#rset-pc2gen');
+      await page.click('#rset-save');
+      await page.waitForFunction(() => /Saved 1 jersey/.test(document.getElementById('jed-status').textContent));
+      assert.doesNotMatch(await page.textContent('#jed-status'), /not saved/);
+      const cols = fs.readdirSync(path.join(LG, 'extras')).map((n) => path.join(LG, 'extras', n, 'colours.csv')).filter((f) => fs.existsSync(f));
+      assert.ok(cols.length >= 1, 'an NHL 94 season colours.csv made');
+      for (const f of cols) {
+        const ls = fs.readFileSync(f, 'latin1').split(/\r?\n/).filter(Boolean);
+        assert.strictEqual(ls[0], 'team,palette,colours,name'); assert.deepStrictEqual(ls.slice(1).map((l) => l.split(',').slice(0, 2).join(',')), ['ANH,home'], f);
+      }
+      // read back: Anaheim home is not edited any more (its saved colours are the ones shown)
+      assert.strictEqual(await page.locator('#rset-list .item.edited').count(), 0, 'saved cartridge colours read back');
+      await tor.click();
+    }
+
     // after the save the list is read again: Toronto's home still the one open, nothing left to save
     assert.match(await page.textContent('#rset-list [aria-selected="true"]'), /Home/);
     assert.strictEqual(await page.locator('#rset-list .item.edited').count(), 0);

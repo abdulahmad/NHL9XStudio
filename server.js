@@ -648,8 +648,8 @@ const server = http.createServer((req, res) => {
 
   // the jersey editor's "All leagues" (public/rjed.js openAllLeagues, Abdul 2026-12-21: "edit every jersey in a list once"):
   // every bundled league's jersey files (leagues/NAME) and the 1992-93 / 1993-94 extras' PC jerseys (leagues/extras/SEASON),
-  // as text. POST .../file?id=ID&path=FILE writes one back: pcjerseys.csv or colours.csv of a bundled league, pcjerseys.csv of
-  // an extras season (its cartridge colours are the ROM's own)
+  // as text. POST .../file?id=ID&path=FILE writes one back: pcjerseys.csv or colours.csv of a bundled league or an extras season
+  // (an extras season's colours.csv holds only the cartridge rows edited in Studio, over the ROM's own)
   if (pathname === '/api/league/jersey-sets' || pathname === '/api/league/jersey-sets/file') {
     const base = process.env.NHL9X_LEAGUES || path.join(ROOT, 'leagues'), sets = [];   // (a copy: test/browser/rjed-all.js)
     const read = (f) => (fs.existsSync(f) ? fs.readFileSync(f, 'latin1') : null);
@@ -661,16 +661,19 @@ const server = http.createServer((req, res) => {
     const ex = path.join(base, 'extras');
     if (fs.existsSync(ex)) for (const n of fs.readdirSync(ex).sort()) {
       const d = path.join(ex, n), pcj = read(path.join(d, 'pcjerseys.csv')); if (!/^\d{4}-\d\d$/.test(n) || pcj == null) continue;
-      sets.push({ id: 'extras-' + n, dir: d, writable: ['pcjerseys.csv'], name: n + ' (NHL 94)', season: n === '1992-93' ? '1992-93-cart' : n, extras: true, order: 0, files: { 'pcjerseys.csv': pcj } });
+      // (colours.csv: only the cartridge rows edited here, laid over the ROM's own: the ROM's colours are never written out)
+      const files = { 'pcjerseys.csv': pcj }, col = read(path.join(d, 'colours.csv')); if (col != null) files['colours.csv'] = col;
+      sets.push({ id: 'extras-' + n, dir: d, writable: ['pcjerseys.csv', 'colours.csv'], name: n + ' (NHL 94)', season: n === '1992-93' ? '1992-93-cart' : n, extras: true, order: 0, files });
     }
     if (pathname === '/api/league/jersey-sets') { send(res, 200, JSON.stringify(sets.map(({ dir, ...x }) => x)), MIME['.json']); return; }
     const set = sets.find((x) => x.id === url.searchParams.get('id')), name = url.searchParams.get('path') || '';
-    if (req.method !== 'POST' || !set || !set.writable.includes(name) || !fs.existsSync(path.join(set.dir, name))) { send(res, 400, 'not allowed', 'text/plain'); return; }
+    const made = set && set.extras && name === 'colours.csv';   // (an extras season's colours.csv is made by its first edit)
+    if (req.method !== 'POST' || !set || !set.writable.includes(name) || !(made || fs.existsSync(path.join(set.dir, name)))) { send(res, 400, 'not allowed', 'text/plain'); return; }
     const parts = []; let size = 0, over = false;
     req.on('data', (c) => { size += c.length; if (size > 1 << 20) over = true; else parts.push(c); });
     req.on('end', () => {
       const text = Buffer.concat(parts).toString('latin1');
-      if (over || !/^team,/.test(text)) { send(res, 400, 'not a jersey file', 'text/plain'); return; }
+      if (over || !/^team,/.test(text) || (made && !/^team,palette,colours/.test(text))) { send(res, 400, 'not a jersey file', 'text/plain'); return; }
       fs.writeFileSync(path.join(set.dir, name), text, 'latin1'); send(res, 200, 'ok', 'text/plain');
     });
     return;

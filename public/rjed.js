@@ -1274,6 +1274,7 @@
       if (d.extras) {
         set.season = d.season;
         for (const j of set.jerseys) {
+          if (j.gen) continue;   // (a row of the season's own colours.csv: edited here, laid over the ROM's)
           let g = null; try { g = T.rom94 && R.PCN.slice(0, 26).includes(j.team) ? NhlRom94.teamWords(T.rom94, j.team, j.jersey !== 'away') : null; } catch (err) { g = null; }
           j.gen = g ? Array.from(g) : null;
         }
@@ -1290,7 +1291,8 @@
     X.status('All leagues: ' + sets.map((x) => x.label).join(', ') + ': ' + T.entries.length + ' jerseys, each once however many leagues wear it. Save puts a change into every league that wears it.');
     buildStrip(); renderAll();
   }
-  /** All leagues' Save: each edited jersey into every league that wears it (the 1992-93 / 1993-94 ones: PC colours only) */
+  /** All leagues' Save: each edited jersey into every league that wears it (the 1992-93 / 1993-94 ones: PC colours in pcjerseys.csv,
+   *  cartridge colours as rows of their own colours.csv over the ROM's: Abdul 2026-12-23, Anaheim home reverted on Save) */
   async function saveAll() {
     const todo = new Map();   // set -> { 'pcjerseys.csv': rows, 'colours.csv': rows }
     let n = 0, genKept = 0;
@@ -1310,7 +1312,9 @@
     for (const [set, byFile] of todo) {
       for (const [file, rows] of Object.entries(byFile)) {
         if (!rows.length || !set.src.writable.includes(file)) continue;
-        const text = R.putColours(set.src.files[file], file, rows);
+        // (an extras season's colours.csv: its edited rows only, made or added to here)
+        const extrasCol = set.src.extras && file === 'colours.csv';
+        const text = extrasCol ? R.upsertColours(set.src.files[file] || 'team,palette,colours,name\n', rows) : R.putColours(set.src.files[file], file, rows);
         if (text === set.src.files[file]) continue;
         const r = await fetch('api/league/jersey-sets/file?id=' + encodeURIComponent(set.src.id) + '&path=' + encodeURIComponent(file), { method: 'POST', body: text });
         if (!r.ok) throw new Error('Could not save ' + set.label + ' ' + file + ': ' + await r.text());
@@ -1320,7 +1324,7 @@
     const e = cur(), keep = e ? { team: e.team, label: e.label } : null, frame = T.frame;
     await openAllLeagues(keep); T.frame = frame;
     X.status('Saved ' + n + ' jersey' + (n > 1 ? 's' : '') + ' into ' + (done.length ? done.join(', ') : 'no file (no change)') +
-      (genKept ? '. The 1992-93 / 1993-94 cartridge colours are the ROM\'s own: their Genesis change was not saved' : ''));
+      (genKept ? '. ' + genKept + ' cartridge colour change' + (genKept > 1 ? 's' : '') + ' had no file to go in and were not saved' : ''));
   }
   /** Save: the league's jerseys go into its files and the league is saved (league.js), this jersey still the one open */
   async function save() {
