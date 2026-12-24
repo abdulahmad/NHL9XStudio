@@ -1098,6 +1098,29 @@
       for (const row of R.CREST) { const cs = row.map((v) => c[v - R.FIRST]); row.forEach((v, k) => { c[v - R.FIRST] = cs[4 - k].slice(); }); }
       renderEdited();
     });
+    // Import a 5 x 4 crest picture (Abdul 2026-12-24): button, or a picture dropped on the crest; Export saves one
+    const importCrest = X.guard(async (file) => {
+      const e = cur(); if (!e || !now(e).pc) throw new Error('Pick a jersey with PC colours first');
+      if (!file || !/^image\//.test(file.type || 'image/')) throw new Error('Not a picture: ' + (file && file.name));
+      const bmp = await createImageBitmap(file), w = bmp.width, h = bmp.height;
+      const cv = document.createElement('canvas'); cv.width = w; cv.height = h;
+      const g = cv.getContext('2d'); g.drawImage(bmp, 0, 0); if (bmp.close) bmp.close();
+      const px = g.getImageData(0, 0, w, h).data, c = now(e).pc;
+      remember(); const cells = R.crestFromRgba(px, w, h, c[R.BODY - R.FIRST]);
+      R.CREST.flat().forEach((v, i) => { c[v - R.FIRST] = cells[i]; }); renderEdited();
+      X.status(e.team + ' ' + e.label + ': crest read from ' + file.name + ' (' + w + ' × ' + h + (w === 5 && h === 4 ? ', pixel for pixel' : ', scaled to 5 × 4' + (Math.abs(w / h - 1.25) > 0.05 ? ', stretched to fit' : '')) + '; Undo to take it back)');
+    });
+    $('rset-crest-import').addEventListener('click', () => { const e = cur(); if (e && now(e).pc) $('rset-crest-file').click(); else X.status('Pick a jersey with PC colours first'); });
+    $('rset-crest-file').addEventListener('change', async (ev) => { const f = ev.target.files[0]; ev.target.value = ''; if (f) await importCrest(f); });
+    $('rset-crest').addEventListener('dragover', (ev) => { if (ev.dataTransfer && [...ev.dataTransfer.types].includes('Files')) { ev.preventDefault(); $('rset-crest').classList.add('drop'); } });
+    $('rset-crest').addEventListener('dragleave', () => $('rset-crest').classList.remove('drop'));
+    $('rset-crest').addEventListener('drop', async (ev) => { ev.preventDefault(); $('rset-crest').classList.remove('drop'); const f = ev.dataTransfer.files[0]; if (f) await importCrest(f); });
+    $('rset-crest-export').addEventListener('click', X.guard(() => {
+      const e = cur(); if (!e || !now(e).pc) throw new Error('Pick a jersey with PC colours first');
+      const cv = document.createElement('canvas'); cv.width = 5; cv.height = 4;
+      cv.getContext('2d').putImageData(new ImageData(R.crestRgba(now(e).pc, true), 5, 4), 0, 0);
+      const a = document.createElement('a'); a.download = (e.team + '-' + e.label).replace(/[^\w-]+/g, '_') + '-crest.png'; a.href = cv.toDataURL('image/png'); a.click();
+    }));
     $('rset-pc2gen').addEventListener('click', X.guard(() => {
       const e = cur(); if (!e) return; const c = now(e); if (!c.pc || !c.gen) throw new Error('This jersey needs both a PC and a Genesis row');
       remember(); c.gen = R.pcToGen(c.pc, c.gen, FIT()); renderEdited(); X.status(e.team + ' ' + e.label + ': Genesis colours made from the PC ones (Undo to take it back)');

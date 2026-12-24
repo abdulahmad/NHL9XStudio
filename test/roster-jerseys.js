@@ -300,3 +300,23 @@ console.log('roster-jerseys: putColours ok');
   assert.deepStrictEqual(Array.from(F.fixed(new Uint8Array(448 * 26), 'home')), Array.from(new Uint8Array(448 * 26)), 'NHL 94 PC: not its records');
 }
 console.log('roster-jerseys: pc95-fixes ok');
+
+// crest import (Abdul 2026-12-24): 5 x 4 pixel for pixel, see-through = body, other sizes averaged, crestRgba round trip
+{
+  const px = new Uint8ClampedArray(5 * 4 * 4);
+  for (let i = 0; i < 20; i++) px.set([i * 12, 200 - i * 5, 40, i === 7 ? 0 : 255], i * 4);
+  const cells = R.crestFromRgba(px, 5, 4, [1, 2, 3]);
+  assert.deepStrictEqual(cells[0], [0, 200, 40]); assert.deepStrictEqual(cells[7], [1, 2, 3]); assert.deepStrictEqual(cells[19], [228, 105, 40]);
+  const half = new Uint8ClampedArray(7 * 3 * 4); for (let i = 0; i < 21; i++) half.set([255, 0, 0, 128], i * 4);
+  assert.deepStrictEqual(R.crestFromRgba(half, 7, 3, [0, 0, 255])[3], [128, 0, 127], 'half see-through blends over the body');
+  const big = new Uint8ClampedArray(10 * 8 * 4);
+  for (let y = 0; y < 8; y++) for (let x = 0; x < 10; x++) big.set([((y >> 1) * 5 + (x >> 1)) * 10, 0, 0, 255], (y * 10 + x) * 4);
+  assert.deepStrictEqual(R.crestFromRgba(big, 10, 8).map((c) => c[0]), Array.from({ length: 20 }, (_, i) => i * 10));
+  const pc = set.jerseys[0].pc.map((c) => c.slice());
+  R.CREST.flat().forEach((v, i) => { pc[v - R.FIRST] = cells[i]; });
+  pc[R.CREST[1][2] - R.FIRST] = pc[R.BODY - R.FIRST].slice();
+  const back = R.crestRgba(pc, true);
+  assert.strictEqual(back[7 * 4 + 3], 0); assert.deepStrictEqual(Array.from(back.slice(0, 4)), [0, 200, 40, 255]);
+  assert.deepStrictEqual(R.crestFromRgba(back, 5, 4, pc[R.BODY - R.FIRST]).map(R.hex6), R.CREST.flat().map((v) => R.hex6(pc[v - R.FIRST])));
+}
+console.log('roster-jerseys: crest import ok');
