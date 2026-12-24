@@ -1,6 +1,14 @@
 {
   "releases": [
     {
+      "version": "1.129.7",
+      "date": "2026-12-24",
+      "changes": [
+        "Leagues: Abdul's Jersey library merges (from his own Studio) are in the bundled leagues.",
+        "PC sprite pictures (League jerseys, Jersey library, cartridge jerseys picker) draw Abdul's edited NHL 95 PC sprites, as the ROM's PC sprites mod does: the anthem skaters without the stray white pixels in the ice shadow, and his other fixes (lib/pc95-sprite-edits.js)."
+      ]
+    },
+    {
       "version": "1.129.6",
       "date": "2026-12-23",
       "changes": [

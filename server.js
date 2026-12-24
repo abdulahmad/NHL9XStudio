@@ -13,6 +13,8 @@ const genesis95Pals = require('./lib/genesis95-pals');
 const httpCache = require('./lib/http-cache');
 
 const ROOT = __dirname;
+// (the leagues that come with Studio: leagues/, or a copy for the browser tests: NHL9X_LEAGUES)
+const LEAGUES_DIR = () => process.env.NHL9X_LEAGUES || path.join(ROOT, 'leagues');
 const PUBLIC = path.join(ROOT, 'public');
 const LIB = path.join(ROOT, 'lib');
 const DATA = path.join(ROOT, 'data');
@@ -572,7 +574,7 @@ const server = http.createServer((req, res) => {
   // the demo leagues that come with Studio (leagues/NAME: roster set folders, the native port's format): the list, and one
   // as a .zip (stored) for the League editor's Open menu
   if (pathname === '/api/league/demos') {
-    const dir = path.join(ROOT, 'leagues'), out = [];
+    const dir = LEAGUES_DIR(), out = [];
     if (fs.existsSync(dir)) for (const n of fs.readdirSync(dir).sort()) {
       const ini = path.join(dir, n, 'rosters.ini'); if (!fs.existsSync(ini)) continue;
       const t = fs.readFileSync(ini, 'latin1'), name = (/^name\s*=\s*(.+)$/m.exec(t) || [])[1] || n, order = Number((/^order\s*=\s*(\d+)/m.exec(t) || [])[1]) || 99;
@@ -586,7 +588,7 @@ const server = http.createServer((req, res) => {
   }
   const demo = /^\/api\/league\/demos\/([a-z0-9_-]+)\.zip$/.exec(pathname);
   if (demo) {
-    const dir = path.join(ROOT, 'leagues', demo[1]);
+    const dir = path.join(LEAGUES_DIR(), demo[1]);
     if (!fs.existsSync(path.join(dir, 'rosters.ini'))) { send(res, 404, 'no such league', 'text/plain'); return; }
     const entries = [], walk = (r) => { for (const e of fs.readdirSync(path.join(dir, r), { withFileTypes: true })) { const q = r ? r + '/' + e.name : e.name; if (e.isDirectory()) walk(q); else entries.push({ name: demo[1] + '/' + q, data: new Uint8Array(fs.readFileSync(path.join(dir, q))) }); } };
     walk('');
@@ -600,7 +602,7 @@ const server = http.createServer((req, res) => {
   // maker's roster set (cartridge, sega-cd, 1993-94-opening, 1993-94-deadline); its pictures/WHAT.csv comes as pictures.csv
   const extras = /^\/api\/league\/extras\/([a-z0-9-]+)\.zip$/.exec(pathname);
   if (extras) {
-    const base = path.join(ROOT, 'leagues', 'extras');
+    const base = path.join(LEAGUES_DIR(), 'extras');
     const season = fs.existsSync(base) && fs.readdirSync(base).find((s) => {
       const ini = path.join(base, s, 'extras.ini');
       return fs.existsSync(ini) && ((/^sets\s*=\s*(.+)$/m.exec(fs.readFileSync(ini, 'latin1')) || [])[1] || '').trim().split(/\s+/).includes(extras[1]);
@@ -620,7 +622,7 @@ const server = http.createServer((req, res) => {
   // pcjerseys.csv / colours.csv of a league that is there, text under 1 MB (the bundled leagues are the master leagues)
   const demoFile = /^\/api\/league\/demos\/([a-z0-9_-]+)\/file$/.exec(pathname);
   if (demoFile) {
-    const name = url.searchParams.get('path') || '', dir = path.join(ROOT, 'leagues', demoFile[1]);
+    const name = url.searchParams.get('path') || '', dir = path.join(LEAGUES_DIR(), demoFile[1]);
     if (req.method !== 'POST' || !['pcjerseys.csv', 'colours.csv'].includes(name) || !fs.existsSync(path.join(dir, name))) { send(res, 400, 'not allowed', 'text/plain'); return; }
     const parts = []; let size = 0, over = false;
     req.on('data', (c) => { size += c.length; if (size > 1 << 20) over = true; else parts.push(c); });
@@ -651,7 +653,7 @@ const server = http.createServer((req, res) => {
   // as text. POST .../file?id=ID&path=FILE writes one back: pcjerseys.csv or colours.csv of a bundled league or an extras season
   // (an extras season's colours.csv holds only the cartridge rows edited in Studio, over the ROM's own)
   if (pathname === '/api/league/jersey-sets' || pathname === '/api/league/jersey-sets/file') {
-    const base = process.env.NHL9X_LEAGUES || path.join(ROOT, 'leagues'), sets = [];   // (a copy: test/browser/rjed-all.js)
+    const base = LEAGUES_DIR(), sets = [];   // (a copy: test/browser/rjed-all.js)
     const read = (f) => (fs.existsSync(f) ? fs.readFileSync(f, 'latin1') : null);
     if (fs.existsSync(base)) for (const n of fs.readdirSync(base).sort()) {
       const d = path.join(base, n), ini = read(path.join(d, 'rosters.ini')); if (ini == null) continue;

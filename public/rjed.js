@@ -741,7 +741,8 @@
   const cartPal = (c) => R.cartPcPalette(pcPal(c));
   /** a pair's picture for a view (the cartridge's PC sprite is the PC's picture) */
   const picOf = (x, g) => x[g === 'gen' ? 'gen' : 'pc']();   // (flat and the cartridge's PC sprite: the PC's picture)
-  const pcFrameOf = (n) => { const S = st(); return S.sprites && n >= 1 && n <= S.sprites.numFrames ? S.sprites.renderFrame(n) : null; };
+  // (NHL 95 PC's pictures with Abdul's edits: lib/pc95-sprite-edits.js, as the ROM's PC sprites mod draws them)
+  const pcFrameOf = (n) => { const S = st(); if (!S.sprites || n < 1 || n > S.sprites.numFrames) return null; const f = S.sprites.renderFrame(n); return S.game === '95' && window.NhlPc95SpriteEdits ? NhlPc95SpriteEdits.apply(f, n - 1) : f; };
   const genFrameOf = (n) => { try { return T.gen && n >= 1 && n <= T.gen.numFrames ? Nhl92Anim.renderFrame(T.gen, n) : null; } catch (err) { return null; } };
 
   // ---- the combined frame list (public/frame-pairs, tools/build-frame-pairs.js) ----
