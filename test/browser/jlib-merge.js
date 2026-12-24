@@ -19,6 +19,11 @@ const { withBrowser, ROOT } = require('./harness');
 const LG = fs.mkdtempSync(path.join(os.tmpdir(), 'jlib-merge-'));
 const copy = (from, to) => { for (const e of fs.readdirSync(from, { withFileTypes: true })) { if (e.isDirectory()) { if (e.name !== 'art' && e.name !== 'pictures') { fs.mkdirSync(path.join(to, e.name)); copy(path.join(from, e.name), path.join(to, e.name)); } } else if (/\.(csv|ini)$/.test(e.name)) fs.copyFileSync(path.join(from, e.name), path.join(to, e.name)); } };
 copy(path.join(ROOT, 'leagues'), LG);
+// (jerseys to merge, made in the copy: the bundled leagues are merged already. FLA home's helmet one step apart, on the anthem
+// skater; PIT alternate 1's waist stripe A dark, a colour the anthem skater doesn't draw; NYI away's 1992-93 one comes as it is)
+const alter = (lg, team, side, v, hex) => { const f = path.join(LG, lg, 'pcjerseys.csv'), t = fs.readFileSync(f, 'latin1');
+  fs.writeFileSync(f, t.split('\n').map((l) => { if (!l.startsWith(team + ',' + side + ',')) return l; const c = l.split(','), cs = c[3].trim().split(' '); cs[v - 0x90] = hex; c[3] = cs.join(' ') + (/\r$/.test(c[3]) ? '\r' : ''); return c.join(','); }).join('\n'), 'latin1'); };
+for (const lg of ['opening', 'deadline']) { alter(lg, 'FLA', 'home', 0xBF, '00204C'); alter(lg, 'PIT', 'alt1', 0xAA, '102030'); }
 process.env.NHL9X_LEAGUES = LG;
 
 withBrowser('jlib-merge', async ({ url, newPage }) => {
@@ -51,6 +56,10 @@ withBrowser('jlib-merge', async ({ url, newPage }) => {
     for (const m of got.poses) assert.ok(m[1] === m[3] && m[3] === m[4], 'the same pixels marked on both sprites and the third picture');
     for (const [k, m] of got.poses.entries()) if (k) assert.ok(m[1] > 0, 'a pose added for a colour shows it');
   };
+  // (Abdul's edited anthem skater, lib/pc95-sprite-edits.js: the stray shadow pixels at (9,31), (16,31), (11,32) see-through)
+  const holes = await page.evaluate(() => { const c = document.querySelector('#jl-poses .jl-mrow canvas'), x = c.getContext('2d');
+    return [[9, 31], [16, 31], [11, 32]].map(([px, py]) => x.getImageData(px, py, 1, 1).data[3]); });
+  assert.deepStrictEqual(holes, [0, 0, 0], 'the edited anthem skater: no stray shadow pixels');
   const first = await read(); console.log(first.title, '|', first.rows.join(' / '), '|', first.labels.slice(1).join(' / ')); check(first);
   if (process.argv[2]) await page.locator('#jl-dlg .ga-modal').screenshot({ path: process.argv[2] });
   // (every suggestion: one with a colour off the anthem skater gets more poses when the bank has them)

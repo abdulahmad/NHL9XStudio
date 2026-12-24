@@ -94,19 +94,21 @@
   const rgbOf = (h) => [0, 2, 4].map((i) => parseInt(h.substr(i, 2), 16));
   // Abdul 2026-12-23: "this is using the genesis sprite, we should be using the full color pc sprite and full color pc palette".
   // The pictures are NHL 95 PC's own sprites only (never the bundled stand-ins or NHL 94 PC's), in NHL 95 PC's own palette
-  // (createjerseyShadowfixed.act: skin, skates, sticks and the ice shadow as the PC draws them; 0x90-0xFF the jersey's 112).
+  // (createjerseyShadowfixed.act: skin, skates, sticks and the ice shadow as the PC draws them; 0x90-0xFF the jersey's 112),
+  // with Abdul's edits to them (lib/pc95-sprite-edits.js: "anything related to NHL 94 Deluxe ... should use the edited sprites").
   // The open PC game files when they are NHL 95 PC's, else the server's NHL 95 PC (node server.js); without either, no pictures.
   const PCS = { bank: null, pal: null, tried: null };
   const rgbList = (b) => (b && b.length >= 768 ? Array.from({ length: 256 }, (_, i) => [b[i * 3], b[i * 3 + 1], b[i * 3 + 2]]) : null);
   const good = (bank) => { const f = bank && bank.renderFrame(ANTHEM); return !!(f && f.width > 1); };
   async function ensurePc() {
     const S = (window.JedShared && window.JedShared.state) || {};
-    if (!PCS.bank && S.game === '95' && S.sprites && !/bundled/.test(S.spriteNote || '') && good(S.sprites)) PCS.bank = S.sprites;
+    const ed = (b) => (window.NhlPc95SpriteEdits ? NhlPc95SpriteEdits.edited(b) : b);   // (Abdul's edited pictures, not EA's: lib/pc95-sprite-edits.js)
+    if (!PCS.bank && S.game === '95' && S.sprites && !/bundled/.test(S.spriteNote || '') && good(S.sprites)) PCS.bank = ed(S.sprites);
     if (!PCS.pal && S.base && S.base.jersey) PCS.pal = rgbList(S.base.jersey);
     if (PCS.bank && PCS.pal) return true;
     if (!PCS.tried) PCS.tried = (async () => {
       const get = async (u) => { try { const r = await fetch(u); return r.ok ? new Uint8Array(await r.arrayBuffer()) : null; } catch (e) { return null; } };
-      if (!PCS.bank) { const b = await get('api/games/nhl95pc/sprites?bank=sprites'); const bank = b && window.Nhl95Pc ? Nhl95Pc.openSpriteBundle(b, 'nhl95pc') : null; if (good(bank)) PCS.bank = bank; }
+      if (!PCS.bank) { const b = await get('api/games/nhl95pc/sprites?bank=sprites'); const bank = b && window.Nhl95Pc ? Nhl95Pc.openSpriteBundle(b, 'nhl95pc') : null; if (good(bank)) PCS.bank = ed(bank); }
       if (!PCS.pal) PCS.pal = rgbList(await get('jed-pals/createjerseyShadowfixed.act'));
     })();
     await PCS.tried;

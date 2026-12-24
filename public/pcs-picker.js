@@ -166,7 +166,12 @@
   }
   function previewSpriteBank() {
     const X = window.JedShared, S = X && X.state;
-    if (X && X.pcsSpritesReady && X.pcsSpritesReady()) return S.sprites;
+    // (NHL 95 PC's pictures with Abdul's edits, as the ROM's PC sprites mod draws them: lib/pc95-sprite-edits.js)
+    if (X && X.pcsSpritesReady && X.pcsSpritesReady()) {
+      if (S.game !== '95' || !window.NhlPc95SpriteEdits) return S.sprites;
+      if (P.editedFor !== S.sprites) { P.editedFor = S.sprites; P.editedBank = NhlPc95SpriteEdits.edited(S.sprites); }
+      return P.editedBank;
+    }
     return bundledSprites();
   }
   async function ensurePcSprites() {
