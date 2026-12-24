@@ -1,6 +1,13 @@
 {
   "releases": [
     {
+      "version": "1.129.8",
+      "date": "2026-12-24",
+      "changes": [
+        "League jerseys: Import 5 × 4… reads a crest picture into the jersey's chest crest (a 5 × 4 PNG pixel for pixel, any other size scaled to 5 × 4; see-through pixels show the body). Dropping a picture on the crest does the same. Export PNG saves a jersey's crest as a 5 × 4 PNG to edit or use on another jersey."
+      ]
+    },
+    {
       "version": "1.129.7",
       "date": "2026-12-24",
       "changes": [

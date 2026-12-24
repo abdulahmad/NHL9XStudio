@@ -157,6 +157,7 @@
 .rset-thumbcap { font-size: 8.5px; white-space: nowrap; letter-spacing: -0.2px; }
 .rset-crest.empty { display: block; background: none; padding: 0; max-width: 200px; color: var(--muted, #9aa); font-size: 13px; }
 .rset-crestbtns { display: flex; flex-direction: column; gap: 4px; }
+.rset-crest.drop { outline: 2px dashed var(--accent, #6cf); outline-offset: 2px; }
 .rset-parts { display: flex; flex-direction: column; gap: 2px; margin-bottom: 8px; }
 .rset-part { display: flex; align-items: center; gap: 3px; }
 .rset-partname { width: 190px; text-align: left; font-size: 12px; padding: 1px 6px; flex: none; }

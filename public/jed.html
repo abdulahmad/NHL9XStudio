@@ -421,6 +421,9 @@
             <button type="button" id="rset-crest-body" class="ghost-btn" title="The selected crest cell becomes the body colour (written as - : it stays the body)">Cell = body</button>
             <button type="button" id="rset-crest-fill" class="ghost-btn" title="Every crest cell the body colour">Clear crest</button>
             <button type="button" id="rset-crest-mirror" class="ghost-btn" title="Mirror the crest left to right">Mirror ↔</button>
+            <button type="button" id="rset-crest-import" class="ghost-btn" title="Read a crest picture (PNG, GIF, BMP...) into the 20 cells: a 5 × 4 picture pixel for pixel, any other size scaled to 5 × 4. See-through pixels become the body colour. You can also drop a picture on the crest.">Import 5 × 4…</button>
+            <button type="button" id="rset-crest-export" class="ghost-btn" title="Save the crest as a 5 × 4 PNG (cells in the body colour are see-through), to edit and import again or use on another jersey">Export PNG</button>
+            <input type="file" id="rset-crest-file" accept="image/*" hidden>
           </div>
         </div>
         <h2>Parts <span class="muted">name: the whole part, in the PC's shades · swatch: one shade, exactly</span></h2>
