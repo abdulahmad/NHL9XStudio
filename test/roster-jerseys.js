@@ -289,6 +289,16 @@ console.log('roster-jerseys: shaded palette pick/paint ok');
   assert.deepStrictEqual(pc.map(R.hex6), before, 'flat again: the colours as they were');
 }
 console.log('roster-jerseys: flat -> shaded -> flat ok');
+// black painted flat is the dark shade, its lighter shades greys above it (Abdul 2026-12-28: black had no shading)
+{
+  const P = { mode: 'pc', depth: R.PC_DEPTH }, pc = Array.from({ length: R.COUNT }, () => [0, 0, 0]);
+  for (const v of Object.keys(R.PARTS).map(Number)) R.paintNum(pc, v, [0, 0, 0], P);
+  assert.deepStrictEqual([0xA5, 0xA6, 0xA7].map((v) => R.hex6(pc[v - R.FIRST])), ['272727', '161616', '000000'], 'body light / medium / dark');
+  assert.deepStrictEqual(R.families(pc, P).map((f) => f.hex), ['000000'], 'reads back as black');
+  const D1 = { mode: 'pc', depth: 1 }; R.paintNum(pc, 0xA5, [0, 0, 0], D1);
+  assert.strictEqual(R.hex6(pc[0xA5 - R.FIRST]), '343434', 'depth 1: +52 at the light, as pcjerseys.py shade()');
+}
+console.log('roster-jerseys: black shading ok');
 {
   // All leagues' Save (public/rjed.js saveAll): a jersey's colours put into a league's files, the rest of each line kept
   const pcText = 'team,jersey,record,colours\r\nTOR,home,home,' + Array(112).fill('000000').join(' ') + '\r\nTOR,away,away,AAAAAA\r\n';
