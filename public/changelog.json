@@ -6,8 +6,7 @@
       "changes": [
         "League jerseys: Flat reads each jersey in the style it is shaded in again. Since 1.130.0 it read 95 PC-shaded jerseys as Even steps, so a navy split into grey sides and extra navy shades in the Flat view and palette.",
         "League jerseys: reshading into Even steps makes every colour's shades from its flat colour, darks included, instead of from the light (a navy went 000054 / 00001C, its dark reading as a colour of its own).",
-        "League jerseys: picking another shading style starts it at 75% depth, not at the depth read off the jersey's old shades (Sweden's yellow went a shade darker at 80%).",
-        "League jerseys: a colour family whose shades are exactly two colours' shades reads as two colours, so Flat no longer paints a dark red and a bright red, or a black and a charcoal, as one."
+        "League jerseys: picking another shading style starts it at 75% depth, not at the depth read off the jersey's old shades (Sweden's yellow went a shade darker at 80%)."
       ]
     },
     {
