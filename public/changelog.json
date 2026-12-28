@@ -1,6 +1,13 @@
 {
   "releases": [
     {
+      "version": "1.130.1",
+      "date": "2026-12-28",
+      "changes": [
+        "League jerseys: the PC on cartridge view now uses the cartridge's own 3-bit shading, as the PC sprites ROM mod makes its palettes: each team colour gets a 3-bit medium fitted to its PC shades, with light and dark one cartridge level either side. It used to round each PC shade on its own, so two shades often landed on the same 3-bit colour and a part showed only 2 shades."
+      ]
+    },
+    {
       "version": "1.130.0",
       "date": "2026-12-28",
       "changes": [
