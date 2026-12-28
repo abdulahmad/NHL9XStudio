@@ -1,6 +1,14 @@
 {
   "releases": [
     {
+      "version": "1.129.9",
+      "date": "2026-12-28",
+      "changes": [
+        "League jerseys: painting flat, then Shaded, then Flat again keeps each colour one colour: a red painted flat no longer comes back as four slightly different reds in the palette.",
+        "League jerseys: Shading Flat, then 95 PC, then Flat again gives the same colours back (a flat red used to come back a shade darker). Picking a Shading style while painting flat now reads the flat colours from the new shades."
+      ]
+    },
+    {
       "version": "1.129.8",
       "date": "2026-12-24",
       "changes": [

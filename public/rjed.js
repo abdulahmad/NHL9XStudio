@@ -108,13 +108,13 @@
   const setFlat = (e, z, c) => setFlatNums(e, z.members.map(([v]) => v), c, flatOf(e, z));
   const writeExact = (pc, nums, r) => { const c = r.map((x) => Math.round(x)); for (const v of nums) pc[v - R.FIRST] = c.slice(); };
   /** shaded -> flat: remember each number's prime (medium) for flat painting; the saved shades stay as they are */
+  // (each number takes its colour family's flat colour, not its own reading: one number read alone is off by a few (95 PC's
+  // lighter depth reads a red C0271B painted flat back as CD291D / C0271B / B9251A by shade), and those readings won over the
+  // families, so flat -> shaded -> flat split one red into four (Abdul 2026-12-28))
   function syncFlatAnchors(e = cur()) {
-    const pc = now(e).pc, st = flatStyle(e);
-    let fs = T.flatSet.get(e.id); if (!fs) T.flatSet.set(e.id, (fs = new Map()));
-    for (const v of Object.keys(R.PARTS).map(Number)) {
-      const flat = R.numFlat(pc, v, st);
-      fs.set(v, { flat: flat.slice(), shade: R.hex6(pc[v - R.FIRST]) });
-    }
+    const pc = now(e).pc, fs = new Map();
+    for (const f of R.families(pc, flatStyle(e))) for (const v of f.nums) fs.set(v, { flat: f.rgb.slice(), shade: R.hex6(pc[v - R.FIRST]) });
+    T.flatSet.set(e.id, fs);
   }
   /** flat -> shaded: make every zone's shades from its flat colour (the only place shades are derived while editing) */
   // (only the zones painted here: a zone only looked at in Flat keeps its own shades, so Flat and back changes nothing. It made
@@ -406,6 +406,8 @@
     const e = cur(); if (!e || !now(e).pc) return;
     const style = { mode, depth: mode === 'flat' ? 1 : depth };
     const was = editStyle(e); remember(key); R.restyleFamilies(now(e).pc, style, was); T.design.delete(e.id); infoCache.delete(e.id); T.style.set(e.id, style); follow(now(e));
+    // (every shade made again: the flat colours painted before are read from the new shades, not kept stale)
+    T.flatSet.delete(e.id); T.flatMemo.delete(e.id); if (T.paintFlat) syncFlatAnchors(e);
     renderEdited();
     X.status(e.team + ' ' + e.label + ': ' + (mode === 'flat' ? 'flat (each part one colour)' : mode === 'gen' ? 'shaded in whole Genesis steps' : mode === 'mod' ? 'shaded as the sprite mod (one step up and down from medium)' : 'shaded like NHL 95 PC') + (mode !== 'flat' && depth !== 1 ? ', depth ' + Math.round(depth * 100) + '%' : '') + ' (Undo takes it back)');
   }

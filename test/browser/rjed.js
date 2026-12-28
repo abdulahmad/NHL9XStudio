@@ -133,6 +133,20 @@ withBrowser('rjed', async ({ url, newPage }) => {
   assert.strictEqual(await page.inputValue('#rset-out'), out0, 'its old colour again: its shades as they were');
   await page.click('[data-rpaint="shaded"]'); await page.click('[data-rpaint="flat"]'); await page.click('[data-rpaint="shaded"]');
   assert.strictEqual(await page.inputValue('#rset-out'), out0, 'switching changes nothing');
+  // a part painted flat, Shaded, then Flat again: still one colour in the palette (Abdul 2026-12-28: each number's own
+  // reading of its shade won over its family, and one red came back as four)
+  await page.click('[data-rpaint="flat"]');
+  await page.locator('.rset-partname', { hasText: 'Body' }).click({ button: 'right' });
+  await page.fill('#rset-hex', 'C0271B');
+  await page.click('[data-rpaint="shaded"]'); await page.click('[data-rpaint="flat"]');
+  const reds = await page.evaluate(() => {
+    const R = NhlRosterJerseys, S = window.JedRosterSets.state, e = S.entries.find((x) => x.id === S.entry), pc = S.edits.get(e.id).pc;
+    const fs = S.flatSet.get(e.id), body = R.partNumbers('body').map(([v]) => v);
+    return [...new Set(body.map((v) => { const x = fs.get(v); return x && x.shade === R.hex6(pc[v - 0x90]) ? R.hex6(x.flat) : 'stale'; }))];
+  });
+  assert.deepStrictEqual(reds, ['C0271B'], 'the body reads back as the one red painted');
+  await page.click('[data-rpaint="shaded"]');
+  await page.click('#rset-undo');
 
   // .ACT out and back in (Abdul 2026-12-11, Photoshop): 772 bytes, sprite space; the same file in changes nothing; one entry
   // edited changes that colour number
