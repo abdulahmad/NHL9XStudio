@@ -726,7 +726,22 @@
   const genPal = (c) => (T.gen && c.gen ? R.genPalette(T.gen.combined, c.gen) : null);
   /** the PC sprite on a real cartridge (the PC-style jerseys mod, the jersey its own template): Genesis colours, the mod's fixed
    *  slots for the rest (eyes and outlines black, skin rounded as the mod rounds it) */
-  const cartPal = (c) => R.cartPcPalette(pcPal(c));
+  // (the jersey's own colours as the mod makes them, lib/pcs-fit.js: each colour family's 3-bit medium fitted to its PC shades,
+  // its light and dark one cartridge level (36) either side (Abdul's 3-bit rule, shades3), as gen7.py makes the palettes, at
+  // full size (no colours dropped to fit a template). Snapping each PC shade alone gave two even-step shades the same 3-bit colour: two shades, not three
+  // (Abdul 2026-12-28: "the formula to reshade 3 bit is different than pc"))
+  const cartFitCache = new Map();
+  function cartOwn(c, record) {
+    const F = window.NhlPcsFit; if (!F || !c.pc) return null;
+    const k = record + ':' + c.pc.map(R.hex6).join('');
+    if (!cartFitCache.has(k)) { if (cartFitCache.size > 64) cartFitCache.clear(); const j = F.jersey(c.pc, record); cartFitCache.set(k, j ? F.palColours(j) : null); }
+    return cartFitCache.get(k);
+  }
+  const cartPal = (c, e = cur()) => {
+    const pp = pcPal(c, e), pal = R.cartPcPalette(pp), own = pal && e && cartOwn(c, first(e).record);
+    if (own) for (let v = R.FIRST; v < 0xC0; v++) if (own[v] && R.hex6(pp[v]) === R.hex6(c.pc[v - R.FIRST])) pal[v] = own[v].slice();
+    return pal;
+  };
   /** a pair's picture for a view (the cartridge's PC sprite is the PC's picture) */
   const picOf = (x, g) => x[g === 'gen' ? 'gen' : 'pc']();   // (flat and the cartridge's PC sprite: the PC's picture)
   // (NHL 95 PC's pictures with Abdul's edits: lib/pc95-sprite-edits.js, as the ROM's PC sprites mod draws them)
