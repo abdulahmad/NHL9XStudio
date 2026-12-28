@@ -1,6 +1,13 @@
 {
   "releases": [
     {
+      "version": "1.129.10",
+      "date": "2026-12-28",
+      "changes": [
+        "League jerseys: black painted flat now gets shading with 95 PC shading. Black is taken as the dark shade, and its medium and light shades are greys above it (272727 / 161616 / 000000 at the default 75% depth). It reads back as black when you go back to Flat."
+      ]
+    },
+    {
       "version": "1.129.9",
       "date": "2026-12-28",
       "changes": [
