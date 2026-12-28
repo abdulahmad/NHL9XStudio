@@ -1,6 +1,15 @@
 {
   "releases": [
     {
+      "version": "1.130.0",
+      "date": "2026-12-28",
+      "changes": [
+        "League jerseys: new Shading style Even steps, now the default when painting flat. Every shade is the same brightness step from the next (7 points on the Bright slider at 75% depth), hue kept, so a navy, a near-black or a black shades as much as a red. Whites and full yellows are the light shade; blacks are the dark one.",
+        "League jerseys: the Bright slider uses the same brightness scale as Even steps (OKLab lightness, evened out near black).",
+        "League jerseys: a part whose shades are all one colour reads back as that colour in Flat."
+      ]
+    },
+    {
       "version": "1.129.10",
       "date": "2026-12-28",
       "changes": [

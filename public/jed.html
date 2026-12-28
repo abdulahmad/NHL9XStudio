@@ -396,7 +396,7 @@
           <label>B <input type="range" min="0" max="255" id="rset-b"><input type="number" min="0" max="255" id="rset-bn"></label>
           <label title="#RRGGBB (Genesis: snapped to the nearest Genesis colour)">Hex <input type="text" id="rset-hex" class="mono" size="8" maxlength="7" spellcheck="false"></label>
           <label>Picker <input type="color" id="rset-picker"></label>
-          <label title="Brightness: lighter or darker as the eye sees it (OKLab lightness), keeping the hue; a channel that runs out is not pushed past it, the colour gives up a little saturation instead">Bright <input type="range" min="0" max="100" step="0.5" id="rset-light"><output id="rset-light-val" class="mono"></output></label>
+          <label title="Brightness: lighter or darker as the eye sees it (OKLab lightness, the scale Even steps shades in: one shade = 7 points at 75% depth), keeping the hue; a channel that runs out is not pushed past it, the colour gives up a little saturation instead">Bright <input type="range" min="0" max="100" step="0.5" id="rset-light"><output id="rset-light-val" class="mono"></output></label>
         </div>
       </div>
       <label class="check" title="On: clicking the sprite, a crest cell or a part gives it the selected colour. Off (or Alt / right-click): clicking selects it."><input type="checkbox" id="rset-paint" checked> Click paints with the selected colour</label>
@@ -408,6 +408,7 @@
         <div class="rset-shading">
           <div class="pin-options" role="group" aria-label="Shading" id="rset-styles">
             <button type="button" data-rstyle="flat" title="Every shade of a part its own colour: colour the jersey flat, add shading after">Flat</button>
+            <button type="button" data-rstyle="even" title="Even brightness steps: every shade the same step of lightness (L*) from the next, hue kept, for every colour (a navy or a black shades as much as a red). At the edges a white or a full yellow is the light shade, a black the dark one.">Even steps</button>
             <button type="button" data-rstyle="pc" title="NHL 95 PC's shading: medium 87% and dark 70% of the part's colour (the medians of the game's own jerseys; some artists went darker or lighter: Depth)">95 PC</button>
             <button type="button" data-rstyle="gen" title="Whole Genesis steps (36 of 255 a channel): the PC's medium is about one step, its dark two. Every colour becomes a Genesis colour.">Genesis steps</button>
             <button type="button" data-rstyle="mod" title="As the NHL 94 sprite mod's generateJerseyPalette.js: the part's colour is its medium shade, light one cartridge step (36) up, dark one down; a channel at 0 stays 0">Sprite mod</button>
