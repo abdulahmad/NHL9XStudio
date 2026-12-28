@@ -82,7 +82,10 @@
   // part from the Parts list paints all its numbers; a palette colour is a colour family across the jersey (crest apart).
   // A number's flat colour is the one last painted on it while its shade is still the one that made (flatSet), else read
   // from its shade (R.numFlat); painting it back to the flat colour it had at first gives back its shade (flatMemo).
-  const flatStyle = (e) => editStyle(e);
+  /** the style painting flat makes shades in and reads them back by: Even steps (Abdul 2026-12-28: one brightness step a shade
+   *  for every colour, the automation's own rule), unless a style was picked for the jersey here */
+  const paintStyle = (e) => (T.style.has(e.id) ? editStyle(e) : { mode: 'even', depth: R.PC_DEPTH });
+  const flatStyle = (e) => paintStyle(e);
   function flatNum(e, v) {
     const pc = now(e).pc, s = (T.flatSet.get(e.id) || new Map()).get(v);
     return s && s.shade === R.hex6(pc[v - R.FIRST]) ? s.flat : R.numFlat(pc, v, flatStyle(e));
@@ -94,7 +97,7 @@
   // (shown: the flat colour the part showed when painted as a whole, from the Parts list. Painting it that colour again gives
   // back every number's shade, also those whose own flat reading differs, as a body painted one colour in Shaded)
   function setFlatNums(e, nums, c, shown) {
-    const pc = now(e).pc, r = c.map((x) => Math.round(x)), st = flatStyle(e);
+    const pc = now(e).pc, r = c.map((x) => Math.round(x)), st = paintStyle(e);
     let memo = T.flatMemo.get(e.id); if (!memo) T.flatMemo.set(e.id, (memo = new Map()));
     let fs = T.flatSet.get(e.id); if (!fs) T.flatSet.set(e.id, (fs = new Map()));
     for (const v of nums) {
@@ -120,7 +123,7 @@
   // (only the zones painted here: a zone only looked at in Flat keeps its own shades, so Flat and back changes nothing. It made
   // EA's hand shading over in 95 PC's steps before, read from the wrong number: Buffalo's whites went FC E0 C8 -> E7 C9 A2)
   function restyleFromFlats(e = cur()) {
-    const pc = now(e).pc, st = editStyle(e), fs = T.flatSet.get(e.id) || new Map();
+    const pc = now(e).pc, st = paintStyle(e), fs = T.flatSet.get(e.id) || new Map();
     const zs = zonesOf(e).filter((z) => z.members.some(([v]) => { const x = fs.get(v); return x && x.painted && x.shade === R.hex6(pc[v - R.FIRST]); }));
     // (each number from its colour family's flat colour: one colour shades alike in every part, the yoke's lines top down)
     const fam = new Map(); for (const f of familiesOf(e)) for (const v of f.nums) fam.set(v, f.rgb);
@@ -326,7 +329,7 @@
       for (const [v, k] of z.members) col.pc[v - R.FIRST] = R.shadeAs(r, k, editStyle(e));
       if (had) { i.flats.set(z.id, r.slice()); keepDesign(e, i, editStyle(e)); }
     }
-    else if (t.kind === 'num') R.paintNum(col.pc, t.v, r, editStyle(e));
+    else if (t.kind === 'num') R.paintNum(col.pc, t.v, r, T.paintFlat ? paintStyle(e) : editStyle(e));
     else if (t.kind === 'pc') col.pc[t.v - R.FIRST] = r;
     else R.paintPartAs(col.pc, t.part, r, editStyle(e));
     if (t.kind !== 'gen') follow(col);
@@ -530,7 +533,7 @@
   /** Flat / 95 PC / Genesis steps and the depth: the style edits are shaded in, and the one the jersey is in */
   function renderShading() {
     const e = cur(); if (!e || !now(e).pc) return;
-    const st0 = styleOf(e), i = infoOf(e), picked = T.style.has(e.id);
+    const picked = T.style.has(e.id), st0 = T.paintFlat && !picked ? paintStyle(e) : styleOf(e), i = T.paintFlat && !picked ? null : infoOf(e);
     document.querySelectorAll('[data-rstyle]').forEach((b) => {
       b.setAttribute('aria-pressed', String(b.dataset.rstyle === st0.mode && !(st0.hand && !picked)));
       b.classList.toggle('hand', !!(st0.hand && !picked && b.dataset.rstyle === 'pc'));
@@ -538,28 +541,11 @@
     const d = Math.round((st0.depth || 1) * 100);
     if (document.activeElement !== $('rset-depth')) $('rset-depth').value = String(d);
     $('rset-depth-val').textContent = d + '%'; $('rset-depth').disabled = st0.mode === 'flat';
-    $('rset-shade-note').textContent = (T.paintFlat ? 'painting flat: shades made in this style · ' : '') + (i && i.hand && !picked ? 'as made: shaded by hand (edits shade like 95 PC; pick a style to shade it all again)'
+    $('rset-shade-note').textContent = (T.paintFlat ? 'painting flat: shades made in ' + (picked ? 'this style' : 'Even steps') + ' · ' : '') + (i && i.hand && !picked ? 'as made: shaded by hand (edits shade like 95 PC; pick a style to shade it all again)'
       : (st0.mode === 'flat' ? 'flat: one colour a part' : st0.mode === 'even' ? 'even brightness steps' : st0.mode === 'gen' ? 'whole Genesis steps' : st0.mode === 'mod' ? 'sprite mod: medium, one step up and down' : '95 PC\'s steps') + (st0.mode !== 'flat' && d !== 100 ? ', ' + d + '%' : ''));
   }
-  // ---- brightness as the eye sees it (OKLab, Abdul 2026-12-21: "not just adding numbers evenly to all of the colours") ----
-  const lin = (u) => { u /= 255; return u <= 0.04045 ? u / 12.92 : ((u + 0.055) / 1.055) ** 2.4; };
-  const unlin = (u) => 255 * (u <= 0.0031308 ? 12.92 * u : 1.055 * u ** (1 / 2.4) - 0.055);
-  function oklab(c) {
-    const [r, g, b] = c.map(lin);
-    const l = Math.cbrt(0.4122214708 * r + 0.5363325363 * g + 0.0514459929 * b), m = Math.cbrt(0.2119034982 * r + 0.6806995451 * g + 0.1073969566 * b), s = Math.cbrt(0.0883024619 * r + 0.2817188376 * g + 0.6299787005 * b);
-    return [0.2104542553 * l + 0.7936177850 * m - 0.0040720468 * s, 1.9779984951 * l - 2.4285922050 * m + 0.4505937099 * s, 0.0259040371 * l + 0.7827717662 * m - 0.8086757660 * s];
-  }
-  function fromOklab([L, a, b]) {
-    const l = (L + 0.3963377774 * a + 0.2158037573 * b) ** 3, m = (L - 0.1055613458 * a - 0.0638541728 * b) ** 3, s = (L - 0.0894841775 * a - 1.2914855480 * b) ** 3;
-    return [4.0767416621 * l - 3.3077115913 * m + 0.2309699292 * s, -1.2684380046 * l + 2.6097574011 * m - 0.3413193965 * s, -0.0041960863 * l - 0.7034186147 * m + 1.7076147010 * s].map(unlin);
-  }
-  /** c at OKLab lightness L (0-1), its hue kept; where a channel would leave 0-255 the chroma gives way instead */
-  function withLightness(c, L) {
-    const [, a, b] = oklab(c); let lo = 0, hi = 1;
-    const inside = (k) => fromOklab([L, a * k, b * k]).every((v) => v >= -0.5 && v <= 255.5);
-    if (inside(1)) lo = 1; else for (let i = 0; i < 20; i++) { const k = (lo + hi) / 2; if (inside(k)) lo = k; else hi = k; }
-    return fromOklab([L, a * lo, b * lo]).map((v) => Math.max(0, Math.min(255, Math.round(v))));
-  }
+  // ---- brightness as the eye sees it (OKLab, Abdul 2026-12-21: "not just adding numbers evenly to all of the colours"): the
+  // lightness Even steps shades in (lib/roster-jerseys.js okLight / withLight, OKLab with the toe: one shade = 7 of its points) ----
   // ---- the reference picture: nhluniforms.com's page of the jersey's team that season (server.js api/uniform-ref) ----
   const REF = { key: '', img: null, scale: 1, x: 0, y: 0, pix: null, pics: [], at: 0 };
   /** the seasons to look at: the jersey's own (newest first); the 1992-93 / 1993-94 ones also 1994-95 (NHL 95 PC's jerseys) */
@@ -660,7 +646,7 @@
       for (const id of ['rset-' + k, 'rset-' + k + 'n']) { $(id).max = String(max); if (document.activeElement !== $(id)) $(id).value = String(v); }
     });
     $('rset-picker').value = hex(c);
-    const L = Math.round(oklab(c)[0] * 1000) / 10; $('rset-light').disabled = gen;
+    const L = Math.round(R.okLight(c)[0] * 10) / 10; $('rset-light').disabled = gen;
     if (document.activeElement !== $('rset-light')) $('rset-light').value = String(L);
     $('rset-light-val').textContent = gen ? '' : L.toFixed(0);
   }
@@ -1086,7 +1072,7 @@
     $('rset-light').addEventListener('input', (e) => {
       if (!cur() || T.sel.kind === 'gen') return;
       if (!lightFrom) lightFrom = selColour().slice();
-      setTarget(T.sel, withLightness(lightFrom, Number(e.target.value) / 100), 'light ' + keyOf());
+      setTarget(T.sel, R.withLight(lightFrom, Number(e.target.value)).rgb, 'light ' + keyOf());
     });
     $('rset-light').addEventListener('change', () => { lightFrom = null; renderColor(); });
     wireRef();

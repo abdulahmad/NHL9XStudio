@@ -128,7 +128,7 @@ withBrowser('rjed', async ({ url, newPage }) => {
   assert.strictEqual(bodyFlat.toUpperCase(), medium, 'the body\'s flat colour as the rule reads it');
   await page.fill('#rset-hex', '6080A0');
   assert.match(await page.inputValue('#rset-out'), /px\.A6=6080A0/, 'the flat colour is the medium shade');
-  assert.match(await page.inputValue('#rset-out'), /px\.A5=6A8EB1/, 'the light shade made from it (95 PC at its lighter default depth 0.75: medium 0.9025 of light)');
+  assert.match(await page.inputValue('#rset-out'), /px\.A5=7292B3/, 'the light shade made from it (Even steps, Abdul 2026-12-28: 7 Bright points above the medium at depth 0.75)');
   await page.fill('#rset-hex', bodyFlat);
   assert.strictEqual(await page.inputValue('#rset-out'), out0, 'its old colour again: its shades as they were');
   await page.click('[data-rpaint="shaded"]'); await page.click('[data-rpaint="flat"]'); await page.click('[data-rpaint="shaded"]');

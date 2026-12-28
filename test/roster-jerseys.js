@@ -303,7 +303,7 @@ console.log('roster-jerseys: black shading ok');
 // painted flat, read back flat; Flat -> Even -> Flat gives the same colours
 {
   const E = { mode: 'even', depth: R.PC_DEPTH }, F = { mode: 'flat', depth: 1 }, nums = Object.keys(R.PARTS).map(Number);
-  const want = { C0271B: 'D63D2B/C0271B/AA060B', '002060': '1E2E72/002060/001342', FFFFFF: 'FFFFFF/EBEBEB/D7D7D7', '101010': '2D2D2D/1F1F1F/101010', '000000': '242424/151515/000000', FFD000: 'FFD000/E8BD00/D1AA00' };
+  const want = { C0271B: 'D63F30/C0271B/AA0400', '002060': '0F3374/002060/00113E', FFFFFF: 'FFFFFF/EBEBEB/D7D7D7', '101010': '212121/101010/000000', '000000': '202020/0E0E0E/000000', FFD000: 'FFD000/E8BD00/D1AA00', '808080': '929292/808080/6E6E6E' };
   for (const [h, w] of Object.entries(want)) {
     const c = R.parseHex6(h), pc = Array.from({ length: R.COUNT }, () => [0, 0, 0]);
     for (const v of nums) R.paintNum(pc, v, c, E);
