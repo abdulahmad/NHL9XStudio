@@ -299,6 +299,23 @@ console.log('roster-jerseys: flat -> shaded -> flat ok');
   assert.strictEqual(R.hex6(pc[0xA5 - R.FIRST]), '343434', 'depth 1: +52 at the light, as pcjerseys.py shade()');
 }
 console.log('roster-jerseys: black shading ok');
+// even steps (Abdul 2026-12-28 "a brightness % difference"): one L* step a shade for every colour, edges at white and black;
+// painted flat, read back flat; Flat -> Even -> Flat gives the same colours
+{
+  const E = { mode: 'even', depth: R.PC_DEPTH }, F = { mode: 'flat', depth: 1 }, nums = Object.keys(R.PARTS).map(Number);
+  const want = { C0271B: 'D63D2B/C0271B/AA060B', '002060': '1E2E72/002060/001342', FFFFFF: 'FFFFFF/EBEBEB/D7D7D7', '101010': '2D2D2D/1F1F1F/101010', '000000': '242424/151515/000000', FFD000: 'FFD000/E8BD00/D1AA00' };
+  for (const [h, w] of Object.entries(want)) {
+    const c = R.parseHex6(h), pc = Array.from({ length: R.COUNT }, () => [0, 0, 0]);
+    for (const v of nums) R.paintNum(pc, v, c, E);
+    assert.strictEqual([0xA5, 0xA6, 0xA7].map((v) => R.hex6(pc[v - R.FIRST])).join('/'), w, h + ' even: light / medium / dark');
+    assert.deepStrictEqual(R.families(pc, E).map((f) => f.hex), [h], h + ' even: reads back flat');
+    assert.strictEqual(R.shading(pc).style.mode, 'even', h + ' even: the style read back');
+    const q = Array.from({ length: R.COUNT }, () => [0, 0, 0]); for (const v of nums) q[v - R.FIRST] = c.slice();
+    const b = q.map(R.hex6); R.restyleFamilies(q, E, F); R.restyleFamilies(q, F, E);
+    assert.deepStrictEqual(q.map(R.hex6), b, h + ' Flat -> Even steps -> Flat');
+  }
+}
+console.log('roster-jerseys: even steps ok');
 {
   // All leagues' Save (public/rjed.js saveAll): a jersey's colours put into a league's files, the rest of each line kept
   const pcText = 'team,jersey,record,colours\r\nTOR,home,home,' + Array(112).fill('000000').join(' ') + '\r\nTOR,away,away,AAAAAA\r\n';

@@ -409,7 +409,7 @@
     // (every shade made again: the flat colours painted before are read from the new shades, not kept stale)
     T.flatSet.delete(e.id); T.flatMemo.delete(e.id); if (T.paintFlat) syncFlatAnchors(e);
     renderEdited();
-    X.status(e.team + ' ' + e.label + ': ' + (mode === 'flat' ? 'flat (each part one colour)' : mode === 'gen' ? 'shaded in whole Genesis steps' : mode === 'mod' ? 'shaded as the sprite mod (one step up and down from medium)' : 'shaded like NHL 95 PC') + (mode !== 'flat' && depth !== 1 ? ', depth ' + Math.round(depth * 100) + '%' : '') + ' (Undo takes it back)');
+    X.status(e.team + ' ' + e.label + ': ' + (mode === 'flat' ? 'flat (each part one colour)' : mode === 'even' ? 'shaded in even brightness steps' : mode === 'gen' ? 'shaded in whole Genesis steps' : mode === 'mod' ? 'shaded as the sprite mod (one step up and down from medium)' : 'shaded like NHL 95 PC') + (mode !== 'flat' && depth !== 1 ? ', depth ' + Math.round(depth * 100) + '%' : '') + ' (Undo takes it back)');
   }
   function renderUndo() {
     $('rset-undo').disabled = !T.undo.length; $('rset-redo').disabled = !T.redo.length;
@@ -539,7 +539,7 @@
     if (document.activeElement !== $('rset-depth')) $('rset-depth').value = String(d);
     $('rset-depth-val').textContent = d + '%'; $('rset-depth').disabled = st0.mode === 'flat';
     $('rset-shade-note').textContent = (T.paintFlat ? 'painting flat: shades made in this style · ' : '') + (i && i.hand && !picked ? 'as made: shaded by hand (edits shade like 95 PC; pick a style to shade it all again)'
-      : (st0.mode === 'flat' ? 'flat: one colour a part' : st0.mode === 'gen' ? 'whole Genesis steps' : st0.mode === 'mod' ? 'sprite mod: medium, one step up and down' : '95 PC\'s steps') + (st0.mode !== 'flat' && d !== 100 ? ', ' + d + '%' : ''));
+      : (st0.mode === 'flat' ? 'flat: one colour a part' : st0.mode === 'even' ? 'even brightness steps' : st0.mode === 'gen' ? 'whole Genesis steps' : st0.mode === 'mod' ? 'sprite mod: medium, one step up and down' : '95 PC\'s steps') + (st0.mode !== 'flat' && d !== 100 ? ', ' + d + '%' : ''));
   }
   // ---- brightness as the eye sees it (OKLab, Abdul 2026-12-21: "not just adding numbers evenly to all of the colours") ----
   const lin = (u) => { u /= 255; return u <= 0.04045 ? u / 12.92 : ((u + 0.055) / 1.055) ** 2.4; };
