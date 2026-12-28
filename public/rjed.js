@@ -85,7 +85,11 @@
   /** the style painting flat makes shades in and reads them back by: Even steps (Abdul 2026-12-28: one brightness step a shade
    *  for every colour, the automation's own rule), unless a style was picked for the jersey here */
   const paintStyle = (e) => (T.style.has(e.id) ? editStyle(e) : { mode: 'even', depth: R.PC_DEPTH });
-  const flatStyle = (e) => paintStyle(e);
+  // (read in the style the jersey's shades were made in, when one makes them all (a league's 95 PC 75% jerseys); Even steps
+  // read 95 PC's shades wrong: a white's dark C5 read back as a grey of its own (Abdul 2026-12-28, the Leafs). An artist's
+  // own shades, or a jersey part repainted here: Even steps)
+  // (an artist's own shades, or the scripts' (most of the leagues' jerseys): read as 95 PC 75% reads them, as before)
+  const flatStyle = (e) => editStyle(e);
   function flatNum(e, v) {
     const pc = now(e).pc, s = (T.flatSet.get(e.id) || new Map()).get(v);
     return s && s.shade === R.hex6(pc[v - R.FIRST]) ? s.flat : R.numFlat(pc, v, flatStyle(e));
@@ -115,8 +119,11 @@
   // lighter depth reads a red C0271B painted flat back as CD291D / C0271B / B9251A by shade), and those readings won over the
   // families, so flat -> shaded -> flat split one red into four (Abdul 2026-12-28))
   function syncFlatAnchors(e = cur()) {
-    const pc = now(e).pc, fs = new Map();
+    const pc = now(e).pc, fs = new Map(), had = T.flatSet.get(e.id) || new Map();
     for (const f of R.families(pc, flatStyle(e))) for (const v of f.nums) fs.set(v, { flat: f.rgb.slice(), shade: R.hex6(pc[v - R.FIRST]) });
+    // (a number painted flat here keeps the colour it was painted while its shade is still the one that made: its shades may
+    // be in another style than the rest of the jersey is read in)
+    for (const [v, x] of had) if (x.painted && x.shade === R.hex6(pc[v - R.FIRST])) fs.set(v, x);
     T.flatSet.set(e.id, fs);
   }
   /** flat -> shaded: make every zone's shades from its flat colour (the only place shades are derived while editing) */
@@ -127,7 +134,7 @@
     const zs = zonesOf(e).filter((z) => z.members.some(([v]) => { const x = fs.get(v); return x && x.painted && x.shade === R.hex6(pc[v - R.FIRST]); }));
     // (each number from its colour family's flat colour: one colour shades alike in every part, the yoke's lines top down)
     const fam = new Map(); for (const f of familiesOf(e)) for (const v of f.nums) fam.set(v, f.rgb);
-    for (const z of zs) for (const [v] of z.members) if (fam.has(v)) R.paintNum(pc, v, fam.get(v), st);
+    for (const z of zs) for (const [v] of z.members) if (fam.has(v)) { R.paintNum(pc, v, fam.get(v), st); fs.set(v, { flat: fam.get(v).slice(), shade: R.hex6(pc[v - R.FIRST]), painted: true }); }
     T.design.delete(e.id);
     infoCache.delete(e.id);
   }
@@ -1139,7 +1146,12 @@
       const e = cur(); if (!e) return; const c = now(e); if (!c.pc || !c.gen) throw new Error('This jersey needs both a PC and a Genesis row');
       remember(); c.pc = R.genToPc(c.gen, c.pc); renderEdited(); X.status(e.team + ' ' + e.label + ': PC parts made from the Genesis colours, crest kept (Undo to take it back)');
     }));
-    document.querySelectorAll('[data-rstyle]').forEach((b) => b.addEventListener('click', () => setStyle(b.dataset.rstyle, Number($('rset-depth').value) / 100)));
+    // (another style starts at its own 75%: the depth read off a jersey's 95 PC shades is no Even steps depth. Sweden's yellow
+    // read 80% and went a shade darker than every other jersey in Even steps)
+    document.querySelectorAll('[data-rstyle]').forEach((b) => b.addEventListener('click', () => {
+      const e = cur(), same = e && styleOf(e).mode === b.dataset.rstyle;
+      setStyle(b.dataset.rstyle, same ? Number($('rset-depth').value) / 100 : b.dataset.rstyle === 'gen' || b.dataset.rstyle === 'mod' ? 1 : R.PC_DEPTH);
+    }));
     $('rset-depth').addEventListener('input', (ev) => {
       const e = cur(); if (!e) return; const st0 = styleOf(e); $('rset-depth-val').textContent = ev.target.value + '%';
       if (st0.mode !== 'flat') setStyle(st0.mode, Number(ev.target.value) / 100, 'depth ' + e.id);
