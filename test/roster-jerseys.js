@@ -276,6 +276,19 @@ console.log('roster-jerseys: colour by colour ok');
   assert.deepStrictEqual(after.map(R.hex6), before.map(R.hex6), 'flat -> shaded restyle from a zone prime reproduces its shades');
 }
 console.log('roster-jerseys: shaded palette pick/paint ok');
+// Flat -> 95 PC -> Flat gives the flat colours back (Abdul 2026-12-28: a red C0271B came back AD2318, a shade darker)
+{
+  const F = { mode: 'flat', depth: 1 }, P = { mode: 'pc', depth: R.PC_DEPTH }, nums = Object.keys(R.PARTS).map(Number);
+  const pc = Array.from({ length: R.COUNT }, () => [0, 0, 0]);
+  nums.forEach((v, i) => { pc[v - R.FIRST] = i % 3 ? [192, 39, 27] : i % 2 ? [0, 0, 0] : [255, 255, 255]; });
+  const before = pc.map(R.hex6);
+  R.restyleFamilies(pc, P, F);
+  assert.ok(nums.some((v) => R.hex6(pc[v - R.FIRST]) !== before[v - R.FIRST]), '95 PC shades made');
+  assert.deepStrictEqual(R.families(pc, P).map((f) => f.hex).sort(), ['000000', 'C0271B', 'FFFFFF'], 'one red family, read back as painted');
+  R.restyleFamilies(pc, F, P);
+  assert.deepStrictEqual(pc.map(R.hex6), before, 'flat again: the colours as they were');
+}
+console.log('roster-jerseys: flat -> shaded -> flat ok');
 {
   // All leagues' Save (public/rjed.js saveAll): a jersey's colours put into a league's files, the rest of each line kept
   const pcText = 'team,jersey,record,colours\r\nTOR,home,home,' + Array(112).fill('000000').join(' ') + '\r\nTOR,away,away,AAAAAA\r\n';
