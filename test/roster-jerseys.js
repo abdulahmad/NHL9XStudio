@@ -168,7 +168,8 @@ console.log('roster-jerseys: palette and shading ok');
   put(body, [[0, 0, 0], [0, 0, 0], [0, 0, 0], [0, 0, 0]]);
   assert.strictEqual(R.zoneFlatColour(pc, body).k, 0.7, 'black: the dark shade');
   put(pants, [[90, 90, 200], [70, 70, 150]]);
-  assert.strictEqual(R.zoneFlatColour(pc, pants).k, 1, 'two shades: the light one');
+  // (the pants are the jersey's medium and dark, as EA paints them (Abdul 2026-12-29))
+  assert.strictEqual(R.zoneFlatColour(pc, pants).k, 0.87, 'two shades: the medium one');
   for (const style of [{ mode: 'pc', depth: 1 }, { mode: 'pc', depth: 1.3 }, { mode: 'gen', depth: 1 }, { mode: 'flat' }, { mode: 'mod' }])
     for (const c of [[200, 16, 46], [0, 38, 84], [255, 255, 255], [0, 0, 0], [255, 184, 28], [120, 120, 120]])
       for (const z of R.ZONES) {
@@ -205,7 +206,7 @@ console.log('roster-jerseys: painting flat ok');
   assert.strictEqual(R.hex6(fp[0x94 - R.FIRST]), R.hex6(fp[0x95 - R.FIRST]), 'one design: one flat colour');
   const p2 = pc.map((c) => c.slice());
   R.paintFlat(p2, sC[1], [0, 120, 120], { mode: 'pc', depth: 1 });
-  assert.strictEqual(R.hex6(p2[0x93 - R.FIRST]), 'FFFFF6', 'painting the bronze leaves the white');
+  assert.strictEqual(R.hex6(p2[0x93 - R.FIRST]), R.hex6(pc[0x93 - R.FIRST]), 'painting the bronze leaves the white');
   const info = R.shading(pc), p3 = pc.map((c) => c.slice());
   R.restyle(p3, info, { mode: 'pc', depth: 1 });
   assert.ok(R.lum(p3[0x93 - R.FIRST]) > 200 && R.lum(p3[0x94 - R.FIRST]) < 140, 'restyled: still white over bronze');
@@ -303,7 +304,9 @@ console.log('roster-jerseys: black shading ok');
 // painted flat, read back flat; Flat -> Even -> Flat gives the same colours
 {
   const E = { mode: 'even', depth: R.PC_DEPTH }, F = { mode: 'flat', depth: 1 }, nums = Object.keys(R.PARTS).map(Number);
-  const want = { C0271B: 'D63F30/C0271B/AA0400', '002060': '0F3374/002060/00113E', FFFFFF: 'FFFFFF/EBEBEB/D7D7D7', '101010': '212121/101010/000000', '000000': '202020/0E0E0E/000000', FFD000: 'FFD000/E8BD00/D1AA00', '808080': '929292/808080/6E6E6E' };
+  // (soft steps, Abdul 2026-12-29: a white's step 5.4, a dark colour's 7.9, black 10.7; black (20 a channel or under) is the
+  // dark shade; a full yellow, whose step up would cut its chroma, the light)
+  const want = { C0271B: 'D53E2F/C0271B/AB0400', '002060': '103475/002060/00103B', FFFFFF: 'FFFFFF/F0F0F0/E0E0E0', '101010': '434343/2A2A2A/101010', '000000': '313131/181818/000000', FFD000: 'FFD000/F0BF00/E0AD00', '808080': '919191/808080/6F6F6F', '0C2340': '1E3554/0C2340/000F2A' };
   for (const [h, w] of Object.entries(want)) {
     const c = R.parseHex6(h), pc = Array.from({ length: R.COUNT }, () => [0, 0, 0]);
     for (const v of nums) R.paintNum(pc, v, c, E);
