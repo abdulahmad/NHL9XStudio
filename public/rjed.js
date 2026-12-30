@@ -160,8 +160,10 @@
     const pal = R.palette(c.pc, i);
     if (!T.flatSet.get(e.id)) return pal;
     // (flat colours painted here: the families as painted)
-    const zones = zonesOf(e), crest = pal.filter((p) => !p.nums.length);
-    return familiesOf(e).map((f) => ({ hex: f.hex, rgb: f.rgb.slice(), nums: f.nums, crest: [], zones: zones.filter((z) => z.members.some(([v]) => f.nums.includes(v))).map((z) => z.id) })).concat(crest);
+    // (a crest colour a family already shows is not listed twice: a white crest cell beside the white family, at depths whose
+    // reading of the uniform no longer holds that white)
+    const zones = zonesOf(e), fams = familiesOf(e), crest = pal.filter((p) => !p.nums.length && !fams.some((f) => f.hex === p.hex));
+    return fams.map((f) => ({ hex: f.hex, rgb: f.rgb.slice(), nums: f.nums, crest: [], zones: zones.filter((z) => z.members.some(([v]) => f.nums.includes(v))).map((z) => z.id) })).concat(crest);
   };
   /** the PC colours changed: the Genesis row made again from them when Genesis follows PC is on */
   function follow(col) { if ($('rset-follow').checked && col.pc && col.gen) col.gen = R.pcToGen(col.pc, col.gen, FIT()); }
@@ -263,18 +265,21 @@
 
   // ---- undo / edits (a run of slider moves on one colour is one step) ----
   let lastKey = null, lastAt = 0;
-  function remember(key) {
+  // (flats: a style change's undo also keeps the flat colours it pinned (see setStyle), so Undo gives back the flats as they were)
+  const cloneFlats = (id) => new Map([...(T.flatSet.get(id) || new Map())].map(([v, x]) => [v, Object.assign({}, x, { flat: x.flat.slice() })]));
+  function remember(key, flats) {
     const e = cur(); if (!e) return;
     const t = Date.now();
     if (key && key === lastKey && t - lastAt < 1500) { lastAt = t; return; }
     lastKey = key || null; lastAt = t;
-    T.undo.push({ id: e.id, c: R.cloneColours(now(e)), d: cloneDesign(T.design.get(e.id)), s: T.style.get(e.id) }); T.redo = [];
+    T.undo.push(Object.assign({ id: e.id, c: R.cloneColours(now(e)), d: cloneDesign(T.design.get(e.id)), s: T.style.get(e.id) }, flats ? { f: cloneFlats(e.id) } : {})); T.redo = [];
     if (T.undo.length > 300) T.undo.shift();
   }
   function swap(from, to) {
     const u = from.pop(); if (!u) return;
     const e = T.entries.find((x) => x.id === u.id); if (!e) return;
-    to.push({ id: u.id, c: R.cloneColours(now(e)), d: cloneDesign(T.design.get(u.id)), s: T.style.get(u.id) });
+    to.push(Object.assign({ id: u.id, c: R.cloneColours(now(e)), d: cloneDesign(T.design.get(u.id)), s: T.style.get(u.id) }, u.f ? { f: cloneFlats(u.id) } : {}));
+    if (u.f) { T.flatSet.set(u.id, u.f); T.flatMemo.delete(u.id); }
     T.edits.set(u.id, u.c); T.entry = u.id; lastKey = null;
     if (u.d) T.design.set(u.id, u.d); else T.design.delete(u.id);
     if (u.s) T.style.set(u.id, u.s); else T.style.delete(u.id);
@@ -415,9 +420,21 @@
   function setStyle(mode, depth, key) {
     const e = cur(); if (!e || !now(e).pc) return;
     const style = { mode, depth: mode === 'flat' ? 1 : depth };
-    const was = editStyle(e); remember(key); R.restyleFamilies(now(e).pc, style, was); T.design.delete(e.id); infoCache.delete(e.id); T.style.set(e.id, style); follow(now(e));
-    // (every shade made again: the flat colours painted before are read from the new shades, not kept stale)
-    T.flatSet.delete(e.id); T.flatMemo.delete(e.id); if (T.paintFlat) syncFlatAnchors(e);
+    // (a style or depth changes the shading only, never the flat colours (Abdul 2026-12-30: "this should only affect shading",
+    // the Flat view changed with the depth). Each colour family's flat colour, as Flat shows it now, stays; its shades are
+    // made from it in the new style, as painting flat makes them. Before, the shades were made from the family's light and
+    // the flats read back from the new shades: the medium moved with the depth, and so did Flat. A dark family (light under
+    // 96 a channel: a black, a dark navy) keeps its own shades in 95 PC and Genesis steps: darks stay dark (Abdul 2026-12-08))
+    const fams = familiesOf(e), pc = now(e).pc, fs = new Map(), was = editStyle(e); remember(key, true);
+    for (const f of fams) {
+      const keep = style.mode !== 'flat' && style.mode !== 'even' && was.mode !== 'flat' && Math.max(...f.nums.map((v) => Math.max(...pc[v - R.FIRST]))) < 96;
+      for (const v of f.nums) {
+        if (!keep) { if (style.mode === 'flat') pc[v - R.FIRST] = f.rgb.map((x) => Math.round(x)); else R.paintNum(pc, v, f.rgb, style); }
+        fs.set(v, { flat: f.rgb.slice(), shade: R.hex6(pc[v - R.FIRST]), painted: !keep });
+      }
+    }
+    T.design.delete(e.id); infoCache.delete(e.id); T.style.set(e.id, style); follow(now(e));
+    T.flatSet.set(e.id, fs); T.flatMemo.delete(e.id);
     renderEdited();
     X.status(e.team + ' ' + e.label + ': ' + (mode === 'flat' ? 'flat (each part one colour)' : mode === 'even' ? 'shaded in soft brightness steps' : mode === 'gen' ? 'shaded in whole Genesis steps' : mode === 'mod' ? 'shaded as the sprite mod (one step up and down from medium)' : 'shaded like NHL 95 PC') + (mode !== 'flat' && depth !== 1 ? ', depth ' + Math.round(depth * 100) + '%' : '') + ' (Undo takes it back)');
   }
@@ -547,14 +564,18 @@
     });
     const d = Math.round((st0.depth || 1) * 100);
     if (document.activeElement !== $('rset-depth')) $('rset-depth').value = String(d);
-    $('rset-depth-val').textContent = d + '%'; $('rset-depth').disabled = st0.mode === 'flat';
+    $('rset-depth-val').textContent = d + '%'; $('rset-depth').disabled = st0.mode === 'flat' || st0.mode === 'mod';
     $('rset-shade-note').textContent = (T.paintFlat ? 'painting flat: shades made in ' + (picked ? 'this style' : 'Soft steps') + ' · ' : '') + (i && i.hand && !picked ? 'as made: shaded by hand (edits shade like 95 PC; pick a style to shade it all again)'
       : (st0.mode === 'flat' ? 'flat: one colour a part' : st0.mode === 'even' ? 'soft brightness steps' : st0.mode === 'gen' ? 'whole Genesis steps' : st0.mode === 'mod' ? 'sprite mod: medium, one step up and down' : '95 PC\'s steps') + (st0.mode !== 'flat' && d !== 100 ? ', ' + d + '%' : ''));
   }
   // ---- brightness as the eye sees it (OKLab, Abdul 2026-12-21: "not just adding numbers evenly to all of the colours"): the
   // lightness Even steps shades in (lib/roster-jerseys.js okLight / withLight, OKLab with the toe: one shade = 7 of its points) ----
   // ---- the reference picture: nhluniforms.com's page of the jersey's team that season (server.js api/uniform-ref) ----
-  const REF = { key: '', img: null, scale: 1, x: 0, y: 0, pix: null, pics: [], at: 0 };
+  const REF = { key: '', img: null, scale: 1, x: 0, y: 0, pix: null, pics: [], at: 0, pasted: [] };
+  // (pictures pasted into the editor (Ctrl+V, Abdul 2026-12-30): kept for the session, in the Reference list under the seasons,
+  // for every jersey; zoom, pan and take colours from them as from nhluniforms.com's)
+  const isPaste = (v) => /^paste:/.test(v || '');
+  const refName = () => (isPaste(REF.key) ? 'pasted picture ' + (Number(REF.key.slice(6)) + 1) : 'nhluniforms.com · ' + decodeURIComponent(REF.pics[REF.at] || '').split('/').pop());
   /** the seasons to look at: the jersey's own (newest first); the 1992-93 / 1993-94 ones also 1994-95 (NHL 95 PC's jerseys) */
   function refSeasons(e) {
     const ss = [...new Set((e.seasons || []).map((x) => x.replace(/-(cart|segacd)$/, '')))].sort().reverse();
@@ -565,8 +586,16 @@
     const box = $('rset-ref'); if (!box) return;
     const e = cur(); if (!e || !box.open || $('rset-main').hidden) return;
     const sel = $('rset-ref-season'), ss = refSeasons(e), want = 'e' + e.id;
-    if (sel.dataset.for !== want) { sel.dataset.for = want; sel.innerHTML = ''; for (const x of ss) { const o = document.createElement('option'); o.value = o.textContent = x; sel.appendChild(o); } }
-    if (!sel.value) { $('rset-ref-note').textContent = 'No season for this jersey'; return; }
+    if (sel.dataset.for !== want + '|' + REF.pasted.length) {
+      // (a pasted picture picked stays picked from jersey to jersey)
+      const keep = isPaste(sel.value) ? sel.value : '';
+      sel.dataset.for = want + '|' + REF.pasted.length; sel.innerHTML = '';
+      for (const x of ss) { const o = document.createElement('option'); o.value = o.textContent = x; sel.appendChild(o); }
+      REF.pasted.forEach((p, i) => { const o = document.createElement('option'); o.value = 'paste:' + i; o.textContent = 'Pasted ' + (i + 1) + (p.name ? ' · ' + p.name : ''); sel.appendChild(o); });
+      if (keep) sel.value = keep;
+    }
+    if (!sel.value) { $('rset-ref-note').textContent = 'No season for this jersey (paste a picture: Ctrl+V)'; return; }
+    if (isPaste(sel.value)) { if (REF.key !== sel.value) refPasted(Number(sel.value.slice(6))); return; }
     const key = sel.value + '|' + e.team;
     if (REF.key === key) { refPick(); return; }
     REF.key = key; REF.img = null; REF.pics = []; refDraw();
@@ -580,6 +609,20 @@
       d.images.forEach((src, i) => { const b = document.createElement('button'); b.type = 'button'; b.className = 'ghost-btn'; b.textContent = /Special/.test(decodeURIComponent(src)) ? 'Special ' + i : 'Jerseys'; b.addEventListener('click', () => refLoad(i)); pics.appendChild(b); });
       refPick();
     }).catch((err) => { if (REF.key === key) $('rset-ref-note').textContent = String(err.message || err); });
+  }
+  /** show pasted picture i (no nhluniforms.com page: no picture buttons, no link) */
+  function refPasted(i) {
+    const p = REF.pasted[i]; if (!p) return;
+    REF.key = 'paste:' + i; REF.img = null; REF.pics = [p.url]; REF.forEntry = null; refDraw();
+    $('rset-ref-pics').innerHTML = ''; $('rset-ref-link').hidden = true; refLoad(0);
+  }
+  /** a picture pasted into the editor: into the Reference list, and shown */
+  function refAddPaste(blob, name) {
+    REF.pasted.push({ url: URL.createObjectURL(blob), name: name && !/^image\.\w+$/.test(name) ? name : '' });
+    const box = $('rset-ref'); if (box && !box.open) box.open = true;
+    const sel = $('rset-ref-season'); sel.dataset.for = ''; renderRef();
+    sel.value = 'paste:' + (REF.pasted.length - 1); REF.key = ''; renderRef();
+    X.status('Pasted picture ' + REF.pasted.length + ' is in the Reference list: wheel to zoom, middle-drag to pan, click to take a colour');
   }
   /** the picture that shows this jersey: the jerseys one (home, away, alternates in rows), a special by its name */
   function refPick() {
@@ -597,9 +640,9 @@
       REF.img = img; REF.pix = c.getContext('2d').getImageData(0, 0, img.width, img.height);
       // (fit the width; the jerseys picture: scroll to this jersey's row, home, away, then the alternates)
       const cv = $('rset-ref-canvas'), W = cv.clientWidth || 400; REF.scale = W / img.width; REF.x = 0; REF.y = 0;
-      const j = cur() && first(cur()), rows = img.width === 480 ? Math.max(1, Math.round(img.height / 225)) : 1;
+      const j = cur() && first(cur()), rows = !isPaste(key) && img.width === 480 ? Math.max(1, Math.round(img.height / 225)) : 1;
       if (j && rows > 1 && k === 0) { const r = j.jersey === 'home' ? 0 : j.jersey === 'away' ? 1 : 1 + Number(j.jersey.slice(3)); if (r < rows) { REF.scale = Math.min(W / img.width * 1.4, 4); REF.y = -r * (img.height / rows) * REF.scale; } }
-      $('rset-ref-note').textContent = 'nhluniforms.com · ' + decodeURIComponent(REF.pics[k]).split('/').pop();
+      $('rset-ref-note').textContent = refName();
       refDraw();
     };
     img.onerror = () => { if (REF.key === key) $('rset-ref-note').textContent = 'Could not load the picture'; };
@@ -631,12 +674,22 @@
     let pan = null;
     cv.addEventListener('pointerdown', (ev) => {
       if (ev.button === 1 || (ev.button === 0 && ev.shiftKey)) { ev.preventDefault(); pan = { x: ev.clientX - REF.x, y: ev.clientY - REF.y }; cv.setPointerCapture(ev.pointerId); cv.classList.add('panning'); return; }
-      if (ev.button === 0) { const c = refAt(ev); if (c && cur()) { setTarget(T.sel, c, 'ref ' + Date.now()); X.status('Took ' + R.hex6(c) + ' from the reference picture'); } }
+      // (left or right click takes the colour (Abdul 2026-12-30: right click too, as on the sprites))
+      if (ev.button === 0 || ev.button === 2) { const c = refAt(ev); if (c && cur()) { setTarget(T.sel, c, 'ref ' + Date.now()); X.status('Took ' + R.hex6(c) + ' from the reference picture'); } }
     });
     cv.addEventListener('auxclick', (ev) => ev.preventDefault());
+    cv.addEventListener('contextmenu', (ev) => ev.preventDefault());
+    // (Ctrl+V anywhere in the jersey editor but a text box: a picture on the clipboard goes into the Reference list)
+    document.addEventListener('paste', (ev) => {
+      if ($('rset-main').hidden) return;
+      const t = ev.target; if (t && (t.tagName === 'TEXTAREA' || (t.tagName === 'INPUT' && !/^(range|checkbox|radio|button|color)$/.test(t.type)) || t.isContentEditable)) return;
+      const it = [...((ev.clipboardData && ev.clipboardData.items) || [])].find((x) => x.kind === 'file' && /^image\//.test(x.type));
+      const f = it && it.getAsFile(); if (!f) return;
+      ev.preventDefault(); refAddPaste(f, f.name);
+    });
     cv.addEventListener('pointermove', (ev) => {
       if (pan) { REF.x = ev.clientX - pan.x; REF.y = ev.clientY - pan.y; refDraw(); return; }
-      const c = refAt(ev); if (REF.img) $('rset-ref-note').textContent = (c ? R.hex6(c) + ' · ' : '') + 'nhluniforms.com · ' + decodeURIComponent(REF.pics[REF.at] || '').split('/').pop();
+      const c = refAt(ev); if (REF.img) $('rset-ref-note').textContent = (c ? R.hex6(c) + ' · ' : '') + refName();
     });
     const end = () => { pan = null; cv.classList.remove('panning'); };
     cv.addEventListener('pointerup', end); cv.addEventListener('pointercancel', end);
@@ -1155,6 +1208,12 @@
     $('rset-depth').addEventListener('input', (ev) => {
       const e = cur(); if (!e) return; const st0 = styleOf(e); $('rset-depth-val').textContent = ev.target.value + '%';
       if (st0.mode !== 'flat') setStyle(st0.mode, Number(ev.target.value) / 100, 'depth ' + e.id);
+    });
+    // (double-click the slider: back to the style's own depth, 75% (95 PC, Soft steps) or 100% (Genesis steps))
+    $('rset-depth').addEventListener('dblclick', () => {
+      const e = cur(); if (!e) return; const st0 = styleOf(e); if (st0.mode === 'flat' || st0.mode === 'mod') return;
+      const d = st0.mode === 'gen' ? 1 : R.PC_DEPTH; setStyle(st0.mode, d, 'depth ' + e.id);
+      $('rset-depth').value = String(Math.round(d * 100)); $('rset-depth-val').textContent = Math.round(d * 100) + '%';
     });
     try { $('rset-follow').checked = localStorage.getItem('rset.follow') === '1'; } catch (err) { $('rset-follow').checked = false; }
     $('rset-follow').addEventListener('change', (ev) => { try { localStorage.setItem('rset.follow', ev.target.checked ? '1' : '0'); } catch (err) { /* private */ } });

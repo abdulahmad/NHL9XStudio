@@ -413,7 +413,7 @@
             <button type="button" data-rstyle="gen" title="Whole Genesis steps (36 of 255 a channel): the PC's medium is about one step, its dark two. Every colour becomes a Genesis colour.">Genesis steps</button>
             <button type="button" data-rstyle="mod" title="As the NHL 94 sprite mod's generateJerseyPalette.js: the part's colour is its medium shade, light one cartridge step (36) up, dark one down; a channel at 0 stays 0">Sprite mod</button>
           </div>
-          <label title="How far the shades go: 100% is NHL 95 PC's own step (NJ and Quebec's artist used about 150%, Dallas and Anaheim's about 60%)">Depth <input type="range" id="rset-depth" min="50" max="150" step="10" value="100"> <output id="rset-depth-val" class="mono">100%</output></label>
+          <label title="How far the shades go, for this jersey only: 75% is the default (95 PC, Soft steps), 100% NHL 95 PC's own step (NJ and Quebec's artist used about 150%, Dallas and Anaheim's about 60%). Steps of 5%; double-click: back to the default. Only the shading changes: the flat colours stay. Not used by Sprite mod (always one cartridge step).">Depth <input type="range" id="rset-depth" min="50" max="150" step="5" value="100" list="rset-depth-marks"><datalist id="rset-depth-marks"><option value="75"></option><option value="100"></option></datalist> <output id="rset-depth-val" class="mono">100%</output></label>
         </div>
         <h2>Crest <span class="muted">chest crest, 5 × 4, drawn slanted on the sprites</span></h2>
         <div class="rset-crestrow">
@@ -435,7 +435,7 @@
         <div id="rset-gen" class="rset-gen"></div>
       </div>
       <details class="rset-ref" id="rset-ref" open>
-        <summary>Reference <span class="muted">nhluniforms.com · wheel: zoom · middle-drag: pan · click: take the colour</span></summary>
+        <summary>Reference <span class="muted">nhluniforms.com, or paste a picture (Ctrl+V) · wheel: zoom · middle-drag: pan · left or right click: take the colour</span></summary>
         <div class="rset-ref-bar">
           <select id="rset-ref-season" aria-label="Season" title="The season whose jerseys the picture shows"></select>
           <span id="rset-ref-pics" class="rset-ref-pics"></span>
