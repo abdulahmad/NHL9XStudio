@@ -76,6 +76,28 @@ withBrowser('rjed-all', async ({ url, newPage }) => {
     await page.mouse.move(cb.x + 40, cb.y + 20); await page.mouse.wheel(0, -300); await page.waitForTimeout(100);
     await page.mouse.click(cb.x + 40, cb.y + 20);
     assert.strictEqual(await page.inputValue('#rset-hex'), 'C8102E');
+    // right click takes the colour too (Abdul 2026-12-30)
+    await page.evaluate(() => { document.getElementById('jed-status').textContent = ''; });
+    await page.mouse.click(cb.x + 40, cb.y + 20, { button: 'right' });
+    assert.match(await page.textContent('#jed-status'), /Took C8102E from the reference picture/, 'a right click takes the colour');
+    assert.match(await page.textContent('#rset-color-hex'), /^C8102E/);
+    // a picture pasted (Ctrl+V): into the Reference list and shown; its colours taken; the seasons still there
+    await page.evaluate(async () => {
+      const c = document.createElement('canvas'); c.width = 8; c.height = 8; const x = c.getContext('2d'); x.fillStyle = '#1E9A3C'; x.fillRect(0, 0, 8, 8);
+      const blob = await new Promise((r) => c.toBlob(r, 'image/png')), dt = new DataTransfer(); dt.items.add(new File([blob], 'image.png', { type: 'image/png' }));
+      document.body.dispatchEvent(new ClipboardEvent('paste', { clipboardData: dt, bubbles: true }));
+    });
+    await page.waitForFunction(() => /pasted picture 1/.test(document.getElementById('rset-ref-note').textContent));
+    assert.strictEqual(await page.inputValue('#rset-ref-season'), 'paste:0');
+    await page.mouse.click(cb.x + 40, cb.y + 20);
+    assert.match(await page.textContent('#rset-color-hex'), /^1E9A3C/, 'a click takes the pasted picture\'s colour');
+    await page.selectOption('#rset-ref-season', '2026-27');
+    await page.waitForFunction(() => /MapleLeafs59/.test(document.getElementById('rset-ref-note').textContent));
+    await page.selectOption('#rset-ref-season', 'paste:0');
+    await page.waitForFunction(() => /pasted picture 1/.test(document.getElementById('rset-ref-note').textContent));
+    await page.selectOption('#rset-ref-season', '2026-27');
+    await page.waitForFunction(() => /MapleLeafs59/.test(document.getElementById('rset-ref-note').textContent));
+    await page.click('#rset-undo'); await page.click('#rset-undo');
     // Bright: darker keeps the hue (red stays red, not grey); its OKLab lightness follows the bar
     await page.fill('#rset-light', '30'); await page.dispatchEvent('#rset-light', 'change');
     const dark = (await page.inputValue('#rset-hex')).match(/../g).map((h) => parseInt(h, 16));

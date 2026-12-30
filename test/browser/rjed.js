@@ -148,6 +148,32 @@ withBrowser('rjed', async ({ url, newPage }) => {
   await page.click('[data-rpaint="shaded"]');
   await page.click('#rset-undo');
 
+  // a style or its depth changes the shading only (Abdul 2026-12-30): the flat colours stay, the slider reaches 75% again,
+  // double-click gives back the default, Sprite mod has no depth, Undo gives back the flats
+  {
+    const flats = () => page.evaluate(() => {
+      const R = NhlRosterJerseys, S = window.JedRosterSets.state, e = S.entries.find((x) => x.id === S.entry), pc = S.edits.get(e.id).pc, fs = S.flatSet.get(e.id);
+      return R.partNumbers('body').concat(R.partNumbers('pants')).map(([v]) => { const x = fs && fs.get(v); return x && x.shade === R.hex6(pc[v - 0x90]) ? R.hex6(x.flat) : '?'; }).join(' ');
+    });
+    const setDepth = (d) => page.evaluate((d) => { const r = document.getElementById('rset-depth'); r.value = String(d); r.dispatchEvent(new Event('input')); }, d);
+    await page.click('[data-rstyle="pc"]');
+    assert.strictEqual(await page.inputValue('#rset-depth'), '75');
+    const f75 = await flats(), o75 = await page.inputValue('#rset-out');
+    assert.doesNotMatch(f75, /\?/);
+    await setDepth(120);
+    assert.strictEqual(await flats(), f75, 'deeper shading: the same flat colours');
+    assert.notStrictEqual(await page.inputValue('#rset-out'), o75, 'and other shades');
+    await setDepth(75);
+    assert.strictEqual(await page.inputValue('#rset-depth'), '75', 'the slider goes back to 75%');
+    assert.strictEqual(await page.inputValue('#rset-out'), o75, 'and so do the shades');
+    await setDepth(140); await page.dblclick('#rset-depth');
+    assert.strictEqual(await page.inputValue('#rset-depth'), '75', 'double-click: the default again');
+    await page.click('[data-rstyle="gen"]'); assert.strictEqual(await flats(), f75, 'Genesis steps: the same flat colours');
+    await page.click('[data-rstyle="mod"]'); assert.strictEqual(await page.isDisabled('#rset-depth'), true, 'Sprite mod: no depth');
+    await page.click('#rset-undo'); assert.strictEqual(await flats(), f75, 'Undo: the flats as they were');
+    while (!(await page.isDisabled('#rset-undo')) && await page.evaluate(() => window.JedRosterSets.state.style.has(window.JedRosterSets.state.entry))) await page.click('#rset-undo');
+  }
+
   // .ACT out and back in (Abdul 2026-12-11, Photoshop): 772 bytes, sprite space; the same file in changes nothing; one entry
   // edited changes that colour number
   {
