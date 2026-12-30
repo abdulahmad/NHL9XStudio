@@ -1,6 +1,13 @@
 {
   "releases": [
     {
+      "version": "1.131.1",
+      "date": "2026-12-29",
+      "changes": [
+        "PC sprite pictures: helmets on the NHL 94-only and gap frames no longer have jersey-coloured pixels (Abdul's edits, 778 pixels in 59 frames), so a helmet that differs from the jersey, such as Boston's Stadium Series black helmet, is one colour."
+      ]
+    },
+    {
       "version": "1.131.0",
       "date": "2026-12-29",
       "changes": [
