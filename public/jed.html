@@ -435,7 +435,7 @@
         <div id="rset-gen" class="rset-gen"></div>
       </div>
       <details class="rset-ref" id="rset-ref" open>
-        <summary>Reference <span class="muted">nhluniforms.com, or paste a picture (Ctrl+V) · wheel: zoom · middle-drag: pan · left or right click: take the colour</span></summary>
+        <summary>Reference <span class="muted">nhluniforms.com, or paste a picture (Ctrl+V) · wheel: zoom · middle-drag: pan · click: the selected colour takes it · right click: into the palette (the colour it matches, or a new one)</span></summary>
         <div class="rset-ref-bar">
           <select id="rset-ref-season" aria-label="Season" title="The season whose jerseys the picture shows"></select>
           <span id="rset-ref-pics" class="rset-ref-pics"></span>
@@ -448,6 +448,8 @@
     <section class="jed-col rset-preview" aria-label="Preview">
       <h2>Preview <span class="muted" id="rset-preview-note"></span></h2>
       <div class="jed-frame-bar">
+        <button type="button" id="rset-fback" class="ghost-btn" aria-label="Back to the frame looked at before" disabled>↶</button>
+        <button type="button" id="rset-ffwd" class="ghost-btn" aria-label="Forward to the next frame looked at" disabled>↷</button>
         <button type="button" id="rset-prev" class="ghost-btn" aria-label="Previous frame">◀</button>
         <label>Frame <input type="text" id="rset-frame" size="16" spellcheck="false" title="94G:12, PC:369 or 93G:353 (94G and 93G from 1, PC from 0), then Enter"></label>
         <button type="button" id="rset-next" class="ghost-btn" aria-label="Next frame">▶</button>

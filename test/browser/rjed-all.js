@@ -76,11 +76,21 @@ withBrowser('rjed-all', async ({ url, newPage }) => {
     await page.mouse.move(cb.x + 40, cb.y + 20); await page.mouse.wheel(0, -300); await page.waitForTimeout(100);
     await page.mouse.click(cb.x + 40, cb.y + 20);
     assert.strictEqual(await page.inputValue('#rset-hex'), 'C8102E');
-    // right click takes the colour too (Abdul 2026-12-30)
+    // right click picks the colour into the palette: the palette colour it matches, else a new one (Abdul 2026-12-30: not
+    // given to the selected colour)
     await page.evaluate(() => { document.getElementById('jed-status').textContent = ''; });
-    await page.mouse.click(cb.x + 40, cb.y + 20, { button: 'right' });
-    assert.match(await page.textContent('#jed-status'), /Took C8102E from the reference picture/, 'a right click takes the colour');
+    await page.click('[data-rpaint="flat"]');
+    const before2 = await page.locator('#rset-pal button[role=option]').count();
+    await page.locator('#rset-pal button[role=option]').first().click();
+    const selHex = await page.inputValue('#rset-hex');
+    await page.locator('#rset-ref-canvas').scrollIntoViewIfNeeded();
+    const cb2 = await page.locator('#rset-ref-canvas').boundingBox();
+    await page.mouse.click(cb2.x + 40, cb2.y + 20, { button: 'right' });
+    assert.match(await page.textContent('#jed-status'), /Picked C8102E from the reference picture/, 'a right click picks the colour');
     assert.match(await page.textContent('#rset-color-hex'), /^C8102E/);
+    assert.ok(await page.locator('#rset-pal button[role=option]').count() >= before2, 'into the palette');
+    assert.ok(await page.locator('#rset-pal button[role=option]', { has: page.locator(':scope') }).evaluateAll((bs, h) => bs.some((b) => b.dataset.tip.startsWith('#' + h)), selHex), 'the colour selected before is still in the palette');
+    await page.click('[data-rpaint="shaded"]');
     // a picture pasted (Ctrl+V): into the Reference list and shown; its colours taken; the seasons still there
     await page.evaluate(async () => {
       const c = document.createElement('canvas'); c.width = 8; c.height = 8; const x = c.getContext('2d'); x.fillStyle = '#1E9A3C'; x.fillRect(0, 0, 8, 8);
@@ -106,7 +116,7 @@ withBrowser('rjed-all', async ({ url, newPage }) => {
     // the palette folds to a rail and back
     await page.click('#rset-mid .lg-fold'); assert.ok(await page.isHidden('#rset-hex'));
     await page.click('#rset-mid .lg-rail'); assert.ok(await page.isVisible('#rset-hex'));
-    await page.click('#rset-undo'); await page.click('#rset-undo'); await page.click('#rset-undo');
+    while (await page.isEnabled('#rset-undo')) await page.click('#rset-undo');
 
     // an NHL 94 season's cartridge colours (Abdul 2026-12-23: Anaheim home went back to the ROM's on Save): saved as their
     // own rows of the season's colours.csv, over the ROM's, and read back from it (only with the ROM in roms/: gen from it)
@@ -132,6 +142,42 @@ withBrowser('rjed-all', async ({ url, newPage }) => {
     // after the save the list is read again: Toronto's home still the one open, nothing left to save
     assert.match(await page.textContent('#rset-list [aria-selected="true"]'), /Home/);
     assert.strictEqual(await page.locator('#rset-list .item.edited').count(), 0);
+
+    // a palette colour picked on one jersey and another jersey opened: the sliders paint nothing of the first jersey's spots
+    // there (Abdul 2026-12-30, Colorado: an away edit seemed to reach the home)
+    await page.click('[data-rpaint="flat"]');
+    const hexes = async () => page.locator('#rset-pal button[role=option]').evaluateAll((bs) => bs.map((b) => b.dataset.tip.slice(1, 7)));
+    const torAway = page.locator('#rset-list .item[data-id^="20"][data-id$=" TOR away"]').first();
+    await torAway.click(); const awayHex = await hexes();
+    await tor.click(); const homeHex = await hexes();
+    const only = homeHex.findIndex((h) => !awayHex.includes(h));
+    assert.ok(only >= 0, 'a home colour the away has not: ' + homeHex + ' / ' + awayHex);
+    await page.locator('#rset-pal button[role=option]').nth(only).click();
+    await torAway.click();
+    await page.fill('#rset-hex', '010203');
+    assert.strictEqual(await page.locator('#rset-list .item.edited').count(), 0, 'the away jersey is not painted by the home\'s palette colour');
+    assert.match(await page.textContent('#rset-color-name'), /not used yet/);
+    // a part's shade dragged onto another: that one takes its colour (Abdul 2026-12-30)
+    const shade = (part, i) => page.locator('.rset-part', { has: page.locator('.rset-partname', { hasText: new RegExp('^' + part + '$') }) }).locator('.rset-shade').nth(i);
+    const bg = (l) => l.evaluate((b) => b.style.background);
+    assert.notStrictEqual(await bg(shade('Body', 0)), await bg(shade('Pants', 0)));
+    // (the drag as the browser sends it: dragstart, dragover, drop, dragend)
+    const drag = async (from, to) => { const h = await to.elementHandle(); await from.evaluate((a, b) => { const dt = new DataTransfer(), ev = (el, t) => el.dispatchEvent(new DragEvent(t, { dataTransfer: dt, bubbles: true, cancelable: true })); ev(a, 'dragstart'); ev(b, 'dragover'); ev(b, 'drop'); ev(a, 'dragend'); }, h); };
+    await drag(shade('Body', 0), shade('Pants', 0));
+    assert.strictEqual(await bg(shade('Pants', 0)), await bg(shade('Body', 0)), 'the pants shade took the body\'s colour');
+    assert.strictEqual(await page.locator('#rset-list .item.edited').count(), 1);
+    await page.click('#rset-undo');
+    assert.strictEqual(await page.locator('#rset-list .item.edited').count(), 0, 'Undo puts it back');
+    // Back / Forward through the frames looked at (Abdul 2026-12-30)
+    if (Number(await page.getAttribute('#rset-frame-slider', 'max')) > 3) {
+      const fr = () => page.inputValue('#rset-frame');
+      const f0 = await fr(); await page.click('#rset-next'); const f1 = await fr(); await page.click('#rset-next'); await page.click('#rset-next'); const f3 = await fr();
+      assert.ok(f0 !== f1 && f1 !== f3, [f0, f1, f3].join(' '));
+      await page.click('#rset-fback'); await page.click('#rset-fback'); assert.strictEqual(await fr(), f1);
+      await page.click('#rset-fback'); assert.strictEqual(await fr(), f0); assert.ok(await page.isDisabled('#rset-fback'));
+      await page.click('#rset-ffwd'); assert.strictEqual(await fr(), f1);
+      await page.keyboard.press('Alt+ArrowLeft'); assert.strictEqual(await fr(), f0);
+    } else console.log('rjed-all: frame history not checked (no frames without the game files)');
     console.log('rjed-all: ' + items + ' jerseys from ' + rows + ' rows; Toronto home saved into ' + changed.length + ' leagues OK');
   } finally {
     fs.rmSync(LG, { recursive: true, force: true });
