@@ -1,6 +1,13 @@
 {
   "releases": [
     {
+      "version": "1.133.0",
+      "date": "2026-12-30",
+      "changes": [
+        "League jerseys PC → Genesis: a black or dark stripe, and a black yoke, now take the shade one step darker (Genesis 0222 with 0000 under it, as EA's own black stripes), not the grey 0444. White and coloured stripes stay as they were."
+      ]
+    },
+    {
       "version": "1.132.0",
       "date": "2026-12-30",
       "changes": [
