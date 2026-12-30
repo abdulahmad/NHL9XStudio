@@ -1,6 +1,16 @@
 {
   "releases": [
     {
+      "version": "1.134.0",
+      "date": "2026-12-30",
+      "changes": [
+        "League jerseys Reference: a left click gives the selected colour the picture's colour; a right click now picks it into the palette instead (the palette colour it matches, or a new one) to click onto parts.",
+        "League jerseys: drag a part's shade (or a crest cell) onto another in the Parts list to give it that colour exactly. A palette colour dropped on a shade paints it too. Undo puts it back.",
+        "League jerseys: Back and Forward buttons beside the frame box go through the frames you looked at (also Alt+Left / Alt+Right and the mouse's back and forward buttons).",
+        "League jerseys fix: a palette colour picked on one jersey no longer paints that jersey's spots on the next jersey you open. On the new jersey it is its own palette colour of the same hex, or a loose colour that paints only what you click."
+      ]
+    },
+    {
       "version": "1.133.0",
       "date": "2026-12-30",
       "changes": [

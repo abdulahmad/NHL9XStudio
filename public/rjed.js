@@ -303,7 +303,7 @@
   function selName() {
     const s = T.sel;
     if (s.kind === 'gen') return 'Genesis colour ' + s.n + ' · ' + R.GEN_NAMES[s.n];
-    if (s.kind === 'pal') return s.extra != null ? 'Palette colour (not used yet)' : 'Palette colour · ' + palUse(s);
+    if (s.kind === 'pal') return s.extra != null || !((s.nums || []).length || (s.crest || []).length) ? 'Palette colour (not used yet)' : 'Palette colour · ' + palUse(s);
     if (s.kind === 'pc') return 'PC colour ' + s.v.toString(16).toUpperCase() + ' · ' + (partOf(s.v) || 'not a uniform colour');
     return 'PC part · ' + partLabel(s.part) + ' (all its shades)';
   }
@@ -348,7 +348,16 @@
     if (t.kind !== 'gen') follow(col);
     renderEdited();
   }
-  function select(t) { T.sel = t; if (t.kind === 'gen' && T.edit !== 'gen') setEdit('gen'); else if (t.kind !== 'gen' && T.edit !== 'pc') setEdit('pc'); else renderPalette(); }
+  // (a palette colour is a list of one jersey's colour numbers: picked on one jersey and kept when another is opened, the sliders
+  // painted the first jersey's spots on the second (Abdul 2026-12-30, Colorado). On another jersey it is that jersey's palette
+  // colour of the same hex, else the colour alone, painting nothing till it is clicked onto parts)
+  function selFollow() {
+    const e = cur(); if (!e || T.sel.kind !== 'pal' || T.selFor === e.id) { T.selFor = e && e.id; return; }
+    const p = now(e).pc && paletteOf(e).find((x) => x.hex === T.sel.hex);
+    T.sel = p ? Object.assign({ kind: 'pal' }, p, { rgb: p.rgb.slice() }) : { kind: 'pal', hex: T.sel.hex, rgb: T.sel.rgb.slice(), nums: [], zones: [], crest: [] };
+    T.selFor = e.id;
+  }
+  function select(t) { T.sel = t; T.selFor = T.entry; if (t.kind === 'gen' && T.edit !== 'gen') setEdit('gen'); else if (t.kind !== 'gen' && T.edit !== 'pc') setEdit('pc'); else renderPalette(); }
   /** a click on a part, crest cell, Genesis colour or sprite pixel: paint it with the selected colour, or select it */
   function clickTarget(t, ev) {
     // (a palette colour paints a whole spot: every shade of the zone a sprite pixel is in, as JED paints)
@@ -473,6 +482,7 @@
   }
   function markListItem() { const e = cur(); const d = e && $('rset-list').querySelector('[data-id="' + e.id + '"]'); if (d) d.classList.toggle('edited', edited(e)); }
   function renderPalette() {
+    selFollow();
     $('rset-pal-title').textContent = T.edit === 'gen' ? 'Genesis palette' : 'PC palette';
     $('rset-pcpane').hidden = T.edit !== 'pc'; $('rset-genpane').hidden = T.edit !== 'gen';
     document.querySelectorAll('[data-redit]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.redit === T.edit)));
@@ -623,7 +633,7 @@
     const box = $('rset-ref'); if (box && !box.open) box.open = true;
     const sel = $('rset-ref-season'); sel.dataset.for = ''; renderRef();
     sel.value = 'paste:' + (REF.pasted.length - 1); REF.key = ''; renderRef();
-    X.status('Pasted picture ' + REF.pasted.length + ' is in the Reference list: wheel to zoom, middle-drag to pan, click to take a colour');
+    X.status('Pasted picture ' + REF.pasted.length + ' is in the Reference list: wheel to zoom, middle-drag to pan, click: the selected colour takes it, right click: into the palette');
   }
   /** the picture that shows this jersey: the jerseys one (home, away, alternates in rows), a special by its name */
   function refPick() {
@@ -662,6 +672,17 @@
     if (!REF.pix || px < 0 || py < 0 || px >= REF.pix.width || py >= REF.pix.height) return null;
     const o = (py * REF.pix.width + px) * 4, d = REF.pix.data; return d[o + 3] < 128 ? null : [d[o], d[o + 1], d[o + 2]];
   }
+  /** a colour from the reference picture into the palette: the palette colour within 4 a channel of it, else an added one */
+  function refSwatch(c) {
+    const e = cur(); if (!e || !now(e).pc) { X.status('Pick a jersey with PC colours first'); return; }
+    const near = (a) => a.every((x, i) => Math.abs(x - c[i]) <= 4);
+    const p = paletteOf(e).find((x) => near(x.rgb)), xs = T.extra.get(e.id) || [];
+    if (p) { select(Object.assign({ kind: 'pal' }, p, { rgb: p.rgb.slice() })); X.status('Picked ' + p.hex + ' from the reference picture: the palette has it (' + palUse(p) + ')'); return; }
+    let i = xs.findIndex((x) => x && near(x));
+    if (i < 0) { xs.push(c.slice()); i = xs.length - 1; T.extra.set(e.id, xs); }
+    select({ kind: 'pal', hex: R.hex6(xs[i]), rgb: xs[i].slice(), zones: [], crest: [], extra: i });
+    X.status('Picked ' + R.hex6(c) + ' from the reference picture into the palette: click parts or the sprite to paint them with it');
+  }
   function wireRef() {
     const cv = $('rset-ref-canvas'); if (!cv) return;
     $('rset-ref').addEventListener('toggle', () => { renderRef(); refDraw(); });
@@ -675,8 +696,10 @@
     let pan = null;
     cv.addEventListener('pointerdown', (ev) => {
       if (ev.button === 1 || (ev.button === 0 && ev.shiftKey)) { ev.preventDefault(); pan = { x: ev.clientX - REF.x, y: ev.clientY - REF.y }; cv.setPointerCapture(ev.pointerId); cv.classList.add('panning'); return; }
-      // (left or right click takes the colour (Abdul 2026-12-30: right click too, as on the sprites))
-      if (ev.button === 0 || ev.button === 2) { const c = refAt(ev); if (c && cur()) { setTarget(T.sel, c, 'ref ' + Date.now()); X.status('Took ' + R.hex6(c) + ' from the reference picture'); } }
+      // (Abdul 2026-12-30: left click gives the selected colour the picture's; right click picks it into the palette, the
+      // palette colour it matches or a new one, to click onto parts)
+      if (ev.button === 0) { const c = refAt(ev); if (c && cur()) { setTarget(T.sel, c, 'ref ' + Date.now()); X.status('Took ' + R.hex6(c) + ' from the reference picture'); } }
+      if (ev.button === 2) { const c = refAt(ev); if (c && cur()) refSwatch(c); }
     });
     cv.addEventListener('auxclick', (ev) => ev.preventDefault());
     cv.addEventListener('contextmenu', (ev) => ev.preventDefault());
@@ -728,8 +751,30 @@
       b.addEventListener('click', (ev) => { T.cell = i; clickTarget({ kind: 'pc', v }, ev); });
       b.addEventListener('contextmenu', (ev) => { ev.preventDefault(); T.cell = i; pickFrom({ kind: 'pc', v }); });
       b.addEventListener('mouseenter', () => hoverOn(v)); b.addEventListener('mouseleave', () => hoverOff(v));
+      dragNum(b, v);
       box.appendChild(b);
     }));
+  }
+  // (Abdul 2026-12-30: drag a part's shade (or a crest cell) onto another: that one takes its colour exactly. A palette colour
+  // dropped on one paints it as a click with that colour would)
+  function dragNum(el, v) {
+    el.draggable = true;
+    el.dataset.tip = (el.dataset.tip || '') + ' · drag onto another shade to give it this colour';
+    el.addEventListener('dragstart', (ev) => { const e = cur(); if (!e) return; T.dragNum = { v, rgb: now(e).pc[v - R.FIRST].slice() }; ev.dataTransfer.effectAllowed = 'copy'; ev.dataTransfer.setData('text/plain', '#' + R.hex6(T.dragNum.rgb)); });
+    el.addEventListener('dragend', () => { T.dragNum = null; document.querySelectorAll('.rset-shade.drop, .rset-cell.drop').forEach((x) => x.classList.remove('drop')); });
+    el.addEventListener('dragover', (ev) => { if ((T.dragNum && T.dragNum.v !== v) || T.dragPal) { ev.preventDefault(); ev.stopPropagation(); el.classList.add('drop'); } });
+    el.addEventListener('dragleave', () => el.classList.remove('drop'));
+    el.addEventListener('drop', (ev) => {
+      ev.preventDefault(); ev.stopPropagation(); el.classList.remove('drop');
+      const e = cur(); if (!e) return;
+      if (T.dragPal) { const from = T.dragPal; T.dragPal = null; const r = from.rgb.map((x) => Math.round(x)); setTarget(T.paintFlat && R.PARTS[v] ? { kind: 'num', v } : { kind: 'pc', v }, r, 'drop ' + Date.now()); X.status('PC colour ' + v.toString(16).toUpperCase() + ' painted ' + R.hex6(r)); return; }
+      const from = T.dragNum; T.dragNum = null; if (!from || from.v === v) return;
+      remember('drop ' + Date.now());
+      const col = now(e); col.pc[v - R.FIRST] = from.rgb.slice();
+      if (T.design.has(e.id)) { T.design.delete(e.id); infoCache.delete(e.id); }
+      follow(col); renderEdited();
+      X.status('PC colour ' + v.toString(16).toUpperCase() + ' now ' + R.hex6(from.rgb) + ', the colour of ' + from.v.toString(16).toUpperCase() + ' (Undo puts it back)');
+    });
   }
   function renderParts() {
     const box = $('rset-parts'); box.innerHTML = ''; const e = cur();
@@ -751,6 +796,7 @@
         sw.dataset.tip = label + ' · PC colour ' + v.toString(16).toUpperCase() + ' (shade ' + k + ') · ' + R.hex6(c[v - R.FIRST]) + ' · click selects it';
         sw.addEventListener('click', () => select({ kind: 'pc', v }));
         sw.addEventListener('mouseenter', () => hoverOn(v)); sw.addEventListener('mouseleave', () => hoverOff(v));
+        dragNum(sw, v);
         row.appendChild(sw);
       }
       box.appendChild(row);
@@ -897,7 +943,27 @@
     return framesCache.list;
   }
   const pairOf = () => frames().find((x) => x.key === T.frame) || null;
-  function setFrame(key) { T.frame = key; renderPreview(false); }
+  // (Abdul 2026-12-30: Back / Forward through the frames looked at, as a web browser's: Alt+Left / Alt+Right, the mouse's
+  // back and forward buttons too)
+  const HIST = { list: [], at: -1 };
+  function setFrame(key, fromHist) {
+    if (!fromHist && key !== T.frame) {
+      if (HIST.at < 0 && T.frame) { HIST.list = [T.frame]; HIST.at = 0; }
+      HIST.list = HIST.list.slice(0, HIST.at + 1); HIST.list.push(key); if (HIST.list.length > 200) HIST.list.shift(); HIST.at = HIST.list.length - 1;
+    }
+    T.frame = key; renderPreview(false); renderFrameHist();
+  }
+  function frameBack(d) {
+    const keys = new Set(frames().map((x) => x.key));
+    for (let i = HIST.at + d; i >= 0 && i < HIST.list.length; i += d) if (keys.has(HIST.list[i])) { HIST.at = i; setFrame(HIST.list[i], true); return; }
+  }
+  function renderFrameHist() {
+    const b = $('rset-fback'), f = $('rset-ffwd'); if (!b || !f) return;
+    b.disabled = HIST.at <= 0; f.disabled = HIST.at < 0 || HIST.at >= HIST.list.length - 1;
+    const lab = (k) => { const x = frames().find((y) => y.key === k); return x ? x.label : ''; };
+    b.title = 'Back to the frame looked at before' + (HIST.at > 0 ? ': ' + lab(HIST.list[HIST.at - 1]) : '') + ' (Alt+Left)';
+    f.title = 'Forward' + (!f.disabled ? ': ' + lab(HIST.list[HIST.at + 1]) : '') + ' (Alt+Right)';
+  }
   function paint(canvas, f, colourOf, scale) {
     canvas.width = f.width; canvas.height = f.height;
     if (scale) { canvas.style.width = f.width * scale + 'px'; canvas.style.height = f.height * scale + 'px'; }
@@ -1289,6 +1355,9 @@
       for (const s of allSets()) applied += R.applyLines(s, text, (j) => now(entryOf.get(j))).applied;
       T.undo = []; T.redo = []; renderAll(); X.status(f.name + ': ' + applied + ' line(s) applied (undo history cleared)');
     }));
+    $('rset-fback').addEventListener('click', () => frameBack(-1));
+    $('rset-ffwd').addEventListener('click', () => frameBack(1));
+    $('rset-main').addEventListener('mouseup', (e) => { if (e.button === 3 || e.button === 4) { e.preventDefault(); frameBack(e.button === 3 ? -1 : 1); } });
     $('rset-prev').addEventListener('click', () => stepFrame(-1));
     $('rset-next').addEventListener('click', () => stepFrame(1));
     $('rset-frame-slider').addEventListener('input', (e) => { const x = frames()[Number(e.target.value)]; if (x) setFrame(x.key); });
@@ -1312,6 +1381,7 @@
         else if ((k === 'z' && e.shiftKey) || k === 'y') { swap(T.redo, T.undo); e.preventDefault(); }
         return;
       }
+      if (e.altKey && (e.key === 'ArrowLeft' || e.key === 'ArrowRight') && !/textarea/i.test(e.target.tagName) && !(e.target.tagName === 'INPUT' && e.target.type === 'text')) { frameBack(e.key === 'ArrowLeft' ? -1 : 1); e.preventDefault(); return; }
       if (/input|select|textarea/i.test(e.target.tagName)) return;
       if (e.key === 'Tab' && !e.shiftKey && !e.altKey) { setEdit(T.edit === 'pc' ? 'gen' : 'pc'); e.preventDefault(); return; }
       if (e.key === 'PageDown' || e.key === '.') { stepFrame(1); e.preventDefault(); return; }
