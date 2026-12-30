@@ -16,7 +16,8 @@
   'use strict';
   const R = NhlRosterJerseys, J = NhlPcJersey, X = window.JedShared;
   /** PC -> Genesis takes the ROM mod's colour families (lib/pcs-fit.js) when the page has it */
-  const FIT = () => (window.NhlPcsFit ? { fit: window.NhlPcsFit } : null);
+  // (stripes 'dark': a black stripe / yoke one shade darker, 0222 / 0000 as EA's own (Abdul 2026-12-30))
+  const FIT = () => (window.NhlPcsFit ? { fit: window.NhlPcsFit, stripes: 'dark' } : { stripes: 'dark' });
   const $ = (id) => document.getElementById(id);
   const G94 = { record: '94', boundsAt: 2, sprites: 384634, hotlist: 672968, palette: 366884 };
   const T = {
